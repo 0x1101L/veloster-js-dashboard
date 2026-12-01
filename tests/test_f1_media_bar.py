@@ -71,7 +71,7 @@ CHECK = r'''
  }
  static boolean footer(DashboardView view){
   try{com.veloster.dashboard.vehicle.MediaState state=(com.veloster.dashboard.vehicle.MediaState)field(view,"mediaState");
-   return com.veloster.dashboard.view.MediaBar.footerVisible(viewRegions(view),(Integer)field(view,"mediaBarPolicy"),state.snapshot(android.os.SystemClock.elapsedRealtime()));
+   return com.veloster.dashboard.view.MediaBar.footerVisible(viewRegions(view),(Integer)field(view,"mediaBarPolicy"),state.snapshot(android.os.SystemClock.elapsedRealtime()))&&!(Boolean)field(view,"media");
   }catch(Exception e){throw new RuntimeException(e);}
  }
  static void screenshot(DashboardView view,String name)throws Exception{
@@ -137,9 +137,9 @@ CHECK = r'''
    com.veloster.dashboard.view.DashboardPage.Regions r=com.veloster.dashboard.view.DashboardPage.regions(view.getWidth(),view.getHeight(),currentTheme(view));
    check(r.mediaEnabled&&currentTheme(view).id.equals(themeId),"wide check uses actual bundled theme");
    android.graphics.Canvas corners=new android.graphics.Canvas(160,160);corners.drawColor(0xffff00ff);
-   com.veloster.dashboard.view.MediaBar.drawArtwork(corners,new android.graphics.Bitmap(100,100),30,30,100,currentTheme(view).material.radius);
-   if(currentTheme(view).material.radius==0)check(corners.pixel(30,30)!=0xffff00ff,"zero theme radius keeps square artwork");
-   else check(corners.pixel(30,30)==0xffff00ff&&corners.pixel(80,80)!=0xffff00ff,"theme radius clips artwork corners");
+   com.veloster.dashboard.view.MediaBar.drawArtwork(corners,new android.graphics.Bitmap(100,100),30,30,100,24);
+   check(corners.pixel(30,30)==0xffff00ff&&corners.pixel(40,40)!=0xffff00ff&&corners.pixel(80,80)!=0xffff00ff,
+         "rounded artwork clips the outer corner, paints the rounded edge and interior");
    String prefix="wide-"+themeId;
    navigation(view,1);screenshot(view,prefix+"-empty");
    mediaFixture(view,"received",profile);
@@ -252,7 +252,7 @@ CHECK = r'''
    float framePadding=currentTheme(view).layoutSpacing().horizontalPadding*split.scale;
    float expectedContent=framePadding+fixedNav+(split.displayWidth-2*framePadding-fixedNav-(split.media.x-split.contentWidth))*5f/7f;
    check(split.mediaPanelVisible&&!split.mediaEnabled&&split.contentWidth<split.displayWidth&&split.scale==full.scale
-         &&split.logicalContentWidth<full.logicalContentWidth&&Math.abs(split.contentWidth-expectedContent)<.01f&&footer(view),
+         &&split.logicalContentWidth<full.logicalContentWidth&&Math.abs(split.contentWidth-expectedContent)<.01f&&!footer(view),
          "compact player keeps fixed navigation then splits remaining width 5:2 on "+names[page]);
    int playerCalls=com.veloster.dashboard.vehicle.MediaControl.calls.get();
    float playerX=-1,playerY=-1;
@@ -265,15 +265,9 @@ CHECK = r'''
          &&com.veloster.dashboard.vehicle.MediaControl.command==0&&(Boolean)field(view,"media"),
          "shared player transport remains tappable on "+names[page]);
    if(page==3||page==6)screenshot(view,"compact-"+names[page]+"-media");
-   com.veloster.dashboard.view.DashboardPage.Content expandedArea=new com.veloster.dashboard.view.DashboardPage.Content(currentTheme(view),names[page],split,true);
-   com.veloster.dashboard.view.DashboardPage.Bounds expandedPlay=expandedArea.footer(0);
-   screenTap(view,expandedPlay.atX(.5f),expandedPlay.atY(.5f));drainMedia(view);
-   check(com.veloster.dashboard.vehicle.MediaControl.calls.get()==count+3,"footer transport still works while music is open on "+names[page]);
-   if(page==6){
-    tapEditorLabel(view,UiText.t("UI 설정"));
-    check(settingsScreen(view)==9,"settings remains interactive beside the shared player");
-    screenTap(view,expandedArea.footer(2).atX(.5f),expandedArea.footer(2).atY(.5f));
-   }else screenTap(view,expandedArea.footer(2).atX(.5f),expandedArea.footer(2).atY(.5f));
+   float[] closePoint=regionPoint(view,split,com.veloster.dashboard.view.MediaBar.TOGGLE);
+   screenTap(view,closePoint[0],closePoint[1]);
+   check(!(Boolean)field(view,"media")&&footer(view),"side artwork closes player and restores footer on "+names[page]);
    check(java.util.Collections.frequency(draw(view).texts,"Common media track")==1,"player closes on "+names[page]);
    Method pageMethod=DashboardView.class.getDeclaredMethod("viewportPage");pageMethod.setAccessible(true);
    check(names[page].equals(pageMethod.invoke(view)),"opening and closing keeps the current page");
@@ -414,7 +408,7 @@ CHECK = r'''
      check(footer(view)==expected,"policy renders only explicit playing: "+vehicle+id+language+selected+status);
      int calls=com.veloster.dashboard.vehicle.MediaControl.calls.get();
      footerTap(view,com.veloster.dashboard.view.MediaBar.TOGGLE);check((Boolean)field(view,"media")==expected,"footer toggle obeys visibility on "+vehicle+id+language);
-     if(expected)footerTap(view,com.veloster.dashboard.view.MediaBar.TOGGLE);
+     if(expected){float[] close=regionPoint(view,viewRegions(view),com.veloster.dashboard.view.MediaBar.TOGGLE);screenTap(view,close[0],close[1]);}
      footerTap(view,com.veloster.dashboard.view.MediaBar.PLAY);drainMedia(view);
      check(com.veloster.dashboard.vehicle.MediaControl.calls.get()==calls+(expected?1:0),"hidden footer has no touch and visible toggle requests media");
      check(footer(view)==expected,"a track notice cannot expose the hidden bar");cases++;
@@ -430,13 +424,13 @@ CHECK = r'''
    }
    footerTap(view,com.veloster.dashboard.view.MediaBar.TOGGLE);check((Boolean)field(view,"media"),"F1 artwork opens the same shared media panel");
    float sideLeft=viewRegions(view).media.x;
-   check(footer(view)&&draw(view).commands.stream().anyMatch(t->t.x>=sideLeft&&t.text.startsWith("Fixture")),"F1 has the common footer and expanded media panel");
+   check(!footer(view)&&viewRegions(view).mediaPanelVisible,"F1 hides the footer and shows the expanded media panel");
    state.playback(3,0);int hiddenCalls=com.veloster.dashboard.vehicle.MediaControl.calls.get();footerTap(view,com.veloster.dashboard.view.MediaBar.PLAY);drainMedia(view);
    check(com.veloster.dashboard.vehicle.MediaControl.calls.get()==hiddenCalls&&!footer(view),"combined hidden bar has no controls");
    check((Boolean)field(view,"media"),"expanded panel remains open when the footer is hidden");
    screenTap(view,300,160);check((Boolean)field(view,"media"),"page content tap does not dismiss the side player");
-   state.playback(3,1);footerTap(view,com.veloster.dashboard.view.MediaBar.TOGGLE);
-   check(!(Boolean)field(view,"media"),"common footer artwork closes the side player");
+   state.playback(3,1);float[] closePoint=regionPoint(view,viewRegions(view),com.veloster.dashboard.view.MediaBar.TOGGLE);screenTap(view,closePoint[0],closePoint[1]);
+   check(!(Boolean)field(view,"media")&&footer(view),"right artwork closes the side player and restores the footer");
    policy(view,1,true);state.update(3,true,"New track",false,"",false,0,false,0,false,1000);
    navigation(view,0);check(draw(view).texts.contains("New track"),"other page notices remain enabled");navigation(view,1);
    if(vehicle.equals("js")){

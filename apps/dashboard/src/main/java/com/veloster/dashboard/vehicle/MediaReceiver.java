@@ -18,6 +18,7 @@ public final class MediaReceiver {
     public MediaReceiver(MediaState state){this.state=state;}
     public synchronized void start(Context context){
         if(registered!=null)return;
+        state.reset();
         IntentFilter filter=new IntentFilter();for(String action:MediaState.ACTIONS)filter.addAction(action);
         filter.addAction(MODE_CHANGED);
         final BroadcastReceiver next=new BroadcastReceiver(){public void onReceive(Context c,Intent i){
@@ -25,22 +26,26 @@ public final class MediaReceiver {
         }};
         receiver=next;
         try{
-            context.registerReceiver(next,filter);registered=context;DashboardView.diagEvent("binding.media","registered");mediaSources("registered");
+            // Establish the active source first: registerReceiver may synchronously
+            // deliver matching sticky media state, which must not be cleared afterward.
             try{
                 Class<?> type=Class.forName("com.hkmc.mode.ModeManager");
                 Object manager=type.getConstructor(Context.class).newInstance(context);
                 int mode=((Integer)type.getMethod("getCurrentMode").invoke(manager)).intValue();
                 state.mode(mode);if(mode>=0)DashboardView.diagEvent("carplay.media.mode",mode==0x73?"active":"inactive");
             }catch(Exception e){android.util.Log.i("VehicleDash","Initial media mode unavailable; waiting for mode broadcast");}
+            // Android supplies an OEM update here only when that action is sticky.
+            // The same receive path handles it; no playback state is inferred otherwise.
+            context.registerReceiver(next,filter);registered=context;DashboardView.diagEvent("binding.media","registered");mediaSources("registered");
         }
-        catch(RuntimeException e){receiver=null;DashboardView.diagEvent("binding.media",e instanceof SecurityException?"permission denied":"error");mediaSources(e instanceof SecurityException?"permission denied":"error");android.util.Log.e("VehicleDash","Media receiver unavailable",e);}
+        catch(RuntimeException e){receiver=null;state.reset();DashboardView.diagEvent("binding.media",e instanceof SecurityException?"permission denied":"error");mediaSources(e instanceof SecurityException?"permission denied":"error");android.util.Log.e("VehicleDash","Media receiver unavailable",e);}
     }
     public synchronized void stop(){
-        if(registered==null)return;
+        if(registered==null){state.reset();return;}
         BroadcastReceiver old=receiver;receiver=null;
         try{registered.unregisterReceiver(old);DashboardView.diagEvent("binding.media","stopped");mediaSources("stopped");}
         catch(RuntimeException e){DashboardView.diagEvent("binding.media",e instanceof SecurityException?"permission denied":"error");mediaSources(e instanceof SecurityException?"permission denied":"error");android.util.Log.e("VehicleDash","Media receiver detach failed",e);}
-        finally{registered=null;}
+        finally{registered=null;state.reset();}
     }
     private void mediaSources(String status){
         DashboardView.diagEvent("binding.media.mode",status);

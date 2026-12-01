@@ -812,7 +812,10 @@ public final class DashboardView extends View implements Runnable {
                 int pressed=mediaRegionDown;
                 sideMediaTouch=false;mediaRegionDown=MediaBar.NONE;
                 if(action==MotionEvent.ACTION_UP&&near&&inSide&&!blocked&&pressed!=MediaBar.NONE
-                        &&pressed==MediaBar.regionHit(activeTheme,display.media,px,py,display.mediaEnabled,mediaButtons))requestMedia(pressed);
+                        &&pressed==MediaBar.regionHit(activeTheme,display.media,px,py,display.mediaEnabled,mediaButtons)){
+                    if(pressed==MediaBar.TOGGLE){media=false;mediaState.dismissNotice();invalidate();}
+                    else requestMedia(pressed);
+                }
             }
             return true;
         }
@@ -837,9 +840,7 @@ public final class DashboardView extends View implements Runnable {
                 mediaOverlayTouch=false;mediaOverlayDown=MediaBar.NONE;
                 if(action==MotionEvent.ACTION_UP&&!blocked&&pressed!=MediaBar.NONE&&pressed==mediaAction
                         &&Math.abs(x-downX)<16&&Math.abs(y-downY)<16){
-                    if(pressed==MediaBar.TOGGLE){
-                        media=pressed==MediaBar.TOGGLE&&!media;mediaState.dismissNotice();invalidate();
-                    }
+                    if(pressed==MediaBar.TOGGLE){media=true;mediaState.dismissNotice();invalidate();}
                     else requestMedia(pressed);
                 }
             }
