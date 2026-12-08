@@ -1,0 +1,948 @@
+{
+  "kind": "headless-host-swing",
+  "dimensions": [
+    800,
+    480
+  ],
+  "limitation": "Host Swing and Android graphics test stubs; not a live GUI or Android device verification.",
+  "combinations": [
+    {
+      "material": "Flat",
+      "gauge": "Arc",
+      "screen": "F1",
+      "distinct_colors": 868
+    },
+    {
+      "material": "Flat",
+      "gauge": "Arc",
+      "screen": "Overview",
+      "distinct_colors": 1827
+    },
+    {
+      "material": "Flat",
+      "gauge": "Arc",
+      "screen": "Gauge",
+      "distinct_colors": 1806
+    },
+    {
+      "material": "Flat",
+      "gauge": "Arc",
+      "screen": "Graph",
+      "distinct_colors": 1809
+    },
+    {
+      "material": "Flat",
+      "gauge": "Arc",
+      "screen": "Media",
+      "distinct_colors": 1804
+    },
+    {
+      "material": "Flat",
+      "gauge": "Arc",
+      "screen": "Diagnostics",
+      "distinct_colors": 1816
+    },
+    {
+      "material": "Flat",
+      "gauge": "Linear",
+      "screen": "F1",
+      "distinct_colors": 1736
+    },
+    {
+      "material": "Flat",
+      "gauge": "Linear",
+      "screen": "Overview",
+      "distinct_colors": 1781
+    },
+    {
+      "material": "Flat",
+      "gauge": "Linear",
+      "screen": "Gauge",
+      "distinct_colors": 1760
+    },
+    {
+      "material": "Flat",
+      "gauge": "Linear",
+      "screen": "Graph",
+      "distinct_colors": 1763
+    },
+    {
+      "material": "Flat",
+      "gauge": "Linear",
+      "screen": "Media",
+      "distinct_colors": 1758
+    },
+    {
+      "material": "Flat",
+      "gauge": "Linear",
+      "screen": "Diagnostics",
+      "distinct_colors": 1770
+    },
+    {
+      "material": "MaterialAuto",
+      "gauge": "Arc",
+      "screen": "F1",
+      "distinct_colors": 1846
+    },
+    {
+      "material": "MaterialAuto",
+      "gauge": "Arc",
+      "screen": "Overview",
+      "distinct_colors": 1888
+    },
+    {
+      "material": "MaterialAuto",
+      "gauge": "Arc",
+      "screen": "Gauge",
+      "distinct_colors": 1870
+    },
+    {
+      "material": "MaterialAuto",
+      "gauge": "Arc",
+      "screen": "Graph",
+      "distinct_colors": 1873
+    },
+    {
+      "material": "MaterialAuto",
+      "gauge": "Arc",
+      "screen": "Media",
+      "distinct_colors": 1868
+    },
+    {
+      "material": "MaterialAuto",
+      "gauge": "Arc",
+      "screen": "Diagnostics",
+      "distinct_colors": 1880
+    },
+    {
+      "material": "MaterialAuto",
+      "gauge": "Linear",
+      "screen": "F1",
+      "distinct_colors": 1797
+    },
+    {
+      "material": "MaterialAuto",
+      "gauge": "Linear",
+      "screen": "Overview",
+      "distinct_colors": 1839
+    },
+    {
+      "material": "MaterialAuto",
+      "gauge": "Linear",
+      "screen": "Gauge",
+      "distinct_colors": 1821
+    },
+    {
+      "material": "MaterialAuto",
+      "gauge": "Linear",
+      "screen": "Graph",
+      "distinct_colors": 1824
+    },
+    {
+      "material": "MaterialAuto",
+      "gauge": "Linear",
+      "screen": "Media",
+      "distinct_colors": 1819
+    },
+    {
+      "material": "MaterialAuto",
+      "gauge": "Linear",
+      "screen": "Diagnostics",
+      "distinct_colors": 1831
+    },
+    {
+      "material": "LiquidGlass",
+      "gauge": "Arc",
+      "screen": "F1",
+      "distinct_colors": 3710
+    },
+    {
+      "material": "LiquidGlass",
+      "gauge": "Arc",
+      "screen": "Overview",
+      "distinct_colors": 3942
+    },
+    {
+      "material": "LiquidGlass",
+      "gauge": "Arc",
+      "screen": "Gauge",
+      "distinct_colors": 3824
+    },
+    {
+      "material": "LiquidGlass",
+      "gauge": "Arc",
+      "screen": "Graph",
+      "distinct_colors": 3825
+    },
+    {
+      "material": "LiquidGlass",
+      "gauge": "Arc",
+      "screen": "Media",
+      "distinct_colors": 3774
+    },
+    {
+      "material": "LiquidGlass",
+      "gauge": "Arc",
+      "screen": "Diagnostics",
+      "distinct_colors": 4026
+    },
+    {
+      "material": "LiquidGlass",
+      "gauge": "Linear",
+      "screen": "F1",
+      "distinct_colors": 3611
+    },
+    {
+      "material": "LiquidGlass",
+      "gauge": "Linear",
+      "screen": "Overview",
+      "distinct_colors": 3848
+    },
+    {
+      "material": "LiquidGlass",
+      "gauge": "Linear",
+      "screen": "Gauge",
+      "distinct_colors": 3739
+    },
+    {
+      "material": "LiquidGlass",
+      "gauge": "Linear",
+      "screen": "Graph",
+      "distinct_colors": 3734
+    },
+    {
+      "material": "LiquidGlass",
+      "gauge": "Linear",
+      "screen": "Media",
+      "distinct_colors": 3694
+    },
+    {
+      "material": "LiquidGlass",
+      "gauge": "Linear",
+      "screen": "Diagnostics",
+      "distinct_colors": 3942
+    }
+  ],
+  "pairwise_selector_differences": [
+    {
+      "from": "Flat/Arc/F1",
+      "to": "Flat/Arc/Overview",
+      "different_pixels": 351135
+    },
+    {
+      "from": "Flat/Arc/F1",
+      "to": "Flat/Arc/Gauge",
+      "different_pixels": 351135
+    },
+    {
+      "from": "Flat/Arc/F1",
+      "to": "Flat/Arc/Graph",
+      "different_pixels": 351135
+    },
+    {
+      "from": "Flat/Arc/F1",
+      "to": "Flat/Arc/Media",
+      "different_pixels": 351135
+    },
+    {
+      "from": "Flat/Arc/F1",
+      "to": "Flat/Linear/F1",
+      "different_pixels": 351135
+    },
+    {
+      "from": "Flat/Arc/F1",
+      "to": "MaterialAuto/Arc/F1",
+      "different_pixels": 350688
+    },
+    {
+      "from": "Flat/Arc/F1",
+      "to": "LiquidGlass/Arc/F1",
+      "different_pixels": 351318
+    },
+    {
+      "from": "Flat/Arc/Overview",
+      "to": "Flat/Linear/Overview",
+      "different_pixels": 3076
+    },
+    {
+      "from": "Flat/Arc/Overview",
+      "to": "MaterialAuto/Arc/Overview",
+      "different_pixels": 248124
+    },
+    {
+      "from": "Flat/Arc/Overview",
+      "to": "LiquidGlass/Arc/Overview",
+      "different_pixels": 246069
+    },
+    {
+      "from": "Flat/Arc/Gauge",
+      "to": "Flat/Arc/Overview",
+      "different_pixels": 19399
+    },
+    {
+      "from": "Flat/Arc/Gauge",
+      "to": "Flat/Arc/Graph",
+      "different_pixels": 17771
+    },
+    {
+      "from": "Flat/Arc/Gauge",
+      "to": "Flat/Arc/Media",
+      "different_pixels": 24961
+    },
+    {
+      "from": "Flat/Arc/Gauge",
+      "to": "Flat/Linear/Gauge",
+      "different_pixels": 3076
+    },
+    {
+      "from": "Flat/Arc/Gauge",
+      "to": "MaterialAuto/Arc/Gauge",
+      "different_pixels": 248331
+    },
+    {
+      "from": "Flat/Arc/Gauge",
+      "to": "LiquidGlass/Arc/Gauge",
+      "different_pixels": 246270
+    },
+    {
+      "from": "Flat/Arc/Graph",
+      "to": "Flat/Arc/Overview",
+      "different_pixels": 25372
+    },
+    {
+      "from": "Flat/Arc/Graph",
+      "to": "Flat/Arc/Media",
+      "different_pixels": 19123
+    },
+    {
+      "from": "Flat/Arc/Graph",
+      "to": "Flat/Linear/Graph",
+      "different_pixels": 3076
+    },
+    {
+      "from": "Flat/Arc/Graph",
+      "to": "MaterialAuto/Arc/Graph",
+      "different_pixels": 248300
+    },
+    {
+      "from": "Flat/Arc/Graph",
+      "to": "LiquidGlass/Arc/Graph",
+      "different_pixels": 246245
+    },
+    {
+      "from": "Flat/Arc/Media",
+      "to": "Flat/Arc/Overview",
+      "different_pixels": 31124
+    },
+    {
+      "from": "Flat/Arc/Media",
+      "to": "Flat/Linear/Media",
+      "different_pixels": 3076
+    },
+    {
+      "from": "Flat/Arc/Media",
+      "to": "MaterialAuto/Arc/Media",
+      "different_pixels": 248309
+    },
+    {
+      "from": "Flat/Arc/Media",
+      "to": "LiquidGlass/Arc/Media",
+      "different_pixels": 246252
+    },
+    {
+      "from": "Flat/Arc/Diagnostics",
+      "to": "Flat/Arc/F1",
+      "different_pixels": 351135
+    },
+    {
+      "from": "Flat/Arc/Diagnostics",
+      "to": "Flat/Arc/Overview",
+      "different_pixels": 37474
+    },
+    {
+      "from": "Flat/Arc/Diagnostics",
+      "to": "Flat/Arc/Gauge",
+      "different_pixels": 31476
+    },
+    {
+      "from": "Flat/Arc/Diagnostics",
+      "to": "Flat/Arc/Graph",
+      "different_pixels": 25714
+    },
+    {
+      "from": "Flat/Arc/Diagnostics",
+      "to": "Flat/Arc/Media",
+      "different_pixels": 19784
+    },
+    {
+      "from": "Flat/Arc/Diagnostics",
+      "to": "Flat/Linear/Diagnostics",
+      "different_pixels": 3076
+    },
+    {
+      "from": "Flat/Arc/Diagnostics",
+      "to": "MaterialAuto/Arc/Diagnostics",
+      "different_pixels": 247975
+    },
+    {
+      "from": "Flat/Arc/Diagnostics",
+      "to": "LiquidGlass/Arc/Diagnostics",
+      "different_pixels": 245921
+    },
+    {
+      "from": "Flat/Linear/F1",
+      "to": "Flat/Linear/Overview",
+      "different_pixels": 16021
+    },
+    {
+      "from": "Flat/Linear/F1",
+      "to": "Flat/Linear/Gauge",
+      "different_pixels": 21469
+    },
+    {
+      "from": "Flat/Linear/F1",
+      "to": "Flat/Linear/Graph",
+      "different_pixels": 27258
+    },
+    {
+      "from": "Flat/Linear/F1",
+      "to": "Flat/Linear/Media",
+      "different_pixels": 32972
+    },
+    {
+      "from": "Flat/Linear/F1",
+      "to": "MaterialAuto/Linear/F1",
+      "different_pixels": 249025
+    },
+    {
+      "from": "Flat/Linear/F1",
+      "to": "LiquidGlass/Linear/F1",
+      "different_pixels": 246944
+    },
+    {
+      "from": "Flat/Linear/Overview",
+      "to": "MaterialAuto/Linear/Overview",
+      "different_pixels": 248548
+    },
+    {
+      "from": "Flat/Linear/Overview",
+      "to": "LiquidGlass/Linear/Overview",
+      "different_pixels": 246476
+    },
+    {
+      "from": "Flat/Linear/Gauge",
+      "to": "Flat/Linear/Overview",
+      "different_pixels": 16329
+    },
+    {
+      "from": "Flat/Linear/Gauge",
+      "to": "Flat/Linear/Graph",
+      "different_pixels": 14701
+    },
+    {
+      "from": "Flat/Linear/Gauge",
+      "to": "Flat/Linear/Media",
+      "different_pixels": 21653
+    },
+    {
+      "from": "Flat/Linear/Gauge",
+      "to": "MaterialAuto/Linear/Gauge",
+      "different_pixels": 248755
+    },
+    {
+      "from": "Flat/Linear/Gauge",
+      "to": "LiquidGlass/Linear/Gauge",
+      "different_pixels": 246677
+    },
+    {
+      "from": "Flat/Linear/Graph",
+      "to": "Flat/Linear/Overview",
+      "different_pixels": 22064
+    },
+    {
+      "from": "Flat/Linear/Graph",
+      "to": "Flat/Linear/Media",
+      "different_pixels": 16053
+    },
+    {
+      "from": "Flat/Linear/Graph",
+      "to": "MaterialAuto/Linear/Graph",
+      "different_pixels": 248724
+    },
+    {
+      "from": "Flat/Linear/Graph",
+      "to": "LiquidGlass/Linear/Graph",
+      "different_pixels": 246650
+    },
+    {
+      "from": "Flat/Linear/Media",
+      "to": "Flat/Linear/Overview",
+      "different_pixels": 27800
+    },
+    {
+      "from": "Flat/Linear/Media",
+      "to": "MaterialAuto/Linear/Media",
+      "different_pixels": 248733
+    },
+    {
+      "from": "Flat/Linear/Media",
+      "to": "LiquidGlass/Linear/Media",
+      "different_pixels": 246657
+    },
+    {
+      "from": "Flat/Linear/Diagnostics",
+      "to": "Flat/Linear/F1",
+      "different_pixels": 39426
+    },
+    {
+      "from": "Flat/Linear/Diagnostics",
+      "to": "Flat/Linear/Overview",
+      "different_pixels": 34186
+    },
+    {
+      "from": "Flat/Linear/Diagnostics",
+      "to": "Flat/Linear/Gauge",
+      "different_pixels": 28152
+    },
+    {
+      "from": "Flat/Linear/Diagnostics",
+      "to": "Flat/Linear/Graph",
+      "different_pixels": 22406
+    },
+    {
+      "from": "Flat/Linear/Diagnostics",
+      "to": "Flat/Linear/Media",
+      "different_pixels": 16714
+    },
+    {
+      "from": "Flat/Linear/Diagnostics",
+      "to": "MaterialAuto/Linear/Diagnostics",
+      "different_pixels": 248399
+    },
+    {
+      "from": "Flat/Linear/Diagnostics",
+      "to": "LiquidGlass/Linear/Diagnostics",
+      "different_pixels": 246326
+    },
+    {
+      "from": "MaterialAuto/Arc/F1",
+      "to": "MaterialAuto/Arc/Overview",
+      "different_pixels": 19063
+    },
+    {
+      "from": "MaterialAuto/Arc/F1",
+      "to": "MaterialAuto/Arc/Gauge",
+      "different_pixels": 24741
+    },
+    {
+      "from": "MaterialAuto/Arc/F1",
+      "to": "MaterialAuto/Arc/Graph",
+      "different_pixels": 30542
+    },
+    {
+      "from": "MaterialAuto/Arc/F1",
+      "to": "MaterialAuto/Arc/Media",
+      "different_pixels": 36220
+    },
+    {
+      "from": "MaterialAuto/Arc/F1",
+      "to": "MaterialAuto/Linear/F1",
+      "different_pixels": 3056
+    },
+    {
+      "from": "MaterialAuto/Arc/Overview",
+      "to": "MaterialAuto/Linear/Overview",
+      "different_pixels": 3056
+    },
+    {
+      "from": "MaterialAuto/Arc/Gauge",
+      "to": "MaterialAuto/Arc/Overview",
+      "different_pixels": 19371
+    },
+    {
+      "from": "MaterialAuto/Arc/Gauge",
+      "to": "MaterialAuto/Arc/Graph",
+      "different_pixels": 17743
+    },
+    {
+      "from": "MaterialAuto/Arc/Gauge",
+      "to": "MaterialAuto/Arc/Media",
+      "different_pixels": 24925
+    },
+    {
+      "from": "MaterialAuto/Arc/Gauge",
+      "to": "MaterialAuto/Linear/Gauge",
+      "different_pixels": 3056
+    },
+    {
+      "from": "MaterialAuto/Arc/Graph",
+      "to": "MaterialAuto/Arc/Overview",
+      "different_pixels": 25336
+    },
+    {
+      "from": "MaterialAuto/Arc/Graph",
+      "to": "MaterialAuto/Arc/Media",
+      "different_pixels": 19095
+    },
+    {
+      "from": "MaterialAuto/Arc/Graph",
+      "to": "MaterialAuto/Linear/Graph",
+      "different_pixels": 3056
+    },
+    {
+      "from": "MaterialAuto/Arc/Media",
+      "to": "MaterialAuto/Arc/Overview",
+      "different_pixels": 31084
+    },
+    {
+      "from": "MaterialAuto/Arc/Media",
+      "to": "MaterialAuto/Linear/Media",
+      "different_pixels": 3056
+    },
+    {
+      "from": "MaterialAuto/Arc/Diagnostics",
+      "to": "MaterialAuto/Arc/F1",
+      "different_pixels": 42614
+    },
+    {
+      "from": "MaterialAuto/Arc/Diagnostics",
+      "to": "MaterialAuto/Arc/Overview",
+      "different_pixels": 37434
+    },
+    {
+      "from": "MaterialAuto/Arc/Diagnostics",
+      "to": "MaterialAuto/Arc/Gauge",
+      "different_pixels": 31436
+    },
+    {
+      "from": "MaterialAuto/Arc/Diagnostics",
+      "to": "MaterialAuto/Arc/Graph",
+      "different_pixels": 25678
+    },
+    {
+      "from": "MaterialAuto/Arc/Diagnostics",
+      "to": "MaterialAuto/Arc/Media",
+      "different_pixels": 19756
+    },
+    {
+      "from": "MaterialAuto/Arc/Diagnostics",
+      "to": "MaterialAuto/Linear/Diagnostics",
+      "different_pixels": 3056
+    },
+    {
+      "from": "MaterialAuto/Linear/F1",
+      "to": "MaterialAuto/Linear/Overview",
+      "different_pixels": 16019
+    },
+    {
+      "from": "MaterialAuto/Linear/F1",
+      "to": "MaterialAuto/Linear/Gauge",
+      "different_pixels": 21467
+    },
+    {
+      "from": "MaterialAuto/Linear/F1",
+      "to": "MaterialAuto/Linear/Graph",
+      "different_pixels": 27256
+    },
+    {
+      "from": "MaterialAuto/Linear/F1",
+      "to": "MaterialAuto/Linear/Media",
+      "different_pixels": 32970
+    },
+    {
+      "from": "MaterialAuto/Linear/Gauge",
+      "to": "MaterialAuto/Linear/Overview",
+      "different_pixels": 16327
+    },
+    {
+      "from": "MaterialAuto/Linear/Gauge",
+      "to": "MaterialAuto/Linear/Graph",
+      "different_pixels": 14699
+    },
+    {
+      "from": "MaterialAuto/Linear/Gauge",
+      "to": "MaterialAuto/Linear/Media",
+      "different_pixels": 21651
+    },
+    {
+      "from": "MaterialAuto/Linear/Graph",
+      "to": "MaterialAuto/Linear/Overview",
+      "different_pixels": 22062
+    },
+    {
+      "from": "MaterialAuto/Linear/Graph",
+      "to": "MaterialAuto/Linear/Media",
+      "different_pixels": 16051
+    },
+    {
+      "from": "MaterialAuto/Linear/Media",
+      "to": "MaterialAuto/Linear/Overview",
+      "different_pixels": 27798
+    },
+    {
+      "from": "MaterialAuto/Linear/Diagnostics",
+      "to": "MaterialAuto/Linear/F1",
+      "different_pixels": 39424
+    },
+    {
+      "from": "MaterialAuto/Linear/Diagnostics",
+      "to": "MaterialAuto/Linear/Overview",
+      "different_pixels": 34184
+    },
+    {
+      "from": "MaterialAuto/Linear/Diagnostics",
+      "to": "MaterialAuto/Linear/Gauge",
+      "different_pixels": 28150
+    },
+    {
+      "from": "MaterialAuto/Linear/Diagnostics",
+      "to": "MaterialAuto/Linear/Graph",
+      "different_pixels": 22404
+    },
+    {
+      "from": "MaterialAuto/Linear/Diagnostics",
+      "to": "MaterialAuto/Linear/Media",
+      "different_pixels": 16712
+    },
+    {
+      "from": "LiquidGlass/Arc/F1",
+      "to": "MaterialAuto/Arc/F1",
+      "different_pixels": 248696
+    },
+    {
+      "from": "LiquidGlass/Arc/F1",
+      "to": "LiquidGlass/Arc/Overview",
+      "different_pixels": 19026
+    },
+    {
+      "from": "LiquidGlass/Arc/F1",
+      "to": "LiquidGlass/Arc/Gauge",
+      "different_pixels": 24706
+    },
+    {
+      "from": "LiquidGlass/Arc/F1",
+      "to": "LiquidGlass/Arc/Graph",
+      "different_pixels": 30505
+    },
+    {
+      "from": "LiquidGlass/Arc/F1",
+      "to": "LiquidGlass/Arc/Media",
+      "different_pixels": 36183
+    },
+    {
+      "from": "LiquidGlass/Arc/F1",
+      "to": "LiquidGlass/Linear/F1",
+      "different_pixels": 3042
+    },
+    {
+      "from": "LiquidGlass/Arc/Overview",
+      "to": "MaterialAuto/Arc/Overview",
+      "different_pixels": 248183
+    },
+    {
+      "from": "LiquidGlass/Arc/Overview",
+      "to": "LiquidGlass/Linear/Overview",
+      "different_pixels": 3039
+    },
+    {
+      "from": "LiquidGlass/Arc/Gauge",
+      "to": "MaterialAuto/Arc/Gauge",
+      "different_pixels": 248414
+    },
+    {
+      "from": "LiquidGlass/Arc/Gauge",
+      "to": "LiquidGlass/Arc/Overview",
+      "different_pixels": 19334
+    },
+    {
+      "from": "LiquidGlass/Arc/Gauge",
+      "to": "LiquidGlass/Arc/Graph",
+      "different_pixels": 17702
+    },
+    {
+      "from": "LiquidGlass/Arc/Gauge",
+      "to": "LiquidGlass/Arc/Media",
+      "different_pixels": 24883
+    },
+    {
+      "from": "LiquidGlass/Arc/Gauge",
+      "to": "LiquidGlass/Linear/Gauge",
+      "different_pixels": 3037
+    },
+    {
+      "from": "LiquidGlass/Arc/Graph",
+      "to": "MaterialAuto/Arc/Graph",
+      "different_pixels": 248396
+    },
+    {
+      "from": "LiquidGlass/Arc/Graph",
+      "to": "LiquidGlass/Arc/Overview",
+      "different_pixels": 25297
+    },
+    {
+      "from": "LiquidGlass/Arc/Graph",
+      "to": "LiquidGlass/Arc/Media",
+      "different_pixels": 19052
+    },
+    {
+      "from": "LiquidGlass/Arc/Graph",
+      "to": "LiquidGlass/Linear/Graph",
+      "different_pixels": 3036
+    },
+    {
+      "from": "LiquidGlass/Arc/Media",
+      "to": "MaterialAuto/Arc/Media",
+      "different_pixels": 248407
+    },
+    {
+      "from": "LiquidGlass/Arc/Media",
+      "to": "LiquidGlass/Arc/Overview",
+      "different_pixels": 31044
+    },
+    {
+      "from": "LiquidGlass/Arc/Media",
+      "to": "LiquidGlass/Linear/Media",
+      "different_pixels": 3035
+    },
+    {
+      "from": "LiquidGlass/Arc/Diagnostics",
+      "to": "MaterialAuto/Arc/Diagnostics",
+      "different_pixels": 248046
+    },
+    {
+      "from": "LiquidGlass/Arc/Diagnostics",
+      "to": "LiquidGlass/Arc/F1",
+      "different_pixels": 42578
+    },
+    {
+      "from": "LiquidGlass/Arc/Diagnostics",
+      "to": "LiquidGlass/Arc/Overview",
+      "different_pixels": 37393
+    },
+    {
+      "from": "LiquidGlass/Arc/Diagnostics",
+      "to": "LiquidGlass/Arc/Gauge",
+      "different_pixels": 31392
+    },
+    {
+      "from": "LiquidGlass/Arc/Diagnostics",
+      "to": "LiquidGlass/Arc/Graph",
+      "different_pixels": 25634
+    },
+    {
+      "from": "LiquidGlass/Arc/Diagnostics",
+      "to": "LiquidGlass/Arc/Media",
+      "different_pixels": 19713
+    },
+    {
+      "from": "LiquidGlass/Arc/Diagnostics",
+      "to": "LiquidGlass/Linear/Diagnostics",
+      "different_pixels": 3034
+    },
+    {
+      "from": "LiquidGlass/Linear/F1",
+      "to": "MaterialAuto/Linear/F1",
+      "different_pixels": 249154
+    },
+    {
+      "from": "LiquidGlass/Linear/F1",
+      "to": "LiquidGlass/Linear/Overview",
+      "different_pixels": 16020
+    },
+    {
+      "from": "LiquidGlass/Linear/F1",
+      "to": "LiquidGlass/Linear/Gauge",
+      "different_pixels": 21468
+    },
+    {
+      "from": "LiquidGlass/Linear/F1",
+      "to": "LiquidGlass/Linear/Graph",
+      "different_pixels": 27256
+    },
+    {
+      "from": "LiquidGlass/Linear/F1",
+      "to": "LiquidGlass/Linear/Media",
+      "different_pixels": 32971
+    },
+    {
+      "from": "LiquidGlass/Linear/Overview",
+      "to": "MaterialAuto/Linear/Overview",
+      "different_pixels": 248643
+    },
+    {
+      "from": "LiquidGlass/Linear/Gauge",
+      "to": "MaterialAuto/Linear/Gauge",
+      "different_pixels": 248872
+    },
+    {
+      "from": "LiquidGlass/Linear/Gauge",
+      "to": "LiquidGlass/Linear/Overview",
+      "different_pixels": 16328
+    },
+    {
+      "from": "LiquidGlass/Linear/Gauge",
+      "to": "LiquidGlass/Linear/Graph",
+      "different_pixels": 14699
+    },
+    {
+      "from": "LiquidGlass/Linear/Gauge",
+      "to": "LiquidGlass/Linear/Media",
+      "different_pixels": 21652
+    },
+    {
+      "from": "LiquidGlass/Linear/Graph",
+      "to": "MaterialAuto/Linear/Graph",
+      "different_pixels": 248855
+    },
+    {
+      "from": "LiquidGlass/Linear/Graph",
+      "to": "LiquidGlass/Linear/Overview",
+      "different_pixels": 22063
+    },
+    {
+      "from": "LiquidGlass/Linear/Graph",
+      "to": "LiquidGlass/Linear/Media",
+      "different_pixels": 16050
+    },
+    {
+      "from": "LiquidGlass/Linear/Media",
+      "to": "MaterialAuto/Linear/Media",
+      "different_pixels": 248865
+    },
+    {
+      "from": "LiquidGlass/Linear/Media",
+      "to": "LiquidGlass/Linear/Overview",
+      "different_pixels": 27799
+    },
+    {
+      "from": "LiquidGlass/Linear/Diagnostics",
+      "to": "MaterialAuto/Linear/Diagnostics",
+      "different_pixels": 248501
+    },
+    {
+      "from": "LiquidGlass/Linear/Diagnostics",
+      "to": "LiquidGlass/Linear/F1",
+      "different_pixels": 39425
+    },
+    {
+      "from": "LiquidGlass/Linear/Diagnostics",
+      "to": "LiquidGlass/Linear/Overview",
+      "different_pixels": 34185
+    },
+    {
+      "from": "LiquidGlass/Linear/Diagnostics",
+      "to": "LiquidGlass/Linear/Gauge",
+      "different_pixels": 28150
+    },
+    {
+      "from": "LiquidGlass/Linear/Diagnostics",
+      "to": "LiquidGlass/Linear/Graph",
+      "different_pixels": 22404
+    },
+    {
+      "from": "LiquidGlass/Linear/Diagnostics",
+      "to": "LiquidGlass/Linear/Media",
+      "different_pixels": 16712
+    }
+  ]
+}

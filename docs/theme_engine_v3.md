@@ -55,7 +55,7 @@ v2 catalog와 v2 단일 manifest는 명시적 호환 경로로 읽으며 레거�
 
 와이드 플레이어는 `mediaControls`의 `both`(기본값), `container`(공통 배경 위에 개별 배경 없는 아이콘), `buttons`(개별 버튼 배경만 표시)를 사용한다. Liquid Glass 계열은 `container`를 사용한다. 하단 바에서 상속 후에도 값이 빠져 있으면 해당 항목에 기존 `mediaControls` 동작을 적용한다.
 
-`surfaceBlur`는 `dataCard`, `gearCard`, `settingsGroup`, `mediaContainer`, `navigationDock`을 키로 받아 배경 블러를 0–36 논리 단위로 지정한다. 생략 또는 0이면 블러를 그리지 않는다. `flat`·`glass` 표면 안에만, 화면 바탕과 배경 이미지를 포함한 흐린 사본을 표시하고 그 위에 기존 채움과 테두리를 그린다. 숫자·아이콘·다른 UI는 블러의 입력이 아니다. 화면 크기나 배경이 바뀔 때 캐시를 갱신한다. 정적인 배경 블러이며 동적 반사나 굴절은 제공하지 않는다.
+`surfaceBlur`는 `dataCard`, `gearCard`, `settingsGroup`, `mediaContainer`, `navigationDock`을 키로 받아 배경 블러를 0–36 논리 단위로 지정한다. 기존 `LiquidGlassEngine` 경로에서는 생략 또는 0이면 블러를 그리지 않으며, 화면 바탕과 배경 이미지를 포함한 흐린 사본을 사용한다. 반면 opt-in `widget_canvas` co-engine(`WidgetThemeBridge`)은 명시적 `0` 지정·`블러 강도=끔`(`blurLevel=3`)·`투명도 감소`에서는 블러를 0으로 유지하되, `glass` 표면에서 해당 역할의 `surfaceBlur` 키가 **생략**된 경우(`f1_2` 등)에만 기본 반경(`navigationDock`/`mediaContainer`/`panel`/`settingsGroup` = 14, 그 외 카드·버튼 = 10)을 적용한다. 또한 `WidgetThemeBridge`는 사용자 선택 사진 배경 비트맵이 있으면 사진 비트맵을 직접 블러 입력으로 사용하고, 사진이 없고 `blurRadius > 0`일 때만 `syntheticBackdrop`으로 바탕색·그라데이션·scanline 합성 비트맵을 생성한다. 사진은 cover-fit으로 사용한다. `flat`·`glass` 표면 안에만 흐린 배경을 표시하고 그 위에 기존 채움과 테두리를 그린다. 숫자·아이콘·다른 UI는 블러의 입력이 아니다. 화면 크기나 배경이 바뀔 때 캐시를 갱신한다. 정적인 배경 블러이며 동적 반사나 굴절은 제공하지 않는다.
 
 `shell.json`의 `shell.sideMenuBar.appearance`는 `buttons`(기본값) 또는 왼쪽 메뉴용 `dock`이다. dock은 메뉴 자체의 외형 모드다. 왼쪽 메뉴 배경은 외곽 레이아웃 padding 안에서 `sideMenuBar.width` 전체를 차지하며 `sideMenuBar.padding.left/right`와 무관하다. 좌우 안쪽 padding은 메뉴 내용의 위치와 가용 폭만 바꾼다. dock 표면 재질로 왼쪽 메뉴를 그리고 버튼은 개별 배경·테두리 없는 dock용 스타일로 바꾼다. 별도 메뉴 패널을 추가하지 않는다. 현재 선택 항목의 강조와 버튼의 터치 영역은 유지한다. 왼쪽 시계 글자는 영역에 맞춘 크기에서 10% 줄인다.
 
@@ -72,7 +72,7 @@ v2 catalog와 v2 단일 manifest는 명시적 호환 경로로 읽으며 레거�
 
 `overviewCardTopLine`은 생략 시 `true`다. `navigationUnderline`은 선택한 메뉴 버튼에만 적용한다. `auto`(기본값)는 `glass` 이외의 메뉴 재질에 밑줄을 그리고, `on`·`off`는 재질과 관계없이 표시·숨김을 지정한다. F1-2는 두 장식을 끈다. 메뉴를 둘러싼 둥근 테두리와 선택 색상에는 영향을 주지 않는다.
 
-`components.json`의 `fills`는 `navigation`(일반 메뉴), `navigationSelected`(선택 메뉴), `gaugeToggle`(게이지 보기 전환)의 채움색을 `#AARRGGBB`로 지정한다. 미지정 시 `navigation`은 `tokens.panel`, 나머지는 `tokens.panelRaised`를 쓴다. 상속받은 색상을 지우고 토큰을 쓰려면 `"token"`을 지정한다. `colors.json`의 `palette`는 해당 색상 토큰을 쓰는 `theme`(기본값) 또는 렌더러가 원래 제공하던 색상을 쓰는 `componentDefaults`다. Original은 기존 색을 보존하는 데 이 모드를 사용한다.
+`components.json`의 `fills`는 `navigation`(일반 메뉴), `navigationSelected`(선택 메뉴), `gaugeToggle`(게이지 보기 전환), `settingsRow`(설정 행 배경), `settingsRowSelected`(선택된 설정 행 배경)의 채움색을 `#AARRGGBB`로 지정한다. 미지정 시 `navigation`은 `tokens.panel`, `navigationSelected`·`gaugeToggle`은 `tokens.panelRaised`를 쓴다. `settingsRow`는 번들 기본 테마 7종(루트 및 `f1_2` 자식 테마)에서 `"#00000000"`(투명)으로 설정해 설정 그룹 표면과 구분선이 드러나도록 하며, 사용자/커스텀 테마가 불투명 색을 지정하면 그대로 그린다(`SettingsPageRenderer`의 행 제어 위젯 호출은 유지). 상속받은 색상을 지우고 토큰을 쓰려면 `"token"`을 지정한다. `colors.json`의 `palette`는 해당 색상 토큰을 쓰는 `theme`(기본값) 또는 렌더러가 원래 제공하던 색상을 쓰는 `componentDefaults`다. Original은 기존 색을 보존하는 데 이 모드를 사용한다.
 
 전체 화면 배경은 `colors.json`의 `backdrop`을 따르며 표면 재질과 독립적이다. `style: solid`(기본값)는 `tokens.background` 단색이다. `gradient`는 `startColor`에서 필수 `endColor`로 이어진다. 시작색을 생략하거나 `"background"`로 지정하면 `tokens.background`를 쓴다. `endXPercent`는 화면 하단의 그라데이션 끝점 가로 위치다(0–100, 기본 65). `scanlineColor`는 가로 무늬 색상이다. 모든 스타일에 지정할 수 있고, 알파가 0이면 무늬가 없다. `legacy`는 기존 가로 무늬 색을 기본값으로 제공하는 단색 배경이다. 가로 무늬는 이미지가 있다면 이미지 위에 그린다.
 
@@ -82,13 +82,15 @@ v2 catalog와 v2 단일 manifest는 명시적 호환 경로로 읽으며 레거�
 
 Liquid Glass는 `material.style: "glass"`와 자체 그라데이션 배경을 정의한다. Liquid Glass (Flat)은 `extends: "f1_2"`인 자식 테마이며, 자체 `components.json`은 `{"material":{"style":"flat"}}`만 지정한다. 색상, 배경, 글꼴, 레이아웃, 장식과 나머지 재질 값은 부모에서 상속한다. 기존 `f1_2` 선택은 Glass를 가리킨다.
 
+`components.json`의 `surfaceStyles`는 `navigationButton`, `controlButton`, `mediaButton`, `mediaContainer`, `navigationDock`, `gearCard`, `dataCard`, `panel`, `settingsGroup` 역할별로 `glass` 또는 `flat`을 지정한다. `surfaceMaterials`는 같은 역할 이름 아래 `cornerShape`, `chamferCorners`(`topLeft`, `topRight`, `bottomRight`, `bottomLeft` 부울), `radius`, `topAlpha`, `bottomAlpha`, `highlight`, `shadow`를 선택적으로 재정의한다. 역할 설정은 부모 테마에서 상속되고 자식의 지정 값만 덮어쓴다. 역할별 재질 속성이 생략되면 해당 테마의 공통 `material` 값이 적용되며, 역할별 스타일이 없으면 공통 material style 및 기존 표면 동작을 따른다. radius는 양의 정수이며 상한을 두지 않는다. 스키마는 알 수 없는 역할이나 역할 재질 속성을 거부한다. 구현은 `ThemeSpec.materialFor()`와 `ThemeSurface`의 역할별 그리기 경로, 팔레트 색 선택은 `ThemePalette`를 따른다.
+
 Liquid Glass (Optics)도 `f1_2`를 상속한다. 정보 카드·기어·설정 그룹은 낮은 블러의 flat 표면이고 미디어 컨테이너와 왼쪽 독은 더 강한 블러를 쓴다. 와이드 플레이어는 `mediaControls: "container"`로 공통 배경과 아이콘을 표시한다. `shell.sideMenuBar.appearance: "dock"`은 왼쪽 메뉴 뒤에 표면을 추가한다. 바탕색·배경 이미지·글꼴과 배치 치수는 부모 값을 사용한다.
 
 ## 배치와 입력
 
 `layouts/shell.json`의 `shell.frame.cornerShape`는 디스플레이 모서리 모양(`circle`, `squircle`; `sqircle` 별칭)을, `shell.frame.cornerRadius`는 800×480 기준 반경(0~240)을 정한다. 프레임 안쪽 여백은 `shell.frame.padding.horizontal/vertical`로 가로·세로를 각각 지정하고, 기존 단일 숫자 표기도 양쪽 축에 같은 값으로 해석한다. 영역 간격은 `shell.frame.gap.horizontal/vertical`에 둔다. Liquid Glass는 스쿼클 반경 32를 지정하고 Flat과 Optics가 상속한다. `frame.padding`은 바깥 margin이 아니라 프레임 안쪽 여백이다.
 
-기본 좌표는 800×480이며 화면을 상단 메뉴·컨텐츠·미디어 세 영역으로 나눈다. 상단 메뉴 모드에서는 메뉴 영역을 화면 전체 폭의 독립된 상단 띠로 배치하고, 그 아래 컨텐츠와 미디어를 나눈다. 폭 1800px 이상·높이 700px 이상인 와이드 패널(예: CN7 1920×720)에서는 아래 영역 폭의 5/7을 컨텐츠, 오른쪽 2/7을 상시 표시하는 미디어 영역으로 배정한다. 컨텐츠는 할당받은 가용 폭·높이로 레이아웃을 계산하며, 선언형 F1 그리드와 전체 조망 카드는 컨텐츠 영역 안에서 재배치한다. 이때 [오른쪽 플레이어](f1_media_bar.md#와이드-화면의-오른쪽-플레이어)를 단일 미디어 UI로 사용하고 본문 음악 패널, 하단 바, 곡 변경 알림은 표시하지 않는다. 800×480 계열에서는 모든 페이지에서 공통 하단 미디어 바를 사용할 수 있고, 바의 앨범아트를 눌러 현재 페이지에서 음악 패널을 열 수 있다. 하단 바와 알림 설정은 일반 화면에서만 사용할 수 있다. 왼쪽 메뉴 모드는 상단 메뉴를 숨기며 왼쪽 메뉴가 컨텐츠 폭을 차지한다. 전체 테마 배경은 세 영역 아래 디스플레이 전체에 먼저 그린다.
+기본 좌표는 800×480이며 화면을 상단 메뉴·컨텐츠·미디어 세 영역으로 나눈다. 상단 메뉴 모드에서는 메뉴 영역을 화면 전체 폭의 독립된 상단 띠로 배치하고, 그 아래 컨텐츠와 미디어를 나눈다. 폭 1800px 이상·높이 700px 이상인 와이드 패널(예: CN7 1920×720)에서는 아래 영역 폭의 5/7을 컨텐츠, 오른쪽 2/7을 상시 표시하는 미디어 영역으로 배정한다. 컨텐츠는 할당받은 가용 폭·높이로 레이아웃을 계산하며, 선언형 F1 그리드와 전체 조망 카드는 컨텐츠 영역 안에서 재배치한다. 이때 [오른쪽 플레이어](f1_media_bar.md#와이드-화면의-오른쪽-플레이어)를 단일 미디어 UI로 사용하고 본문 음악 패널, 하단 바, 곡 변경 알림은 표시하지 않는다. 800×480 계열에서는 모든 페이지에서 공통 하단 미디어 바를 사용할 수 있고, 바의 앨범아트 또는 제목·메타데이터 영역(`MediaBar.footerToggleBounds`)을 눌러 현재 페이지에서 오른쪽 음악 패널을 열면 하단 바가 숨겨지고(`!media && MediaBar.footerVisible`) 고스트 터치가 차단된다. 사이드 패널의 앨범아트(`TOGGLE`)를 다시 누르면 패널이 닫히고 하단 바가 복원된다. 비와이드 미디어 열기·닫기 전환은 푸터를 아래로 이동하고 사이드 패널을 가로로 슬라이드(`220ms`, 첫 프레임 및 `애니메이션 줄이기` ON 시 즉시 전환)하며, API 17·Java2D 대역 범위상 `saveLayerAlpha` 레이어 페이드는 사용하지 않는다. 하단 바와 알림 설정은 일반 화면에서만 사용할 수 있다. 왼쪽 메뉴 모드는 상단 메뉴를 숨기며 왼쪽 메뉴가 컨텐츠 폭을 차지한다. 전체 테마 배경은 세 영역 아래 디스플레이 전체에 먼저 그린다.
 
 `shell.navigationPosition`이 `left`이면 상단 메뉴 영역을 숨기고 `sideMenuBar`가 폭을 차지한다. `top`이면 `topMenuBar`를 컨텐츠와 미디어 위쪽에 배치한다. 설정 생략 시 기본값은 상단 메뉴다.
 
@@ -127,6 +129,10 @@ F1의 `f1` 객체는 `shift`, `gear`, `speed`, `boost`, `rpm`, `temperatures`, `
 F1-2의 `f1Grid`는 `f1` 좌표 대신 사용하는 선택 규격이다. 두 객체를 함께 정의할 수 없다. `columns`, `rowWeights`, `itemGap`, `padding`, `radius`, `cells`로 구성하고, 각 요소에 `column/row/columnSpan/rowSpan`을 넣는다. `itemGap`은 카드 사이 간격이고 `padding`은 카드 내부 콘텐츠 여백이다. 공통 영역 간격을 반영한 본문 안에서 열과 행 가중치에 따라 나눈다. 결합 화면의 미디어 카드와 앨범 터치 좌표도 같은 프레임에서 구한다. 잘못된 span, 겹치는 셀, 결합 화면 안에 들어오기 어려운 셀은 로딩 시 거부한다. [설계 근거와 검수](f1_2_carplay_reference_review.md).
 
 전체 조망(Overview)은 **항상 5열×4행의 단일 화면**이다. 테마는 그리드 크기를 변경하거나 이전/다음 Overview 페이지를 추가할 수 없다. 모든 Overview 정보는 20개 슬롯 안에 한 화면으로 배치하며 페이지 이동 UI·상태·저장을 만들지 않는다. `overview.columns/rows`는 각각 5와 4만 허용한다. 카드에는 고유 `id`, telemetry 인덱스 `source`, `column`, `row`, `columnSpan`, `rowSpan`을 지정한다. 카드 스키마에는 페이지 번호가 없다. 배열 순서가 그리기 순서다. 다른 ID는 같은 source를 참조할 수 있고, 스타일 설정은 source ID별로 공유된다. 카드 중복 ID, 범위 밖 span, 겹침, 너무 작은 셀은 거부한다. `itemGapX/Y`는 카드 사이 간격을 지정하고 남는 폭·높이를 그리드에 분배한다. 빈 목록은 허용한다. source는 실제 신호 ID이며 프로필에 따라 임의의 다른 신호로 바꾸지 않는다. JS의 source 1은 기존 DCT 온도 카드, source 34는 기존 연비 묶음 카드다. 다른 프로필에서 지원하지 않는 값은 기존 미수신 표현을 사용한다.
+
+Liquid Glass의 F1 카드 간격은 도크·하단 미디어 간격과 같은 8 논리 단위다. CarPlay 캡처의 비례를 참고해 `surfaceMaterials`에서 `navigationDock` 26, `dataCard`·`gearCard` 38, `mediaContainer` 18로 지정하며 Flat·Optics도 상속한다. `f1Grid.radius`는 레거시 카드 경로에 쓰이므로 여기서는 변경하지 않는다. 이 값은 Apple 규격이 아니며 반경은 그릴 영역의 짧은 변의 절반으로 제한된다.
+
+폭에 맞춰 축소하는 F1·전체 조망·퍼포먼스 수치와 그래프 헤더의 현재 값은 해당 표시 형식(최대 자릿수·부호·구분자)의 폭을 선택된 글꼴로 확보한다. 실제 문자열은 그대로 그리며, 확보한 폭을 넘는 예외 값도 잘리지 않도록 축소할 수 있다. 글꼴이나 배치가 달라지면 맞춤 크기도 다시 계산한다.
 
 ### 전체 조망 카드 내부
 
@@ -179,3 +185,9 @@ Liquid Glass와 Flat·Optics 파생 테마는 일반 카드 단위 위치 `value
 ## 공통 표시 옵션과 설정 페이지
 
 사용자 공통 `pedal_bar_style`·`brake_bar_style`·`f1_order`는 테마 manifest의 일부가 아니며 모든 테마에 같은 선택을 적용한다. 상단 메뉴 표시은 `shell.topMenuBar.presentation`을 기본값으로 쓰고, 테마 ID별 사용자 선택이 있을 때만 덮어쓴다. 설정의 UI·F1·언어 하위 편집은 동일한 페이지 형식으로 제공한다. [세부 계약과 CarPlay 설정 배경 조사](common_display_settings.md)를 따른다.
+
+### Widget Canvas 모서리와 블러 명시값
+
+`theme/schema/components.schema.json`과 `ThemeCatalog`는 공통 `material` 및 9개 `surfaceMaterials` 역할에 `cornerShape`(`round`, `squircle`, `chamfer`, `chamfer_diag`)와 네 모서리 개별 절삭 마스크 `chamferCorners`(`topLeft`, `topRight`, `bottomRight`, `bottomLeft`)를 지원한다. 엔진에서 `CornerShape`는 각각 `ROUND`, `SQUIRCLE`, `CHAMFER_4`, `CHAMFER_DIAG`이며 `CornerShape.fromName`은 엔진 별칭 `chamfer_4`도 받는다. `glass` 표면에서 명시한 `round`나 양수 `chamferCorners` 마스크는 `WidgetThemeBridge`에서 `useSquircle`보다 우선한다. 비절삭(`round`/`squircle`) 표면에서 모든 `chamferCorners`를 끈 경우(`chamferMask == 0`) `WidgetThemeBridge.resolveCornerMask`가 `-1`을 반환해 기존 둥근/스쿼클 모서리를 복원한다. Original의 legacy 절삭은 기본 12px 오른쪽 위 + 왼쪽 아래 대각 절삭(`CHAMFER_DIAG`)이다 ([구조](widget_canvas_architecture.md#모서리입력전환-계약-현재-소스)).
+
+명시적 `surfaceBlur: 0`은 생략과 다르게 기본 블러를 억제한다. 직접 `ThemeSpec` 구성 테스트, JSON `ThemeCatalog` 4-모서리 상속 테스트, `fills.settingsRow`·헤더 버튼 테스트가 `tests/test_widget_material_coengines.py`와 `tests/test_widget_chamfer_and_motion.py`에 포함되어 있으며, 최신 실행에서는 `scripts/test.py`(28건), `test_widget_*.py`(37건), 9모듈 계약 스위트(64건), `layout_editor_preview.py --check`(1,160장)와 JDK 17 `-source 7 -target 7`/API 17 컴파일(9+130건)을 통과했다(API 17 실기기·실차 검증은 미실행).

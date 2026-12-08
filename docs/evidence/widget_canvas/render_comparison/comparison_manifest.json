@@ -1,0 +1,102 @@
+{
+  "timestamp": "2026-12-05T15:27:46.573359+09:00",
+  "parameters": {
+    "vehicle": "js",
+    "page": "overview",
+    "state": "received",
+    "lang": "ko",
+    "clock": "12:00",
+    "themes": [
+      "original",
+      "material_auto_cowork",
+      "f1_2"
+    ],
+    "engines": [
+      "legacy",
+      "widget_canvas"
+    ]
+  },
+  "files": [
+    {
+      "engine": "legacy",
+      "theme": "original",
+      "path": "/Users/horyeong/projects/car/dashboard/js/docs/evidence/widget_canvas/render_comparison/legacy-original.png",
+      "width": 800,
+      "height": 480,
+      "bytes": 53106,
+      "sha256": "b78e03b0d3b9720f37120892d1ff1bb8ca2d4a126887500fe909842e84f61229"
+    },
+    {
+      "engine": "legacy",
+      "theme": "material_auto_cowork",
+      "path": "/Users/horyeong/projects/car/dashboard/js/docs/evidence/widget_canvas/render_comparison/legacy-material_auto_cowork.png",
+      "width": 800,
+      "height": 480,
+      "bytes": 46261,
+      "sha256": "21b5c3b0a515d3eb7d5cda08130ff1e6291e0b800cc2b404e5674ffe43b8130a"
+    },
+    {
+      "engine": "legacy",
+      "theme": "f1_2",
+      "path": "/Users/horyeong/projects/car/dashboard/js/docs/evidence/widget_canvas/render_comparison/legacy-f1_2.png",
+      "width": 800,
+      "height": 480,
+      "bytes": 353308,
+      "sha256": "738d4b75472e0cc647ad99b861eb781fa341a0c7fe152babe846b3c8a0fb6185"
+    },
+    {
+      "engine": "widget_canvas",
+      "theme": "original",
+      "path": "/Users/horyeong/projects/car/dashboard/js/docs/evidence/widget_canvas/render_comparison/widget_canvas-original.png",
+      "width": 800,
+      "height": 480,
+      "bytes": 52710,
+      "sha256": "2d12fe9b47ce787969304008fcac2d67722c622198b64a8fbfb97175ecf6a885"
+    },
+    {
+      "engine": "widget_canvas",
+      "theme": "material_auto_cowork",
+      "path": "/Users/horyeong/projects/car/dashboard/js/docs/evidence/widget_canvas/render_comparison/widget_canvas-material_auto_cowork.png",
+      "width": 800,
+      "height": 480,
+      "bytes": 48517,
+      "sha256": "6d43717c3b6b30fe2cbeb65d2649051698022beb5de619ad46c4402d175bc5fe"
+    },
+    {
+      "engine": "widget_canvas",
+      "theme": "f1_2",
+      "path": "/Users/horyeong/projects/car/dashboard/js/docs/evidence/widget_canvas/render_comparison/widget_canvas-f1_2.png",
+      "width": 800,
+      "height": 480,
+      "bytes": 255174,
+      "sha256": "4ca1aa32487c12ed1395eb92ce6c0b061434c8e2eca090380dc90ff7b43337e8"
+    }
+  ],
+  "pairwise_diffs": [
+    {
+      "theme": "original",
+      "legacy_file": "/Users/horyeong/projects/car/dashboard/js/docs/evidence/widget_canvas/render_comparison/legacy-original.png",
+      "new_file": "/Users/horyeong/projects/car/dashboard/js/docs/evidence/widget_canvas/render_comparison/widget_canvas-original.png",
+      "diff_pixels": 2294,
+      "total_pixels": 384000,
+      "diff_ratio": 0.005973958333333334
+    },
+    {
+      "theme": "material_auto_cowork",
+      "legacy_file": "/Users/horyeong/projects/car/dashboard/js/docs/evidence/widget_canvas/render_comparison/legacy-material_auto_cowork.png",
+      "new_file": "/Users/horyeong/projects/car/dashboard/js/docs/evidence/widget_canvas/render_comparison/widget_canvas-material_auto_cowork.png",
+      "diff_pixels": 301487,
+      "total_pixels": 384000,
+      "diff_ratio": 0.7851223958333333
+    },
+    {
+      "theme": "f1_2",
+      "legacy_file": "/Users/horyeong/projects/car/dashboard/js/docs/evidence/widget_canvas/render_comparison/legacy-f1_2.png",
+      "new_file": "/Users/horyeong/projects/car/dashboard/js/docs/evidence/widget_canvas/render_comparison/widget_canvas-f1_2.png",
+      "diff_pixels": 316705,
+      "total_pixels": 384000,
+      "diff_ratio": 0.8247526041666666
+    }
+  ],
+  "evidence_level": "host-java2d-synthetic-studio-runtime"
+}

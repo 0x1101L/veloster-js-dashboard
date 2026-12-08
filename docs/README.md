@@ -26,7 +26,11 @@ For the existing JSN app, this guide covers compatibility, ADB, installation, an
 | [Build and test](BUILD.md) | Public build prerequisites and commands / 공개 빌드의 준비와 명령 |
 | [Common display settings](common_display_settings.md) · [Media bar](f1_media_bar.md) | Shared display, media controls and verification limits / 공통 화면·미디어 제어·검증 한계 |
 | [Performance page](PERFORMANCE.md) | Optional page behavior and host previews / 선택형 화면과 호스트 미리보기 |
+| [JS lighting signal plan](JS_LIGHTING_SIGNAL_PLAN_20261121.md) | Switch-state and lamp-flag decoding, implementation scope, and verification limits / 조명 스위치·램프 비트 디코딩과 검증 범위 |
 | [Theme engine v3](theme_engine_v3.md) | Current theme file, inheritance, layout and input contract / 현재 테마 파일·상속·배치·입력 규격 |
+| [Widget renderer inventory](widget_renderer_inventory.md) | Existing renderer-to-widget role mapping and migration verification requirements / 기존 renderer의 위젯 역할 대응과 전환 검증 요구사항 |
+| [Layout Studio typography requirements](LAYOUT_STUDIO_TYPOGRAPHY_SPEC_20261123.md) | Typography contract; host/editor implementation and device verification scope / 타이포그래피 규격, 호스트·에디터 구현과 기기 검증 범위 |
+| [Theme text-ID migrations](THEME_TEXT_ID_MIGRATION.md) | CLI safety, recovery limits and host fixture coverage / CLI 안전성·복구 한계·호스트 fixture 검사 |
 | [Theme creation questionnaire](THEME_CREATION_QUESTIONNAIRE.md) | Theme review against the v3 contract / v3 규격에 따른 테마 검수 질문 |
 | [Theme implementation record](THEME_ENGINE_IMPLEMENTATION_20261117.md) · [Material Auto](MATERIAL_AUTO_THEME_IMPLEMENTATION_20261119.md) | Dated implementation and host-check records / 날짜별 구현·호스트 검사 기록 |
 | [Experiments](../experimental/README.md) | Source and status of local experiments / 로컬 실험의 소스와 상태 |
