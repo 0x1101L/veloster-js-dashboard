@@ -3,6 +3,7 @@ __pycache__/
 *.pyc
 build/
 private-backups/
+# Local Studio session logs.
 logs/
 .env
 .env.*

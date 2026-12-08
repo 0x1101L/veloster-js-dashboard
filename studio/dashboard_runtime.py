@@ -10,6 +10,7 @@ import queue
 import shutil
 import threading
 import subprocess
+import sys
 import time
 import struct
 import tempfile
@@ -155,6 +156,8 @@ def run(asset_root=None, editor=False, editor_theme='f1_2', editor_themes=None, 
         reload_attempt = 0
         generation_dir = Path(folder) / ('generation-' + str(generation))
         generation_dir.mkdir()
+        if editor:
+            print('Studio compiling renderer', flush=True)
         java, classes = compile_runtime(generation_dir)
         while True:
             command = [java, '-Ddashboard.preferences.dir=' + str(preference_dir),
@@ -168,7 +171,19 @@ def run(asset_root=None, editor=False, editor_theme='f1_2', editor_themes=None, 
                 command[1:1] = ['-Ddashboard.render.engine=' + render_engine,
                                 '-Ddashboard.widget.engine=' + str(render_engine == 'widget_canvas').lower()]
             process = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                                       text=True, bufsize=1)
+                                       stderr=subprocess.PIPE, text=True, bufsize=1)
+
+            def forward_errors(stream):
+                with stream:
+                    for error_line in stream:
+                        print(error_line, file=sys.stderr, end='', flush=True)
+
+            error_stream = getattr(process, 'stderr', None)
+            error_reader = None
+            if error_stream is not None:
+                error_reader = threading.Thread(target=forward_errors, args=(error_stream,),
+                                                name='dashboard-runtime-stderr', daemon=True)
+                error_reader.start()
             spotify_stop = threading.Event()
             spotify_lock = threading.Lock()
             spotify_thread = None
@@ -245,7 +260,7 @@ end tell
                         if result == 'error':
                             raise ValueError("렌더러가 이 값을 적용할 수 없습니다. 테마 규격과 화면 배치를 확인하세요.")
                         return json.loads(result)
-                    if not line.startswith('LAYOUT_EDITOR_INSPECT_RESULT\t'):
+                    if not line.startswith(('LAYOUT_EDITOR_INSPECT_RESULT\t', 'LAYOUT_EDITOR\t')):
                         print(line, end='', flush=True)
 
             inspection_id = 0
@@ -284,6 +299,8 @@ end tell
                 if message != 'DASHBOARD_PREVIEW_RELOAD':
                     print(line, end='', flush=True)
                     continue
+                if editor:
+                    print('Studio renderer reload requested', flush=True)
                 reload_attempt += 1
                 next_generation_dir = Path(folder) / ('reload-' + str(reload_attempt))
                 next_generation_dir.mkdir()
@@ -317,8 +334,12 @@ end tell
             if process.stdout:
                 process.stdout.close()
             if reload_requested:
+                if error_reader is not None:
+                    error_reader.join()
                 continue
             return_code = process.wait()
+            if error_reader is not None:
+                error_reader.join()
             if return_code:
                 raise subprocess.CalledProcessError(return_code, command)
             return
@@ -702,7 +723,11 @@ public class DashboardDesktop {
   }
   throw new AssertionError("missing label: "+label);
  }
- static void capture(JFrame owner,DashboardView view){DashboardPreviewUi.showCapture(owner,draw(view).image());}
+ static void capture(JFrame owner,DashboardView view){
+  android.graphics.Canvas canvas=draw(view);
+  DashboardPreviewUi.showCapture(owner,canvas.image());
+  System.out.println("Studio capture created: "+view.getWidth()+"x"+view.getHeight());
+ }
  static void button(java.awt.Container root,String label){for(java.awt.Component child:root.getComponents()){
   if(child instanceof android.widget.Button&&((android.widget.Button)child).button.getText().equals(label)){((android.widget.Button)child).performClick();return;}
   if(child instanceof java.awt.Container){try{button((java.awt.Container)child,label);return;}catch(IllegalArgumentException ignored){}}
@@ -911,6 +936,7 @@ public class DashboardDesktop {
     renderEngine.addActionListener(e->{try{
      String selected=normalizeEngine(String.valueOf(renderEngine.getSelectedItem()));WidgetEngineFlags.setEngineMode(selected);
      editorPreferences.edit().putString("render_engine",selected).apply();current[0].invalidate();screen.repaint();
+     System.out.println("Studio render engine: "+selected);
      if(layoutEditorUi!=null)layoutEditorUi.setCanvasStatus(editorCanvasStatus(current[0]));
     }catch(Exception error){throw new RuntimeException(error);}});
     layoutEditorUi=new LayoutEditorUi(screen,new WidgetStudioPanel(),car,state,()->language.doClick(),()->{
@@ -944,7 +970,7 @@ public class DashboardDesktop {
    frame.setContentPane(root);frame.pack();frame.setMinimumSize(editorMode?new java.awt.Dimension(1040,640):new java.awt.Dimension(720,480));frame.setLocationByPlatform(true);frame.setVisible(true);
    listenForReloadMessages(frame,current,activity,themeIds,acceptedEditorCatalog);
    if(editorMode)layoutEditorUi.requestCurrent();
-   System.out.println("READY Dashboard Java touch runtime: showing="+frame.isShowing()+", canvas="+current[0].getWidth()+"x"+current[0].getHeight());
+   System.out.println("READY Dashboard Java touch runtime: showing="+frame.isShowing()+", engine="+WidgetEngineFlags.activeEngine()+", canvas="+current[0].getWidth()+"x"+current[0].getHeight());
    final javax.swing.Timer[] animTimer={null};
    Runnable kickAnim=()->{if(animTimer[0]!=null&&!animTimer[0].isRunning())animTimer[0].start();};
    animTimer[0]=new javax.swing.Timer(16,e->{

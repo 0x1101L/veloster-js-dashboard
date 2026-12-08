@@ -233,8 +233,15 @@ final class DashboardPreviewUi {
             JFileChooser chooser=new JFileChooser();
             chooser.setSelectedFile(new java.io.File("dashboard-"+new java.text.SimpleDateFormat("yyyyMMdd-HHmmss").format(new java.util.Date())+".png"));
             if(chooser.showSaveDialog(owner)==JFileChooser.APPROVE_OPTION) {
-                try { javax.imageio.ImageIO.write(clean,"png",chooser.getSelectedFile());close.run(); }
-                catch(Exception error) { JOptionPane.showMessageDialog(owner,error.toString()); }
+                try {
+                    if(!javax.imageio.ImageIO.write(clean,"png",chooser.getSelectedFile()))
+                        throw new java.io.IOException("PNG encoder unavailable");
+                    System.out.println("Studio capture saved: "+chooser.getSelectedFile().getAbsolutePath());
+                    close.run();
+                } catch(Exception error) {
+                    System.err.println("Studio capture save failed: "+error);
+                    JOptionPane.showMessageDialog(owner,error.toString());
+                }
             }
             if(toast.isDisplayable())expiry.restart();
         };
@@ -242,8 +249,13 @@ final class DashboardPreviewUi {
             expiry.stop();
             try {
                 copyImageToClipboard(clean);
+                System.out.println("Studio capture copied to clipboard");
                 close.run();
-            } catch(Exception error) { JOptionPane.showMessageDialog(owner,error.toString());expiry.restart(); }
+            } catch(Exception error) {
+                System.err.println("Studio clipboard copy failed: "+error);
+                JOptionPane.showMessageDialog(owner,error.toString());
+                expiry.restart();
+            }
         };
         toast.setContentPane(capturePanel(clean,copy,save,close));toast.pack();
         GraphicsConfiguration configuration=owner.getGraphicsConfiguration();Rectangle bounds=configuration.getBounds();
