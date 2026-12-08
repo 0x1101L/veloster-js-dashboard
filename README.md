@@ -134,6 +134,10 @@ JS and PD shift alerts apply the configured 3,000–6,700 rpm range to the actua
 
 ## Development
 
+[Studio user guide (Korean)](docs/studio_user_guide.md) · [Studio agent runbook (Korean)](docs/studio_agent_guide.md)
+
+Studio writes one file per GUI session under `logs/studio/`, including sessions opened from Finder. To read the latest session as it runs, use `python3 studio/layout_editor.py --follow-logs` from another terminal. Use `--log-path` to find the file. Restart the follower after starting another Studio session. Git ignores the logs directory.
+
 > **The Dashboard app defaults to the legacy render engine (`legacy`).** Widget Canvas (`widget_canvas`) is available in Studio for development and comparison.
 
 [`app/`](app/) contains Dashboard, including its Activity, vehicle integrations and legacy screen renderers. [`hub/`](hub/) contains My Apps. [`engine/`](engine/) contains Widget Canvas and shared theme model and parsing code. [`themes/assets/`](themes/assets/) is the runtime asset root and [`theme/`](theme/) is the Astryx design workspace. [`studio/`](studio/) contains the Java2D host, synthetic previews and Layout Studio. [`shared/`](shared/) contains common code used by the apps. Studio hosts the app view for interactive preview. [`compile-stubs/`](compile-stubs/) supplies build-only OEM declarations. [`scripts/`](scripts/) and [`tests/`](tests/) provide build, integrity and host checks. [`experimental/`](experimental/README.md) indexes separate local research; its experimental source is not included in this update.
