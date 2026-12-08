@@ -50,6 +50,7 @@ import android.app.Activity;
 import android.graphics.Canvas;
 import com.veloster.dashboard.theme.ThemeCatalog;
 import com.veloster.dashboard.view.DashboardView;
+import com.veloster.i18n.UiText;
 import com.veloster.dashboard.view.widget.WidgetEngineFlags;
 import com.veloster.i18n.LanguageSettings;
 import java.awt.*;
@@ -63,6 +64,7 @@ public final class StudioEngineSwitchProbe {
  static void layout(Container c) { c.doLayout(); for (Component x : c.getComponents()) if (x instanceof Container) layout((Container) x); }
  static int[] pixels(BufferedImage img) { return img.getRGB(0,0,img.getWidth(),img.getHeight(),null,0,img.getWidth()); }
  public static void main(String[] args) throws Exception {
+  check(WidgetEngineFlags.ENGINE_LEGACY.equals(WidgetEngineFlags.activeEngine()), "fresh app defaults to legacy");
   WidgetEngineFlags.setEngineMode("widget_canvas");
   check(WidgetEngineFlags.ENGINE_WIDGET_CANVAS.equals(WidgetEngineFlags.activeEngine()), "pre-render mode set");
   Activity activity = new Activity();
@@ -77,6 +79,14 @@ public final class StudioEngineSwitchProbe {
   check(WidgetEngineFlags.ENGINE_LEGACY.equals(WidgetEngineFlags.activeEngine()), "switch back to legacy");
   int[] legacyPixels = pixels(DashboardDesktop.draw(view).image());
   check(!Arrays.equals(canvasPixels, legacyPixels), "engine switch must change rendered DashboardView pixels");
+
+  Activity studioActivity = new Activity();
+  LanguageSettings.save(studioActivity, "ko");
+  DashboardView studioView = DashboardDesktop.create(studioActivity, PreviewProfile.ALL[0], false);
+  DashboardDesktop.tap(studioView, 560, 20);
+  java.util.List<String> settings = DashboardDesktop.draw(studioView).texts;
+  check(settings.contains(UiText.t("차량 설정")), "Studio shows vehicle settings");
+  check(!settings.contains(UiText.t("진단")), "Studio omits the app-only diagnostics entry");
 
   final JComboBox<String> engineBox = new JComboBox<String>(new String[]{"legacy", "widget_canvas"});
   engineBox.setSelectedItem("legacy");
