@@ -5,8 +5,6 @@ import android.content.res.AssetManager;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Typeface;
-import java.lang.reflect.Constructor;
-import java.lang.reflect.Method;
 import java.util.HashMap;
 import java.util.Map;
 import java.io.InputStream;
@@ -17,21 +15,16 @@ public final class ThemeResources {
     private final Bitmap background;
     private final int backdropColor;
     private final ThemeSpec.Backdrop backdrop;
-    private final Typeface body;
-    private final Typeface numeric;
-    private final Typeface display;
-    private final Typeface bodyBold;
-    private final Typeface numericBold;
-    private final Typeface displayBold;
     private final Typeface defaultFont;
     private final Map<String,Typeface> weightedFaces;
+    private final Map<String,String> weightedPaths;
 
-    private ThemeResources(ThemeSpec spec,Bitmap background,int backdropColor,ThemeSpec.Backdrop backdrop,Typeface body,Typeface numeric,Typeface display,Typeface defaultFont,Map<String,Typeface> weightedFaces){
-        this.spec=spec;this.background=background;this.body=body;this.numeric=numeric;this.display=display;
+    private ThemeResources(ThemeSpec spec,Bitmap background,int backdropColor,ThemeSpec.Backdrop backdrop,Typeface defaultFont,Map<String,Typeface> weightedFaces,Map<String,String> weightedPaths){
+        this.spec=spec;this.background=background;
         this.backdropColor=backdropColor;this.backdrop=backdrop;
         this.defaultFont=defaultFont;
-        bodyBold=bold(body);numericBold=bold(numeric);displayBold=bold(display);
         this.weightedFaces=weightedFaces;
+        this.weightedPaths=weightedPaths;
     }
 
     private static Typeface bold(Typeface face){return face==null?null:face==Typeface.DEFAULT?Typeface.DEFAULT_BOLD:Typeface.create(face,Typeface.BOLD);}
@@ -48,36 +41,21 @@ public final class ThemeResources {
         if(background==null&&!color)background=bitmap(assets,spec.backgroundAssetOwner,spec.backgroundAsset);
         Typeface defaultFont=defaultFont(assets);
         Map<String,Typeface> loadedWeights=new HashMap<String,Typeface>();
-        Map<String,Typeface> fontCache=new HashMap<String,Typeface>();
-        String[] roles={"body","numeric","display"};
-        String[] owners={spec.bodyFontOwner,spec.numericFontOwner,spec.displayFontOwner};
-        String[] paths={spec.bodyFont,spec.numericFont,spec.displayFont};
-        for(int i=0;i<roles.length;i++){
-            ThemeSpec.FontStyle style=spec.fontStyle(roles[i]);
-            if(style==null)continue;
-            int[] weights={style.normal,style.emphasis};
-            for(int weight:weights){
-                String key=roles[i]+":"+weight;
-                if(loadedWeights.containsKey(key))continue;
-                String sharedKey=owners[i]+":"+paths[i]+":"+weight;
-                Typeface face=fontCache.get(sharedKey);
-                if(face==null){
-                    face=variableFont(assets,assetPath(owners[i],paths[i]),weight);
-                    if(face==null){
-                        String fallback=spec.fallbackWeightFont(weight);
-                        String fallbackOwner=spec.fallbackWeightFontOwner==null?spec.id:spec.fallbackWeightFontOwner;
-                        face=font(assets,fallbackOwner,fallback);
-                    }
-                    if(face!=null)fontCache.put(sharedKey,face);
+        Map<String,String> loadedPaths=new HashMap<String,String>();
+        for(ThemeSpec.FontDefinition definition:spec.fontCatalog().values()){
+            for(Map.Entry<Integer,ThemeSpec.FontFile> entry:definition.weights.entrySet()){
+                ThemeSpec.FontFile file=entry.getValue();
+                Typeface face=file.path.isEmpty()?defaultFont:font(assets,file.owner,file.path);
+                if(file.path.isEmpty()&&entry.getKey().intValue()>=700)face=bold(face);
+                if(face!=null){
+                    String key=definition.id+":"+entry.getKey();
+                    loadedWeights.put(key,face);
+                    loadedPaths.put(key,file.path.isEmpty()?(defaultFont==Typeface.DEFAULT?"Android default":"fonts/SourceHanSansK-Regular.otf"):assetPath(file.owner,file.path));
                 }
-                loadedWeights.put(key,face);
             }
         }
-        Typeface body=baseFace(spec,"body",assets,loadedWeights,defaultFont);
-        Typeface numeric=baseFace(spec,"numeric",assets,loadedWeights,defaultFont);
-        Typeface display=baseFace(spec,"display",assets,loadedWeights,defaultFont);
         return new ThemeResources(spec,background,color?selectedWallpaper.color.intValue():spec.background,
-                color?selectedWallpaper.backdrop:spec.backdrop,body,numeric,display,defaultFont,loadedWeights);
+                color?selectedWallpaper.backdrop:spec.backdrop,defaultFont,loadedWeights,loadedPaths);
     }
 
     public static Bitmap loadThumbnail(Context context,ThemeSpec.Wallpaper wallpaper){
@@ -144,60 +122,37 @@ public final class ThemeResources {
         }catch(Exception unsupported){return primary;}
     }
 
-    private static Typeface variableFont(AssetManager assets,String path,int weight){
-        if(path==null||path.length()==0)return null;
-        try{
-            Class<?> builderType=Class.forName("android.graphics.Typeface$Builder");
-            Constructor<?> constructor=builderType.getConstructor(AssetManager.class,String.class);
-            Object builder=constructor.newInstance(assets,path);
-            Method variation=builderType.getMethod("setFontVariationSettings",String.class);
-            variation.invoke(builder,"'wght' "+weight);
-            try{builderType.getMethod("setWeight",Integer.TYPE).invoke(builder,Integer.valueOf(weight));}catch(Exception ignored){}
-            Typeface face=(Typeface)builderType.getMethod("build").invoke(builder);
-            return face==null?null:withCjkFallback(assets,path,face,weight);
-        }catch(Exception ignored){return null;}
-    }
-
-    private static Typeface baseFace(ThemeSpec spec,String role,AssetManager assets,Map<String,Typeface> weighted,Typeface defaultFont){
-        ThemeSpec.FontStyle style=spec.fontStyle(role);
-        if(style!=null){
-            Typeface face=weighted.get(role+":"+style.normal);
-            return face==null?defaultFont:face;
-        }
-        Typeface face;
-        if("body".equals(role))face=font(assets,spec.bodyFontOwner,spec.bodyFont);
-        else if("numeric".equals(role))face=font(assets,spec.numericFontOwner,spec.numericFont);
-        else face=font(assets,spec.displayFontOwner,spec.displayFont);
-        return face==null?defaultFont:face;
-    }
-
     private static String assetPath(String themeId,String path){return ThemeCatalog.ASSET_ROOT+themeId+"/"+path;}
 
     public ThemeSpec spec(){return spec;}
     public Bitmap background(){return background;}
     public int backdropColor(){return backdropColor;}
     public ThemeSpec.Backdrop backdrop(){return backdrop;}
-    public Typeface body(){return body;}
-    public Typeface numeric(){return numeric;}
-    public Typeface display(){return display;}
     public Typeface defaultFont(){return defaultFont;}
-    public Typeface font(String role,boolean bold){
-        ThemeSpec.FontStyle style=spec.fontStyle(role);
-        if(style!=null){
-            Typeface weighted=weightedFaces.get(role+":"+style.weight(bold));
-            if(weighted!=null)return weighted;
+    public static final class FontResolution {
+        public final Typeface face;
+        public final String path;
+        public final boolean fallback,synthetic;
+        FontResolution(Typeface face,String path,boolean fallback,boolean synthetic){
+            this.face=face;this.path=path;this.fallback=fallback;this.synthetic=synthetic;
         }
-        bold=spec.fontBold(role,bold);
-        Typeface selected="display".equals(role)?display:"numeric".equals(role)?numeric:body;
-        Typeface selectedBold="display".equals(role)?displayBold:"numeric".equals(role)?numericBold:bodyBold;
-        if(bold&&selectedBold!=null)return selectedBold;
-        if(selected==null)selected=defaultFont;
-        if(selectedBold==null&&selected==defaultFont)
-            selectedBold=defaultFont==Typeface.DEFAULT?Typeface.DEFAULT_BOLD:Typeface.create(defaultFont,Typeface.BOLD);
-        if(selected==null)return bold?Typeface.DEFAULT_BOLD:Typeface.DEFAULT;
-        return selected;
     }
-    public Typeface fontForText(String text,boolean bold){
-        return font(ThemeSpec.textRole(text,bold),bold);
+    public FontResolution resolveFont(String element,String... scopes){
+        ThemeSpec.TextStyle style=spec.effectiveTextStyle(element,scopes);
+        return resolveFontFile(style.fontId,style.weight.intValue());
+    }
+    public FontResolution resolveFontFile(String fontId,int weight){
+        String key=fontId+":"+weight;
+        Typeface face=weightedFaces.get(key);
+        ThemeSpec.FontDefinition definition=spec.fontDefinition(fontId);
+        ThemeSpec.FontFile file=definition==null?null:definition.file(weight);
+        if(face==null)return new FontResolution(defaultFont,defaultFont==Typeface.DEFAULT?"Android default":"fonts/SourceHanSansK-Regular.otf",true,false);
+        if(file!=null&&file.path.isEmpty()&&defaultFont==Typeface.DEFAULT)return new FontResolution(face,"Android default",true,false);
+        return new FontResolution(face,weightedPaths.get(key),false,file!=null&&file.path.isEmpty()&&weight>=700);
+    }
+    public Typeface fontForElement(String element,String... scopes){
+        ThemeSpec.TextStyle style=spec.effectiveTextStyle(element,scopes);
+        Typeface face=weightedFaces.get(style.fontId+":"+style.weight);
+        return face==null?defaultFont:face;
     }
 }

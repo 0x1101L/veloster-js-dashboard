@@ -3,6 +3,7 @@ import com.veloster.dashboard.theme.ThemeCatalog;
 import com.veloster.dashboard.theme.ThemeRepository;
 import com.veloster.dashboard.theme.ThemeSelectionDraft;
 import com.veloster.dashboard.view.overview.OverviewLayout;
+import com.veloster.dashboard.view.DashboardPage;
 import com.veloster.dashboard.vehicle.Telemetry;
 
 public final class ThemeLayoutTest {
@@ -35,8 +36,9 @@ public final class ThemeLayoutTest {
         check("aurora_focus".equals(applied.apply().id)&&applied.closed(),"apply returns the selected ID for persistence");
         OverviewLayout layout=new OverviewLayout();
         check(layout.count()==20&&layout.theme().columns==5&&layout.theme().rows==4,"Original preserves all 20 overview slots");
-        check(layout.left(layout.signalAt(0))==0&&layout.top(layout.signalAt(0))==50,"Original starts at the content edge after the shared region gap");
-        check(layout.width(layout.signalAt(0))==150.4f&&layout.height(layout.signalAt(0))==98.5f,"Original distributes the available content across its grid");
+        DashboardPage.Regions regions=DashboardPage.regions(800,480,layout.theme());
+        check(layout.left(layout.signalAt(0))==0&&layout.top(layout.signalAt(0))==regions.content.y,"Original starts below the actual navigation clip and gap");
+        check(layout.width(layout.signalAt(0))==150.4f&&layout.height(layout.signalAt(0))==95f,"Original distributes the available content below navigation across its grid");
         for(int i=0;i<20;i++){
             int signal=layout.signalAt(i);float x=layout.left(signal),y=layout.top(signal);
             check(layout.hit(x+layout.width(signal)/2,y+layout.height(signal)/2)==signal,"Original hit mapping");

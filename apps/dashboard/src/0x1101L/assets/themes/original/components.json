@@ -1,7 +1,7 @@
 {
   "material": {
     "style": "legacy",
-    "radius": 0,
+    "radius": 1,
     "topAlpha": 255,
     "bottomAlpha": 255,
     "highlight": "#D9FFFFFF",
@@ -11,6 +11,7 @@
     "background": ""
   },
   "fills": {
+    "settingsRow": "#00000000",
     "navigation": "#FF111415",
     "gaugeToggle": "#FF233B46"
   }

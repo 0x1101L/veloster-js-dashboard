@@ -14,10 +14,27 @@
             "glass"
           ]
         },
+        "chamferCorners": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "topLeft": { "type": "boolean" },
+            "topRight": { "type": "boolean" },
+            "bottomRight": { "type": "boolean" },
+            "bottomLeft": { "type": "boolean" }
+          }
+        },
+        "cornerShape": {
+          "enum": [
+            "round",
+            "squircle",
+            "chamfer",
+            "chamfer_diag"
+          ]
+        },
         "radius": {
           "type": "integer",
-          "minimum": 0,
-          "maximum": 36
+          "minimum": 1
         },
         "topAlpha": {
           "type": "integer",
@@ -76,6 +93,256 @@
         },
         "settingsGroup": {
           "$ref": "#/properties/material/properties/style"
+        }
+      }
+    },
+    "surfaceMaterials": {
+      "type": "object",
+      "description": "Per-role material values override the common material after theme inheritance.",
+      "additionalProperties": false,
+      "properties": {
+        "navigationButton": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "cornerShape": {
+              "$ref": "#/properties/material/properties/cornerShape"
+            },
+            "chamferCorners": {
+              "$ref": "#/properties/material/properties/chamferCorners"
+            },
+            "radius": {
+              "$ref": "#/properties/material/properties/radius"
+            },
+            "topAlpha": {
+              "$ref": "#/properties/material/properties/topAlpha"
+            },
+            "bottomAlpha": {
+              "$ref": "#/properties/material/properties/bottomAlpha"
+            },
+            "highlight": {
+              "$ref": "#/properties/material/properties/highlight"
+            },
+            "shadow": {
+              "$ref": "#/properties/material/properties/shadow"
+            }
+          }
+        },
+        "controlButton": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "cornerShape": {
+              "$ref": "#/properties/material/properties/cornerShape"
+            },
+            "chamferCorners": {
+              "$ref": "#/properties/material/properties/chamferCorners"
+            },
+            "radius": {
+              "$ref": "#/properties/material/properties/radius"
+            },
+            "topAlpha": {
+              "$ref": "#/properties/material/properties/topAlpha"
+            },
+            "bottomAlpha": {
+              "$ref": "#/properties/material/properties/bottomAlpha"
+            },
+            "highlight": {
+              "$ref": "#/properties/material/properties/highlight"
+            },
+            "shadow": {
+              "$ref": "#/properties/material/properties/shadow"
+            }
+          }
+        },
+        "mediaButton": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "cornerShape": {
+              "$ref": "#/properties/material/properties/cornerShape"
+            },
+            "chamferCorners": {
+              "$ref": "#/properties/material/properties/chamferCorners"
+            },
+            "radius": {
+              "$ref": "#/properties/material/properties/radius"
+            },
+            "topAlpha": {
+              "$ref": "#/properties/material/properties/topAlpha"
+            },
+            "bottomAlpha": {
+              "$ref": "#/properties/material/properties/bottomAlpha"
+            },
+            "highlight": {
+              "$ref": "#/properties/material/properties/highlight"
+            },
+            "shadow": {
+              "$ref": "#/properties/material/properties/shadow"
+            }
+          }
+        },
+        "mediaContainer": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "cornerShape": {
+              "$ref": "#/properties/material/properties/cornerShape"
+            },
+            "chamferCorners": {
+              "$ref": "#/properties/material/properties/chamferCorners"
+            },
+            "radius": {
+              "$ref": "#/properties/material/properties/radius"
+            },
+            "topAlpha": {
+              "$ref": "#/properties/material/properties/topAlpha"
+            },
+            "bottomAlpha": {
+              "$ref": "#/properties/material/properties/bottomAlpha"
+            },
+            "highlight": {
+              "$ref": "#/properties/material/properties/highlight"
+            },
+            "shadow": {
+              "$ref": "#/properties/material/properties/shadow"
+            }
+          }
+        },
+        "navigationDock": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "cornerShape": {
+              "$ref": "#/properties/material/properties/cornerShape"
+            },
+            "chamferCorners": {
+              "$ref": "#/properties/material/properties/chamferCorners"
+            },
+            "radius": {
+              "$ref": "#/properties/material/properties/radius"
+            },
+            "topAlpha": {
+              "$ref": "#/properties/material/properties/topAlpha"
+            },
+            "bottomAlpha": {
+              "$ref": "#/properties/material/properties/bottomAlpha"
+            },
+            "highlight": {
+              "$ref": "#/properties/material/properties/highlight"
+            },
+            "shadow": {
+              "$ref": "#/properties/material/properties/shadow"
+            }
+          }
+        },
+        "gearCard": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "cornerShape": {
+              "$ref": "#/properties/material/properties/cornerShape"
+            },
+            "chamferCorners": {
+              "$ref": "#/properties/material/properties/chamferCorners"
+            },
+            "radius": {
+              "$ref": "#/properties/material/properties/radius"
+            },
+            "topAlpha": {
+              "$ref": "#/properties/material/properties/topAlpha"
+            },
+            "bottomAlpha": {
+              "$ref": "#/properties/material/properties/bottomAlpha"
+            },
+            "highlight": {
+              "$ref": "#/properties/material/properties/highlight"
+            },
+            "shadow": {
+              "$ref": "#/properties/material/properties/shadow"
+            }
+          }
+        },
+        "dataCard": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "cornerShape": {
+              "$ref": "#/properties/material/properties/cornerShape"
+            },
+            "chamferCorners": {
+              "$ref": "#/properties/material/properties/chamferCorners"
+            },
+            "radius": {
+              "$ref": "#/properties/material/properties/radius"
+            },
+            "topAlpha": {
+              "$ref": "#/properties/material/properties/topAlpha"
+            },
+            "bottomAlpha": {
+              "$ref": "#/properties/material/properties/bottomAlpha"
+            },
+            "highlight": {
+              "$ref": "#/properties/material/properties/highlight"
+            },
+            "shadow": {
+              "$ref": "#/properties/material/properties/shadow"
+            }
+          }
+        },
+        "panel": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "cornerShape": {
+              "$ref": "#/properties/material/properties/cornerShape"
+            },
+            "chamferCorners": {
+              "$ref": "#/properties/material/properties/chamferCorners"
+            },
+            "radius": {
+              "$ref": "#/properties/material/properties/radius"
+            },
+            "topAlpha": {
+              "$ref": "#/properties/material/properties/topAlpha"
+            },
+            "bottomAlpha": {
+              "$ref": "#/properties/material/properties/bottomAlpha"
+            },
+            "highlight": {
+              "$ref": "#/properties/material/properties/highlight"
+            },
+            "shadow": {
+              "$ref": "#/properties/material/properties/shadow"
+            }
+          }
+        },
+        "settingsGroup": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "cornerShape": {
+              "$ref": "#/properties/material/properties/cornerShape"
+            },
+            "chamferCorners": {
+              "$ref": "#/properties/material/properties/chamferCorners"
+            },
+            "radius": {
+              "$ref": "#/properties/material/properties/radius"
+            },
+            "topAlpha": {
+              "$ref": "#/properties/material/properties/topAlpha"
+            },
+            "bottomAlpha": {
+              "$ref": "#/properties/material/properties/bottomAlpha"
+            },
+            "highlight": {
+              "$ref": "#/properties/material/properties/highlight"
+            },
+            "shadow": {
+              "$ref": "#/properties/material/properties/shadow"
+            }
+          }
         }
       }
     },
@@ -162,7 +429,9 @@
         },
         "gaugeToggle": {
           "$ref": "#/$defs/fill"
-        }
+        },
+        "settingsRow": { "$ref": "#/$defs/fill" },
+        "settingsRowSelected": { "$ref": "#/$defs/fill" }
       }
     },
     "assets": {

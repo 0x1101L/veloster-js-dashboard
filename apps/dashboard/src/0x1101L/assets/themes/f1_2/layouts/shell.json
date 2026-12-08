@@ -3,15 +3,15 @@
     "navigationPosition": "left",
     "frame": {
       "padding": {
-        "horizontal": 16,
-        "vertical": 16
+        "horizontal": 8,
+        "vertical": 8
       },
       "gap": {
-        "horizontal": 16,
-        "vertical": 16
+        "horizontal": 8,
+        "vertical": 8
       },
       "cornerShape": "squircle",
-      "cornerRadius": 32
+      "cornerRadius": 36
     },
     "sideMenuBar": {
       "width": 64,

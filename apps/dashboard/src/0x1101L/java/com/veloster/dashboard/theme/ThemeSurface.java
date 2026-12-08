@@ -12,9 +12,80 @@ import android.graphics.Shader;
 import android.graphics.Typeface;
 import com.veloster.dashboard.theme.ThemeSpec.ScreenCorner;
 import com.veloster.dashboard.theme.ThemeSpec.SurfaceRole;
+import com.veloster.dashboard.vehicle.Telemetry;
 
 /** API17 Canvas materials, including cached blur of the theme backdrop. */
 public final class ThemeSurface {
+    /** Reserve a format's widest digits at the selected face and size; 0 is a digit slot, + a sign slot. */
+    public static float readoutWidth(Paint paint,String value,String format){
+        float actual=paint.measureText(value);
+        if(format==null)return actual;
+        if("gear".equals(format))return Math.max(actual,Math.max(paint.measureText("M"),paint.measureText("D"))+
+            widestDigit(paint));
+        float digit=widestDigit(paint),reserved=0;
+        for(int i=0;i<format.length();i++){
+            char ch=format.charAt(i);
+            reserved+=ch=='0'?digit:ch=='+'?Math.max(paint.measureText("+"),paint.measureText("-")):paint.measureText(String.valueOf(ch));
+        }
+        return Math.max(actual,reserved);
+    }
+    private static float widestDigit(Paint paint){
+        float width=0;
+        for(String digit:DIGITS)width=Math.max(width,paint.measureText(digit));
+        return width;
+    }
+    private static final String[] DIGITS={"0","1","2","3","4","5","6","7","8","9"};
+
+    /** Visual width budget, not a telemetry validity limit. */
+    public static String signalReadoutFormat(int signal){
+        switch(signal){
+            case 0:return "10000"; // A fifth digit is possible, but it is always 1 (16-bit quarter RPM).
+            case 7:return "000";
+            case 8:return "gear";
+            case 10:return "0000.0";
+            case 11:case 12:return "+0.00";
+            case Telemetry.BOOST:return "+00.00";
+            case Telemetry.TPMS_FL:case Telemetry.TPMS_FR:case Telemetry.TPMS_RL:case Telemetry.TPMS_RR:
+            case Telemetry.BAT_SOC:return "000";
+            case Telemetry.BAT_VOLTAGE:return "00.00";
+            case Telemetry.STEERING_SPEED:return "0000";
+            case Telemetry.ELSD:return "0000.0";
+            case Telemetry.TCS:case Telemetry.ESC:case Telemetry.ABS:
+            case Telemetry.PD_TCS_ENABLED:case Telemetry.PD_ESC_ENABLED:case Telemetry.PD_ABS_WARNING:return "0";
+            case Telemetry.CLUSTER_FUEL:return "000.0";
+            case Telemetry.CLUSTER_RANGE:return "0000";
+            case Telemetry.STEERING:return "+0000.0";
+            case 1:case 2:case Telemetry.AMBIENT:case Telemetry.INTAKE:return "+000.0";
+            default:return "000.0";
+        }
+    }
+
+    public static String f1ReadoutFormat(String element){
+        switch(element){
+            case "f1.rpm.value":return signalReadoutFormat(0);
+            case "f1.speed.value":return signalReadoutFormat(7);
+            case "f1.gear.value":return "gear";
+            case "f1.shift.value":return "0000";
+            case "f1.boost.value":return "+00.0";
+            case "f1.temperatures.coolant.value":case "f1.temperatures.intake.value":case "f1.oil.value":return "+000.0";
+            case "f1.pedal.value":return "000.0";
+            case "f1.brake.value":return signalReadoutFormat(10);
+            default:return null;
+        }
+    }
+
+    public static String performanceReadoutFormat(String element,boolean js){
+        if(!element.endsWith(".value"))return null;
+        if("performance.engine.value".equals(element))return "10,000";
+        if("performance.speed.value".equals(element))return signalReadoutFormat(7);
+        if("performance.battery.value".equals(element))return js?"00.0":"00.00";
+        if("performance.steering.value".equals(element))return signalReadoutFormat(Telemetry.STEERING);
+        if(element.startsWith("performance.temperature."))return "+000.0";
+        if(element.startsWith("performance.force."))return js?"+0.0":"+0.00";
+        if(element.startsWith("performance.tire."))return "000";
+        return null;
+    }
+
     private ThemeSpec.Backdrop cachedBackdrop;
     private int cachedBackdropStart;
     private Shader backdropGradient;
@@ -242,6 +313,10 @@ public final class ThemeSurface {
     }
     public void navigationButton(Canvas c,ThemeSpec theme,ThemeResources resources,Paint caller,
                                  String label,float x,float y,float w,float h,boolean selected,int accent,String alignment){
+        navigationButton(c,theme,resources,caller,label,x,y,w,h,selected,accent,alignment,"shell.menu.generic");
+    }
+    public void navigationButton(Canvas c,ThemeSpec theme,ThemeResources resources,Paint caller,
+                                 String label,float x,float y,float w,float h,boolean selected,int accent,String alignment,String element){
         if(theme.shell().dock()){
             if(selected)fill(c,theme,x+2,y+2,w-4,h-4,Math.min(w,h)/4,0x22000000|(accent&0xffffff));
         }else drawWithLegacy(c,theme,SurfaceRole.NAVIGATION_BUTTON,caller,x,y,w,h,
@@ -252,13 +327,15 @@ public final class ThemeSurface {
         if(label==null)return;
         boolean sidebar=theme.shell().left();
         float padding=Math.min(0,sidebar?w/8:Math.max(0,w/2-2));
-        caller.setTypeface(resources==null?Typeface.DEFAULT_BOLD:resources.fontForText(label,true));
-        float size=theme.textSize(label,14,true);caller.setTextSize(size);float measured=caller.measureText(label);
+        boolean bold=theme.textElementBold(element,"shell","shell.menu");
+        caller.setTypeface(resources==null?(bold?Typeface.DEFAULT_BOLD:Typeface.DEFAULT):resources.fontForElement(element,"shell","shell.menu"));
+        float size=theme.textElementSize(element,14,"shell","shell.menu");caller.setTextSize(size);float measured=caller.measureText(label);
         caller.setColor(selected?accent:theme.color(ThemeSpec.ColorRole.ON_SURFACE_VARIANT));
         caller.setTextSize(measured>w-2*padding?size*(w-2*padding)/measured:size);
         float labelWidth=caller.measureText(label);
         float labelX=sidebar||"center".equals(alignment)?x+(w-labelWidth)/2:
             "end".equals(alignment)?x+w-padding-labelWidth:x+padding;
+        ThemeTextMetrics.record(element,caller.getTextSize());
         c.drawText(label,labelX,y+h/2+5,caller);
     }
     public void navigationClock(Canvas c,ThemeSpec theme,ThemeResources resources,Paint caller,
@@ -267,8 +344,13 @@ public final class ThemeSurface {
     }
     public void navigationClock(Canvas c,ThemeSpec theme,ThemeResources resources,Paint caller,
                                 String value,float x,float y,float width,float height,String position){
-        caller.setTypeface(resources==null?Typeface.DEFAULT_BOLD:resources.fontForText(value,true));
-        float size=theme.textSize(value,20,true);
+        navigationClock(c,theme,resources,caller,value,x,y,width,height,position,"shell.clock.generic");
+    }
+    public void navigationClock(Canvas c,ThemeSpec theme,ThemeResources resources,Paint caller,
+                                String value,float x,float y,float width,float height,String position,String element){
+        boolean bold=theme.textElementBold(element,"shell","shell.clock");
+        caller.setTypeface(resources==null?(bold?Typeface.DEFAULT_BOLD:Typeface.DEFAULT):resources.fontForElement(element,"shell","shell.clock"));
+        float size=theme.textElementSize(element,20,"shell","shell.clock");
         caller.setTextSize(size);
         float measured=caller.measureText(value);
         if(measured>width)size*=Math.max(1,width-.25f)/measured;
@@ -277,6 +359,7 @@ public final class ThemeSurface {
         caller.setColor(theme.textPrimary);
         float textWidth=caller.measureText(value);
         float textX="start".equals(position)?x+4:"end".equals(position)?x+width-textWidth-4:x+(width-textWidth)/2;
+        ThemeTextMetrics.record(element,caller.getTextSize());
         c.drawText(value,textX,y+(height-metrics.ascent-metrics.descent)/2,caller);
     }
     /** Render the card with the shared recipe and retain the layout radius for legacy themes. */

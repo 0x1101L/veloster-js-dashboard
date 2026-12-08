@@ -3,138 +3,49 @@
   "type": "object",
   "additionalProperties": false,
   "properties": {
-    "fonts": {
+    "fontCatalog": {
       "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "body": {
-          "type": "string",
-          "pattern": "^(|fonts/[A-Za-z0-9_.-]+\\.(ttf|otf))$"
-        },
-        "numeric": {
-          "type": "string",
-          "pattern": "^(|fonts/[A-Za-z0-9_.-]+\\.(ttf|otf))$"
-        },
-        "display": {
-          "type": "string",
-          "pattern": "^(|fonts/[A-Za-z0-9_.-]+\\.(ttf|otf))$"
-        }
-      }
+      "additionalProperties": {"$ref": "#/$defs/fontDefinition"}
     },
+    "textStyles": {"$ref": "#/$defs/textStyles"},
     "typography": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "bodyScale": {
-          "type": "integer",
-          "minimum": 60,
-          "maximum": 140
-        },
-        "numericScale": {
-          "type": "integer",
-          "minimum": 60,
-          "maximum": 140
-        },
-        "displayScale": {
-          "type": "integer",
-          "minimum": 60,
-          "maximum": 140
-        },
-        "gearSize": {
-          "type": "integer",
-          "minimum": 64,
-          "maximum": 220
-        },
-        "combinedGearSize": {
-          "type": "integer",
-          "minimum": 64,
-          "maximum": 160
-        }
-      }
-    },
-    "weights": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "body": {
-          "enum": [
-            "auto",
-            "regular",
-            "bold"
-          ]
-        },
-        "numeric": {
-          "enum": [
-            "auto",
-            "regular",
-            "bold"
-          ]
-        },
-        "display": {
-          "enum": [
-            "auto",
-            "regular",
-            "bold"
-          ]
-        }
-      }
-    },
-    "fontStyles": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "body": {
-          "$ref": "#/$defs/roleWeights"
-        },
-        "numeric": {
-          "$ref": "#/$defs/roleWeights"
-        },
-        "display": {
-          "$ref": "#/$defs/roleWeights"
-        }
-      }
-    },
-    "fallbackWeights": {
-      "type": "object",
-      "propertyNames": {
-        "enum": [
-          "400",
-          "500",
-          "600",
-          "700"
-        ]
-      },
-      "additionalProperties": {
-        "type": "string",
-        "pattern": "^fonts/[A-Za-z0-9_.-]+\\.(ttf|otf)$"
+        "gearSize": {"type": "integer", "minimum": 64, "maximum": 220},
+        "combinedGearSize": {"type": "integer", "minimum": 64, "maximum": 160}
       }
     }
   },
   "$defs": {
-    "roleWeights": {
+    "fontDefinition": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "normal",
-        "emphasis"
-      ],
       "properties": {
-        "normal": {
-          "enum": [
-            400,
-            500,
-            600,
-            700
-          ]
-        },
-        "emphasis": {
-          "enum": [
-            400,
-            500,
-            600,
-            700
-          ]
+        "name": {"type": "string", "minLength": 1, "maxLength": 64},
+        "weights": {
+          "type": "object",
+          "propertyNames": {"enum": ["400", "500", "600", "700"]},
+          "additionalProperties": {"type": "string", "pattern": "^(|fonts/[A-Za-z0-9_.-]+\\.(ttf|otf))$"}
         }
+      }
+    },
+    "style": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "fontId": {"type": "string", "pattern": "^[a-z][a-z0-9_]{0,47}$"},
+        "weight": {"enum": [400, 500, 600, 700]},
+        "sizeScale": {"type": "integer", "minimum": 50, "maximum": 200}
+      }
+    },
+    "textStyles": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "common": {"$ref": "#/$defs/style"},
+        "scopes": {"type": "object", "additionalProperties": {"$ref": "#/$defs/style"}},
+        "elements": {"type": "object", "additionalProperties": {"$ref": "#/$defs/style"}}
       }
     }
   }

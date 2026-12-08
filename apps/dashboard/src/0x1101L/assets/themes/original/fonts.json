@@ -1,13 +1,23 @@
 {
-  "fonts": {
-    "body": "",
-    "numeric": "",
-    "display": ""
+  "fontCatalog": {
+    "source_han_sans": {
+      "name": "Source Han Sans K",
+      "weights": {
+        "400": "",
+        "700": ""
+      }
+    }
+  },
+  "textStyles": {
+    "common": {
+      "fontId": "source_han_sans",
+      "weight": 400,
+      "sizeScale": 100
+    },
+    "scopes": {},
+    "elements": {}
   },
   "typography": {
-    "bodyScale": 100,
-    "numericScale": 100,
-    "displayScale": 100,
     "gearSize": 184,
     "combinedGearSize": 130
   }

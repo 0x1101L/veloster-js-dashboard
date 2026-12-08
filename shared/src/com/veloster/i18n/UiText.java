@@ -27,15 +27,18 @@ public final class UiText {
         EN.put("5분","5 min");
         EN.put("ABS 경고등","ABS warning");
         EN.put("AP 상태 13 확인. IP 주소와 iPhone의 SSID 검색을 다음으로 확인하세요.","AP state 13 confirmed. Next check the IP address and whether the iPhone sees the SSID.");
-        EN.put("AUTO · Day/Night 의미 미확인","AUTO · Day/Night meaning unknown");
+        EN.put("AUTO 모드와 실제 점등은 별도 신호입니다.","AUTO mode and actual lamp state are separate signals.");
+        EN.put("AUTO 상태","AUTO status");
         EN.put("Android 상태","Android status");
         EN.put("Binder 연결됨","Binder connected");
         EN.put("Blue","Blue");
         EN.put("Bluetooth","Bluetooth");
         EN.put("Bluetooth HAL 관찰","Bluetooth HAL observation");
         EN.put("Bluetooth HAL 기록 없음","No Bluetooth HAL record");
+        EN.put("CGW1 DBC 비트 대응","CGW1 DBC bit mapping");
         EN.put("CarPlay 미디어","CarPlay media");
         EN.put("CarPlay 캡처 선택","Choose CarPlay capture");
+        EN.put("DBC 배율 78.125 / count · 단위 미확인","DBC scale 78.125 / count · unit unverified");
         EN.put("DCT","DCT");
         EN.put("DCT · 수신 경로","DCT · Input path");
         EN.put("DCT 관측","DCT observations");
@@ -119,6 +122,7 @@ public final class UiText {
         EN.put("강제 재시작","Restart head unit");
         EN.put("강하게","Strong");
         EN.put("개발자 설정","Developer options");
+        EN.put("건너뛰기","Skip");
         EN.put("검색 요청 실패: ","Discovery request failed: ");
         EN.put("검색 종료","Stop discovery");
         EN.put("검색 종료 상태를 확인하지 못했습니다.","Could not confirm that discovery stopped.");
@@ -158,6 +162,9 @@ public final class UiText {
         EN.put("기존 Wi-Fi 상태 복원 확인 실패. 백업 보존.","Could not verify restoration of the original Wi-Fi state. Backup retained.");
         EN.put("기존 무선 설정으로 복구","Restore wireless settings");
         EN.put("기존 설정 복구","Restore original settings");
+        EN.put("기존 설정 이전","Migrate previous settings");
+        EN.put("기존 설정을 읽을 수 없습니다","Cannot read previous settings");
+        EN.put("기존 설정이 변경되어 이전을 취소했습니다","Migration cancelled because the previous settings changed");
         EN.put("기존 핫스팟 설정을 읽지 못했습니다. 백업 불가로 변경하지 않았습니다.","Could not read the existing hotspot configuration. No backup or changes were made.");
         EN.put("기존 핫스팟이 이미 켜져 있습니다. 설정을 변경하지 않았습니다.","The existing hotspot is already on. No settings were changed.");
         EN.put("기준본 해시 일치","Reference hash matches");
@@ -197,12 +204,17 @@ public final class UiText {
         EN.put("뒤 왼쪽 휠","Rear-left wheel");
         EN.put("등록됨","Registered");
         EN.put("라이브러리 로드 확인과 Frida 후킹·원본 수신은 별개입니다.","Library mapping, Frida hooking, and raw reception are separate checks.");
+        EN.put("라이트","Lights");
+        EN.put("라이트 스위치","Light switch");
+        EN.put("램프 상태 비트","Lamp state bits");
         EN.put("로그 기록만으로는 미확정","Not confirmed by logs alone");
         EN.put("로그 시각","Log time");
         EN.put("로드 관측 · PID","Mapping observed · PID");
         EN.put("로컬 이름·HCD 선택·fwcfg 결과만 추출하며 원문 로그는 표시하지 않습니다.","Only the local name, selected HCD and fwcfg result are extracted; raw log lines are never shown.");
         EN.put("마지막 DiPO 조회","Last DiPO query");
         EN.put("마지막 방송 경과","Last broadcast age");
+        EN.put("마지막 수신","Last received");
+        EN.put("마지막 수신값","Last received value");
         EN.put("마지막 초기화 기록","Last initialization record");
         EN.put("막대","Bar");
         EN.put("만료","Expired");
@@ -212,11 +224,13 @@ public final class UiText {
         EN.put("메뉴 배치","Menu layout");
         EN.put("메서드 확인","Method found");
         EN.put("모든 게이지의 항목과 모양을 초기화합니다.","Reset all gauge signals and styles to their defaults.");
+        EN.put("모션","Motion");
         EN.put("목록 편집","Edit app list");
         EN.put("목표 ","Target ");
         EN.put("무효 수신","Received invalid");
         EN.put("무효 수신은 데이터가 들어와도 현재 조건에서 유효값으로 쓸 수 없다는 뜻입니다.","Received invalid means input arrived but the decoder rejected its current value.");
         EN.put("미검증","Unverified");
+        EN.put("미등","Position lights");
         EN.put("미등록","Not registered");
         EN.put("미디어","Media");
         EN.put("미디어 관찰","Media observer");
@@ -277,7 +291,6 @@ public final class UiText {
         EN.put("블루투스 켜짐","Bluetooth is on");
         EN.put("블루투스가 꺼져 있습니다.","Bluetooth is off.");
         EN.put("비작동","Inactive");
-        EN.put("비트 후보","Candidate bits");
         EN.put("사용 불가","Unavailable");
         EN.put("사용 안 함","Off");
         EN.put("사용 안 함 / Off","Off");
@@ -290,6 +303,7 @@ public final class UiText {
         EN.put("상태","State");
         EN.put("상태 새로 확인","Refresh status");
         EN.put("상태 확인 실패: ","Status check failed: ");
+        EN.put("상향등","High beam");
         EN.put("새 기기","New device");
         EN.put("서비스","Services");
         EN.put("서비스 · 확인 범위","Services · Verification");
@@ -314,11 +328,13 @@ public final class UiText {
         EN.put("속도 · RPM · 기어 위치","Speed · RPM · gear order");
         EN.put("수동","Manual");
         EN.put("수신 / 유효 경과","RX / Valid age");
+        EN.put("수신 payload와 CGW1 DBC를 차량에서 대조하세요.","Compare the received payload with the CGW1 DBC on the vehicle.");
         EN.put("수신 횟수","Receptions");
         EN.put("수신됨","Received");
         EN.put("숫자","Number");
         EN.put("스로틀","Throttle");
         EN.put("스로틀 %","Throttle %");
+        EN.put("스위치 상태","Switch position");
         EN.put("시각 미확인","Timestamp unknown");
         EN.put("시스템 logcat 권한 없음","System logcat permission unavailable");
         EN.put("시스템 설정 따름","System default");
@@ -331,6 +347,7 @@ public final class UiText {
         EN.put("신호별 수신 · 유효성","Signal reception · Validity");
         EN.put("실주행","Trip");
         EN.put("실주행 시험","Trip test");
+        EN.put("실차 bit 정렬 미검증","Vehicle bit alignment unverified");
         EN.put("실차 수신 경로","Vehicle input path");
         EN.put("실행 가능한 기본 앱이 더 없습니다.","No other system apps are available to open.");
         EN.put("실행 가능한 액티비티가 없습니다: ","No launchable activity: ");
@@ -350,6 +367,7 @@ public final class UiText {
         EN.put("앞 왼쪽","Front left");
         EN.put("앞 왼쪽 공기압","Front-left pressure");
         EN.put("앞 왼쪽 휠","Front-left wheel");
+        EN.put("애니메이션 줄이기","Reduce motion");
         EN.put("앱","Apps");
         EN.put("앱 관리","Manage apps");
         EN.put("앱 연동 없음 · 미확인","No app bridge · Unknown");
@@ -385,7 +403,7 @@ public final class UiText {
         EN.put("왼쪽","Left");
         EN.put("왼쪽 → 오른쪽","Left → right");
         EN.put("왼쪽 메뉴 독","Left menu dock");
-        EN.put("원시 b3/b4","Raw b3/b4");
+        EN.put("원시 payload b3/b4","Raw payload b3/b4");
         EN.put("원형","Dial");
         EN.put("위치를 바꿀 칸","Choose a slot to swap");
         EN.put("유효","Valid");
@@ -438,10 +456,12 @@ public final class UiText {
         EN.put("조회 대기 중","Waiting for check");
         EN.put("조회 실패","Check failed");
         EN.put("종가속","Longitudinal G");
+        EN.put("좌우로 밀어 페이지 이동","Swipe left or right to change pages");
         EN.put("주변 기기 검색","Find nearby devices");
         EN.put("주변 기기 검색 중","Searching for nearby devices");
         EN.put("주변 기기 검색을 누르고 연결할 기기를 페어링 모드로 켜주세요.","Tap Find nearby devices and put the device into pairing mode.");
         EN.put("주변 기기를 검색합니다.","Searching for nearby devices.");
+        EN.put("주변광 센서 후보 · CGW3","Ambient sensor candidates · CGW3");
         EN.put("주행가능","Range");
         EN.put("주행가능거리","Driving range");
         EN.put("주황","Orange");
@@ -461,7 +481,6 @@ public final class UiText {
         EN.put("차량 프로필","Vehicle profile");
         EN.put("차종","Model");
         EN.put("차종 기본값","Vehicle defaults");
-        EN.put("차체 · 조명 (실험)","Body · lights (test)");
         EN.put("처리 실패: ","Operation failed: ");
         EN.put("처리 중입니다. 완료될 때까지 기다려 주세요.","Working. Please wait until this finishes.");
         EN.put("처음 설치했다면 실행 바로가기를 설정하세요. 순정 홈에는 앱이 자동으로 추가되지 않습니다.","After first installation, set up Quick entry. The factory home screen does not add this app automatically.");
@@ -481,6 +500,7 @@ public final class UiText {
         EN.put("카드 순서","Card order");
         EN.put("카드는 하나 이상 선택해야 합니다","Select at least one card");
         EN.put("카드를 누르면 한 칸 위로 이동","Tap a card to move it up one place");
+        EN.put("카드를 선택하거나 건너뛰세요","Select a card or skip");
         EN.put("카메라 정보","Camera information");
         EN.put("캡처 파일 가져오기","Import capture file");
         EN.put("컨트롤러","Controller");
@@ -529,6 +549,7 @@ public final class UiText {
         EN.put("핑크","Pink");
         EN.put("하단 미디어 바","Bottom media bar");
         EN.put("하이라이트","Highlight");
+        EN.put("하향등","Low beam");
         EN.put("핫스팟 끄기 확인 실패. 백업을 보존했습니다. 다시 복구하세요.","Could not confirm hotspot shutdown. Backup retained; retry restoration.");
         EN.put("핫스팟 요청 실패/시간 초과. 성공으로 판정하지 않습니다. 원상복구하세요.","Hotspot request failed or timed out. Success is not confirmed; restore the original settings.");
         EN.put("항상 보기","Always show");
@@ -542,6 +563,7 @@ public final class UiText {
         EN.put("현재 차량 표시 제한으로 N 계기판을 열 수 없습니다.","N Dashboard is unavailable under the current vehicle display restriction.");
         EN.put("현재 테마에서 지원 안 함","Unavailable for this theme");
         EN.put("현재 활성 상태","Currently active");
+        EN.put("현재값 — · HSCAN 수신 매핑 미확인","Current value — · HSCAN mapping unknown");
         EN.put("형식 오류","Invalid format");
         EN.put("호박색","Amber");
         EN.put("홀수단","Odd");
@@ -603,6 +625,7 @@ public final class UiText {
         KO.put("마지막 초기화 기록","마지막 초기화 기록");
         KO.put("매우 높음","매우 높음");
         KO.put("매우 투명하게","매우 투명하게");
+        KO.put("모션","모션");
         KO.put("배터리","배터리");
         KO.put("블러 강도","블러 강도");
         KO.put("사용 안 함 / Off","사용 안 함");
@@ -617,6 +640,7 @@ public final class UiText {
         KO.put("알림만 / Notification only","알림만");
         KO.put("앞 오른쪽","앞 오른쪽");
         KO.put("앞 왼쪽","앞 왼쪽");
+        KO.put("애니메이션 줄이기","애니메이션 줄이기");
         KO.put("연결","연결");
         KO.put("온도는 기존 DCT 진단 응답과 HSCAN 수신만 표시합니다.","온도는 기존 DCT 진단 응답과 HSCAN 수신만 표시합니다.");
         KO.put("온도는 기존 진단 응답만 표시합니다.","온도는 기존 진단 응답만 표시합니다.");

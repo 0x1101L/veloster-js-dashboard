@@ -25,6 +25,11 @@ public final class ThemeSettingsStore {
     }
 
     public void save(String id) { preferences.edit().putString(KEY_ID, id).apply(); }
+    public boolean reduceMotion(){
+        try{return preferences.getBoolean("reduce_motion",false);}
+        catch(ClassCastException ignored){return false;}
+    }
+    public void saveReduceMotion(boolean value){preferences.edit().putBoolean("reduce_motion",value).apply();}
     private String accentKey(String themeId){return "accent_palette_"+(themeId==null?"":themeId);}
     public int accentPalette(String themeId){
         try{int value=preferences.getInt(accentKey(themeId),0);return value>=0&&value<com.veloster.dashboard.theme.ThemePalette.accentCount(themeId)?value:0;}

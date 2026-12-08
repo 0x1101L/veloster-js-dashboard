@@ -66,7 +66,7 @@ public final class ThemeSpec {
     private boolean overviewCardTopLine=true;
     private Underline navigationUnderline=Underline.AUTO;
     private static final ComponentFills DEFAULT_FILLS=new ComponentFills(null,null,null);
-    static final ComponentFills LEGACY_FILLS=new ComponentFills(0xff111415,null,0xff233b46);
+    static final ComponentFills LEGACY_FILLS=new ComponentFills(0xff111415,null,0xff233b46,0x00000000,null);
     private ComponentFills fills=DEFAULT_FILLS;
     public boolean usesComponentPalette(){return palette==Palette.COMPONENT_DEFAULTS;}
     public boolean overviewCardTopLine(){return overviewCardTopLine;}
@@ -76,6 +76,12 @@ public final class ThemeSpec {
     }
     public int navigationFill(boolean selected){
         return selected?colorOr(fills.navigationSelected,panelRaised):colorOr(fills.navigation,panel);
+    }
+    public int settingsRowFill(boolean selected){
+        if(!selected)return colorOr(fills.settingsRow,panel);
+        if(fills.settingsRowSelected!=null)return fills.settingsRowSelected.intValue();
+        if((settingsRowFill(false)>>>24)==0)return 0x22000000|(accent&0x00ffffff);
+        return panelRaised;
     }
     public int gaugeToggleFill(){return colorOr(fills.gaugeToggle,panelRaised);}
     private static int colorOr(Integer override,int fallback){return override==null?fallback:override.intValue();}
@@ -88,12 +94,17 @@ public final class ThemeSpec {
             navigationUnderline==other.navigationUnderline&&fills.same(other.fills);
     }
     static final class ComponentFills {
-        final Integer navigation,navigationSelected,gaugeToggle;
+        final Integer navigation,navigationSelected,gaugeToggle,settingsRow,settingsRowSelected;
         ComponentFills(Integer navigation,Integer navigationSelected,Integer gaugeToggle){
+            this(navigation,navigationSelected,gaugeToggle,null,null);
+        }
+        ComponentFills(Integer navigation,Integer navigationSelected,Integer gaugeToggle,Integer settingsRow,Integer settingsRowSelected){
             this.navigation=navigation;this.navigationSelected=navigationSelected;this.gaugeToggle=gaugeToggle;
+            this.settingsRow=settingsRow;this.settingsRowSelected=settingsRowSelected;
         }
         boolean same(ComponentFills other){
-            return equal(navigation,other.navigation)&&equal(navigationSelected,other.navigationSelected)&&equal(gaugeToggle,other.gaugeToggle);
+            return equal(navigation,other.navigation)&&equal(navigationSelected,other.navigationSelected)&&equal(gaugeToggle,other.gaugeToggle)
+                &&equal(settingsRow,other.settingsRow)&&equal(settingsRowSelected,other.settingsRowSelected);
         }
     }
     private static boolean equal(Integer a,Integer b){return a==null?b==null:a.equals(b);}
@@ -141,6 +152,7 @@ public final class ThemeSpec {
     private java.util.Map<SurfaceRole,Integer> surfaceBlur=java.util.Collections.emptyMap();
     void surfaceBlur(java.util.Map<SurfaceRole,Integer> values){surfaceBlur=java.util.Collections.unmodifiableMap(values);}
     public int blurFor(SurfaceRole role){Integer value=surfaceBlur.get(role);return value==null?0:value.intValue();}
+    public boolean hasExplicitBlur(SurfaceRole role){return role!=null&&surfaceBlur.containsKey(role);}
     int maxBlur(){int max=0;for(int value:surfaceBlur.values())max=Math.max(max,value);return max;}
     private Shell shell=Shell.legacy();
     public Shell shell(){return shell;}
@@ -159,19 +171,17 @@ public final class ThemeSpec {
     public ThemeSpec withAccent(int value){return withShellAndAccent(shell,value);}
     private ThemeSpec withShellAndAccent(Shell value,int accentValue){
         ThemeSpec copy=new ThemeSpec(id,displayName,background,panel,panelRaised,stroke,textPrimary,textSecondary,
-            accentValue,warning,critical,unavailable,columns,rows,cutPanels,bodyFont,numericFont,displayFont,backgroundAsset,
+            accentValue,warning,critical,unavailable,columns,rows,cutPanels,backgroundAsset,
             typography,spacing,material,backdrop);
         copy.surfaceMaterials=surfaceMaterials;copy.shell=value;copy.overview=overview;copy.f1=f1;copy.f1Bottom=f1Bottom;copy.f1Grid=f1Grid;
         copy.overviewCardStyles=overviewCardStyles;
         copy.surfaceBlur=surfaceBlur;copy.mediaControls=mediaControls;copy.mediaButtonGap=mediaButtonGap;
         copy.mediaFooter(footerButtonBackground,footerContainerVisible);
-        copy.viewports=viewports;copy.weights=weights;copy.fontStyles=fontStyles;
-        copy.fallbackWeightFonts=fallbackWeightFonts;copy.fallbackWeightFontOwner=fallbackWeightFontOwner;
+        copy.viewports=viewports;copy.fontCatalog=fontCatalog;copy.commonTextStyle=commonTextStyle;copy.textStyles=textStyles;
         copy.palette=palette;copy.overviewCardTopLine=overviewCardTopLine;copy.navigationUnderline=navigationUnderline;copy.fills=fills;
         copy.pedalBarStyle=pedalBarStyle;copy.brakeBarStyle=brakeBarStyle;copy.f1Order=f1Order;
         copy.liquidGlassTransparency=liquidGlassTransparency;copy.liquidGlassBlur=liquidGlassBlur;copy.liquidGlassHighlight=liquidGlassHighlight;
-        copy.bodyFontOwner=bodyFontOwner;copy.numericFontOwner=numericFontOwner;
-        copy.displayFontOwner=displayFontOwner;copy.backgroundAssetOwner=backgroundAssetOwner;
+        copy.backgroundAssetOwner=backgroundAssetOwner;
         copy.layoutSpacing=layoutSpacing;
         copy.wallpapers=wallpapers;copy.defaultWallpaperId=defaultWallpaperId;
         return copy;
@@ -241,21 +251,53 @@ public final class ThemeSpec {
     private java.util.Map<String,Viewport> viewports=java.util.Collections.emptyMap();
     public Viewport viewport(String page){return viewports.get(page);}
     void viewports(java.util.Map<String,Viewport> value){viewports=java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<String,Viewport>(value));}
-    private java.util.Map<String,String> weights=java.util.Collections.emptyMap();
-    public boolean fontBold(String role,boolean requested){String weight=weights.get(role);return "bold".equals(weight)||(!"regular".equals(weight)&&requested);}
-    void weights(java.util.Map<String,String> value){weights=java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<String,String>(value));}
-    public static final class FontStyle {
-        public final int normal,emphasis;
-        public FontStyle(int normal,int emphasis){this.normal=normal;this.emphasis=emphasis;}
-        public int weight(boolean emphasized){return emphasized?emphasis:normal;}
+    public static final class FontFile {
+        public final String path,owner;
+        public FontFile(String path,String owner){this.path=path==null?"":path;this.owner=owner;}
     }
-    private java.util.Map<String,FontStyle> fontStyles=java.util.Collections.emptyMap();
-    private java.util.Map<Integer,String> fallbackWeightFonts=java.util.Collections.emptyMap();
-    String fallbackWeightFontOwner;
-    public FontStyle fontStyle(String role){return fontStyles.get(role);}
-    void fontStyles(java.util.Map<String,FontStyle> value){fontStyles=java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<String,FontStyle>(value));}
-    void fallbackWeightFonts(java.util.Map<Integer,String> value){fallbackWeightFonts=java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<Integer,String>(value));}
-    public String fallbackWeightFont(int weight){return fallbackWeightFonts.get(Integer.valueOf(weight));}
+    public static final class FontDefinition {
+        public final String id,name;
+        public final java.util.Map<Integer,FontFile> weights;
+        public FontDefinition(String id,String name,java.util.Map<Integer,FontFile> weights){
+            this.id=id;this.name=name;
+            this.weights=java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<Integer,FontFile>(weights));
+        }
+        public FontFile file(int weight){return weights.get(Integer.valueOf(weight));}
+    }
+    private java.util.Map<String,FontDefinition> fontCatalog=java.util.Collections.emptyMap();
+    private TextStyle commonTextStyle=new TextStyle("source_han_sans",Integer.valueOf(400),Integer.valueOf(100));
+    private java.util.Map<String,TextStyle> textStyles=java.util.Collections.emptyMap();
+    void fontCatalog(java.util.Map<String,FontDefinition> value){fontCatalog=java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<String,FontDefinition>(value));}
+    public java.util.Map<String,FontDefinition> fontCatalog(){return fontCatalog;}
+    public FontDefinition fontDefinition(String id){return fontCatalog.get(id);}
+    void commonTextStyle(TextStyle value){if(value!=null)commonTextStyle=overlay(commonTextStyle,value);}
+    public TextStyle commonTextStyle(){return commonTextStyle;}
+    public static final class TextStyle {
+        public final String fontId;
+        public final Integer weight,sizeScale;
+        public TextStyle(String fontId,Integer weight,Integer sizeScale){this.fontId=fontId;this.weight=weight;this.sizeScale=sizeScale;}
+    }
+    void textStyles(java.util.Map<String,TextStyle> value){textStyles=java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<String,TextStyle>(value));}
+    public TextStyle textStyle(String element){return textStyles.get(element);}
+    private static TextStyle overlay(TextStyle base,TextStyle override){
+        if(override==null)return base;
+        return new TextStyle(override.fontId!=null?override.fontId:base.fontId,
+                override.weight!=null?override.weight:base.weight,
+                override.sizeScale!=null?override.sizeScale:base.sizeScale);
+    }
+    /** Scopes are supplied explicitly by the caller, from outermost to innermost.
+     * A caller can insert an explicitly named parent element before an instance scope. */
+    public TextStyle effectiveTextStyle(String element,String... scopes){
+        TextStyle result=commonTextStyle;
+        if(scopes!=null)for(String scope:scopes)if(scope!=null)result=overlay(result,textStyles.get(scope.startsWith("@element:")?scope.substring(9):"@scope:"+scope));
+        return overlay(result,textStyles.get(element));
+    }
+    public float textElementSize(String element,float base,String... scopes){
+        return base*effectiveTextStyle(element,scopes).sizeScale.intValue()/100f;
+    }
+    public boolean textElementBold(String element,String... scopes){
+        return effectiveTextStyle(element,scopes).weight.intValue()>=700;
+    }
     public static final class Viewport {
         public final int top,right,bottom,left;
         public final String alignment;
@@ -264,10 +306,10 @@ public final class ThemeSpec {
     }
     public static final class Rect {
         public final int x,y,width,height;
-        public final String fontRole,colorRole;
+        public final String colorRole;
         public final int top,right,bottom,left;
         public final String alignment;
-        Rect(int x,int y,int width,int height,String fontRole,String colorRole,int top,int right,int bottom,int left,String alignment){this.x=x;this.y=y;this.width=width;this.height=height;this.fontRole=fontRole;this.colorRole=colorRole;this.top=top;this.right=right;this.bottom=bottom;this.left=left;this.alignment=alignment;}
+        Rect(int x,int y,int width,int height,String colorRole,int top,int right,int bottom,int left,String alignment){this.x=x;this.y=y;this.width=width;this.height=height;this.colorRole=colorRole;this.top=top;this.right=right;this.bottom=bottom;this.left=left;this.alignment=alignment;}
     }
 
     public static final class Card {
@@ -383,9 +425,9 @@ public final class ThemeSpec {
     }
 
     public static final class Typography {
-        public final int bodyScale,numericScale,displayScale,gearSize,combinedGearSize;
-        public Typography(int body,int numeric,int display,int gear,int combined){
-            bodyScale=body;numericScale=numeric;displayScale=display;gearSize=gear;combinedGearSize=combined;
+        public final int gearSize,combinedGearSize;
+        public Typography(int gear,int combined){
+            gearSize=gear;combinedGearSize=combined;
         }
     }
     public static final class Spacing {
@@ -397,12 +439,21 @@ public final class ThemeSpec {
     }
     public static final class Material {
         public final String style;
+        public final String cornerShape;
         public final int radius,topAlpha,bottomAlpha,highlight,shadow;
+        public final int chamferMask;
         public Material(String style,int radius,int top,int bottom,int highlight,int shadow){
-            this.style=style;this.radius=radius;topAlpha=top;bottomAlpha=bottom;
-            this.highlight=highlight;this.shadow=shadow;
+            this(style,radius,top,bottom,highlight,shadow,"");
         }
-        Material withStyle(String value){return new Material(value,radius,topAlpha,bottomAlpha,highlight,shadow);}
+        public Material(String style,int radius,int top,int bottom,int highlight,int shadow,String cornerShape){
+            this(style,radius,top,bottom,highlight,shadow,cornerShape,-1);
+        }
+        public Material(String style,int radius,int top,int bottom,int highlight,int shadow,String cornerShape,int chamferMask){
+            this.style=style;this.radius=radius;topAlpha=top;bottomAlpha=bottom;
+            this.highlight=highlight;this.shadow=shadow;this.cornerShape=cornerShape==null?"":cornerShape;
+            this.chamferMask=chamferMask<0?-1:(chamferMask&15);
+        }
+        Material withStyle(String value){return new Material(value,radius,topAlpha,bottomAlpha,highlight,shadow,cornerShape,chamferMask);}
         public boolean glass(){return "glass".equals(style);}
         public boolean legacy(){return "legacy".equals(style);}
     }
@@ -427,23 +478,10 @@ public final class ThemeSpec {
         }
     }
 
-    public static Typography defaultTypography(){return new Typography(100,100,100,184,130);}
+    public static Typography defaultTypography(){return new Typography(184,130);}
     public static Spacing defaultSpacing(){return new Spacing(0,0,0,0,0,0,0,0);}
-    public static Material defaultMaterial(){return new Material("legacy",0,255,255,0xd9ffffff,0x0f2859a0);}
+    public static Material defaultMaterial(){return new Material("legacy",1,255,255,0xd9ffffff,0x0f2859a0);}
 
-    /** Same role rule as ThemeResources.fontForText; measurement and drawing share this scale. */
-    public float textSize(String text,float size,boolean bold){
-        return size*("numeric".equals(textRole(text,bold))?typography.numericScale:bold?typography.displayScale:typography.bodyScale)/100f;
-    }
-    public float textSize(String role,String text,float size,boolean bold){
-        if(role==null)return textSize(text,size,bold);
-        return size*("numeric".equals(role)?typography.numericScale:"display".equals(role)?typography.displayScale:typography.bodyScale)/100f;
-    }
-    public static String textRole(String text,boolean bold){
-        if(text!=null&&text.startsWith("F1")&&(text.length()==2||!Character.isDigit(text.charAt(2))))return bold?"display":"body";
-        if(text!=null)for(int i=0;i<text.length();i++)if(text.charAt(i)>='0'&&text.charAt(i)<='9')return "numeric";
-        return bold?"display":"body";
-    }
     public final String id;
     public final String displayName;
     public final int background;
@@ -459,9 +497,6 @@ public final class ThemeSpec {
     public final int columns;
     public final int rows;
     public final boolean cutPanels;
-    public final String bodyFont;
-    public final String numericFont;
-    public final String displayFont;
     public final String backgroundAsset;
     private java.util.List<Wallpaper> wallpapers=java.util.Collections.emptyList();
     private String defaultWallpaperId="";
@@ -486,12 +521,12 @@ public final class ThemeSpec {
         }
     }
     /** Bundle owning each resolved asset; inherited resources remain in the parent bundle. */
-    String bodyFontOwner, numericFontOwner, displayFontOwner, backgroundAssetOwner;
+    String backgroundAssetOwner;
 
     ThemeSpec(String id, String displayName, int background, int panel, int panelRaised,
               int stroke, int textPrimary, int textSecondary, int accent, int warning,
               int critical, int unavailable, int columns, int rows, boolean cutPanels,
-              String bodyFont, String numericFont, String displayFont, String backgroundAsset,
+              String backgroundAsset,
               Typography typography,Spacing spacing,Material material,Backdrop backdrop) {
         if (id == null || displayName == null || columns != 5 || rows != 4) {
             throw new IllegalArgumentException("invalid theme definition");
@@ -512,11 +547,8 @@ public final class ThemeSpec {
         this.columns = columns;
         this.rows = rows;
         this.cutPanels = cutPanels;
-        this.bodyFont=bodyFont;
-        this.numericFont=numericFont;
-        this.displayFont=displayFont;
         this.backgroundAsset=backgroundAsset;
-        bodyFontOwner=id;numericFontOwner=id;displayFontOwner=id;backgroundAssetOwner=id;
+        backgroundAssetOwner=id;
     }
 
     public static ThemeSpec original() {
@@ -529,7 +561,7 @@ public final class ThemeSpec {
         ThemeSpec spec=new ThemeSpec("original", "Original", 0xff040506, 0xff101315,
                 0xff233b46, 0xff303638, 0xffe1edf2, 0xff91a5ae, 0xffa4d9ef,
                 0xffffb547, 0xffff4059, 0xff91a5ae, 5, 4, true,
-                "", "", "", "",defaultTypography(),spacing,defaultMaterial(),Backdrop.LEGACY_GRADIENT);
+                "",defaultTypography(),spacing,defaultMaterial(),Backdrop.LEGACY_GRADIENT);
         spec.palette(Palette.COMPONENT_DEFAULTS);
         spec.componentFills(LEGACY_FILLS);
         return spec;
@@ -539,15 +571,15 @@ public final class ThemeSpec {
         return new ThemeSpec("aurora_focus", "Aurora Focus", 0xff071118,
                 0xff10232c, 0xff173641, 0xff28505a, 0xffedf8fa, 0xff9bb9c0,
                 0xff65e0d0, 0xffffc45c, 0xffff6679, 0xff8299a0, 5, 4, false,
-                "", "", "", "backgrounds/dashboard.png",defaultTypography(),defaultSpacing(),defaultMaterial(),Backdrop.LEGACY);
+                "backgrounds/dashboard.png",defaultTypography(),defaultSpacing(),defaultMaterial(),Backdrop.LEGACY);
     }
 
     static ThemeSpec fromManifest(String id,String displayName,int background,int panel,int panelRaised,
             int stroke,int textPrimary,int textSecondary,int accent,int warning,int critical,int unavailable,
-            int columns,int rows,boolean cutPanels,String bodyFont,String numericFont,String displayFont,String backgroundAsset,
+            int columns,int rows,boolean cutPanels,String backgroundAsset,
             Typography typography,Spacing spacing,Material material,Backdrop backdrop) {
         return new ThemeSpec(id,displayName,background,panel,panelRaised,stroke,textPrimary,textSecondary,
-                accent,warning,critical,unavailable,columns,rows,cutPanels,bodyFont,numericFont,displayFont,backgroundAsset,typography,spacing,material,backdrop);
+                accent,warning,critical,unavailable,columns,rows,cutPanels,backgroundAsset,typography,spacing,material,backdrop);
     }
 
     boolean isOriginal() { return "original".equals(id); }

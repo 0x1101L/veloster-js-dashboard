@@ -28,7 +28,6 @@ public final class ThemeManifestTest {
     }
     private static ThemeCatalog load(String catalog,Map<String,String> manifests){return ThemeCatalog.fromJsonDocuments(catalog,manifests);}
     public static void main(String[] args)throws Exception{
-        check("body".equals(ThemeSpec.textRole("F1",false))&&"body".equals(ThemeSpec.textRole("F1 설정",false)),"F1 labels use the body typography role");
         final String assetRoot=args[0];
         String catalogJson=read(assetRoot+"/catalog.json");Map<String,String> manifests=docs(assetRoot);
         ThemeCatalog catalog=load(catalogJson,manifests);
@@ -39,12 +38,26 @@ public final class ThemeManifestTest {
         ThemeSpec f12=bundled.find("f1_2");
         check(f12!=null&&"Liquid Glass".equals(f12.displayName)&&f12.f1Grid()!=null&&f12.shell().left()&&
               f12.material.glass()&&f12.shell().menuIcons()&&f12.shell().dock(),"F1-2 Glass defaults to icon navigation in a dock");
-        check(f12.shell().framePaddingHorizontal==16&&f12.shell().framePaddingVertical==16
-              &&f12.shell().frameGapHorizontal==16&&f12.shell().frameGapVertical==16
+        check(f12.shell().framePaddingHorizontal==8&&f12.shell().framePaddingVertical==8
+              &&f12.shell().frameGapHorizontal==8&&f12.shell().frameGapVertical==8
               &&f12.shell().groupGap==0&&f12.shell().itemGap==0,
               "F1-2 frame spacing and zero-gap dock settings load from their separate theme fields");
-        check(f12.f1Grid().padding==14&&f12.f1Grid().gap==10,
-              "F1-2 keeps inner card padding separate from the shared layout gap");
+        check(f12.f1Grid().padding==14&&f12.f1Grid().gap==9,
+              "F1-2 preserves explicit card padding and configured inter-card spacing");
+        for(String id:new String[]{"f1_2","f1_2_flat","f1_2_optics"}){
+            ThemeSpec glass=bundled.find(id);
+            check(glass.materialFor(SurfaceRole.NAVIGATION_DOCK).radius==24
+                &&glass.materialFor(SurfaceRole.DATA_CARD).radius==38
+                &&glass.materialFor(SurfaceRole.GEAR_CARD).radius==38
+                &&glass.materialFor(SurfaceRole.MEDIA_CONTAINER).radius==18,
+                "CarPlay-inspired surface radii apply independently of material style: "+id);
+            check("pretendard".equals(glass.effectiveTextStyle("f1.rpm.value","f1").fontId)
+                &&"pretendard".equals(glass.effectiveTextStyle("overview.signal.0.value","overview").fontId),
+                "Liquid Glass RPM readouts use the proportional face: "+id);
+            ThemeResources.FontResolution clock=ThemeResources.load(bundledContext,glass).resolveFont("shell.clock.left","shell","shell.clock");
+            check(!clock.fallback&&"themes/f1_2/fonts/Pretendard-SemiBold.otf".equals(clock.path),
+                "The clock inherits Pretendard while retaining its 600 weight: "+id);
+        }
         ThemeSpec.OverviewCardStyle overviewDefault=f12.overviewCardStyle(ThemeSpec.OverviewCardKind.STANDARD);
         ThemeSpec.OverviewCardStyle overviewSpecial=f12.overviewCardStyle(ThemeSpec.OverviewCardKind.TIRE_PRESSURE);
         check(overviewDefault.padding.top==12&&overviewDefault.padding.right==12
@@ -69,7 +82,12 @@ public final class ThemeManifestTest {
                                         f12Overview.topAt(slot)+f12Overview.heightAt(slot)/2)==f12Overview.signalAt(slot),
                       "F1-2 preserves overview order and uses its own shell geometry for "+profile);
         }
-        check(ThemeResources.load(bundledContext,f12).font("body",false)!=android.graphics.Typeface.DEFAULT,
+        check("inter_mono".equals(f12.effectiveTextStyle("f1.speed.value").fontId),
+              "F1-2 retains its explicit Inter Mono speed-face override");
+        ThemeResources.FontResolution speedFace=ThemeResources.load(bundledContext,f12).resolveFont("f1.speed.value","f1");
+        check("themes/f1_2/fonts/InterMono-Bold.ttf".equals(speedFace.path)&&!speedFace.fallback,
+              "F1-2 resolves the explicit speed override to its inherited bundled weight file");
+        check(ThemeResources.load(bundledContext,f12).fontForElement("f1.clock")!=android.graphics.Typeface.DEFAULT,
               "F1-2 loads its bundled Pretendard font");
         ThemeSpec flat=bundled.find("f1_2_flat");
         check(bundled.wallpapers().size()==7&&flat.wallpapers().size()==4
@@ -88,8 +106,8 @@ public final class ThemeManifestTest {
               &&flat.panel==f12.panel&&flat.accent==f12.accent&&flat.f1Grid()!=null
               &&flat.shell().left()&&flat.shell().width==f12.shell().width
               &&flat.overviewCardTopLine()==f12.overviewCardTopLine()&&flat.navigationUnderline()==f12.navigationUnderline()
-              &&flat.bodyFont.equals(f12.bodyFont)
-              &&ThemeResources.load(bundledContext,flat).font("body",false)!=android.graphics.Typeface.DEFAULT,
+              &&flat.commonTextStyle().fontId.equals(f12.commonTextStyle().fontId)
+              &&ThemeResources.load(bundledContext,flat).fontForElement("f1.clock")!=android.graphics.Typeface.DEFAULT,
               "Flat inherits material parameters, palette, background, layout, decoration and font assets");
         ThemeSpec optics=bundled.find("f1_2_optics");
         check(optics!=null&&"Liquid Glass (Optics)".equals(optics.displayName)
@@ -97,10 +115,10 @@ public final class ThemeManifestTest {
               &&f12.shell().width==64&&optics.shell().framePadding==16&&optics.shell().top==8&&optics.shell().bottom==8
               &&optics.mediaControls()==ThemeSpec.MediaControls.CONTAINER&&f12.usesLiquidGlass()
               &&!flat.usesLiquidGlass()&&optics.usesLiquidGlass(),
-              "Optics is selectable with a left dock and retains its wide media container");
-        check(f12.layoutSpacing().horizontalPadding==16&&f12.layoutSpacing().verticalPadding==16
+              "Optics configuration: "+(optics==null?"null":optics.shell().left()+" "+optics.shell().dock()+" width="+optics.shell().width+" frame="+optics.shell().framePadding+" top="+optics.shell().top+" bottom="+optics.shell().bottom+" media="+optics.mediaControls()+" glass="+optics.usesLiquidGlass())+" f1width="+f12.shell().width+" f1glass="+f12.usesLiquidGlass()+" flatglass="+flat.usesLiquidGlass());
+        check(f12.layoutSpacing().horizontalPadding==8&&f12.layoutSpacing().verticalPadding==8
               &&optics.layoutSpacing().horizontalPadding==16&&optics.layoutSpacing().verticalPadding==16,
-              "Liquid Glass themes preserve 16-unit horizontal and vertical frame padding");
+              "Liquid Glass and Optics retain their configured frame padding");
         ThemeSpec materialAuto=bundled.find("material_auto_cowork");
         String materialAutoManifest=read(assetRoot+"/material_auto_cowork/manifest.json");
         ThemeSpec originalTheme=bundled.find("original");
@@ -115,7 +133,7 @@ public final class ThemeManifestTest {
               &&materialAuto.materialFor(SurfaceRole.PANEL).style.equals("flat")
               &&materialAuto.columns==5&&materialAuto.rows==4
               &&materialAuto.layoutSpacing().horizontal==12&&materialAuto.layoutSpacing().vertical==10
-              &&materialAuto.typography.bodyScale==104&&materialAuto.typography.numericScale==112
+              &&materialAuto.commonTextStyle().sizeScale==100
               &&materialAuto.shell().dock()&&materialAuto.shell().width==80
               &&materialAuto.backdrop.mode==ThemeSpec.Backdrop.Mode.SOLID
               &&materialAuto.f1Grid()!=null&&materialAuto.f1Grid().radius==12,
@@ -163,9 +181,7 @@ public final class ThemeManifestTest {
               &&ThemePalette.accentColor(f12,3)==0xffcb30e0
               &&"핑크".equals(ThemePalette.accentName(f12.id,4)),
               "Material and Liquid Glass expose engine-specific palette labels");
-        check(materialAuto.typography.bodyScale!=originalTheme.typography.bodyScale
-              &&materialAuto.typography.numericScale!=originalTheme.typography.numericScale
-              &&materialAuto.layoutSpacing().gap!=originalTheme.layoutSpacing().gap
+        check(materialAuto.layoutSpacing().gap!=originalTheme.layoutSpacing().gap
               &&materialAuto.backdrop.mode==ThemeSpec.Backdrop.Mode.SOLID
               &&materialAuto.backdrop.startColor==null&&materialAuto.backdrop.scanlineColor==0
               &&!materialAuto.footerButtonBackground()&&materialAuto.footerContainerVisible(),
@@ -196,22 +212,20 @@ public final class ThemeManifestTest {
               &&"f1_2".equals(optics.wallpapers().get(0).owner)&&bundled.wallpapers().size()==7,
               "Optics inherits the F1-2 backdrop and wallpaper assets without adding gallery duplicates");
         check(optics.f1Grid()!=null&&optics.f1Grid().gap==f12.f1Grid().gap&&optics.rows==f12.rows
-              &&optics.columns==f12.columns&&optics.bodyFont.equals(f12.bodyFont),
+              &&optics.columns==f12.columns&&optics.commonTextStyle().fontId.equals(f12.commonTextStyle().fontId),
               "Optics inherits F1 and overview geometry from F1-2");
-        check(optics.fontStyle("body")!=null&&optics.fontStyle("body").normal==400&&optics.fontStyle("body").emphasis==600
-              &&optics.fontStyle("numeric")!=null&&optics.fontStyle("numeric").normal==500&&optics.fontStyle("numeric").emphasis==700
-              &&"fonts/Pretendard-Medium.otf".equals(optics.fallbackWeightFont(500)),
-              "Optics inherits the four-weight Pretendard role mapping from F1-2");
+        check("fonts/Pretendard-Medium.otf".equals(optics.fontDefinition("pretendard").file(500).path),
+              "Optics inherits Pretendard's static weights from F1-2");
         ThemeResources opticsResources=ThemeResources.load(bundledContext,optics);
-        check(opticsResources.font("body",false)!=android.graphics.Typeface.DEFAULT,
+        check(opticsResources.fontForElement("f1.clock")!=android.graphics.Typeface.DEFAULT,
               "Optics loads its inherited body font");
-        check("themes/f1_2/fonts/PretendardVariable.ttf".equals(opticsResources.font("numeric",true).sourceAssetPath),
-              "Optics loads the inherited variable Pretendard face from F1-2");
+        check("themes/f1_2/fonts/InterMono-Bold.ttf".equals(opticsResources.fontForElement("f1.speed.value").sourceAssetPath),
+              "Optics inherits the explicit F1 speed face from F1-2");
         android.graphics.Typeface.failVariableBuild=true;
         ThemeResources opticsStaticResources=ThemeResources.load(bundledContext,optics);
         android.graphics.Typeface.failVariableBuild=false;
-        check("themes/f1_2/fonts/Pretendard-Bold.otf".equals(opticsStaticResources.font("numeric",true).sourceAssetPath),
-              "Optics uses its inherited API 17 fallback faces from F1-2");
+        check("themes/f1_2/fonts/InterMono-Bold.ttf".equals(opticsStaticResources.fontForElement("f1.speed.value").sourceAssetPath),
+              "Optics uses its inherited API 17 static speed face from F1-2");
         check(catalog.size()==6,"current schema 3 catalog resolves all bundled themes: "+catalog.size());
         check(catalog.find("original").background==0xff040506,"Original schema 3 tokens parse");
         ThemeSpec focus=catalog.find("aurora_focus");
@@ -219,7 +233,7 @@ public final class ThemeManifestTest {
         check(bundled.find("carplay_glass_light")==null&&bundled.find("carplay_glass_dark")==null,
               "CarPlay Glass Light and Dark are no longer selectable");
         check(bundled.find("aurora_focus").background==0xff071118
-              &&bundled.find("aurora_focus").bodyFont.equals(bundled.find("original").bodyFont),
+              &&bundled.find("aurora_focus").commonTextStyle().fontId.equals(bundled.find("original").commonTextStyle().fontId),
               "Aurora Focus overrides Original while inheriting its font defaults");
         ThemeSpec originalLeft=ThemeCatalog.withMenuPosition(bundled.find("original"),ThemeSpec.MENU_LEFT);
         check(originalLeft.shell().width==96&&originalLeft.shell().left==0&&originalLeft.shell().right==0,
@@ -236,7 +250,7 @@ public final class ThemeManifestTest {
         bad=new LinkedHashMap<String,String>(manifests);
         bad.put("original/colors.json",bad.get("original/colors.json").replace("#FF040506","#FF000000"));
         check("original".equals(load(catalogJson,bad).resolve("aurora_focus").id)&&load(catalogJson,bad).size()==1,"altered Original manifest falls back to canonical Original");
-        check(ThemeSpec.VERSION==3&&focus.typography.bodyScale==100&&focus.material.legacy(),"schema 3 values load without legacy spacing fields");
+        check(ThemeSpec.VERSION==3&&focus.commonTextStyle().sizeScale==100&&focus.material.legacy(),"schema 3 values load without legacy spacing fields");
         Map<String,String> retired=new LinkedHashMap<String,String>();
         for(int version:new int[]{1,2}){
             retired.put("legacy","{\"schemaVersion\":"+version+",\"id\":\"legacy\",\"displayName\":\"Legacy\"}");
@@ -250,14 +264,24 @@ public final class ThemeManifestTest {
         v3.putAll(manifests);
         v3.put("parent","{\"schemaVersion\":3,\"id\":\"parent\",\"displayName\":\"Parent\",\"extends\":\"original\",\"files\":{\"colors\":\"colors.json\",\"fonts\":\"fonts.json\"}}");
         v3.put("parent/colors.json","{\"tokens\":{\"accent\":\"#FF123456\"}}");
-        v3.put("parent/fonts.json","{\"fonts\":{\"body\":\"fonts/parent.otf\"}}");
+        v3.put("parent/fonts.json","{\"fontCatalog\":{\"parent_font\":{\"name\":\"Parent\",\"weights\":{\"400\":\"fonts/parent.otf\"}}},\"textStyles\":{\"common\":{\"fontId\":\"parent_font\"}}}");
         v3.put("child","{\"schemaVersion\":3,\"id\":\"child\",\"displayName\":\"Child\",\"extends\":\"parent\",\"files\":{\"fonts\":\"fonts.json\",\"shell\":\"layouts/shell.json\",\"overview\":\"layouts/overview.json\"}}");
-        v3.put("child/fonts.json","{\"typography\":{\"numericScale\":120}}");
+        v3.put("child/fonts.json","{\"textStyles\":{\"common\":{\"sizeScale\":120}}}");
         v3.put("child/layouts/shell.json","{\"shell\":{\"navigationPosition\":\"left\",\"frame\":{\"padding\":0,\"gap\":{\"horizontal\":0,\"vertical\":0}},\"sideMenuBar\":{\"alignment\":\"center\",\"width\":160,\"gap\":5,\"itemGap\":5,\"buttonHeight\":40}}}");
         v3.put("child/layouts/overview.json","{\"overview\":{\"grid\":{\"columns\":5,\"rows\":4,\"itemGapX\":8,\"itemGapY\":0},\"cards\":[{\"id\":\"speed_wide\",\"source\":7,\"column\":0,\"row\":0,\"columnSpan\":2,\"rowSpan\":1},{\"id\":\"speed_again\",\"source\":7,\"column\":2,\"row\":0,\"columnSpan\":1,\"rowSpan\":1},{\"id\":\"rpm\",\"source\":0,\"column\":0,\"row\":1,\"columnSpan\":1,\"rowSpan\":1}]}}");
         ThemeCatalog inherited=load(v3catalog,v3);
-        check(inherited.size()==3&&inherited.find("child").accent==0xff123456&&inherited.find("child").typography.numericScale==120&&"fonts/parent.otf".equals(inherited.find("child").bodyFont),"v3 files inherit and merge individual properties");
-        check(inherited.find("original").accent==0xffa4d9ef&&inherited.find("parent").typography.numericScale==100,"child merge leaves ancestors unchanged");
+        check(inherited.size()==3&&inherited.find("child").accent==0xff123456&&inherited.find("child").commonTextStyle().sizeScale==120&&"fonts/parent.otf".equals(inherited.find("child").fontDefinition("parent_font").file(400).path),"v3 files inherit and merge individual properties");
+        check(inherited.find("original").accent==0xffa4d9ef&&inherited.find("parent").commonTextStyle().sizeScale==100,"child merge leaves ancestors unchanged");
+        Map<String,String> elementStyles=new LinkedHashMap<String,String>(v3);
+        elementStyles.put("parent/fonts.json","{\"fontCatalog\":{\"parent_font\":{\"name\":\"Parent\",\"weights\":{\"400\":\"fonts/parent.otf\"}}},\"textStyles\":{\"common\":{\"fontId\":\"parent_font\"},\"elements\":{\"f1.speed.value\":{\"fontId\":\"parent_font\",\"sizeScale\":112}}}}");
+        elementStyles.put("child/fonts.json","{\"textStyles\":{\"elements\":{\"f1.speed.value\":{\"weight\":700}}}}");
+        ThemeSpec styledText=load(v3catalog,elementStyles).find("child");
+        check(styledText!=null&&"parent_font".equals(styledText.effectiveTextStyle("f1.speed.value").fontId)
+            &&styledText.textElementBold("f1.speed.value")
+            &&styledText.textElementSize("f1.speed.value",20)==22.4f,
+            "text-element overrides inherit font and size independently while child weight overrides only itself");
+        check("parent_font".equals(styledText.effectiveTextStyle("f1.clock").fontId)
+            &&!styledText.textElementBold("f1.clock"),"unconfigured text elements inherit the common style");
         ThemeSpec child=inherited.find("child");
         check(child.shell().left()&&child.shell().width==160&&child.shell().left==0&&child.shell().right==0&&child.shell().gap==5,"shell uses item spacing without outer padding");
         check(com.veloster.dashboard.view.DashboardPage.shellHit(child,78,com.veloster.dashboard.view.DashboardPage.shellTop(child,1)+10)==1,"left navigation uses calculated bounds");
@@ -314,6 +338,22 @@ public final class ThemeManifestTest {
             &&variant.materialFor(SurfaceRole.PANEL).legacy(),"surface roles inherit and override independently and survive render copies");
         check(variant.materialFor(SurfaceRole.NAVIGATION_BUTTON).radius==20&&mixed.find("parent").materialFor(SurfaceRole.DATA_CARD).glass(),
             "an inherited role uses the child's shared parameters without mutating the parent");
+        Map<String,String> materialOverrides=new LinkedHashMap<String,String>(styled);
+        materialOverrides.put("parent/components.json","{\"surfaceStyles\":{\"dataCard\":\"glass\"},\"surfaceMaterials\":{\"dataCard\":{\"radius\":14,\"topAlpha\":120},\"navigationDock\":{\"radius\":8}}}");
+        materialOverrides.put("child/components.json","{\"material\":{\"radius\":20,\"bottomAlpha\":90},\"surfaceMaterials\":{\"dataCard\":{\"topAlpha\":180},\"gearCard\":{\"radius\":7},\"navigationDock\":{\"shadow\":\"#11223344\"}}}");
+        ThemeSpec override=load(v3catalog,materialOverrides).find("child");
+        check(override!=null&&override.material.radius==20&&override.materialFor(SurfaceRole.NAVIGATION_DOCK).radius==8
+            &&override.materialFor(SurfaceRole.NAVIGATION_DOCK).shadow==0x11223344
+            &&override.materialFor(SurfaceRole.NAVIGATION_DOCK).bottomAlpha==90
+            &&override.materialFor(SurfaceRole.DATA_CARD).radius==14&&override.materialFor(SurfaceRole.DATA_CARD).topAlpha==180
+            &&override.materialFor(SurfaceRole.GEAR_CARD).radius==7&&override.materialFor(SurfaceRole.GEAR_CARD).topAlpha==180
+            &&override.materialFor(SurfaceRole.CONTROL_BUTTON).radius==20
+            &&override.withDisplayOptions(1,0,2).materialFor(SurfaceRole.NAVIGATION_DOCK).radius==8,
+            "shared material, inherited role fields and role-specific overrides resolve independently and survive render copies");
+        materialOverrides.put("child/components.json","{\"surfaceMaterials\":{\"navigationDock\":{\"radius\":37}}}");
+        check(load(v3catalog,materialOverrides).find("child").materialFor(SurfaceRole.NAVIGATION_DOCK).radius==37,"per-role radius above the former limit is retained");
+        materialOverrides.put("child/components.json","{\"surfaceMaterials\":{\"navigationDock\":{\"radius\":0}}}");
+        check(load(v3catalog,materialOverrides).find("child")==null,"zero per-role radius is rejected");
         Map<String,String> invalidFooter=new LinkedHashMap<String,String>(styled);
         for(String invalid:new String[]{"{\"controls\":\"icons\"}","{\"buttonBackground\":\"false\"}","{\"containerVisible\":\"false\"}","{\"unknown\":false}","null"}){
             invalidFooter.put("child/components.json","{\"mediaFooter\":"+invalid+"}");

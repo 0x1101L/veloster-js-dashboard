@@ -31,13 +31,6 @@
               "minimum": 20,
               "maximum": 396
             },
-            "fontRole": {
-              "enum": [
-                "body",
-                "numeric",
-                "display"
-              ]
-            },
             "colorRole": {
               "enum": [
                 "primary",
@@ -81,13 +74,6 @@
               "type": "integer",
               "minimum": 20,
               "maximum": 396
-            },
-            "fontRole": {
-              "enum": [
-                "body",
-                "numeric",
-                "display"
-              ]
             },
             "colorRole": {
               "enum": [
@@ -133,13 +119,6 @@
               "minimum": 20,
               "maximum": 396
             },
-            "fontRole": {
-              "enum": [
-                "body",
-                "numeric",
-                "display"
-              ]
-            },
             "colorRole": {
               "enum": [
                 "primary",
@@ -183,13 +162,6 @@
               "type": "integer",
               "minimum": 20,
               "maximum": 396
-            },
-            "fontRole": {
-              "enum": [
-                "body",
-                "numeric",
-                "display"
-              ]
             },
             "colorRole": {
               "enum": [
@@ -235,13 +207,6 @@
               "minimum": 20,
               "maximum": 396
             },
-            "fontRole": {
-              "enum": [
-                "body",
-                "numeric",
-                "display"
-              ]
-            },
             "colorRole": {
               "enum": [
                 "primary",
@@ -285,13 +250,6 @@
               "type": "integer",
               "minimum": 20,
               "maximum": 396
-            },
-            "fontRole": {
-              "enum": [
-                "body",
-                "numeric",
-                "display"
-              ]
             },
             "colorRole": {
               "enum": [
@@ -337,13 +295,6 @@
               "minimum": 20,
               "maximum": 396
             },
-            "fontRole": {
-              "enum": [
-                "body",
-                "numeric",
-                "display"
-              ]
-            },
             "colorRole": {
               "enum": [
                 "primary",
@@ -387,13 +338,6 @@
               "type": "integer",
               "minimum": 20,
               "maximum": 396
-            },
-            "fontRole": {
-              "enum": [
-                "body",
-                "numeric",
-                "display"
-              ]
             },
             "colorRole": {
               "enum": [
@@ -449,9 +393,7 @@
           "maxItems": 8
         },
         "radius": {
-          "type": "integer",
-          "minimum": 10,
-          "maximum": 24
+          "type": "integer", "minimum": 1
         },
         "cells": {
           "type": "object",

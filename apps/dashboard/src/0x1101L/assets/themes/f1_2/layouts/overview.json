@@ -16,7 +16,7 @@
     "grid": {
       "columns": 5,
       "rows": 4,
-      "itemGapX": 8,
+      "itemGapX": 9,
       "itemGapY": 8
     }
   }

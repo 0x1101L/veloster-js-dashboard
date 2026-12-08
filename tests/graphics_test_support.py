@@ -13,7 +13,7 @@ GRAPHICS = {
 'RectF': '''public class RectF {
  public float left,top,right,bottom;float l,t,r,b;
  public RectF(float a,float y,float c,float d){left=l=a;top=t=y;right=r=c;bottom=b=d;}
- public float width(){return right-left;}public float height(){return bottom-top;}
+ public float width(){return right-left;}public float height(){return bottom-top;}public void set(float a,float y,float c,float d){left=l=a;top=t=y;right=r=c;bottom=b=d;}
 }''',
 'Typeface': '''public class Typeface {
  public static final int BOLD=1;public boolean bold;java.awt.Font face;
@@ -26,7 +26,7 @@ GRAPHICS = {
  }
 }''',
 'Shader': '''public class Shader {public enum TileMode {CLAMP}}''',
-'Matrix': '''public class Matrix {float sx=1,sy=1,tx,ty;public void setScale(float x,float y){sx=x;sy=y;}public boolean postTranslate(float x,float y){tx+=x;ty+=y;return true;}}''',
+'Matrix': '''public class Matrix {float sx=1,sy=1,tx,ty;public void setScale(float x,float y){sx=x;sy=y;tx=0;ty=0;}public boolean postTranslate(float x,float y){tx+=x;ty+=y;return true;}}''',
 'BitmapShader': '''public class BitmapShader extends Shader {
  final Bitmap bitmap;Matrix matrix=new Matrix();
  public BitmapShader(Bitmap b,TileMode x,TileMode y){bitmap=b;}
@@ -35,9 +35,9 @@ GRAPHICS = {
 }''',
 'LinearGradient': '''public class LinearGradient extends Shader {java.awt.GradientPaint paint;public LinearGradient(float a,float b,float c,float d,int x,int y,TileMode t){paint=new java.awt.GradientPaint(a,b,new java.awt.Color(x,true),c,d,new java.awt.Color(y,true));}}''',
 'Paint': '''public class Paint {
- public static int ANTI_ALIAS_FLAG=1;int color;float size=12,width=1;Typeface type=Typeface.DEFAULT;Shader shader;Style style=Style.FILL;Align align=Align.LEFT;public enum Align{LEFT,CENTER,RIGHT}public void setTextAlign(Align a){align=a;}
- public enum Style{FILL,STROKE}public Paint(int f){} public void setColor(int c){color=c;}public void setTextSize(float s){size=s;}public void setTypeface(Typeface t){type=t;}
- public void setShader(Shader s){shader=s;}public void setStyle(Style s){style=s;}public void setStrokeWidth(float w){width=w;}public float getTextSize(){return size;}
+ public static int ANTI_ALIAS_FLAG=1;int color;float size=12,width=1;Typeface type=Typeface.DEFAULT;Shader shader;Style style=Style.FILL;public enum Align{LEFT,CENTER,RIGHT}Align align=Align.LEFT;public void setTextAlign(Align a){align=a;}public Align getTextAlign(){return align;}
+ public enum Style{FILL,STROKE}public Paint(int f){} public int getColor(){return color;} public float getStrokeWidth(){return width;} public void setColor(int c){color=c;}public void setTextSize(float s){size=s;}public void setTypeface(Typeface t){type=t;}
+ public void setShader(Shader s){shader=s;}public Shader getShader(){return shader;}public void setStyle(Style s){style=s;}public Style getStyle(){return style;}public void setStrokeWidth(float w){width=w;}public void setAlpha(int a){color=(color&0x00ffffff)|((a&255)<<24);}public float getTextSize(){return size;}public Typeface getTypeface(){return type;}
  java.awt.Font font(){return type.face.deriveFont(size);}
  public static class FontMetrics {public float ascent,descent;}
  public FontMetrics getFontMetrics(){java.awt.font.LineMetrics lm=font().getLineMetrics("Hg",new java.awt.font.FontRenderContext(null,true,true));FontMetrics m=new FontMetrics();m.ascent=-lm.getAscent();m.descent=lm.getDescent();return m;}
@@ -58,13 +58,13 @@ GRAPHICS = {
 'Canvas': '''public class Canvas {
  java.awt.image.BufferedImage image;java.awt.Graphics2D g;java.util.Stack<java.awt.geom.AffineTransform> stack=new java.util.Stack<java.awt.geom.AffineTransform>();
  java.util.Stack<java.awt.Shape> clips=new java.util.Stack<java.awt.Shape>();public java.util.List<String> texts=new java.util.ArrayList<String>();
- public static final class TextDraw {public final String text;public final float x,y,size,width,deviceX,deviceY,scaleX,scaleY;public final Typeface type;
- TextDraw(String s,float x,float y,Paint p,java.awt.geom.AffineTransform transform){text=s;this.x=x;this.y=y;size=p.size;width=p.measureText(s);type=p.type;java.awt.geom.Point2D pt=transform.transform(new java.awt.geom.Point2D.Float(x,y),null);deviceX=(float)pt.getX();deviceY=(float)pt.getY();scaleX=(float)transform.getScaleX();scaleY=(float)transform.getScaleY();}}
+ public static final class TextDraw {public final String text,elementId;public final float x,y,size,width,deviceX,deviceY,scaleX,scaleY;public final Typeface type;
+ TextDraw(String s,float x,float y,Paint p,java.awt.geom.AffineTransform transform){text=s;elementId=com.veloster.dashboard.theme.ThemeTextMetrics.consumeDrawnElementId();this.x=x;this.y=y;size=p.size;width=p.measureText(s);type=p.type;java.awt.geom.Point2D pt=transform.transform(new java.awt.geom.Point2D.Float(x,y),null);deviceX=(float)pt.getX();deviceY=(float)pt.getY();scaleX=(float)transform.getScaleX();scaleY=(float)transform.getScaleY();}}
  public java.util.List<TextDraw> commands=new java.util.ArrayList<TextDraw>();
  public Canvas(int w,int h){this(new java.awt.image.BufferedImage(w,h,java.awt.image.BufferedImage.TYPE_INT_ARGB));}
  public Canvas(Bitmap bitmap){this(bitmap.image);}
  private Canvas(java.awt.image.BufferedImage image){this.image=image;g=image.createGraphics();g.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING,java.awt.RenderingHints.VALUE_ANTIALIAS_ON);g.setRenderingHint(java.awt.RenderingHints.KEY_FRACTIONALMETRICS,java.awt.RenderingHints.VALUE_FRACTIONALMETRICS_ON);}
- public void drawBitmap(Bitmap b,Object source,RectF d,Paint p){g.drawImage(b.image,(int)d.l,(int)d.t,(int)d.r,(int)d.b,0,0,b.getWidth(),b.getHeight(),null);}public int save(){int n=stack.size()+1;stack.push(g.getTransform());clips.push(g.getClip());return n;}public void restore(){g.setTransform(stack.pop());g.setClip(clips.pop());}public void restoreToCount(int n){while(stack.size()>=n)restore();}public boolean clipRect(float a,float b,float c,float d){g.clip(new java.awt.geom.Rectangle2D.Float(a,b,c-a,d-b));return true;}public void translate(float x,float y){g.translate(x,y);}public void scale(float x,float y){g.scale(x,y);}
+ public void drawBitmap(Bitmap b,Object source,RectF d,Paint p){g.drawImage(b.image,(int)d.left,(int)d.top,(int)d.right,(int)d.bottom,0,0,b.getWidth(),b.getHeight(),null);}public int save(){int n=stack.size()+1;stack.push(g.getTransform());clips.push(g.getClip());return n;}public void restore(){g.setTransform(stack.pop());g.setClip(clips.pop());}public void restoreToCount(int n){while(stack.size()>=n)restore();}public boolean clipRect(float a,float b,float c,float d){g.clip(new java.awt.geom.Rectangle2D.Float(a,b,c-a,d-b));return true;}public void translate(float x,float y){g.translate(x,y);}public void scale(float x,float y){g.scale(x,y);}
  public void drawColor(int c){g.setColor(new java.awt.Color(c,true));g.fillRect(0,0,image.getWidth(),image.getHeight());}
  public int pixel(int x,int y){return image.getRGB(x,y);}
  public void drawText(String s,float x,float y,Paint p){texts.add(s);commands.add(new TextDraw(s,x,y,p,g.getTransform()));p.apply(g);float at=x;if(p.align==Paint.Align.CENTER)at-=p.measureText(s)/2;else if(p.align==Paint.Align.RIGHT)at-=p.measureText(s);g.drawString(s,at,y);}

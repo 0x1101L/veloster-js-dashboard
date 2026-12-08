@@ -11,4 +11,5 @@ public final class ThemeResources {
     public ThemeSpec.Backdrop backdrop(){return null;}
     public Typeface font(String role,boolean bold){return bold?Typeface.DEFAULT_BOLD:Typeface.DEFAULT;}
     public Typeface fontForText(String text,boolean bold){return bold?Typeface.DEFAULT_BOLD:Typeface.DEFAULT;}
+    public Typeface fontForElement(String element,String... scopes){return Typeface.DEFAULT;}
 }

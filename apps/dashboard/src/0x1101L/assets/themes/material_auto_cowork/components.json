@@ -27,6 +27,7 @@
     "settingsGroup": "flat"
   },
   "fills": {
+    "settingsRow": "#00000000",
     "navigation": "#FF191F26",
     "navigationSelected": "#FF29435B",
     "gaugeToggle": "#FF252D36"

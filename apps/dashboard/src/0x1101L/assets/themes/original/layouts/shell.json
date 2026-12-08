@@ -10,8 +10,7 @@
         "horizontal": 16,
         "vertical": 16
       },
-      "cornerShape": "circle",
-      "cornerRadius": 0
+      "cornerShape": "circle"
     },
     "topMenuBar": {
       "buttonHeight": 38,

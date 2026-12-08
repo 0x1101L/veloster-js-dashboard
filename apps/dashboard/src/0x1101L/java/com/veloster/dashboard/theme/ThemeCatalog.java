@@ -99,10 +99,10 @@ public final class ThemeCatalog {
                     Object f1=resolvedValues.remove("f1");
                     Object f1Grid=resolvedValues.remove("f1Grid");
                     Object viewports=resolvedValues.remove("viewports");
-                    Object weights=resolvedValues.remove("weights");
-                    Object fontStyles=resolvedValues.remove("fontStyles");
-                    Object fallbackWeights=resolvedValues.remove("fallbackWeights");
+                    Object fontCatalog=resolvedValues.remove("fontCatalog");
+                    Object textStyles=resolvedValues.remove("textStyles");
                     Object surfaceStyles=resolvedValues.remove("surfaceStyles");
+                    Object surfaceMaterials=resolvedValues.remove("surfaceMaterials");
                     Object surfaceBlur=resolvedValues.remove("surfaceBlur");
                     Object mediaControls=resolvedValues.remove("mediaControls");
                     Object mediaFooter=resolvedValues.remove("mediaFooter");
@@ -123,7 +123,9 @@ public final class ThemeCatalog {
                     if(fills!=null)parseFills(spec,object(fills,"fills"));
                     if(spec.isOriginal()&&!spec.sameComponentAppearance(ThemeSpec.original()))
                         throw new IllegalArgumentException("Original component appearance is immutable");
-                    if(surfaceStyles!=null)parseSurfaceStyles(spec,object(surfaceStyles,"surfaceStyles"));
+                    if(surfaceStyles!=null||surfaceMaterials!=null)parseSurfaceMaterials(spec,
+                        surfaceStyles==null?java.util.Collections.<String,Object>emptyMap():object(surfaceStyles,"surfaceStyles"),
+                        surfaceMaterials==null?java.util.Collections.<String,Object>emptyMap():object(surfaceMaterials,"surfaceMaterials"));
                     if(surfaceBlur!=null)parseSurfaceBlur(spec,object(surfaceBlur,"surfaceBlur"));
                     if(mediaControls!=null){
                         if(spec.isOriginal()||!(mediaControls instanceof String))throw new IllegalArgumentException("invalid mediaControls");
@@ -162,25 +164,10 @@ public final class ThemeCatalog {
                         spec.f1Grid(parseF1Grid(object(f1Grid,"f1Grid")));
                     }
                     if(viewports!=null){if(spec.isOriginal())throw new IllegalArgumentException("Original viewports are immutable");spec.viewports(parseViewports(object(viewports,"viewports")));}
-                    if(weights!=null){
-                        Map<String,Object> rawWeights=object(weights,"weights");allowedKeys(rawWeights,new String[]{"body","numeric","display"});
-                        Map<String,String> fontWeights=new LinkedHashMap<String,String>();
-                        for(String role:rawWeights.keySet()){String weight=string(rawWeights,role);if(!(weight.equals("auto")||weight.equals("regular")||weight.equals("bold"))||spec.isOriginal()&&!weight.equals("auto"))throw new IllegalArgumentException("invalid font weight");fontWeights.put(role,weight);}
-                        spec.weights(fontWeights);
-                    }
-                    Map<String,ThemeSpec.FontStyle> parsedFontStyles=fontStyles==null?Collections.<String,ThemeSpec.FontStyle>emptyMap():parseFontStyles(object(fontStyles,"fontStyles"));
-                    if(fontStyles!=null)spec.fontStyles(parsedFontStyles);
-                    if(fallbackWeights!=null){
-                        Map<Integer,String> staticFonts=parseFallbackWeightFonts(object(fallbackWeights,"fallbackWeights"));
-                        if(fontStyles!=null)for(ThemeSpec.FontStyle rule:parsedFontStyles.values())
-                            if(!staticFonts.containsKey(Integer.valueOf(rule.normal))||!staticFonts.containsKey(Integer.valueOf(rule.emphasis)))
-                                throw new IllegalArgumentException("font styles require API 17 fallback files");
-                        spec.fallbackWeightFonts(staticFonts);
-                    }else if(fontStyles!=null)throw new IllegalArgumentException("font styles require API 17 fallback files");
+                    if(fontCatalog!=null)spec.fontCatalog(parseFontCatalog(object(fontCatalog,"font catalog"),resolved.fontFileOwners));
+                    if(textStyles!=null)parseTextStyles(spec,object(textStyles,"text styles"),spec.fontCatalog());
                     validateContentSize(spec);
-                    spec.bodyFontOwner=resolved.body;spec.numericFontOwner=resolved.numeric;
-                    spec.displayFontOwner=resolved.display;spec.backgroundAssetOwner=resolved.background;
-                    spec.fallbackWeightFontOwner=resolved.fallbackWeightFonts;
+                    spec.backgroundAssetOwner=resolved.background;
                     if(wallpapers!=null){
                         List<ThemeSpec.Wallpaper> options=parseWallpapers(array(wallpapers,"wallpapers"),resolved.wallpaper);
                         String defaultId="";
@@ -251,8 +238,9 @@ public final class ThemeCatalog {
 
     private static final class Resolved {
         Map<String,Object> root;
-        String body,numeric,display,background,wallpaper,fallbackWeightFonts;
-        Resolved(String owner,Map<String,Object> value){root=value;body=owner;numeric=owner;display=owner;background=owner;wallpaper=owner;fallbackWeightFonts=owner;}
+        String background,wallpaper;
+        final Map<String,String> fontFileOwners=new LinkedHashMap<String,String>();
+        Resolved(String owner,Map<String,Object> value){root=value;background=owner;wallpaper=owner;}
     }
 
     /** Resolve once when the catalog is loaded; no JSON parsing occurs while drawing. */
@@ -283,19 +271,20 @@ public final class ThemeCatalog {
             Map<String,Object> part=object(ThemeJsonParser.parse(json),"theme file");
             String role=entry.getKey();
             if("colors".equals(role))allowedKeys(part,new String[]{"tokens","backdrop","palette"});
-            else if("fonts".equals(role))allowedKeys(part,new String[]{"fonts","typography","weights","fontStyles","fallbackWeights"});
-            else if("components".equals(role))allowedKeys(part,new String[]{"spacing","material","surfaceStyles","surfaceBlur","mediaControls","mediaFooter","mediaButtonGap","decorations","fills","assets","wallpapers"});
+            else if("fonts".equals(role))allowedKeys(part,new String[]{"fontCatalog","textStyles","typography"});
+            else if("components".equals(role))allowedKeys(part,new String[]{"spacing","material","surfaceStyles","surfaceMaterials","surfaceBlur","mediaControls","mediaFooter","mediaButtonGap","decorations","fills","assets","wallpapers"});
             else if("overview".equals(role))allowedKeys(part,new String[]{"overview","viewport","cardDefaults","cardTypes"});
             else if("shell".equals(role))allowedKeys(part,new String[]{"shell"});
             else if("f1".equals(role))allowedKeys(part,new String[]{"f1","f1Grid","viewport"});
             else allowedKeys(part,new String[]{"viewport"});
-            if(part.containsKey("fonts")){
-                Map<String,Object> fonts=object(part.get("fonts"),"fonts");
-                if(fonts.containsKey("body"))result.body=id;
-                if(fonts.containsKey("numeric"))result.numeric=id;
-                if(fonts.containsKey("display"))result.display=id;
+            if(part.containsKey("fontCatalog")){
+                Map<String,Object> catalog=object(part.get("fontCatalog"),"font catalog");
+                for(Map.Entry<String,Object> definition:catalog.entrySet()){
+                    Map<String,Object> faces=object(definition.getValue(),"font definition");
+                    if(faces.containsKey("weights"))for(String weight:object(faces.get("weights"),"font weights").keySet())
+                        result.fontFileOwners.put(definition.getKey()+":"+weight,id);
+                }
             }
-            if(part.containsKey("fallbackWeights"))result.fallbackWeightFonts=id;
             if(part.containsKey("assets")&&object(part.get("assets"),"assets").containsKey("background"))result.background=id;
             if(part.containsKey("wallpapers"))result.wallpaper=id;
             if(part.containsKey("viewport")){
@@ -343,7 +332,7 @@ public final class ThemeCatalog {
             }
         }
         if(frame.containsKey("gap")){Map<String,Object> gaps=object(frame.get("gap"),"frame gap");exactKeys(gaps,new String[]{"horizontal","vertical"});frameGapX=rangeOr(gaps,"horizontal",0,40,0);frameGapY=rangeOr(gaps,"vertical",0,40,0);}
-        int cornerRadius=rangeOr(frame,"cornerRadius",0,240,0);
+        int cornerRadius=frame.containsKey("cornerRadius")?positiveInteger(frame,"cornerRadius"):0;
         String corner=frame.containsKey("cornerShape")?string(frame,"cornerShape"):"circle";
         if("sqircle".equals(corner))corner="squircle";
         ThemeSpec.ScreenCorner screenCorner;
@@ -480,26 +469,25 @@ public final class ThemeCatalog {
     private static Map<String,ThemeSpec.Rect> parseF1(Map<String,Object> value){
         String[] ids={"shift","gear","speed","boost","rpm","temperatures","pedal","brake"};exactKeys(value,ids);
         Map<String,ThemeSpec.Rect> result=new LinkedHashMap<String,ThemeSpec.Rect>();
-        for(String id:ids){Map<String,Object> bounds=object(value.get(id),"F1 component");allowedKeys(bounds,new String[]{"x","y","width","height","fontRole","colorRole","alignment","padding"});
+        for(String id:ids){Map<String,Object> bounds=object(value.get(id),"F1 component");allowedKeys(bounds,new String[]{"x","y","width","height","colorRole","alignment","padding"});
             int x=range(bounds,"x",0,799),y=range(bounds,"y",52,447),w=range(bounds,"width",40,800),h=range(bounds,"height",20,396);
             if(x+w>800||y+h>448)throw new IllegalArgumentException("F1 component outside content");
-            String font=bounds.containsKey("fontRole")?string(bounds,"fontRole"):null,color=bounds.containsKey("colorRole")?string(bounds,"colorRole"):null;
+            String color=bounds.containsKey("colorRole")?string(bounds,"colorRole"):null;
             String alignment=bounds.containsKey("alignment")?string(bounds,"alignment"):"stretch";
             int top=0,right=0,bottom=0,left=0;
             if(bounds.containsKey("padding")){Map<String,Object> p=object(bounds.get("padding"),"F1 padding");exactKeys(p,new String[]{"top","right","bottom","left"});top=range(p,"top",0,40);right=range(p,"right",0,40);bottom=range(p,"bottom",0,40);left=range(p,"left",0,40);}
             if(w-left-right<20||h-top-bottom<10)throw new IllegalArgumentException("F1 padding does not fit component bounds");
             if(!(alignment.equals("stretch")||alignment.equals("start")||alignment.equals("center")||alignment.equals("end")))throw new IllegalArgumentException("invalid F1 alignment");
-            if(font!=null&&!(font.equals("body")||font.equals("numeric")||font.equals("display")))throw new IllegalArgumentException("invalid F1 font role");
             if(color!=null&&!(color.equals("primary")||color.equals("secondary")||color.equals("accent")||color.equals("warning")||color.equals("critical")))throw new IllegalArgumentException("invalid F1 color role");
             for(ThemeSpec.Rect previous:result.values())if(x<previous.x+previous.width&&previous.x<x+w&&y<previous.y+previous.height&&previous.y<y+h)throw new IllegalArgumentException("overlapping F1 components");
-            result.put(id,new ThemeSpec.Rect(x,y,w,h,font,color,top,right,bottom,left,alignment));
+            result.put(id,new ThemeSpec.Rect(x,y,w,h,color,top,right,bottom,left,alignment));
         }
         return result;
     }
     private static ThemeSpec.F1Grid parseF1Grid(Map<String,Object> value){
         exactKeys(value,new String[]{"columns","rowWeights","itemGap","padding","radius","cells"});
         int columns=range(value,"columns",1,8),gap=range(value,"itemGap",0,24);
-        int padding=range(value,"padding",0,24),radius=range(value,"radius",10,24);
+        int padding=range(value,"padding",0,24),radius=positiveInteger(value,"radius");
         List<Object> rows=array(value.get("rowWeights"),"F1 row weights");
         if(rows.isEmpty()||rows.size()>8)throw new IllegalArgumentException("invalid F1 row count");
         int[] weights=new int[rows.size()];
@@ -584,22 +572,49 @@ public final class ThemeCatalog {
         Set<String> allowed=new HashSet<String>();Collections.addAll(allowed,keys);
         for(String key:map.keySet())if(!allowed.contains(key))throw new IllegalArgumentException("unknown key: "+key);
     }
-    private static Map<String,ThemeSpec.FontStyle> parseFontStyles(Map<String,Object> values){
-        allowedKeys(values,new String[]{"body","numeric","display"});
-        Map<String,ThemeSpec.FontStyle> result=new LinkedHashMap<String,ThemeSpec.FontStyle>();
+    private static Map<String,ThemeSpec.FontDefinition> parseFontCatalog(Map<String,Object> values,Map<String,String> owners){
+        Map<String,ThemeSpec.FontDefinition> result=new LinkedHashMap<String,ThemeSpec.FontDefinition>();
         for(Map.Entry<String,Object> entry:values.entrySet()){
-            Map<String,Object> rule=object(entry.getValue(),"font style");exactKeys(rule,new String[]{"normal","emphasis"});
-            int normal=integer(rule,"normal"),emphasis=integer(rule,"emphasis");
-            if(!validFontWeight(normal)||!validFontWeight(emphasis))throw new IllegalArgumentException("unsupported font weight");
-            result.put(entry.getKey(),new ThemeSpec.FontStyle(normal,emphasis));
+            String id=entry.getKey();if(!id.matches("[a-z][a-z0-9_]{0,47}"))throw new IllegalArgumentException("invalid font ID");
+            Map<String,Object> definition=object(entry.getValue(),"font "+id);exactKeys(definition,new String[]{"name","weights"});
+            String name=string(definition,"name");if(name.length()==0||name.length()>64)throw new IllegalArgumentException("invalid font name");
+            Map<String,Object> weights=object(definition.get("weights"),"font weights");Map<Integer,ThemeSpec.FontFile> files=new LinkedHashMap<Integer,ThemeSpec.FontFile>();
+            for(Map.Entry<String,Object> weight:weights.entrySet()){
+                int numericWeight;try{numericWeight=Integer.parseInt(weight.getKey());}catch(Exception error){throw new IllegalArgumentException("invalid font weight");}
+                if(!validFontWeight(numericWeight)||!(weight.getValue() instanceof String))throw new IllegalArgumentException("invalid font face");
+                String path=fontPath((String)weight.getValue());
+                if(path.isEmpty()&&!"source_han_sans".equals(id))throw new IllegalArgumentException("empty font path is reserved for the bundled default");
+                files.put(Integer.valueOf(numericWeight),new ThemeSpec.FontFile(path,owners.get(id+":"+weight.getKey())));
+            }
+            if(files.isEmpty())throw new IllegalArgumentException("font must provide at least one weight");
+            result.put(id,new ThemeSpec.FontDefinition(id,name,files));
         }
+        if(!result.containsKey("source_han_sans"))result.put("source_han_sans",new ThemeSpec.FontDefinition("source_han_sans","Source Han Sans K",Collections.singletonMap(Integer.valueOf(400),new ThemeSpec.FontFile("",null))));
         return result;
     }
-    private static Map<Integer,String> parseFallbackWeightFonts(Map<String,Object> values){
-        allowedKeys(values,new String[]{"400","500","600","700"});
-        Map<Integer,String> result=new LinkedHashMap<Integer,String>();
-        for(String weight:values.keySet())result.put(Integer.valueOf(Integer.parseInt(weight)),fontPath(string(values,weight)));
-        return result;
+    private static ThemeSpec.TextStyle parseStyle(Map<String,Object> value,Map<String,ThemeSpec.FontDefinition> catalog,String label){
+        allowedKeys(value,new String[]{"fontId","weight","sizeScale"});
+        String font=value.containsKey("fontId")?string(value,"fontId"):null;
+        if(font!=null&&!catalog.containsKey(font))throw new IllegalArgumentException("unknown font ID in "+label);
+        Integer weight=value.containsKey("weight")?Integer.valueOf(integer(value,"weight")):null;
+        if(weight!=null&&!validFontWeight(weight.intValue()))throw new IllegalArgumentException("invalid font weight in "+label);
+        Integer scale=value.containsKey("sizeScale")?Integer.valueOf(range(value,"sizeScale",50,200)):null;
+        if(font==null&&weight==null&&scale==null)throw new IllegalArgumentException("empty text style "+label);
+        return new ThemeSpec.TextStyle(font,weight,scale);
+    }
+    private static void parseTextStyles(ThemeSpec spec,Map<String,Object> values,Map<String,ThemeSpec.FontDefinition> catalog){
+        allowedKeys(values,new String[]{"common","scopes","elements"});
+        if(values.containsKey("common"))spec.commonTextStyle(parseStyle(object(values.get("common"),"common text style"),catalog,"common"));
+        Map<String,ThemeSpec.TextStyle> result=new LinkedHashMap<String,ThemeSpec.TextStyle>();
+        if(values.containsKey("scopes"))for(Map.Entry<String,Object> entry:object(values.get("scopes"),"text style scopes").entrySet()){
+            if(!entry.getKey().matches("[a-z][a-z0-9_.-]{0,127}"))throw new IllegalArgumentException("invalid text style scope");
+            result.put("@scope:"+entry.getKey(),parseStyle(object(entry.getValue(),"text style scope"),catalog,entry.getKey()));
+        }
+        if(values.containsKey("elements"))for(Map.Entry<String,Object> entry:object(values.get("elements"),"text elements").entrySet()){
+            if(!entry.getKey().matches("[a-z][a-z0-9_.-]{0,127}"))throw new IllegalArgumentException("invalid text element ID");
+            result.put(entry.getKey(),parseStyle(object(entry.getValue(),"text element"),catalog,entry.getKey()));
+        }
+        spec.textStyles(result);
     }
     private static boolean validFontWeight(int value){return value==400||value==500||value==600||value==700;}
     private static void merge(Map<String,Object> target,Map<String,Object> overlay){
@@ -612,7 +627,7 @@ public final class ThemeCatalog {
     }
 
     private static ThemeSpec parseManifestMap(String id,Map<String,Object> root,ThemeSpec.Backdrop backdrop){
-        exactKeys(root,new String[]{"schemaVersion","id","displayName","tokens","fonts","assets","typography","material"});
+        exactKeys(root,new String[]{"schemaVersion","id","displayName","tokens","assets","typography","material"});
         if(integer(root,"schemaVersion")!=3)throw new IllegalArgumentException("unsupported manifest version");
         if(!id.equals(string(root,"id")))throw new IllegalArgumentException("manifest ID does not match catalog");
         String display=string(root,"displayName");if(display.length()==0||display.length()>64)throw new IllegalArgumentException("invalid display name");
@@ -621,27 +636,29 @@ public final class ThemeCatalog {
         int columns=5,rows=4;
         boolean original="original".equals(id);
         ThemeSpec.LayoutSpacing layoutSpacing=new ThemeSpec.LayoutSpacing(original?16:0,original?12:0,12,0);
-        Map<String,Object> fonts=object(root.get("fonts"),"fonts");exactKeys(fonts,new String[]{"body","numeric","display"});
-        String body=fontPath(string(fonts,"body")),numeric=fontPath(string(fonts,"numeric")),displayFont=fontPath(string(fonts,"display"));
         Map<String,Object> assets=object(root.get("assets"),"assets");exactKeys(assets,new String[]{"background"});
         String backgroundAsset=assetPath(string(assets,"background"));
         Map<String,Object> type=object(root.get("typography"),"typography");
-        exactKeys(type,new String[]{"bodyScale","numericScale","displayScale","gearSize","combinedGearSize"});
-        ThemeSpec.Typography typography=new ThemeSpec.Typography(range(type,"bodyScale",60,140),range(type,"numericScale",60,140),
-                range(type,"displayScale",60,140),range(type,"gearSize",64,220),range(type,"combinedGearSize",64,160));
+        exactKeys(type,new String[]{"gearSize","combinedGearSize"});
+        ThemeSpec.Typography typography=new ThemeSpec.Typography(
+                type.containsKey("gearSize")?range(type,"gearSize",64,220):184,
+                type.containsKey("combinedGearSize")?range(type,"combinedGearSize",64,160):130);
         ThemeSpec.Spacing spacing=new ThemeSpec.Spacing(0,0,0,0,0,0,0,0);
         Map<String,Object> mat=object(root.get("material"),"material");
-        allowedKeys(mat,new String[]{"style","radius","topAlpha","bottomAlpha","highlight","shadow","backdropEnd"});
+        allowedKeys(mat,new String[]{"style","radius","topAlpha","bottomAlpha","highlight","shadow","backdropEnd","cornerShape","chamferCorners"});
         String style=string(mat,"style");
         validateMaterialStyle(style);
-        ThemeSpec.Material material=new ThemeSpec.Material(style,range(mat,"radius",0,36),range(mat,"topAlpha",0,255),
-                range(mat,"bottomAlpha",0,255),color(mat,"highlight"),color(mat,"shadow"));
+        String cornerShape=mat.containsKey("cornerShape")?string(mat,"cornerShape"):"";
+        validateCornerShape(cornerShape);
+        ThemeSpec.Material material=new ThemeSpec.Material(style,positiveInteger(mat,"radius"),range(mat,"topAlpha",0,255),
+                range(mat,"bottomAlpha",0,255),color(mat,"highlight"),color(mat,"shadow"),cornerShape,
+                mat.containsKey("chamferCorners")?chamferMask(object(mat.get("chamferCorners"),"chamferCorners"),0):-1);
         if(mat.containsKey("backdropEnd"))throw new IllegalArgumentException("backdropEnd belongs to an older theme format");
         if(backdrop==null)backdrop=original?ThemeSpec.Backdrop.LEGACY_GRADIENT:ThemeSpec.Backdrop.SOLID;
         ThemeSpec spec=ThemeSpec.fromManifest(id,display,opaqueColor(tokens,"background"),color(tokens,"panel"),color(tokens,"panelRaised"),
                 color(tokens,"stroke"),color(tokens,"textPrimary"),color(tokens,"textSecondary"),color(tokens,"accent"),
                 color(tokens,"warning"),color(tokens,"critical"),color(tokens,"unavailable"),columns,rows,
-                bool(tokens,"cutPanels"),body,numeric,displayFont,backgroundAsset,typography,spacing,material,backdrop);
+                bool(tokens,"cutPanels"),backgroundAsset,typography,spacing,material,backdrop);
         spec.layoutSpacing(layoutSpacing);
         if(original){
             // Older manifests had implicit component colors. New v3 files can state the same values explicitly.
@@ -711,12 +728,14 @@ public final class ThemeCatalog {
     }
 
     private static void parseFills(ThemeSpec spec,Map<String,Object> values){
-        allowedKeys(values,new String[]{"navigation","navigationSelected","gaugeToggle"});
+        allowedKeys(values,new String[]{"navigation","navigationSelected","gaugeToggle","settingsRow","settingsRowSelected"});
         ThemeSpec.ComponentFills defaults=spec.componentFills();
         spec.componentFills(new ThemeSpec.ComponentFills(
             values.containsKey("navigation")?optionalColor(values,"navigation","token"):defaults.navigation,
             values.containsKey("navigationSelected")?optionalColor(values,"navigationSelected","token"):defaults.navigationSelected,
-            values.containsKey("gaugeToggle")?optionalColor(values,"gaugeToggle","token"):defaults.gaugeToggle));
+            values.containsKey("gaugeToggle")?optionalColor(values,"gaugeToggle","token"):defaults.gaugeToggle,
+            values.containsKey("settingsRow")?optionalColor(values,"settingsRow","token"):defaults.settingsRow,
+            values.containsKey("settingsRowSelected")?optionalColor(values,"settingsRowSelected","token"):defaults.settingsRowSelected));
     }
 
     private static Integer optionalColor(Map<String,Object> values,String key,String fallback){
@@ -728,20 +747,55 @@ public final class ThemeCatalog {
             throw new IllegalArgumentException("unsupported material style");
     }
 
-    private static void parseSurfaceStyles(ThemeSpec spec,Map<String,Object> values){
-        if(spec.isOriginal()&&!values.isEmpty())throw new IllegalArgumentException("Original surface styles are immutable");
+    private static void parseSurfaceMaterials(ThemeSpec spec,Map<String,Object> styles,Map<String,Object> values){
+        if(spec.isOriginal()&&(!styles.isEmpty()||!values.isEmpty()))throw new IllegalArgumentException("Original surface materials are immutable");
         ThemeSpec.SurfaceRole[] roles=ThemeSpec.SurfaceRole.values();
         String[] keys=new String[roles.length];
         for(int i=0;i<roles.length;i++)keys[i]=roles[i].key;
         allowedKeys(values,keys);
+        allowedKeys(styles,keys);
         Map<ThemeSpec.SurfaceRole,ThemeSpec.Material> resolved=
             new java.util.EnumMap<ThemeSpec.SurfaceRole,ThemeSpec.Material>(ThemeSpec.SurfaceRole.class);
-        for(ThemeSpec.SurfaceRole role:roles)if(values.containsKey(role.key)){
-            String style=string(values,role.key);
-            validateMaterialStyle(style);
-            resolved.put(role,spec.material.withStyle(style));
+        for(ThemeSpec.SurfaceRole role:roles)if(role!=ThemeSpec.SurfaceRole.GEAR_CARD
+                &&(styles.containsKey(role.key)||values.containsKey(role.key))){
+            resolved.put(role,resolveSurfaceMaterial(spec.material,styles,values,role));
         }
+        ThemeSpec.SurfaceRole gear=ThemeSpec.SurfaceRole.GEAR_CARD;
+        if(styles.containsKey(gear.key)||values.containsKey(gear.key))
+            resolved.put(gear,resolveSurfaceMaterial(resolved.containsKey(ThemeSpec.SurfaceRole.DATA_CARD)
+                ?resolved.get(ThemeSpec.SurfaceRole.DATA_CARD):spec.material,styles,values,gear));
         spec.surfaceMaterials(resolved);
+    }
+
+    private static ThemeSpec.Material resolveSurfaceMaterial(ThemeSpec.Material base,Map<String,Object> styles,
+            Map<String,Object> values,ThemeSpec.SurfaceRole role){
+        String style=styles.containsKey(role.key)?string(styles,role.key):base.style;
+        Map<String,Object> part=values.containsKey(role.key)?object(values.get(role.key),role.key):java.util.Collections.<String,Object>emptyMap();
+        allowedKeys(part,new String[]{"radius","topAlpha","bottomAlpha","highlight","shadow","cornerShape","chamferCorners"});
+        validateMaterialStyle(style);
+        String cornerShape=part.containsKey("cornerShape")?string(part,"cornerShape"):base.cornerShape;
+        validateCornerShape(cornerShape);
+        return new ThemeSpec.Material(style,part.containsKey("radius")?positiveInteger(part,"radius"):base.radius,
+            rangeOr(part,"topAlpha",0,255,base.topAlpha),rangeOr(part,"bottomAlpha",0,255,base.bottomAlpha),
+            part.containsKey("highlight")?color(part,"highlight"):base.highlight,
+            part.containsKey("shadow")?color(part,"shadow"):base.shadow,cornerShape,
+            part.containsKey("chamferCorners")?chamferMask(object(part.get("chamferCorners"),"chamferCorners"),Math.max(0,base.chamferMask)):base.chamferMask);
+    }
+
+    private static int chamferMask(Map<String,Object> values,int defaults){
+        String[] keys={"topLeft","topRight","bottomRight","bottomLeft"};
+        allowedKeys(values,keys);
+        int mask=defaults;
+        for(int i=0;i<keys.length;i++)if(values.containsKey(keys[i])){
+            if(bool(values,keys[i]))mask|=1<<i;else mask&=~(1<<i);
+        }
+        return mask;
+    }
+
+    private static void validateCornerShape(String value){
+        if(!"".equals(value)&&!"round".equals(value)&&!"squircle".equals(value)
+                &&!"chamfer".equals(value)&&!"chamfer_diag".equals(value))
+            throw new IllegalArgumentException("unsupported corner shape");
     }
 
     private static void parseSurfaceBlur(ThemeSpec spec,Map<String,Object> values){
@@ -755,16 +809,17 @@ public final class ThemeCatalog {
         spec.surfaceBlur(result);
     }
 
-    private static boolean same(ThemeSpec a,ThemeSpec b){return a.id.equals(b.id)&&a.displayName.equals(b.displayName)&&a.background==b.background&&a.panel==b.panel&&a.panelRaised==b.panelRaised&&a.stroke==b.stroke&&a.textPrimary==b.textPrimary&&a.textSecondary==b.textSecondary&&a.accent==b.accent&&a.warning==b.warning&&a.critical==b.critical&&a.unavailable==b.unavailable&&a.columns==b.columns&&a.rows==b.rows&&a.cutPanels==b.cutPanels&&a.bodyFont.equals(b.bodyFont)&&a.numericFont.equals(b.numericFont)&&a.displayFont.equals(b.displayFont)&&a.backgroundAsset.equals(b.backgroundAsset)&&sameVisuals(a,b);}
+    private static boolean same(ThemeSpec a,ThemeSpec b){return a.id.equals(b.id)&&a.displayName.equals(b.displayName)&&a.background==b.background&&a.panel==b.panel&&a.panelRaised==b.panelRaised&&a.stroke==b.stroke&&a.textPrimary==b.textPrimary&&a.textSecondary==b.textSecondary&&a.accent==b.accent&&a.warning==b.warning&&a.critical==b.critical&&a.unavailable==b.unavailable&&a.columns==b.columns&&a.rows==b.rows&&a.cutPanels==b.cutPanels&&a.backgroundAsset.equals(b.backgroundAsset)&&sameVisuals(a,b);}
 
     private static boolean sameVisuals(ThemeSpec a,ThemeSpec b){
-        return a.typography.bodyScale==b.typography.bodyScale&&a.typography.numericScale==b.typography.numericScale&&a.typography.displayScale==b.typography.displayScale&&a.typography.gearSize==b.typography.gearSize&&a.typography.combinedGearSize==b.typography.combinedGearSize
+        return a.typography.gearSize==b.typography.gearSize&&a.typography.combinedGearSize==b.typography.combinedGearSize
             &&a.layoutSpacing().horizontal==b.layoutSpacing().horizontal&&a.layoutSpacing().vertical==b.layoutSpacing().vertical&&a.layoutSpacing().gap==b.layoutSpacing().gap
             &&a.layoutSpacing().horizontalPadding==b.layoutSpacing().horizontalPadding&&a.layoutSpacing().verticalPadding==b.layoutSpacing().verticalPadding
-            &&a.material.style.equals(b.material.style)&&a.material.radius==b.material.radius&&a.material.topAlpha==b.material.topAlpha&&a.material.bottomAlpha==b.material.bottomAlpha&&a.material.highlight==b.material.highlight&&a.material.shadow==b.material.shadow
+            &&a.material.style.equals(b.material.style)&&a.material.radius==b.material.radius&&a.material.topAlpha==b.material.topAlpha&&a.material.bottomAlpha==b.material.bottomAlpha&&a.material.highlight==b.material.highlight&&a.material.shadow==b.material.shadow&&a.material.cornerShape.equals(b.material.cornerShape)&&a.material.chamferMask==b.material.chamferMask
             &&a.backdrop.same(b.backdrop);
     }
     private static int range(Map<String,Object> value,String key,int min,int max){int number=integer(value,key);if(number<min||number>max)throw new IllegalArgumentException(key+" out of range");return number;}
+    private static int positiveInteger(Map<String,Object> value,String key){int number=integer(value,key);if(number<=0)throw new IllegalArgumentException(key+" must be greater than zero");return number;}
     private static String fontPath(String path){if(path.length()==0)return path;if(!path.matches("fonts/[A-Za-z0-9_.-]+\\.(ttf|otf)"))throw new IllegalArgumentException("invalid font path");return path;}
     private static String assetPath(String path){if(path.length()==0)return path;if(!path.matches("backgrounds/[A-Za-z0-9_.-]+\\.(png|jpg|jpeg)"))throw new IllegalArgumentException("invalid background path");return path;}
     private static String read(AssetManager assets,String path,int max)throws IOException{

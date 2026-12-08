@@ -7,6 +7,8 @@ public final class ThemePalette {
     private static final String[] MATERIAL_NAMES=DEFAULT_NAMES;
     // Apple HIG reference values are design swatches, not UIKit dynamic-color implementations.
     private static final String[] GLASS_NAMES={"테마 기본값","파랑","인디고","보라","핑크","주황","초록"};
+    private static final String[] MATERIAL_IDS={"theme","blue","teal","purple","green","amber","rose"};
+    private static final String[] GLASS_IDS={"theme","blue","indigo","purple","pink","orange","green"};
     private static final int[] MATERIAL_DARK={0,0xff78b7ff,0xff48c9b0,0xffb69bff,0xff82cf91,0xffffbd66,0xffff8ea1};
     private static final int[] MATERIAL_LIGHT={0,0xff175fbd,0xff087e73,0xff6842bd,0xff287a3d,0xff945600,0xffb52e51};
     private static final int[] GLASS_DARK={0,0xff0091ff,0xff6d7cff,0xffdb34f2,0xffff375f,0xffff9230,0xff30d158};
@@ -21,6 +23,10 @@ public final class ThemePalette {
     public static int accentCount(String themeId){return names(themeId).length;}
     public static String accentName(String themeId,int index){
         String[] names=names(themeId);return names[index>=0&&index<names.length?index:0];
+    }
+    public static String accentId(String themeId,int index){
+        String[] ids="material_auto_cowork".equals(themeId)?MATERIAL_IDS:GLASS_IDS;
+        if(index<0||index>=ids.length)throw new IllegalArgumentException("accent index");return ids[index];
     }
     public static int accentColor(ThemeSpec theme,int index){
         if(theme==null)return 0xffa4d9ef;

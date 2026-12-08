@@ -1,5 +1,8 @@
 {
   "material": {
     "style": "flat"
+  },
+  "surfaceStyles": {
+    "navigationDock": "flat"
   }
 }
