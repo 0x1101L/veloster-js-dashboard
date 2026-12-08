@@ -186,7 +186,8 @@ CHECK = '''
      java.lang.reflect.Field scroll=editor(view).getClass().getDeclaredField("pageScrollY");scroll.setAccessible(true);
      scroll.setFloat(editor(view),Float.MAX_VALUE);drawAndCheckFont(view);emitTextIds(theme,"settings");
     }
-    editorPage(view,"diagnostics");Object diag=field(field(view,"jsRenderer"),"diagnosticsRenderer");
+    openSettingsPage(view,(Integer)field(com.veloster.dashboard.view.SettingsPageRenderer.class,"DIAGNOSTICS"));
+    Object diag=field(field(view,"jsRenderer"),"diagnosticsRenderer");
     java.lang.reflect.Field tab=diag.getClass().getDeclaredField("diagnosticTab");tab.setAccessible(true);
     for(int i=0;i<5;i++){tab.setInt(diag,i);drawAndCheckFont(view);emitTextIds(theme,"diagnostics");}
     java.lang.reflect.Field vehiclePage=diag.getClass().getDeclaredField("vehicleDiagnosticPage");vehiclePage.setAccessible(true);

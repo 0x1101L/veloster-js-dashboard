@@ -266,8 +266,8 @@ def render(folder):
         sources.append(ROOT / "app/src/0x1101L/java/com/veloster/dashboard/theme/LiquidGlassEngine.java")
         sources += [ROOT / "studio/java_stubs/android/content/Context.java",ROOT / "studio/java_stubs/android/content/res/AssetManager.java"]
         sources += [ROOT / "app/src/main/java/com/veloster/dashboard/vehicle/pd/PdTelemetryDecoder.java", ROOT / "app/src/main/java/com/veloster/dashboard/vehicle/jsn/JsnTelemetryDecoder.java"]
-        sources.extend(ROOT / 'app/src/0x1101L/java/com/veloster/dashboard/theme' / name
-                       for name in ('ThemeCatalog.java','ThemeJsonParser.java'))
+        sources += [ROOT / 'app/src/0x1101L/java/com/veloster/dashboard/theme/ThemeCatalog.java',
+                    ROOT / 'engine/theme/src/com/veloster/dashboard/theme/ThemeJsonParser.java']
         sources.append(ROOT / 'shared/src/com/veloster/i18n/UiText.java')
         sources.extend(sorted((ROOT / 'app/src/main/java/com/veloster/dashboard/view/widget').rglob('*.java')))
         sources.extend(sorted((ROOT / 'engine/widget_canvas/src').rglob('*.java')))

@@ -75,7 +75,7 @@ public class LayoutEditorResizeCheck {
   JComboBox<?> areas=(JComboBox<?>)read(editor,"areas"),docs=(JComboBox<?>)read(editor,"documents");
   edt(()->{
    checkItems(areas,"페이지","테마 설정");
-   checkItems(docs,"전체 조망","F1","게이지","그래프","퍼포먼스","설정 페이지","진단");
+   checkItems(docs,"전체 조망","F1","게이지","그래프","퍼포먼스","설정 페이지");
   });
   expectLoad("settings",()->docs.setSelectedIndex(5));
   edt(()->check(DashboardDesktop.settingsScreen(view)==-1
