@@ -137,7 +137,94 @@ final class DashboardPreviewUi {
         panel.add(actions,BorderLayout.SOUTH);return panel;
     }
 
+    private static final String MAC_PNG_PASTEBOARD_JXA=
+            "ObjC.import('AppKit');\n"+
+            "ObjC.import('Foundation');\n"+
+            "function run(argv) {\n"+
+            "  var path = String(ObjC.unwrap(argv[0]));\n"+
+            "  var isolated = argv.length > 1 && String(ObjC.unwrap(argv[1])) === 'isolated';\n"+
+            "  var data = $.NSData.dataWithContentsOfFile($(path));\n"+
+            "  if (!data || Number(data.length) === 0) throw new Error('empty png');\n"+
+            "  var pb = isolated ? $.NSPasteboard.pasteboardWithUniqueName : $.NSPasteboard.generalPasteboard;\n"+
+            "  try {\n"+
+            "    pb.clearContents;\n"+
+            "    if (!pb.setDataForType(data, $.NSPasteboardTypePNG)) throw new Error('setDataForType failed');\n"+
+            "    if (isolated) {\n"+
+            "      var readBack = pb.dataForType($.NSPasteboardTypePNG);\n"+
+            "      var img = readBack ? $.NSImage.alloc.initWithData(readBack) : null;\n"+
+            "      if (!readBack || Number(readBack.length) !== Number(data.length) || !img || img.size.width <= 0 || img.size.height <= 0) {\n"+
+            "        throw new Error('roundtrip validation failed');\n"+
+            "      }\n"+
+            "    }\n"+
+            "    return 'OK';\n"+
+            "  } finally {\n"+
+            "    if (isolated) pb.releaseGlobally;\n"+
+            "  }\n"+
+            "}";
+
+    static BufferedImage opaqueSnapshot(BufferedImage source) {
+        BufferedImage opaque=new BufferedImage(source.getWidth(),source.getHeight(),BufferedImage.TYPE_INT_RGB);
+        Graphics2D g=opaque.createGraphics();
+        g.setColor(Color.BLACK);
+        g.fillRect(0,0,opaque.getWidth(),opaque.getHeight());
+        g.drawImage(source,0,0,null);
+        g.dispose();
+        return opaque;
+    }
+
+    static byte[] encodePng(BufferedImage source)throws java.io.IOException {
+        java.io.ByteArrayOutputStream out=new java.io.ByteArrayOutputStream();
+        if(!javax.imageio.ImageIO.write(opaqueSnapshot(source),"png",out))
+            throw new java.io.IOException("PNG encoder unavailable");
+        return out.toByteArray();
+    }
+
+    static boolean isMacOs() {
+        return System.getProperty("os.name","").toLowerCase(java.util.Locale.ROOT).contains("mac");
+    }
+
+    static boolean copyPngToMacPasteboard(java.nio.file.Path pngFile,boolean isolated)throws Exception {
+        if(!isMacOs())return false;
+        Process process=new ProcessBuilder("osascript","-l","JavaScript","-e",MAC_PNG_PASTEBOARD_JXA,
+                pngFile.toAbsolutePath().toString(),isolated?"isolated":"general").redirectErrorStream(true).start();
+        Thread drainer=new Thread(()->{
+            try(java.io.InputStream in=process.getInputStream()) { in.readAllBytes(); }
+            catch(Exception ignored) { }
+        },"pasteboard-drain");
+        drainer.setDaemon(true);
+        drainer.start();
+        if(!process.waitFor(3,java.util.concurrent.TimeUnit.SECONDS)) {
+            process.destroyForcibly();
+            return false;
+        }
+        drainer.join(250);
+        return process.exitValue()==0;
+    }
+
+    static void copyImageToClipboard(BufferedImage snapshot)throws Exception {
+        BufferedImage opaque=opaqueSnapshot(snapshot);
+        if(isMacOs()) {
+            java.nio.file.Path temp=java.nio.file.Files.createTempFile("dashboard-capture-",".png");
+            try {
+                if(!javax.imageio.ImageIO.write(opaque,"png",temp.toFile()))
+                    throw new java.io.IOException("PNG encoder unavailable");
+                if(copyPngToMacPasteboard(temp,false))return;
+            } finally {
+                java.nio.file.Files.deleteIfExists(temp);
+            }
+        }
+        java.awt.datatransfer.DataFlavor format=java.awt.datatransfer.DataFlavor.imageFlavor;
+        Toolkit.getDefaultToolkit().getSystemClipboard().setContents(new java.awt.datatransfer.Transferable() {
+            public java.awt.datatransfer.DataFlavor[] getTransferDataFlavors(){return new java.awt.datatransfer.DataFlavor[]{format};}
+            public boolean isDataFlavorSupported(java.awt.datatransfer.DataFlavor f){return format.equals(f);}
+            public Object getTransferData(java.awt.datatransfer.DataFlavor f)throws java.awt.datatransfer.UnsupportedFlavorException{
+                if(!isDataFlavorSupported(f))throw new java.awt.datatransfer.UnsupportedFlavorException(f);return opaque;
+            }
+        },null);
+    }
+
     static void showCapture(JFrame owner,BufferedImage snapshot) {
+        BufferedImage clean=opaqueSnapshot(snapshot);
         JWindow toast=new JWindow(owner);toast.setAlwaysOnTop(true);toast.setAutoRequestFocus(false);
         Timer expiry=new Timer(10000,e->toast.dispose());expiry.setRepeats(false);
         Runnable close=()->{expiry.stop();toast.dispose();};
@@ -146,7 +233,7 @@ final class DashboardPreviewUi {
             JFileChooser chooser=new JFileChooser();
             chooser.setSelectedFile(new java.io.File("dashboard-"+new java.text.SimpleDateFormat("yyyyMMdd-HHmmss").format(new java.util.Date())+".png"));
             if(chooser.showSaveDialog(owner)==JFileChooser.APPROVE_OPTION) {
-                try { javax.imageio.ImageIO.write(snapshot,"png",chooser.getSelectedFile());close.run(); }
+                try { javax.imageio.ImageIO.write(clean,"png",chooser.getSelectedFile());close.run(); }
                 catch(Exception error) { JOptionPane.showMessageDialog(owner,error.toString()); }
             }
             if(toast.isDisplayable())expiry.restart();
@@ -154,18 +241,11 @@ final class DashboardPreviewUi {
         Runnable copy=()->{
             expiry.stop();
             try {
-                java.awt.datatransfer.DataFlavor format=java.awt.datatransfer.DataFlavor.imageFlavor;
-                Toolkit.getDefaultToolkit().getSystemClipboard().setContents(new java.awt.datatransfer.Transferable() {
-                    public java.awt.datatransfer.DataFlavor[] getTransferDataFlavors(){return new java.awt.datatransfer.DataFlavor[]{format};}
-                    public boolean isDataFlavorSupported(java.awt.datatransfer.DataFlavor f){return format.equals(f);}
-                    public Object getTransferData(java.awt.datatransfer.DataFlavor f)throws java.awt.datatransfer.UnsupportedFlavorException{
-                        if(!isDataFlavorSupported(f))throw new java.awt.datatransfer.UnsupportedFlavorException(f);return snapshot;
-                    }
-                },null);
+                copyImageToClipboard(clean);
                 close.run();
             } catch(Exception error) { JOptionPane.showMessageDialog(owner,error.toString());expiry.restart(); }
         };
-        toast.setContentPane(capturePanel(snapshot,copy,save,close));toast.pack();
+        toast.setContentPane(capturePanel(clean,copy,save,close));toast.pack();
         GraphicsConfiguration configuration=owner.getGraphicsConfiguration();Rectangle bounds=configuration.getBounds();
         Insets insets=Toolkit.getDefaultToolkit().getScreenInsets(configuration);
         toast.setLocation(bounds.x+bounds.width-insets.right-toast.getWidth()-18,

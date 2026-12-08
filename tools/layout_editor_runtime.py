@@ -466,3 +466,8 @@ def check():
         finally:
             previewer.close()
             renderer.close()
+
+
+def run(engine=None):
+    from layout_editor_host import run as run_editor
+    return run_editor(engine=engine)

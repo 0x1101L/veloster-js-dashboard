@@ -1,5 +1,9 @@
 import com.veloster.dashboard.theme.ThemeJsonParser;
 import com.veloster.dashboard.theme.ThemeSpec;
+import com.veloster.dashboard.theme.ThemeResources;
+import com.veloster.dashboard.theme.ThemeTextMetrics;
+import android.content.Context;
+import com.veloster.dashboard.vehicle.Telemetry;
 import android.content.SharedPreferences;
 import java.awt.*;
 import java.awt.event.*;
@@ -30,7 +34,7 @@ final class LayoutEditorUi {
         GRAPHS("graphs","그래프"), PERFORMANCE("performance","퍼포먼스"),
         SETTINGS("settings","설정 페이지"), DIAGNOSTICS("diagnostics","진단"),
         SHELL("shell","화면 틀"), COLORS("colors","색상"), FONTS("fonts","글꼴"),
-        COMPONENTS("components","컴포넌트");
+        COMPONENTS("components","공통 표면·외형");
         final String id, label;
         Document(String id,String label){this.id=id;this.label=label;}
         @Override public String toString(){return label;}
@@ -64,8 +68,23 @@ final class LayoutEditorUi {
             {"titleValueGap","제목과 값 사이"},{"titleUnitGap","제목과 단위 사이"},{"valueUnitGap","값과 단위 사이"},
             {"valueGaugeGap","값과 게이지 사이"},{"barHeight","막대 높이"},{"dialSize","다이얼 크기"},
             {"rowGap","행 사이"},{"columnGap","열 사이"},{"labelValueGap","라벨과 값 사이"},{"gaugeWidth","게이지 너비"},
-            {"fonts","글꼴 파일"},{"typography","타이포그래피"},{"weights","글꼴 굵기"},
-            {"material","표면 재질"},{"f1Grid","F1 그리드"},{"cells","그리드 칸"},
+            {"fonts","공통 글꼴 파일"},{"typography","공통 타이포그래피"},{"weights","공통 글꼴 굵기"},{"elements","텍스트 항목별 글꼴"},
+            {"fontCatalog","글꼴 목록"},{"textStyles","글꼴 설정"},{"common","테마 공통"},
+            {"scopes","범위별 설정"},{"fontId","글꼴"},{"weight","굵기"},{"sizeScale","글자 크기 비율"},
+            {"title","제목"},{"value","값"},{"unit","단위"},{"label","라벨"},
+            {"mediaFooter","하단 바 배경과 버튼"},{"buttonBackground","버튼 배경 표시"},
+            {"containerVisible","바 배경 표시"},{"surfaceStyles","요소별 표면 스타일"},
+            {"surfaceBlur","요소별 배경 흐림"},{"radius","반경"},
+            {"material","공통 표면 설정"},{"surfaceMaterials","요소별 표면 설정"},
+            {"chamferCorners","절삭 방향"},{"topLeft","왼쪽 위"},{"topRight","오른쪽 위"},
+            {"bottomRight","오른쪽 아래"},{"bottomLeft","왼쪽 아래"},
+            {"fills","요소 채움색"},{"settingsRow","설정 항목 배경"},{"settingsRowSelected","설정 항목 선택 배경"},
+            {"navigationDock","독"},{"navigationButton","메뉴 버튼"},{"controlButton","조작 버튼"},
+            {"mediaButton","미디어 버튼"},{"mediaContainer","미디어 컨테이너"},
+            {"dataCard","데이터 카드"},{"gearCard","기어 카드"},{"panel","패널"},{"settingsGroup","설정 그룹"},
+            {"topAlpha","상단 불투명도"},{"bottomAlpha","하단 불투명도"},
+            {"highlight","하이라이트"},{"shadow","그림자"},
+            {"f1Grid","F1 그리드"},{"cells","그리드 칸"},
             {"background","배경"},{"row","행"},{"column","열"},{"rowSpan","행 범위"},{"columnSpan","열 범위"}};
         for (String[] pair : names) NAMES.put(pair[0],pair[1]);
     }
@@ -81,6 +100,7 @@ final class LayoutEditorUi {
     private final JLabel title = label("속성",21,INK);
     private final JLabel status = label("렌더러에 연결하는 중",12,MUTED);
     private final JLabel actual = label("",12,MUTED);
+    private final Map<JLabel,String> observedTextSizes = new LinkedHashMap<>();
     private final Map<String,String> themeNames = new HashMap<>();
     private final JButton save = button("테마 저장",true);
     private final JButton discard = button("초안 취소",false);
@@ -106,9 +126,17 @@ final class LayoutEditorUi {
     private List<Object> editedPath;
     private int scrollAfterEdit;
 
-    LayoutEditorUi(JPanel liveScreen,JComboBox<String> car,JComboBox<String> sampleState,
+    LayoutEditorUi(JPanel liveScreen,WidgetStudioPanel widgetPreview,JComboBox<String> car,JComboBox<String> sampleState,
                    Runnable languageAction,Runnable themeSettingsAction,Runnable capture,Runnable refreshRenderer,
                    SharedPreferences panelPreferences,String initialTheme,String initialRole,ThemeRefresh refresh) {
+        this(liveScreen,widgetPreview,car,sampleState,languageAction,themeSettingsAction,capture,refreshRenderer,
+             panelPreferences,initialTheme,initialRole,refresh,new JComboBox<String>(new String[]{"legacy","widget_canvas"}),()->{});
+    }
+
+    LayoutEditorUi(JPanel liveScreen,WidgetStudioPanel widgetPreview,JComboBox<String> car,JComboBox<String> sampleState,
+                   Runnable languageAction,Runnable themeSettingsAction,Runnable capture,Runnable refreshRenderer,
+                   SharedPreferences panelPreferences,String initialTheme,String initialRole,ThemeRefresh refresh,
+                   JComboBox<String> renderEngine,Runnable exportComparison) {
         this.layoutPreferences=panelPreferences;
         this.refreshRenderer=refreshRenderer;
         themeId=initialTheme;role=initialRole;
@@ -153,8 +181,10 @@ final class LayoutEditorUi {
         canvasBar.setBorder(BorderFactory.createCompoundBorder(ruleBelow(),canvasBar.getBorder()));
         canvasBar.add(label("미리보기",14,INK),BorderLayout.WEST);
         JPanel input = flow(WHITE,FlowLayout.RIGHT);
-        combo(car,158);
-        combo(sampleState,100,LayoutEditorUi::stateName);
+        combo(renderEngine,102,LayoutEditorUi::engineName);
+        combo(car,126);
+        combo(sampleState,78,LayoutEditorUi::stateName);
+        input.add(labeledControl("엔진",renderEngine));
         input.add(labeledControl("차량",car));
         input.add(labeledControl("데이터",sampleState));
         canvasBar.add(input,BorderLayout.EAST);
@@ -164,6 +194,12 @@ final class LayoutEditorUi {
         liveScreen.setOpaque(false);
         display.setBorder(new EmptyBorder(16,14,16,14));
         display.add(liveScreen); canvas.add(display,BorderLayout.CENTER);
+        JPanel sharedPreview = new JPanel(new BorderLayout(0, 4));
+        sharedPreview.setOpaque(false);
+        sharedPreview.add(label("공유 위젯 프리뷰 · 합성 데이터", 12, MUTED), BorderLayout.NORTH);
+        sharedPreview.add(widgetPreview, BorderLayout.CENTER);
+        sharedPreview.setBorder(new EmptyBorder(8, 14, 12, 14));
+        canvas.add(sharedPreview, BorderLayout.SOUTH);
         JPanel tools = bar(WHITE,4,9);
         tools.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createMatteBorder(1,0,0,0,RULE),tools.getBorder()));
@@ -172,6 +208,9 @@ final class LayoutEditorUi {
         JMenuItem language = new JMenuItem("대시보드 언어");
         viewOptions.add(language);
         viewOptions.add(follow);
+        JMenuItem comparison = new JMenuItem("렌더 비교 캡처 (6장)...");
+        comparison.addActionListener(e -> exportComparison.run());
+        viewOptions.add(comparison);
         viewOptions.addSeparator();
         actual.setBorder(new EmptyBorder(6,12,6,12));
         viewOptions.add(actual);
@@ -187,7 +226,7 @@ final class LayoutEditorUi {
         screenshot.addActionListener(e -> capture.run());
         viewActions.add(themeSettings); viewActions.add(refreshButton); viewActions.add(screenshot);
         tools.add(viewActions,BorderLayout.EAST);
-        canvas.add(tools,BorderLayout.SOUTH);
+        canvas.add(tools,BorderLayout.PAGE_END);
 
         JPanel inspector = new JPanel(new BorderLayout());
         inspector.setBackground(WHITE);
@@ -436,6 +475,7 @@ final class LayoutEditorUi {
 
     private void showProperties(Node node,boolean top) {
         fields.removeAll();
+        observedTextSizes.clear();
         title.setText(node.name());
         String keyPath=node.keyPath();
         title.setToolTipText(keyPath.isEmpty()?documentSource:keyPath+"  |  "+documentSource);
@@ -453,10 +493,12 @@ final class LayoutEditorUi {
         }
         if (node.path.size()==1 && node.key().equals("cardDefaults")) note("종류별 카드에서 별도로 지정한 방향은 그 값이 우선합니다.");
         if (node.path.equals(Arrays.asList("shell","mediaArea"))) note("와이드 화면의 오른쪽 미디어 영역에 적용됩니다.");
-        if (node.path.equals(Arrays.asList("shell","bottomMediaBar"))) note("하단 미디어 바가 보일 때 적용됩니다.");
+        if (node.path.equals(Arrays.asList("shell","bottomMediaBar"))) note("하단 미디어 바가 보일 때 적용됩니다. 높이는 현재 44로 고정되어 있습니다.");
+        if (node.path.equals(Collections.singletonList("$dockSettings"))) note("공통 표면 값을 먼저 적용하고, 독에서 지정한 값이 있으면 해당 값으로 덮어씁니다.");
+        if (node.path.equals(Collections.singletonList("surfaceMaterials"))) note("공통 표면 설정을 먼저 적용하고 요소별로 지정한 값만 덮어씁니다.");
         if (node.fixed) note("이 값은 현재 테마 규격에서 고정되어 있습니다.");
         for (Node child : node.container()?node.children:Collections.singletonList(node)) {
-            if ("object".equals(child.kind) && !child.children.isEmpty()
+            if (!child.path.equals(Collections.singletonList("$dockSettings")) && "object".equals(child.kind) && !child.children.isEmpty()
                     && child.children.stream().allMatch(n->!n.container())) {
                 fields.add(sectionHeading(child.name()));
                 for (Node leaf:child.children) addProperty(leaf);
@@ -472,7 +514,7 @@ final class LayoutEditorUi {
             if ("array".equals(node.kind)) {
                 JButton append=button("배열 항목 추가…",false);
                 append.addActionListener(e->addItem(node)); addFull(append);
-            } else if (node.children.isEmpty() || node.stored()) {
+            } else if ((node.children.isEmpty() || node.stored()) && (node.path.isEmpty() || !"$components".equals(node.path.get(0)))) {
                 JButton append=button("JSON 속성 추가…",false);
                 append.addActionListener(e->addItem(node)); addFull(append);
             }
@@ -499,7 +541,31 @@ final class LayoutEditorUi {
         if (!node.present() && node.owner()==null) origin="미지정";
         JLabel originText=label(origin,11,node.owner()!=null&&node.owner().equals(themeId)?ACTIVE:MUTED);
         originText.setToolTipText(origin);
-        detail.add(originText); line.add(detail,BorderLayout.CENTER);
+        detail.add(originText);
+        if(node.data.containsKey("appliedValue")){
+            String applied="적용: "+node.data.get("appliedValue")+" · "+node.data.get("appliedOrigin");
+            JLabel effective=label(applied,11,MUTED);effective.setToolTipText(applied);detail.add(effective);
+        }
+        if(node.data.containsKey("appliedNote")){
+            String note=String.valueOf(node.data.get("appliedNote"));
+            JLabel message=label(note,11,MUTED);message.setToolTipText(note);detail.add(message);
+        }
+        int n=node.path.size();
+        if(n>=4&&"textStyles".equals(node.path.get(n-4))&&"elements".equals(node.path.get(n-3))
+                &&"sizeScale".equals(node.key())){
+            JLabel observedTextSize=label("현재 미리보기에서 관측 대기 중",11,MUTED);
+            observedTextSizes.put(observedTextSize,String.valueOf(node.path.get(n-2)));
+            detail.add(observedTextSize);
+            refreshObservedTextSize();
+        }
+        Object resolution=node.data.get("fontResolution");
+        if(resolution instanceof Map){
+            Map<?,?> resolved=(Map<?,?>)resolution;
+            boolean fallback=Boolean.TRUE.equals(resolved.get("fallback")),synthetic=Boolean.TRUE.equals(resolved.get("synthetic"));
+            String file=(fallback?"대체 글꼴: ":synthetic?"합성 굵기: ":"글꼴 파일: ")+resolved.get("path");
+            JLabel fontFile=label(file,11,fallback?ERROR:MUTED);fontFile.setToolTipText(file);detail.add(fontFile);
+        }
+        line.add(detail,BorderLayout.CENTER);
         JPanel input=flow(WHITE,FlowLayout.RIGHT);
         input.setBorder(new EmptyBorder(6,0,6,0));
         Object current=node.value();
@@ -507,13 +573,16 @@ final class LayoutEditorUi {
             input.add(label(current==null?"—":optionName(String.valueOf(current)),13,MUTED));
         } else if (node.data.containsKey("enum") || "boolean".equals(node.kind)) {
             List<?> choices="boolean".equals(node.kind)?Arrays.asList(Boolean.TRUE,Boolean.FALSE):(List<?>)node.data.get("enum");
+            if(node.path.contains("textStyles")&&Arrays.asList("fontId","weight").contains(node.key())){
+                ArrayList<Object> inheritable=new ArrayList<>();inheritable.add(null);inheritable.addAll(choices);choices=inheritable;
+            }
             JComboBox<Object> box=new JComboBox<>(choices.toArray());
-            combo(box,112,item->item==null?"미지정":optionName(String.valueOf(item)));
+            combo(box,132,item->item==null?"상속값 사용":optionName(String.valueOf(item)));
             box.setSelectedItem(current);
             box.getAccessibleContext().setAccessibleName(node.name());
             box.addActionListener(e -> {
                 Object next=box.getSelectedItem();
-                if (next!=null && !Objects.equals(next,current)) edit("set",node,json(next),box);
+                if (!Objects.equals(next,current)) edit(next==null?"inherit":"set",node,next==null?null:json(next),box);
             });
             input.add(box);
         } else {
@@ -563,6 +632,17 @@ final class LayoutEditorUi {
         line.setAlignmentX(Component.LEFT_ALIGNMENT);
         line.setMaximumSize(new Dimension(Integer.MAX_VALUE,line.getPreferredSize().height));
         fields.add(line);
+    }
+
+    void refreshObservedTextSize() {
+        for(Map.Entry<JLabel,String> entry:observedTextSizes.entrySet()){
+        JLabel observedTextSize=entry.getKey();
+        Float size=ThemeTextMetrics.lastDrawn(entry.getValue());
+        String value=size==null?"현재 미리보기에서 이 텍스트는 렌더되지 않음":
+                String.format(Locale.US,"실제 표시 크기: %.1f 논리 px",size);
+        observedTextSize.setText(value);
+        observedTextSize.setToolTipText(value+" · 현재 화면과 샘플 데이터 기준, 공간 맞춤 후 Canvas 변환 전 Paint 크기");
+        }
     }
 
     private JButton step(String label,Node node,int next,JTextField origin) {
@@ -944,6 +1024,7 @@ final class LayoutEditorUi {
     }
     private static String optionName(String option) {
         switch(option) {
+            case "regular":return "보통";case "bold":return "굵게";
             case "left":return "왼쪽";case "top":return "상단";case "labels":return "텍스트";
             case "icons":return "아이콘";case "dock":return "독";case "buttons":return "버튼";
             case "center":return "가운데";case "start":return "시작";case "end":return "끝";
@@ -952,6 +1033,9 @@ final class LayoutEditorUi {
             case "bottomLeft":return "왼쪽 아래";case "bottomRight":return "오른쪽 아래";
             default:return option;
         }
+    }
+    static String engineName(String value) {
+        return "widget_canvas".equals(value) ? "새 엔진" : "기존 엔진";
     }
     private static String stateName(String value) {
         switch(value) {
@@ -984,7 +1068,7 @@ final class LayoutEditorUi {
     private static Map<String,Object> insets(ThemeSpec.Insets value) {
         return map("top",value.top,"right",value.right,"bottom",value.bottom,"left",value.left);
     }
-    static String inspect(ThemeSpec theme) throws IllegalAccessException {
+    static String inspect(ThemeSpec theme,Context context,com.veloster.dashboard.theme.ThemeCatalog catalog) throws IllegalAccessException {
         ThemeSpec.Shell s=theme.shell();
         // Defaults and computed insets come from the loaded production ThemeSpec.
         Map<String,Object> side=map("alignment",s.alignment,"buttonHeight",s.buttonHeight,
@@ -1002,6 +1086,20 @@ final class LayoutEditorUi {
                 "mediaArea",map("padding",insets(s.mediaPadding)),
                 "bottomMediaBar",map("padding",insets(s.bottomMediaPadding)));
         Map<String,Object> types=map(), overview=map("shell",shell,"cardTypes",types);
+        ThemeResources fonts=ThemeResources.load(context,theme);
+        Map<String,Object> resolvedFonts=map();
+        for(ThemeSpec.FontDefinition definition:theme.fontCatalog().values()){
+            Map<String,Object> weights=map();
+            for(int weight:new int[]{400,500,600,700}){
+                ThemeResources.FontResolution resolved=fonts.resolveFontFile(definition.id,weight);
+                weights.put(String.valueOf(weight),map("path",resolved.path,"fallback",resolved.fallback,"synthetic",resolved.synthetic));
+            }
+            resolvedFonts.put(definition.id,weights);
+        }
+        overview.put("resolvedFonts",resolvedFonts);
+        List<Object> wallpaperItems=new ArrayList<>();
+        for(ThemeSpec.Wallpaper wallpaper:catalog.wallpapers())wallpaperItems.add(map("id",wallpaper.id,"name",wallpaper.name));
+        overview.put("wallpaperItems",wallpaperItems);
         String[] keys={"cardDefaults","tirePressure","dctTemperature","fuelEconomy","stability"};
         ThemeSpec.OverviewCardKind[] kinds=ThemeSpec.OverviewCardKind.values();
         for(int i=0;i<kinds.length;i++) {
@@ -1035,14 +1133,60 @@ final class LayoutEditorUi {
         String owner(){return (String)data.get("owner");}
         String defaultLabel(){return String.valueOf(data.getOrDefault("defaultLabel","렌더러 기본"));}
         String name(){
+            if(data.containsKey("uiLabel"))return String.valueOf(data.get("uiLabel"));
             if(path.isEmpty())return "속성";
             if(path.get(path.size()-1) instanceof Number) {
                 for(Node child:children)if("id".equals(child.key())&&child.value()!=null)return child.value().toString();
                 return "항목 "+(((Number)path.get(path.size()-1)).intValue()+1);
             }
+            if(path.size()==3&&"textStyles".equals(path.get(0))&&"elements".equals(path.get(1))||
+                    path.size()==4&&"$fonts".equals(path.get(0))&&"textStyles".equals(path.get(1))&&"elements".equals(path.get(2)))return textElementName(key());
+            if(path.size()==3&&"$components".equals(path.get(0))&&"navigationDock".equals(key()))
+                return "surfaceBlur".equals(path.get(1))?"독 배경 흐림":"독 표면 스타일";
             return NAMES.getOrDefault(key(),key());
         }
         String keyPath(){StringJoiner join=new StringJoiner(" / ");for(Object item:path)join.add(item.toString());return join.toString();}
         @Override public String toString(){return name();}
+    }
+    private static String textSegmentName(String segment){
+        switch(segment){
+            case "instance":return "카드";case "kind":return "모양";case "round":return "원형";case "bar":return "막대";case "digital":return "숫자형";
+            case "hint":return "안내";case "toggle":return "보기 전환";case "axis":return "눈금";case "min":return "최소";case "max":return "최대";
+            case "header":return "상단";case "badge":return "표시";case "vehicle":return "차량";case "battery":return "배터리";
+            case "engine":return "엔진";case "gear":return "기어";case "speed":return "속도";case "temperature":return "온도";
+            case "ambient":return "외기";case "intake":return "흡기";case "coolant":return "냉각수";case "oil":return "오일";
+            case "pedal":return "페달";case "throttle":return "스로틀";case "brake":return "브레이크";case "force":return "가속도";
+            case "longitudinal":return "종가속";case "lateral":return "횡가속";case "tire":return "타이어";case "steering":return "조향";
+            case "front_left":return "앞 왼쪽";case "front_right":return "앞 오른쪽";case "rear_left":return "뒤 왼쪽";case "rear_right":return "뒤 오른쪽";
+            case "tab":return "탭";case "navigation":return "내비게이션";case "connectivity":return "연결";case "bindings":return "서비스 연결";
+            case "title":return "제목";case "value":return "값";case "unit":return "단위";case "label":return "라벨";case "status":return "상태";
+            default:return segment;
+        }
+    }
+    private static String textSegments(String[] parts,int start){
+        StringJoiner result=new StringJoiner(" · ");for(int i=start;i<parts.length;i++)result.add(textSegmentName(parts[i]));return result.toString();
+    }
+    private static String textElementName(String id){
+        String[] parts=id.split("\\.");
+        if(parts.length>=4&&"overview".equals(parts[0])&&"instance".equals(parts[1]))
+            return "전체 조망 · 카드 " + parts[2] + " · " + NAMES.getOrDefault(parts[3],parts[3]) +
+                    (parts.length>4?" " + String.join(".",Arrays.copyOfRange(parts,4,parts.length)):"");
+        if(parts.length>=3&&"shell".equals(parts[0])&&"clock".equals(parts[1]))return "화면 틀 · "+("top".equals(parts[2])?"상단 시계":"왼쪽 시계");
+        if(parts.length>=4&&"shell".equals(parts[0])&&"menu".equals(parts[1]))return "화면 틀 · "+("left".equals(parts[2])?"왼쪽 메뉴":"상단 메뉴")+" · "+NAMES.getOrDefault(parts[3],parts[3]);
+        if(parts.length>=3&&"shell".equals(parts[0])&&"notice".equals(parts[1]))return "화면 틀 · 미디어 알림 · "+String.join(" · ",Arrays.copyOfRange(parts,2,parts.length));
+        if(parts.length>=3&&"shell".equals(parts[0])&&"media".equals(parts[1]))return "화면 틀 · 하단 미디어 바 · "+String.join(" · ",Arrays.copyOfRange(parts,2,parts.length));
+        if(parts.length>=4&&"overview".equals(parts[0])&&"signal".equals(parts[1])){
+            try{return "전체 조망 · "+Telemetry.LABELS[Integer.parseInt(parts[2])]+" · "+NAMES.getOrDefault(parts[3],parts[3]);}
+            catch(Exception ignored){}
+        }
+        if(parts.length>=5&&"overview".equals(parts[0])&&"card".equals(parts[1]))
+            return "전체 조망 · "+optionName(parts[2])+" · "+NAMES.getOrDefault(parts[3],parts[3])+" "+parts[4];
+        if(parts.length>=2&&"gauges".equals(parts[0]))return "게이지 · "+textSegments(parts,1);
+        if(parts.length>=2&&"performance".equals(parts[0]))return "퍼포먼스 · "+textSegments(parts,1);
+        if(parts.length>=2&&"settings".equals(parts[0]))return "설정 · "+textSegments(parts,1);
+        if(parts.length>=2&&"diagnostics".equals(parts[0]))return "진단 · "+textSegments(parts,1);
+        if(parts.length>=2&&"graphs".equals(parts[0]))return "그래프 · "+textSegments(parts,1);
+        if(parts.length>=3&&"f1".equals(parts[0]))return "F1 · "+String.join(" · ",Arrays.copyOfRange(parts,1,parts.length));
+        return id;
     }
 }

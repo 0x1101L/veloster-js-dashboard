@@ -41,6 +41,8 @@ public final class PalettePreview {
     SettingsPageRenderer.Editor editor = new SettingsPageRenderer.Editor();
     editor.swatchPage("포인트 컬러", labels, colors, 2,
                       SettingsPageRenderer.THEME_SETTINGS);
+    editor.rowIds = new String[labels.length];
+    for (int i=0; i<labels.length; i++) editor.rowIds[i] = ThemePalette.accentId(theme.id, i);
     Canvas canvas = new Canvas(800, 480);
     canvas.drawColor(theme.background);
     new SettingsPageRenderer().draw(canvas, theme, null, editor,

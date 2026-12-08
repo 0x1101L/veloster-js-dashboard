@@ -115,6 +115,7 @@ class Renderer:
                         ROOT / 'apps/dashboard/src/0x1101L/java/com/veloster/dashboard/debugger/JsDiagState.java',
                         ROOT / 'apps/dashboard/src/0x1101L/java/com/veloster/dashboard/debugger/view/JsDiagnosticsRenderer.java',
                         ROOT / 'apps/dashboard/src/0x1101L/java/com/veloster/dashboard/theme/ThemeSpec.java',
+                        ROOT / 'apps/dashboard/src/0x1101L/java/com/veloster/dashboard/theme/ThemeTextMetrics.java',
                         ROOT / 'apps/dashboard/src/0x1101L/java/com/veloster/dashboard/theme/ThemeCatalog.java',
                         ROOT / 'apps/dashboard/src/0x1101L/java/com/veloster/dashboard/theme/ThemeJsonParser.java',
                         ROOT / 'apps/dashboard/src/0x1101L/java/com/veloster/dashboard/theme/ThemePalette.java',
@@ -125,6 +126,10 @@ class Renderer:
                         ROOT / 'tests/java_stubs/android/content/Context.java',
                         ROOT / 'tests/java_stubs/android/content/res/AssetManager.java',
                         ROOT / 'shared/src/com/veloster/i18n/UiText.java'])
+        view_widget_dir = ROOT / 'apps/dashboard/src/main/java/com/veloster/dashboard/view/widget'
+        if view_widget_dir.is_dir():
+            sources.extend(sorted(view_widget_dir.rglob('*.java')))
+        sources.extend(sorted((ROOT / 'engines/widget_canvas/src').rglob('*.java')))
         result = subprocess.run([javac, '-encoding', 'UTF-8', '-d', str(self.classes), *map(str,sources)], capture_output=True, text=True)
         if result.returncode:
             raise RuntimeError(result.stderr)
