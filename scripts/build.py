@@ -59,6 +59,7 @@ def main():
                             "-classpath", sdk, "-d", abi, *stubs])
         classpath = os.pathsep.join((str(sdk), str(abi)))
         sources += sorted(p for p in shared.rglob("*.java") if p.name != "UsbDebugControl.java")
+        sources += sorted((ROOT / "engines" / "widget_canvas" / "src").rglob("*.java"))
     else:
         sources.append(shared / "com/veloster/vehicle/UsbDebugControl.java")
         sources += sorted((shared / "com/veloster/i18n").rglob("*.java"))
