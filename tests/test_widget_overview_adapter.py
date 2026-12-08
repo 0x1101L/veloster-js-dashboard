@@ -7,7 +7,7 @@ import unittest
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / 'tools'))
+sys.path[:0] = [str(ROOT / 'studio'), str(ROOT / 'tools')]
 from dashboard_runtime import compile_runtime
 from test_quick_entry_runtime import java_tools
 
@@ -53,7 +53,7 @@ public class OverviewCardsHost {
 ''', encoding='utf-8')
             java, javac = java_tools()
             subprocess.run([javac, '-encoding', 'UTF-8', '-cp', str(classes), '-d', str(classes), str(source)], check=True)
-            result = subprocess.run([java, '-Djava.awt.headless=true', '-Ddashboard.assets=' + str(ROOT / 'apps/dashboard/src/0x1101L/assets'), '-cp', str(classes), 'OverviewCardsHost'], capture_output=True, text=True, timeout=90)
+            result = subprocess.run([java, '-Djava.awt.headless=true', '-Ddashboard.assets=' + str(ROOT / 'themes/assets'), '-cp', str(classes), 'OverviewCardsHost'], capture_output=True, text=True, timeout=90)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             self.assertIn('PASS profile card states and gauge text ownership', result.stdout)
 
@@ -102,6 +102,6 @@ public class OverviewAdapterHost {
 ''', encoding='utf-8')
             java, javac = java_tools()
             subprocess.run([javac, '-encoding', 'UTF-8', '-cp', str(classes), '-d', str(classes), str(source)], check=True)
-            result = subprocess.run([java, '-Djava.awt.headless=true', '-Ddashboard.assets=' + str(ROOT / 'apps/dashboard/src/0x1101L/assets'), '-cp', str(classes), 'OverviewAdapterHost'], capture_output=True, text=True, timeout=90)
+            result = subprocess.run([java, '-Djava.awt.headless=true', '-Ddashboard.assets=' + str(ROOT / 'themes/assets'), '-cp', str(classes), 'OverviewAdapterHost'], capture_output=True, text=True, timeout=90)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             self.assertIn('PASS RPM modes and freshness', result.stdout)

@@ -28,7 +28,7 @@ class JsTransmissionSettingTest(unittest.TestCase):
    root=Path(folder)
    for name, source in STUBS.items():
     path=root/name;path.parent.mkdir(parents=True,exist_ok=True);path.write_text(source)
-   target=ROOT/'apps/dashboard/src/main/java/com/veloster/dashboard/vehicle/js/JsTransmissionSetting.java'
+   target=ROOT/'app/src/main/java/com/veloster/dashboard/vehicle/js/JsTransmissionSetting.java'
    compiled=subprocess.run([javac,'-d',str(root),*map(str,root.rglob('*.java')),str(target)],capture_output=True,text=True)
    self.assertEqual(compiled.returncode,0,compiled.stderr)
    run=subprocess.run([java,'-cp',str(root),'Harness'],capture_output=True,text=True)

@@ -114,10 +114,10 @@
 
 - [테마 리서치·구현 규격](MATERIAL_AUTO_THEME_RESEARCH_SPEC_20261119.md)
 - [테마 구현 기록](MATERIAL_AUTO_THEME_IMPLEMENTATION_20261119.md)
-- [테마 자산: catalog 및 manifest](../apps/dashboard/src/0x1101L/assets/themes/catalog.json)
-- [테마 색상](../apps/dashboard/src/0x1101L/assets/themes/material_auto_cowork/colors.json)
-- [테마 재질·간격·배경](../apps/dashboard/src/0x1101L/assets/themes/material_auto_cowork/components.json)
-- [테마 메뉴·shell](../apps/dashboard/src/0x1101L/assets/themes/material_auto_cowork/layouts/shell.json)
-- [테마 글꼴·타이포그래피](../apps/dashboard/src/0x1101L/assets/themes/material_auto_cowork/fonts.json)
+- [테마 자산: catalog 및 manifest](../themes/assets/themes/catalog.json)
+- [테마 색상](../themes/assets/themes/material_auto_cowork/colors.json)
+- [테마 재질·간격·배경](../themes/assets/themes/material_auto_cowork/components.json)
+- [테마 메뉴·shell](../themes/assets/themes/material_auto_cowork/layouts/shell.json)
+- [테마 글꼴·타이포그래피](../themes/assets/themes/material_auto_cowork/fonts.json)
 
 새 테마 작업 때 이 문서를 작성하고, 확정된 답과 참고 이미지/출처를 구현 보고서에 연결한다.

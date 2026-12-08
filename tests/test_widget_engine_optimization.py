@@ -11,7 +11,7 @@ sys.path.insert(0, str(ROOT / "tests"))
 
 class WidgetEngineOptimizationTests(unittest.TestCase):
     def test_engine_does_not_use_clip_path(self):
-        for source in (ROOT / "engines/widget_canvas/src").rglob("*.java"):
+        for source in (ROOT / "engine/widget_canvas/src").rglob("*.java"):
             self.assertNotIn("clipPath", source.read_text(encoding="utf-8"), str(source))
 
     def test_blur_style_extensions_and_all_role_state_isolation(self):
@@ -38,7 +38,7 @@ class WidgetEngineOptimizationTests(unittest.TestCase):
                 encoding="utf-8",
             )
             sources.append(assets)
-            engine = ROOT / "engines/widget_canvas/src/com/veloster/dashboard/engine/canvas"
+            engine = ROOT / "engine/widget_canvas/src/com/veloster/dashboard/engine/canvas"
             sources.extend(engine.rglob("*.java"))
             harness = out / "OptimizationTest.java"
             harness.write_text(

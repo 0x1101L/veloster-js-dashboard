@@ -6,7 +6,7 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / 'tools'))
+sys.path[:0] = [str(ROOT / 'studio'), str(ROOT / 'tools')]
 from dashboard_runtime import compile_runtime
 from test_quick_entry_runtime import java_tools
 
@@ -80,7 +80,7 @@ public class CoengineHost {
   ok(stripe.pixel(x+53,y+1)!=accent && stripe.pixel(x,y+2)!=accent,"stripe dimensions");
  }
  public static void main(String[] args)throws Exception {
-  System.setProperty("dashboard.assets",System.getProperty("user.dir")+"/apps/dashboard/src/0x1101L/assets");
+  System.setProperty("dashboard.assets",System.getProperty("user.dir")+"/themes/assets");
   ThemeCatalog catalog=ThemeCatalog.load(new android.content.Context()); WidgetThemeBridge bridge=new WidgetThemeBridge();
   String[] ids={"material_auto_cowork","f1_2","f1_2_optics","original"};
   Class[] types={MaterialAutoMaterial.class,LiquidGlassMaterial.class,LiquidGlassMaterial.class,FlatMaterial.class};

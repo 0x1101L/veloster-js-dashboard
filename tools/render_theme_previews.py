@@ -6,7 +6,7 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "tools"))
+sys.path[:0] = [str(ROOT / "studio"), str(ROOT / "tools")]
 from js_ui_preview import Renderer
 
 
@@ -57,7 +57,7 @@ public final class PalettePreview {
     subprocess.run([
         java, "-Djava.awt.headless=true", "-cp", str(engine.classes),
         "com.veloster.dashboard.view.PalettePreview", str(output),
-        str(ROOT / "apps/dashboard/src/0x1101L/assets"),
+        str(ROOT / "themes/assets"),
     ], check=True)
 
 

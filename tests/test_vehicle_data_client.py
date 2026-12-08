@@ -132,7 +132,7 @@ class VehicleDataClientTests(unittest.TestCase):
             harness = root / 'com/veloster/dashboard/vehicle/VehicleDataClientHarness.java'
             harness.parent.mkdir(parents=True, exist_ok=True)
             harness.write_text(HARNESS)
-            source = Path(os.environ.get('VN_VEHICLE_CLIENT_SOURCE', ROOT / 'apps/dashboard/src/main/java/com/veloster/dashboard/vehicle/VehicleDataClient.java'))
+            source = Path(os.environ.get('VN_VEHICLE_CLIENT_SOURCE', ROOT / 'app/src/main/java/com/veloster/dashboard/vehicle/VehicleDataClient.java'))
             result = subprocess.run([javac, '-source', '8', '-target', '8', '-d', str(root), *map(str, sources), str(harness), str(source)], capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stderr)
             result = subprocess.run([java, '-cp', str(root), 'com.veloster.dashboard.vehicle.VehicleDataClientHarness'], capture_output=True, text=True, timeout=20)

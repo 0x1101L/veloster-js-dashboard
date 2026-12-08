@@ -7,7 +7,7 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / 'tools'))
+sys.path[:0] = [str(ROOT / 'studio'), str(ROOT / 'tools')]
 import dashboard_runtime as runtime
 from test_quick_entry_runtime import java_tools
 

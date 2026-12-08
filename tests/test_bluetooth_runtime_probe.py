@@ -7,7 +7,7 @@ import unittest
 from test_quick_entry_runtime import java_tools
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / "apps/dashboard/src/0x1101L/java/com/veloster/dashboard/debugger/BluetoothRuntimeProbe.java"
+SOURCE = ROOT / "app/src/0x1101L/java/com/veloster/dashboard/debugger/BluetoothRuntimeProbe.java"
 
 HARNESS = r'''import com.veloster.dashboard.debugger.BluetoothRuntimeProbe;
 public class BluetoothRuntimeProbeTest {

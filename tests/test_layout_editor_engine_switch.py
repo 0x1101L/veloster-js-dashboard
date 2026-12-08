@@ -8,14 +8,14 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path[:0] = [str(ROOT / 'tools'), str(ROOT / 'tests')]
+sys.path[:0] = [str(ROOT / 'studio'), str(ROOT / 'tools'), str(ROOT / 'tests')]
 
 
 class LayoutEditorEngineSwitchTest(unittest.TestCase):
     def test_studio_comparison_cli(self):
         with tempfile.TemporaryDirectory() as directory:
             result = subprocess.run(
-                ['python3', str(ROOT / 'tools/layout_editor.py'), '--export-comparison', directory],
+                ['python3', str(ROOT / 'studio/layout_editor.py'), '--export-comparison', directory],
                 cwd=ROOT, text=True, capture_output=True,
                 env={**os.environ, 'PYTHONDONTWRITEBYTECODE': '1'}, timeout=180)
             self.assertEqual(result.returncode, 0, result.stderr)
@@ -41,7 +41,7 @@ class LayoutEditorEngineSwitchTest(unittest.TestCase):
         from dashboard_runtime import compile_runtime
         from test_quick_entry_runtime import java_tools
         java, javac = java_tools()
-        assets = ROOT / 'apps/dashboard/src/0x1101L/assets'
+        assets = ROOT / 'themes/assets'
         with tempfile.TemporaryDirectory(prefix='studio-engine-ui-') as folder:
             _, classes = compile_runtime(folder)
             source = Path(folder) / 'StudioEngineSwitchProbe.java'
@@ -117,11 +117,11 @@ public final class StudioEngineSwitchProbe {
 
 
     def test_layout_editor_runtime_exposes_run_for_preview_module(self):
-        runtime = ROOT / "tools" / "layout_editor_runtime.py"
+        runtime = ROOT / "studio" / "layout_editor_runtime.py"
         self.assertIn("def run(", runtime.read_text(encoding="utf-8"))
         import layout_editor_runtime
         self.assertTrue(callable(layout_editor_runtime.run))
-        preview = (ROOT / "tools" / "layout_editor_preview.py").read_text(encoding="utf-8")
+        preview = (ROOT / "studio" / "layout_editor_preview.py").read_text(encoding="utf-8")
         self.assertIn("from layout_editor_runtime import run", preview)
 
 

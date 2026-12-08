@@ -29,6 +29,6 @@ class HscanClientTests(unittest.TestCase):
    for name,body in STUBS.items():
     p=root/name;p.parent.mkdir(parents=True,exist_ok=True);p.write_text(body);sources.append(p)
    p=root/'com/veloster/dashboard/HscanHarness.java';p.parent.mkdir(parents=True,exist_ok=True);p.write_text(HARNESS);sources.append(p)
-   sources += [ROOT/'apps/dashboard/src/main/java/com/veloster/dashboard/vehicle'/n for n in ('HscanDataClient.java','HscanFrameDecoder.java','HscanProfile.java')]
+   sources += [ROOT/'app/src/main/java/com/veloster/dashboard/vehicle'/n for n in ('HscanDataClient.java','HscanFrameDecoder.java','HscanProfile.java')]
    result=subprocess.run([javac,'-d',str(root),*map(str,sources)],capture_output=True,text=True);self.assertEqual(result.returncode,0,result.stderr)
    result=subprocess.run([java,'-cp',str(root),'com.veloster.dashboard.vehicle.HscanHarness'],capture_output=True,text=True,timeout=10);self.assertEqual(result.returncode,0,result.stderr)

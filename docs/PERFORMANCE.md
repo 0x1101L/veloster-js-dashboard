@@ -27,7 +27,7 @@ python3 tools/render_theme_previews.py
 
 The broader host scenario checks remain in `python3 tests/test_performance_renderer.py`.
 
-Implementation: [PerformanceRenderer](../apps/dashboard/src/main/java/com/veloster/dashboard/view/performance/PerformanceRenderer.java), [DashboardPage](../apps/dashboard/src/main/java/com/veloster/dashboard/view/DashboardPage.java), [DashboardView](../apps/dashboard/src/main/java/com/veloster/dashboard/view/DashboardView.java). Fixtures are confined to tests. No new vehicle command or telemetry decoding was introduced.
+Implementation: [PerformanceRenderer](../app/src/main/java/com/veloster/dashboard/view/performance/PerformanceRenderer.java), [DashboardPage](../app/src/main/java/com/veloster/dashboard/view/DashboardPage.java), [DashboardView](../app/src/main/java/com/veloster/dashboard/view/DashboardView.java). Fixtures are confined to tests. No new vehicle command or telemetry decoding was introduced.
 
 ## 한국어
 

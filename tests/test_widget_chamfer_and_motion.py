@@ -12,7 +12,7 @@ class WidgetMotionTests(unittest.TestCase):
     def test_interaction_and_transitions(self):
         from tests.test_quick_entry_runtime import java_tools
         java, javac = java_tools()
-        engine = ROOT / 'engines/widget_canvas/src/com/veloster/dashboard/engine/canvas/core'
+        engine = ROOT / 'engine/widget_canvas/src/com/veloster/dashboard/engine/canvas/core'
         with tempfile.TemporaryDirectory(prefix='widget-motion-') as folder:
             harness = Path(folder) / 'MotionHost.java'
             harness.write_text('''
@@ -49,13 +49,13 @@ public class MotionHost {
 
     def test_material_geometry_feedback_and_preferences(self):
         import sys
-        sys.path.insert(0, str(ROOT / "tools"))
+        sys.path[:0] = [str(ROOT / "studio"), str(ROOT / "tools")]
         from dashboard_runtime import compile_runtime
         from tests.test_quick_entry_runtime import java_tools
         with tempfile.TemporaryDirectory(prefix="widget-geometry-") as folder:
             _, classes = compile_runtime(folder)
             assets = Path(folder) / "assets"
-            shutil.copytree(ROOT / "apps/dashboard/src/0x1101L/assets", assets)
+            shutil.copytree(ROOT / "themes/assets", assets)
             catalog_path = assets / "themes/catalog.json"
             catalog = json.loads(catalog_path.read_text())
             shapes = ("round", "squircle", "chamfer", "chamfer_diag")

@@ -110,7 +110,7 @@ Liquid Glass(F1-2)의 `sideMenuBar.appearance` 기본값은 `dock`이다. Flat�
 
 표시할 페이지의 체크박스로 퍼포먼스·전체 조망·F1·게이지·그래프의 표시를 선택한다. JS 진단은 설정 첫 화면에서 열며 표시할 페이지의 표시 여부와 무관하다. 적용 시 `pit_vehicle_ui/page_menu_visible_mask`에 기존 페이지 ID 비트(0–4)를 저장하며 기본값은 31(전체 표시), 0(전체 숨김)도 유효하다. 잘못된 값·타입은 전체 표시로 복원한다. 취소하면 기존 값을 유지한다. 선택은 테마에 관계없이 상단·좌측 메뉴에 적용되며, 숨김으로 생긴 빈자리는 압축하고 그리기와 터치가 같은 목록을 따른다. 설정·시계·돌아가기는 항상 유지한다. 현재 화면을 숨겨도 그 화면을 즉시 닫거나 데이터 수신을 중단하지 않는다.
 
-테마 엔진 Java와 번들 자산은 각각 `apps/dashboard/src/0x1101L/java/com/veloster/dashboard/theme/`, `apps/dashboard/src/0x1101L/assets/themes/`에 둔다. `ThemeLayout`도 `0x1101L` 소스에 둔다. 앱 내부 자산 경로는 기존 `themes/`를 유지한다.
+테마 엔진 Java와 번들 자산은 각각 `app/src/0x1101L/java/com/veloster/dashboard/theme/`, `themes/assets/themes/`에 둔다. `ThemeLayout`도 `0x1101L` 소스에 둔다. 앱 내부 자산 경로는 기존 `themes/`를 유지한다.
 
 `ThemeSurface`는 메뉴와 페이지를 배치하기 전에 실제 캔버스 전체에 테마 배경을 그린다. 그라데이션과 레거시 가로 무늬는 화면 가장자리까지 이어진다. 배경 이미지는 종횡비를 유지한 채 화면을 덮도록 크기를 맞추고 화면 밖을 가운데 기준으로 자른다(center crop).
 

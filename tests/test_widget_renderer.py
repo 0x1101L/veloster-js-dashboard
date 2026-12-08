@@ -14,9 +14,9 @@ sys.path.insert(0, str(ROOT / "tests"))
 
 class WidgetRendererTests(unittest.TestCase):
     def test_layout_studio_runtime_wires_widget_panel_into_live_canvas(self):
-        runtime = (ROOT / "tools/dashboard_runtime.py").read_text(encoding="utf-8")
-        ui = (ROOT / "tools/LayoutEditorUi.java").read_text(encoding="utf-8")
-        panel = ROOT / "tools/WidgetStudioPanel.java"
+        runtime = (ROOT / "studio/dashboard_runtime.py").read_text(encoding="utf-8")
+        ui = (ROOT / "studio/LayoutEditorUi.java").read_text(encoding="utf-8")
+        panel = ROOT / "studio/WidgetStudioPanel.java"
         self.assertIn("LayoutEditorUi.java", runtime)
         self.assertIn("layoutEditorUi=new LayoutEditorUi", runtime)
         self.assertIn('JPanel display = new JPanel(new BorderLayout());', ui)
@@ -52,7 +52,7 @@ class WidgetRendererTests(unittest.TestCase):
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(body, encoding="utf-8")
                 sources.append(path)
-            engine = ROOT / "engines/widget_canvas/src/com/veloster/dashboard/engine/canvas"
+            engine = ROOT / "engine/widget_canvas/src/com/veloster/dashboard/engine/canvas"
             sources.extend(next(engine.rglob(name + ".java")) for name in
                            ("WidgetMaterial", "CornerShape", "ShapePathBuilder", "InteractiveMaterial", "WidgetMotion", "InteractionFeedback", "WidgetInteractionController", "WidgetTransitionState", "FlatMaterial", "MaterialSurfaceTokens", "LiquidGlassOptics", "MaterialAutoMaterial",
                             "LiquidGlassMaterial", "WidgetStyle", "BoxWidget", "TextWidget", "ImageStyle", "ImageWidget",
@@ -61,12 +61,13 @@ class WidgetRendererTests(unittest.TestCase):
             plugin_dir = engine / "plugins"
             sources.extend(plugin_dir / (name + ".java") for name in
             ("WidgetPlugin", "BoxWidgetPlugin", "TextWidgetPlugin", "GaugeWidgetPlugin", "GraphWidgetPlugin", "ImageWidgetPlugin", "ControlWidgetPlugin", "MediaWidgetPlugin", "ShiftIndicatorWidgetPlugin", "WidgetPluginRegistry", "WidgetPluginLoader"))
-            sources.extend(next((ROOT / "engines/widget_canvas/src/com/veloster/dashboard/engine/canvas").rglob(name + ".java"))
+            sources.extend(next((ROOT / "engine/widget_canvas/src/com/veloster/dashboard/engine/canvas").rglob(name + ".java"))
                            for name in ("GaugeStyle", "GaugeWidget", "GraphStyle", "GraphWidget", "GraphSample", "GraphSeries", "ImageStyle", "ImageWidget"))
-            sources.extend(next((ROOT / "engines/widget_canvas/src").rglob(name + ".java"))
-                           for name in ("WidgetFrame", "WidgetRenderer", "WidgetCanvasAdapter", "F1WidgetScreen", "WidgetStudioPreview"))
-            sources.extend(sorted((ROOT / "engines/widget_canvas/src").rglob("*.java")))
-            sources.append(ROOT / "tools/WidgetStudioPanel.java")
+            sources.extend(next((ROOT / "engine/widget_canvas/src").rglob(name + ".java"))
+                           for name in ("WidgetFrame", "WidgetRenderer", "WidgetCanvasAdapter"))
+            sources.extend(sorted((ROOT / "engine/widget_canvas/src").rglob("*.java")))
+            sources.extend(ROOT / "studio" / name for name in ("F1WidgetScreen.java", "WidgetStudioPreview.java"))
+            sources.append(ROOT / "studio/WidgetStudioPanel.java")
             harness = out / "WidgetRendererHostTest.java"
             harness.write_text('''import android.graphics.Canvas; import android.graphics.Paint;
 import com.veloster.dashboard.engine.canvas.core.WidgetFrame; import com.veloster.dashboard.engine.canvas.core.WidgetRenderer; import com.veloster.dashboard.engine.canvas.screen.F1WidgetScreen; import com.veloster.dashboard.engine.canvas.screen.WidgetCanvasAdapter;

@@ -18,7 +18,7 @@ class TranslationTests(unittest.TestCase):
 
     def test_every_literal_translation_has_english(self):
         catalog = json.loads((ROOT / "translations/en.json").read_text(encoding="utf-8"))
-        for name in ("apps", "shared/src"):
+        for name in ("app", "hub", "shared/src"):
             for file in (ROOT / name).rglob("*.java"):
                 for match in re.finditer(r'UiText\.t\(("(?:\\.|[^"\\])*")\)', file.read_text(encoding="utf-8")):
                     key = json.loads(match[1])
@@ -31,7 +31,7 @@ class TranslationTests(unittest.TestCase):
 
     def test_launcher_labels_have_system_locale_resources(self):
         for app, english, korean in (("hub", "My Apps", "내 앱"), ("dashboard", "N Dashboard", "N 계기판")):
-            base = ROOT / "apps" / app
+            base = ROOT / ("app" if app == "dashboard" else "hub")
             manifest = ET.parse(base / "AndroidManifest.xml").getroot()
             self.assertEqual(manifest.find("application").get("{http://schemas.android.com/apk/res/android}label"), "@string/app_name")
             for folder, expected in (("values", english), ("values-ko", korean)):

@@ -9,7 +9,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
-sys.path.insert(0, str(ROOT / "tools"))
+sys.path[:0] = [str(ROOT / "studio"), str(ROOT / "tools")]
 import dashboard_runtime as runtime
 
 PROBE = """
@@ -64,7 +64,7 @@ def main():
         subprocess.run([javac, "-encoding", "UTF-8", "-cp", str(classes),
                         "-d", str(classes), str(source)], check=True)
         assets = folder / "assets"
-        shutil.copytree(ROOT / "apps/dashboard/src/0x1101L/assets", assets)
+        shutil.copytree(ROOT / "themes/assets", assets)
         # This visual study needs only the default image, not the wallpaper picker.
         # Keep the in-progress wallpaper collection out of the temporary overlay.
         components = assets / "themes/f1_2/components.json"

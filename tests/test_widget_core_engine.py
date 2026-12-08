@@ -40,7 +40,7 @@ class WidgetCoreEngineTests(unittest.TestCase):
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(body, encoding="utf-8")
                 sources.append(path)
-            engine = ROOT / "engines/widget_canvas/src/com/veloster/dashboard/engine/canvas"
+            engine = ROOT / "engine/widget_canvas/src/com/veloster/dashboard/engine/canvas"
             sources.extend(next(engine.rglob(name + ".java")) for name in
                            ("WidgetMaterial", "CornerShape", "ShapePathBuilder", "InteractiveMaterial", "WidgetMotion", "InteractionFeedback", "WidgetInteractionController", "WidgetTransitionState", "FlatMaterial", "MaterialSurfaceTokens", "LiquidGlassOptics", "MaterialAutoMaterial", "WidgetStyle", "BoxWidget"))
             harness = out / "MaterialAutoRadiusContractTest.java"
@@ -111,7 +111,7 @@ public final class MaterialAutoRadiusContractTest {
             metrics.write_text("package com.veloster.dashboard.theme; public final class ThemeTextMetrics { public static String consumeDrawnElementId(){ return null; } }", encoding="utf-8")
             sources.append(metrics)
 
-            engine = ROOT / "engines/widget_canvas/src/com/veloster/dashboard/engine/canvas"
+            engine = ROOT / "engine/widget_canvas/src/com/veloster/dashboard/engine/canvas"
             sources.append(engine / "tree/WidgetNode.java")
             plugin_dir = engine / "plugins"
             sources.extend(next(engine.rglob(name + ".java")) for name in
@@ -207,7 +207,7 @@ public final class GaugePixelContractTest {
             metrics.parent.mkdir(parents=True)
             metrics.write_text("package com.veloster.dashboard.theme; public final class ThemeTextMetrics { public static String consumeDrawnElementId(){ return null; } }",encoding="utf-8")
             sources.append(metrics)
-            engine=ROOT/"engines/widget_canvas/src/com/veloster/dashboard/engine/canvas"
+            engine=ROOT/"engine/widget_canvas/src/com/veloster/dashboard/engine/canvas"
             sources.extend(next(engine.rglob(name+".java")) for name in ("WidgetMaterial", "CornerShape", "ShapePathBuilder", "InteractiveMaterial", "WidgetMotion", "InteractionFeedback", "WidgetInteractionController", "WidgetTransitionState","FlatMaterial","MaterialSurfaceTokens","LiquidGlassOptics","MaterialAutoMaterial","LiquidGlassMaterial","WidgetStyle","GaugeStyle","GaugeWidget", "GraphSample", "GraphSeries", "GraphWidget", "GraphStyle","ImageStyle","ImageWidget","ControlStyle","ControlWidget","ControlWidgetRenderer","ControlActionRouter","MediaWidget", "MediaStyle", "MediaWidgetRenderer", "ShiftIndicatorWidget", "ShiftIndicatorStyle", "BoxWidget", "TextWidget", "CanvasWidgetEngine"))
             sources.extend(engine/"plugins"/(name+".java") for name in ("WidgetPlugin","BoxWidgetPlugin","TextWidgetPlugin","GaugeWidgetPlugin","GraphWidgetPlugin","ImageWidgetPlugin","ControlWidgetPlugin","MediaWidgetPlugin","ShiftIndicatorWidgetPlugin","WidgetPluginRegistry","WidgetPluginLoader"))
             sources.append(engine/"tree/WidgetNode.java")
@@ -292,7 +292,7 @@ public final class MaterialPixelTest { public static void main(String[] args){
                 path = graphics / name
                 path.write_text(body, encoding="utf-8")
                 sources.append(path)
-            engine = ROOT / "engines/widget_canvas/src/com/veloster/dashboard/engine/canvas"
+            engine = ROOT / "engine/widget_canvas/src/com/veloster/dashboard/engine/canvas"
             sources.extend(next(engine.rglob(name + ".java")) for name in
                            ("WidgetMaterial", "CornerShape", "ShapePathBuilder", "InteractiveMaterial", "WidgetMotion", "InteractionFeedback", "WidgetInteractionController", "WidgetTransitionState", "FlatMaterial", "MaterialSurfaceTokens", "LiquidGlassOptics", "MaterialAutoMaterial",
                             "LiquidGlassMaterial", "WidgetStyle", "GaugeStyle", "GaugeWidget", "GraphSample", "GraphSeries", "GraphWidget", "GraphStyle", "ImageStyle", "ImageWidget", "ControlStyle", "ControlWidget", "ControlWidgetRenderer", "ControlActionRouter", "MediaWidget", "MediaStyle", "MediaWidgetRenderer", "ShiftIndicatorWidget", "ShiftIndicatorStyle", "BoxWidget", "TextWidget", "CanvasWidgetEngine"))
@@ -366,7 +366,7 @@ public final class BoxWidgetContractTest {
                 path = graphics / name
                 path.write_text(body, encoding="utf-8")
                 sources.append(path)
-            engine = ROOT / "engines/widget_canvas/src/com/veloster/dashboard/engine/canvas"
+            engine = ROOT / "engine/widget_canvas/src/com/veloster/dashboard/engine/canvas"
             sources.extend(next(engine.rglob(name + ".java")) for name in
                            ("WidgetMaterial", "CornerShape", "ShapePathBuilder", "InteractiveMaterial", "WidgetMotion", "InteractionFeedback", "WidgetInteractionController", "WidgetTransitionState", "FlatMaterial", "MaterialSurfaceTokens", "LiquidGlassOptics", "MaterialAutoMaterial",
                             "LiquidGlassMaterial", "WidgetStyle", "GaugeStyle", "GaugeWidget", "GraphSample", "GraphSeries", "GraphWidget", "GraphStyle", "ImageStyle", "ImageWidget", "ControlStyle", "ControlWidget", "ControlWidgetRenderer", "ControlActionRouter", "MediaWidget", "MediaStyle", "MediaWidgetRenderer", "ShiftIndicatorWidget", "ShiftIndicatorStyle", "BoxWidget",
@@ -441,7 +441,7 @@ public final class WidgetRoleContractTest {
                 path = graphics / name
                 path.write_text(body, encoding="utf-8")
                 sources.append(path)
-            engine = ROOT / "engines/widget_canvas/src/com/veloster/dashboard/engine/canvas"
+            engine = ROOT / "engine/widget_canvas/src/com/veloster/dashboard/engine/canvas"
             sources.extend(next(engine.rglob(name + ".java")) for name in
                            ("WidgetMaterial", "CornerShape", "ShapePathBuilder", "InteractiveMaterial", "WidgetMotion", "InteractionFeedback", "WidgetInteractionController", "WidgetTransitionState", "FlatMaterial", "MaterialSurfaceTokens", "LiquidGlassOptics", "MaterialAutoMaterial",
                             "LiquidGlassMaterial", "WidgetStyle", "GaugeStyle", "GaugeWidget", "GraphSample", "GraphSeries", "GraphWidget", "GraphStyle", "ImageStyle", "ImageWidget", "ControlStyle", "ControlWidget", "ControlWidgetRenderer", "ControlActionRouter", "MediaWidget", "MediaStyle", "MediaWidgetRenderer", "ShiftIndicatorWidget", "ShiftIndicatorStyle", "BoxWidget", "TextWidget", "CanvasWidgetEngine"))

@@ -11,7 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 import sys
-sys.path.insert(0, str(ROOT / "tools"))
+sys.path[:0] = [str(ROOT / "studio"), str(ROOT / "tools")]
 from layout_editor_runtime import LayoutEditorModel, _parse_value, _safe_json_path
 from layout_schema_validation import SchemaValidationError, _assert_supported_keywords, validate_role
 from layout_editor_host import _document
@@ -24,16 +24,16 @@ class LayoutEditorModelTests(unittest.TestCase):
     def test_named_renderer_text_is_registered(self):
         # Literal IDs and explicitly composed bases must have editor entries.
         files = (
-            ROOT / "apps/dashboard/src/main/java/com/veloster/dashboard/view/f1/ClusterRenderer.java",
-            ROOT / "apps/dashboard/src/main/java/com/veloster/dashboard/view/f1/JsClusterRenderer.java",
-            ROOT / "apps/dashboard/src/main/java/com/veloster/dashboard/view/performance/PerformanceRenderer.java",
-            ROOT / "apps/dashboard/src/main/java/com/veloster/dashboard/view/performance/JsPerformanceRenderer.java",
-            ROOT / "apps/dashboard/src/0x1101L/java/com/veloster/dashboard/debugger/view/JsDiagnosticsRenderer.java",
-            ROOT / "apps/dashboard/src/main/java/com/veloster/dashboard/view/graph/GraphRenderer.java",
-            ROOT / "apps/dashboard/src/main/java/com/veloster/dashboard/view/gauge/GaugeRenderer.java",
-            ROOT / "apps/dashboard/src/main/java/com/veloster/dashboard/view/gauge/JsGaugeRenderer.java",
-            ROOT / "apps/dashboard/src/main/java/com/veloster/dashboard/view/overview/OverviewCardRenderer.java",
-            ROOT / "apps/dashboard/src/main/java/com/veloster/dashboard/view/MediaBar.java",
+            ROOT / "app/src/main/java/com/veloster/dashboard/view/f1/ClusterRenderer.java",
+            ROOT / "app/src/main/java/com/veloster/dashboard/view/f1/JsClusterRenderer.java",
+            ROOT / "app/src/main/java/com/veloster/dashboard/view/performance/PerformanceRenderer.java",
+            ROOT / "app/src/main/java/com/veloster/dashboard/view/performance/JsPerformanceRenderer.java",
+            ROOT / "app/src/0x1101L/java/com/veloster/dashboard/debugger/view/JsDiagnosticsRenderer.java",
+            ROOT / "app/src/main/java/com/veloster/dashboard/view/graph/GraphRenderer.java",
+            ROOT / "app/src/main/java/com/veloster/dashboard/view/gauge/GaugeRenderer.java",
+            ROOT / "app/src/main/java/com/veloster/dashboard/view/gauge/JsGaugeRenderer.java",
+            ROOT / "app/src/main/java/com/veloster/dashboard/view/overview/OverviewCardRenderer.java",
+            ROOT / "app/src/main/java/com/veloster/dashboard/view/MediaBar.java",
         )
         registered = set(CONNECTED)
         for file in files:
@@ -44,8 +44,8 @@ class LayoutEditorModelTests(unittest.TestCase):
                                 f"{file.name}: text ID {identity} is missing from the editor")
 
     def test_all_renderer_literal_text_ids_are_registered_or_explicitly_dynamic(self):
-        roots = (ROOT / "apps/dashboard/src/main/java/com/veloster/dashboard/view",
-                 ROOT / "apps/dashboard/src/0x1101L/java/com/veloster/dashboard/debugger/view")
+        roots = (ROOT / "app/src/main/java/com/veloster/dashboard/view",
+                 ROOT / "app/src/0x1101L/java/com/veloster/dashboard/debugger/view")
         registered = set(CONNECTED)
         dynamic_bases = (
             "diagnostics.bindings.source.", "diagnostics.lighting.switch.mode.",
@@ -113,7 +113,7 @@ class LayoutEditorModelTests(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.work = Path(self.temp.name)
         self.source = self.work / "source-assets"
-        shutil.copytree(ROOT / "apps/dashboard/src/0x1101L/assets", self.source)
+        shutil.copytree(ROOT / "themes/assets", self.source)
         self.source_bytes = (self.source / "themes/f1_2/layouts/overview.json").read_bytes()
         self.model = LayoutEditorModel(self.source, self.work / "assets")
 
@@ -633,28 +633,11 @@ class LayoutEditorModelTests(unittest.TestCase):
             self.assertIsInstance(schema, dict)
             _assert_supported_keywords(schema, str(schema_path))
 
-    def test_copied_preview_backend_stays_synchronized_with_preview_tool(self):
-        preview = (ROOT / "tools/js_ui_preview.py").read_text(encoding="utf-8")
-        editor = (ROOT / "tools/layout_editor_preview.py").read_text(encoding="utf-8")
-        editor = editor.replace(
-            '"""Renderer backend copied from the Dashboard previewer for the layout editor."""',
-            '"""Live Java2D preview of the JS dashboard renderers on a desktop."""',
-            1,
-        )
-        editor = editor.replace(
-            "def render(self, folder, pages, states, languages, themes=THEMES, vehicle='js', asset_root=None):",
-            "def render(self, folder, pages, states, languages, themes=THEMES, vehicle='js'):",
-            1,
-        )
-        editor = editor.replace(
-            "assets = Path(asset_root) if asset_root else ROOT / 'apps/dashboard/src/0x1101L/assets'",
-            "assets = ROOT / 'apps/dashboard/src/0x1101L/assets'",
-            1,
-        )
-        editor = editor.replace(
-            "from layout_editor_runtime import run", "from dashboard_runtime import run", 1
-        )
-        self.assertEqual(editor, preview)
+    def test_preview_and_editor_use_the_same_renderer(self):
+        from js_ui_preview import Renderer as PreviewRenderer
+        from layout_editor_runtime import Renderer as EditorRenderer
+
+        self.assertIs(EditorRenderer, PreviewRenderer)
 
 
 if __name__ == "__main__":

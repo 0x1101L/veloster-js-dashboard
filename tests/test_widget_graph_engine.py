@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-ENGINE = ROOT / "engines/widget_canvas/src/com/veloster/dashboard/engine/canvas"
+ENGINE = ROOT / "engine/widget_canvas/src/com/veloster/dashboard/engine/canvas"
 sys.path.insert(0, str(ROOT / "tests"))
 
 

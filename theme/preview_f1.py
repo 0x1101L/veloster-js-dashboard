@@ -14,7 +14,7 @@ import tempfile
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
-sys.path.insert(0, str(ROOT / 'tools'))
+sys.path[:0] = [str(ROOT / 'studio'), str(ROOT / 'tools')]
 import dashboard_runtime as runtime
 
 CHECK = '''
@@ -197,7 +197,7 @@ def main():
         java, classes = compile_draft(folder, args.theme)
         # Private asset overlay for this host process. The APK catalog is untouched.
         assets = Path(folder) / 'assets'
-        shutil.copytree(ROOT / 'apps/dashboard/src/0x1101L/assets', assets)
+        shutil.copytree(ROOT / 'themes/assets', assets)
         catalog = assets / 'themes/catalog.json'
         data = json.loads(catalog.read_text())
         data['schemaVersion'] = 3
@@ -219,7 +219,7 @@ def main():
             # Reuse the reviewed font bundle for host drafts; custom fonts can live next to dashboard.json.
             source = HERE / 'themes' / args.theme / asset
             if not source.is_file():
-                source = ROOT / 'apps/dashboard/src/0x1101L/assets/themes/f1_2' / asset
+                source = ROOT / 'themes/assets/themes/f1_2' / asset
             target = draft / asset
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(source, target)

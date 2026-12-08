@@ -34,7 +34,7 @@ class JsDebugSamplesTest(unittest.TestCase):
         self.assertEqual(parse_logger(line, 1)["source"], "navigation_provider")
 
     def test_android_and_python_share_logger_contract_version(self):
-        java = Path(__file__).parents[1] / "apps/dashboard/src/0x1101L/java/com/veloster/dashboard/debugger/JsLogger.java"
+        java = Path(__file__).parents[1] / "app/src/0x1101L/java/com/veloster/dashboard/debugger/JsLogger.java"
         match = re.search(r"CONTRACT_VERSION\s*=\s*(\d+)", java.read_text(encoding="utf-8"))
         self.assertIsNotNone(match)
         self.assertEqual(int(match.group(1)), JS_LOGGER_VERSION)

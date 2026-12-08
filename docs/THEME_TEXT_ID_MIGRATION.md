@@ -4,6 +4,6 @@
 
 Host regression coverage: `python3 tests/test_layout_editor.py -k migration`. The tests cover read-only check, ambiguity/conflict rejection, all-input validation before writes, alias rejection, existing backup preservation, newly-created backup preservation and idempotent reruns. Actual settings migration is outside host test scope.
 
-`tools/layout_editor.py --check` validates editor/preview source isolation. This demonstrates that working drafts are separate from source until explicit save; it does not constitute a backup of in-memory drafts or recover a draft after process exit.
+`studio/layout_editor.py --check` validates editor/preview source isolation. This demonstrates that working drafts are separate from source until explicit save; it does not constitute a backup of in-memory drafts or recover a draft after process exit.
 
 Verified limitation: in-memory drafts held by an active process are not backed up by the migration CLI. Save/export or capture an external copy before process exit when draft recovery is required.

@@ -10,10 +10,10 @@ class WidgetBuildWiringTests(unittest.TestCase):
     def test_build_py_collects_widget_canvas_sources_for_dashboard(self):
         build_source = (ROOT / "scripts/build.py").read_text(encoding="utf-8")
         self.assertIn('if args.app == "dashboard":', build_source)
-        self.assertIn('"engines" / "widget_canvas" / "src"', build_source)
-        engine_files = sorted((ROOT / "engines/widget_canvas/src").rglob("*.java"))
+        self.assertIn('(ROOT / "engine").rglob("*.java")', build_source)
+        engine_files = sorted((ROOT / "engine/widget_canvas/src").rglob("*.java"))
         self.assertGreaterEqual(len(engine_files), 29)
-        canvas = ROOT / "engines/widget_canvas/src/com/veloster/dashboard/engine/canvas"
+        canvas = ROOT / "engine/widget_canvas/src/com/veloster/dashboard/engine/canvas"
         self.assertEqual(list(canvas.glob("*.java")), [])
         for package in ("core", "material", "style", "widget", "renderer", "plugins", "tree", "layout", "screen"):
             self.assertTrue(list((canvas / package).glob("*.java")), package)
@@ -24,11 +24,10 @@ class WidgetBuildWiringTests(unittest.TestCase):
             self.assertNotIn("clipPath", contents)
 
     def test_preview_tools_collect_widget_adapters_and_engine_sources(self):
-        for rel in ("tools/js_ui_preview.py", "tools/layout_editor_preview.py"):
-            source = (ROOT / rel).read_text(encoding="utf-8")
-            self.assertNotIn("shared/src/com/veloster/dashboard/widget", source)
-            self.assertIn("apps/dashboard/src/main/java/com/veloster/dashboard/view/widget", source)
-            self.assertIn("engines/widget_canvas/src", source)
+        source = (ROOT / "studio/js_ui_preview.py").read_text(encoding="utf-8")
+        self.assertNotIn("shared/src/com/veloster/dashboard/widget", source)
+        self.assertIn("app/src/main/java/com/veloster/dashboard/view/widget", source)
+        self.assertIn("engine/widget_canvas/src", source)
 
 
 if __name__ == "__main__":

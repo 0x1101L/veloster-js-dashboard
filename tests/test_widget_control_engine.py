@@ -6,7 +6,7 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-DASHBOARD_VIEW = ROOT / "apps/dashboard/src/main/java/com/veloster/dashboard/view/DashboardView.java"
+DASHBOARD_VIEW = ROOT / "app/src/main/java/com/veloster/dashboard/view/DashboardView.java"
 
 
 class WidgetControlEngineTests(unittest.TestCase):
@@ -48,7 +48,7 @@ class WidgetControlEngineTests(unittest.TestCase):
             (graphics / "BitmapShader.java").write_text("package android.graphics; public class BitmapShader extends Shader { public BitmapShader(Bitmap b,TileMode x,TileMode y){} public void setLocalMatrix(Matrix m){} }", encoding="utf-8")
             (graphics / "Matrix.java").write_text("package android.graphics; public class Matrix { public void setScale(float x,float y){} public boolean postTranslate(float x,float y){return true;} }", encoding="utf-8")
             sources.extend(graphics / (name + ".java") for name in ("Shader", "LinearGradient", "BitmapShader", "Matrix"))
-            engine = ROOT / "engines/widget_canvas/src/com/veloster/dashboard/engine/canvas"
+            engine = ROOT / "engine/widget_canvas/src/com/veloster/dashboard/engine/canvas"
             sources.extend(next(engine.rglob(name + ".java")) for name in (
                 "WidgetMaterial", "CornerShape", "ShapePathBuilder", "InteractiveMaterial", "WidgetMotion", "InteractionFeedback", "WidgetInteractionController", "WidgetTransitionState", "FlatMaterial", "MaterialSurfaceTokens", "LiquidGlassOptics", "MaterialAutoMaterial", "LiquidGlassMaterial",
                 "WidgetStyle", "BoxWidget", "TextWidget", "GaugeStyle", "GaugeWidget",

@@ -9,9 +9,9 @@ import tempfile
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
-sys.path.insert(0, str(ROOT / "tools"))
+sys.path[:0] = [str(ROOT / "studio"), str(ROOT / "tools")]
 import dashboard_runtime as runtime
-from test_quick_entry_runtime import java_tools
+from java_tools import java_tools
 
 PROBE = """
 import android.app.Activity;
@@ -293,7 +293,7 @@ def main():
         subprocess.run([javac, "-encoding", "UTF-8", "-cp", str(classes),
                         "-d", str(classes), str(source)], check=True)
         assets = folder / "assets"
-        shutil.copytree(ROOT / "apps/dashboard/src/0x1101L/assets", assets)
+        shutil.copytree(ROOT / "themes/assets", assets)
         theme = assets / "themes/f1_2_optics"
         if glass_material:
             components=theme / "components.json"

@@ -9,7 +9,7 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / 'tools'))
+sys.path[:0] = [str(ROOT / 'studio'), str(ROOT / 'tools')]
 import dashboard_runtime as runtime
 from layout_editor_runtime import LayoutEditorModel
 from layout_editor_host import _document
@@ -818,7 +818,7 @@ class ThemeV3ShellTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix='theme-v3-shell-') as folder:
             root = Path(folder)
             assets = root / 'assets'
-            shutil.copytree(ROOT / 'apps/dashboard/src/0x1101L/assets', assets)
+            shutil.copytree(ROOT / 'themes/assets', assets)
             catalog = assets / 'themes/catalog.json'
             data = json.loads(catalog.read_text())
             data['schemaVersion'] = 3

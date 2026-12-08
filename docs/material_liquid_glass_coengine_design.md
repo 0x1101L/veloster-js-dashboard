@@ -1,7 +1,7 @@
 # Material 3 · Liquid Glass Co-Engine 디자인 시스템 규격
 
 - 작성일: 2026-12-05 (KST)
-- 대상 저장소: `dashboard/js` (`engines/widget_canvas/`, `apps/dashboard/`)
+- 대상 저장소: `dashboard/js` (`engine/widget_canvas/`, `app/`)
 - 목적: `widget_canvas` 공용 엔진이 Material 3(`MaterialAutoMaterial`)와 Apple WWDC25 Liquid Glass(`LiquidGlassMaterial`)를 하나의 semantic widget tree 위에서 일관되게 렌더링하기 위한 설계·토큰·광학 매핑 기준을 정의한다.
 
 ---
@@ -59,7 +59,7 @@
 
 ## D. 유저 검증 게이트 (구/신 엔진 6장 비교 스크린샷)
 
-- **실행 명령**: `python3 tools/layout_editor.py --export-comparison <dir>` (`legacy` vs `widget_canvas` × `original`, `material_auto_cowork`, `f1_2`, 시계 `12:00` 고정)
+- **실행 명령**: `python3 studio/layout_editor.py --export-comparison <dir>` (`legacy` vs `widget_canvas` × `original`, `material_auto_cowork`, `f1_2`, 시계 `12:00` 고정)
 - **검증 기준 및 판정 기록**: [verification_template.md](file:///Users/horyeong/projects/car/dashboard/js/@memory/20_documents/verification_template.md#L57-L100) §4 (Paca 정본 `Templates/검증 템플릿`) 참조.
 
 ## 현재 형태·배경·입력 계약

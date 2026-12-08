@@ -6,14 +6,14 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "tools"))
+sys.path[:0] = [str(ROOT / "studio"), str(ROOT / "tools")]
 
 from layout_editor_host import run
 from layout_editor_runtime import LayoutEditorModel
 
 
 def main():
-    source = ROOT / "apps/dashboard/src/0x1101L/assets"
+    source = ROOT / "themes/assets"
     with tempfile.TemporaryDirectory(prefix="dashboard-layout-studio-e2e-") as temp:
         root = Path(temp)
         model = LayoutEditorModel(source, root / "working-assets")

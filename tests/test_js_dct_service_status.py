@@ -21,7 +21,7 @@ class DctServiceStatusTest(unittest.TestCase):
    root=Path(tmp)
    for name,body in STUBS.items():
     p=root/name;p.parent.mkdir(parents=True,exist_ok=True);p.write_text(body)
-   source=ROOT/'apps/dashboard/src/main/java/com/veloster/dashboard/vehicle/js/JsDctClient.java'
+   source=ROOT/'app/src/main/java/com/veloster/dashboard/vehicle/js/JsDctClient.java'
    result=subprocess.run([javac,'-d',str(root),*map(str,root.rglob('*.java')),str(source)],capture_output=True,text=True)
    self.assertEqual(result.returncode,0,result.stderr)
    result=subprocess.run([java,'-cp',str(root),'Harness'],capture_output=True,text=True,timeout=18)

@@ -47,7 +47,7 @@ def main():
 
     classes = out / "classes"
     classes.mkdir()
-    app = ROOT / "apps" / args.app
+    app = ROOT / ("app" if args.app == "dashboard" else "hub")
     shared = ROOT / "shared" / "src"
     sources = sorted((app / "src").rglob("*.java"))
     classpath = str(sdk)
@@ -59,7 +59,7 @@ def main():
                             "-classpath", sdk, "-d", abi, *stubs])
         classpath = os.pathsep.join((str(sdk), str(abi)))
         sources += sorted(p for p in shared.rglob("*.java") if p.name != "UsbDebugControl.java")
-        sources += sorted((ROOT / "engines" / "widget_canvas" / "src").rglob("*.java"))
+        sources += sorted((ROOT / "engine").rglob("*.java"))
     else:
         sources.append(shared / "com/veloster/vehicle/UsbDebugControl.java")
         sources += sorted((shared / "com/veloster/i18n").rglob("*.java"))
@@ -80,7 +80,7 @@ def main():
         resources = ["--auto-add-overlay", "-R", out / "resources.zip"]
     asset_roots = [app / "src" / "main" / "assets"]
     if args.app == "dashboard":
-        asset_roots.append(app / "src" / "0x1101L" / "assets")
+        asset_roots.append(ROOT / "themes" / "assets")
     asset_args = [value for root in asset_roots if root.is_dir() for value in ("-A", root)]
     run("manifest", [aapt2, "link", "-I", sdk, "--manifest", app / "AndroidManifest.xml", *resources, *asset_args,
                      "--min-sdk-version", "17", "--target-sdk-version", "17", "-o", out / "base.apk"])

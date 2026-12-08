@@ -9,7 +9,7 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / 'tools'))
+sys.path[:0] = [str(ROOT / 'studio'), str(ROOT / 'tools')]
 import dashboard_runtime as runtime
 
 CHECK = r'''
@@ -464,7 +464,7 @@ class MediaBarTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix='f1-media-test-') as folder:
             root = Path(folder)
             assets = root / 'assets'
-            shutil.copytree(ROOT / 'apps/dashboard/src/0x1101L/assets', assets)
+            shutil.copytree(ROOT / 'themes/assets', assets)
             catalog = assets / 'themes/catalog.json'
             data = json.loads(catalog.read_text())
             data['themeIds'].append('left_media_test')

@@ -5,8 +5,8 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-ENGINE = ROOT / 'engines/widget_canvas/src/com/veloster/dashboard/engine/canvas'
-FLAGS = ROOT / 'apps/dashboard/src/main/java/com/veloster/dashboard/view/widget/WidgetEngineFlags.java'
+ENGINE = ROOT / 'engine/widget_canvas/src/com/veloster/dashboard/engine/canvas'
+FLAGS = ROOT / 'app/src/main/java/com/veloster/dashboard/view/widget/WidgetEngineFlags.java'
 
 HARNESS = r'''
 import com.veloster.dashboard.view.widget.WidgetEngineFlags;
@@ -60,7 +60,7 @@ class WidgetAdapterIntegrationTests(unittest.TestCase):
 
     def _check_pit(self, runtime):
         import sys
-        sys.path.insert(0, str(ROOT / 'tools'))
+        sys.path[:0] = [str(ROOT / 'studio'), str(ROOT / 'tools')]
         sys.path.insert(0, str(ROOT / 'tests'))
         from js_ui_preview import Renderer
         from dashboard_runtime import compile_runtime
@@ -139,7 +139,7 @@ public class AdapterIntegration {
   bar.setButtonIcons(false);bar.drawRegion(labels,t,null,null,null,bounds);
   check(nonempty(labels)>nonempty(icons),"text labels shown");check(nonempty(hidden)<nonempty(labels),"hidden transport labels");
   int differences=0;for(int y=0;y<800;y++)for(int x=0;x<480;x++)if(hidden.pixel(x,y)!=icons.pixel(x,y))differences++;check(differences>0,"visible icons drawn");
-  System.setProperty("dashboard.assets",System.getProperty("user.dir")+"/apps/dashboard/src/0x1101L/assets");
+  System.setProperty("dashboard.assets",System.getProperty("user.dir")+"/themes/assets");
   android.content.Context context=new android.content.Context();
   ThemeCatalog catalog=ThemeCatalog.load(context);ThemeSpec optics=catalog.find("f1_2_optics");
   check(optics!=null && optics.blurFor(ThemeSpec.SurfaceRole.DATA_CARD)==10,"optics fixture");

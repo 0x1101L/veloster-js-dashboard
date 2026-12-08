@@ -13,9 +13,9 @@ import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path[:0] = [str(ROOT / 'tools'), str(ROOT / 'tests')]
+sys.path[:0] = [str(ROOT / 'studio'), str(ROOT / 'tools')]
 from dashboard_runtime import compile_runtime
-from test_quick_entry_runtime import java_tools
+from java_tools import java_tools
 
 LIMIT = 'Desktop Java2D host double benchmark; not Android API 17 Dalvik/ART hardware, GPU surface, or real-vehicle measurement.'
 PAGES = ('overview', 'gauge', 'graph', 'cluster', 'performance', 'media', 'settings', 'pit', 'diagnostics')

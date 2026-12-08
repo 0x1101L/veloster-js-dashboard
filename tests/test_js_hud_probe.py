@@ -142,9 +142,9 @@ class JsHudProbeTests(unittest.TestCase):
                 sources.append(p)
             harness = root / 'JsHudProbeHarness.java'
             harness.write_text(HARNESS)
-            app = ROOT / 'apps/dashboard/src/main/java/com/veloster/dashboard'
-            sources += [harness, ROOT / 'apps/dashboard/src/0x1101L/java/com/veloster/dashboard/debugger/JsHudProbe.java', ROOT / 'apps/dashboard/src/0x1101L/java/com/veloster/dashboard/debugger/DipoNavigationProbe.java', ROOT / 'apps/dashboard/src/0x1101L/java/com/veloster/dashboard/listener/JsRouteStatusObserver.java',
-                        ROOT / 'apps/dashboard/src/0x1101L/java/com/veloster/dashboard/debugger/JsDiagState.java']
+            app = ROOT / 'app/src/main/java/com/veloster/dashboard'
+            sources += [harness, ROOT / 'app/src/0x1101L/java/com/veloster/dashboard/debugger/JsHudProbe.java', ROOT / 'app/src/0x1101L/java/com/veloster/dashboard/debugger/DipoNavigationProbe.java', ROOT / 'app/src/0x1101L/java/com/veloster/dashboard/listener/JsRouteStatusObserver.java',
+                        ROOT / 'app/src/0x1101L/java/com/veloster/dashboard/debugger/JsDiagState.java']
             result = subprocess.run([javac, '-source', '8', '-target', '8', '-d', str(root),
                                      *map(str, sources)], capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stderr)

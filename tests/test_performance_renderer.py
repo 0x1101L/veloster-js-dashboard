@@ -247,30 +247,30 @@ def render(folder):
         sources.append(p)
         groups = {'OverviewLayout': 'overview', 'OverviewRenderer': 'overview', 'OverviewCardRenderer': 'overview', 'JsOverviewRenderer': 'overview', 'GaugeEditor': 'gauge', 'GaugeLayout': 'gauge', 'GaugeRenderer': 'gauge', 'JsGaugeRenderer': 'gauge', 'GraphEditor': 'graph', 'GraphLayout': 'graph', 'GraphRenderer': 'graph', 'ClusterRenderer': 'cluster', 'JsClusterRenderer': 'cluster', 'JsDiagnosticsRenderer': 'diagnostics', 'PerformanceRenderer': 'performance', 'JsPerformanceRenderer': 'performance'}
         def source_path(name):
-            if name == 'ThemeSpec': return ROOT / 'apps/dashboard/src/0x1101L/java/com/veloster/dashboard/theme/ThemeSpec.java'
-            if name == 'ThemeTextMetrics': return ROOT / 'apps/dashboard/src/0x1101L/java/com/veloster/dashboard/theme/ThemeTextMetrics.java'
-            if name == 'ThemePalette': return ROOT / 'apps/dashboard/src/0x1101L/java/com/veloster/dashboard/theme/ThemePalette.java'
-            if name == 'ThemeSelectionDraft': return ROOT / 'apps/dashboard/src/0x1101L/java/com/veloster/dashboard/theme/ThemeSelectionDraft.java'
-            if name == 'ThemePreviewController': return ROOT / 'apps/dashboard/src/0x1101L/java/com/veloster/dashboard/theme/ThemePreviewController.java'
-            if name == 'ThemeResources': return ROOT / 'tests/java_stubs/com/veloster/dashboard/theme/ThemeResources.java'
-            if name in ("JsDiagState", "JsLogger", "BluetoothRuntimeProbe", "JsDiagnosticsRenderer"): return ROOT / ("apps/dashboard/src/0x1101L/java/com/veloster/dashboard/debugger/view" if name == "JsDiagnosticsRenderer" else "apps/dashboard/src/0x1101L/java/com/veloster/dashboard/debugger") / (name + ".java")
-            if name == "ThemeLayout": return ROOT / "apps/dashboard/src/0x1101L/java/com/veloster/dashboard/view/overview/ThemeLayout.java"
-            if name in groups: return ROOT / "apps/dashboard/src/main/java/com/veloster/dashboard/view" / ("f1" if groups[name] == "cluster" else groups[name]) / (name + ".java")
-            if name in UI_SOURCES: return ROOT / "apps/dashboard/src/main/java/com/veloster/dashboard/view" / (name + ".java")
-            if name in ("JsPowertrain", "JsGearState", "JsTelemetryDecoder"): return ROOT / "apps/dashboard/src/main/java/com/veloster/dashboard/vehicle/js" / (name + ".java")
-            if name in ("PdPowertrain", "PdGearState"): return ROOT / "apps/dashboard/src/main/java/com/veloster/dashboard/vehicle/pd" / (name + ".java")
-            return ROOT / "apps/dashboard/src/main/java/com/veloster/dashboard/vehicle" / (name + ".java")
+            if name == 'ThemeSpec': return ROOT / 'engine/theme/src/com/veloster/dashboard/theme/ThemeSpec.java'
+            if name == 'ThemeTextMetrics': return ROOT / 'engine/theme/src/com/veloster/dashboard/theme/ThemeTextMetrics.java'
+            if name == 'ThemePalette': return ROOT / 'engine/theme/src/com/veloster/dashboard/theme/ThemePalette.java'
+            if name == 'ThemeSelectionDraft': return ROOT / 'app/src/0x1101L/java/com/veloster/dashboard/theme/ThemeSelectionDraft.java'
+            if name == 'ThemePreviewController': return ROOT / 'app/src/0x1101L/java/com/veloster/dashboard/theme/ThemePreviewController.java'
+            if name == 'ThemeResources': return ROOT / 'studio/java_stubs/com/veloster/dashboard/theme/ThemeResources.java'
+            if name in ("JsDiagState", "JsLogger", "BluetoothRuntimeProbe", "JsDiagnosticsRenderer"): return ROOT / ("app/src/0x1101L/java/com/veloster/dashboard/debugger/view" if name == "JsDiagnosticsRenderer" else "app/src/0x1101L/java/com/veloster/dashboard/debugger") / (name + ".java")
+            if name == "ThemeLayout": return ROOT / "app/src/0x1101L/java/com/veloster/dashboard/view/overview/ThemeLayout.java"
+            if name in groups: return ROOT / "app/src/main/java/com/veloster/dashboard/view" / ("f1" if groups[name] == "cluster" else groups[name]) / (name + ".java")
+            if name in UI_SOURCES: return ROOT / "app/src/main/java/com/veloster/dashboard/view" / (name + ".java")
+            if name in ("JsPowertrain", "JsGearState", "JsTelemetryDecoder"): return ROOT / "app/src/main/java/com/veloster/dashboard/vehicle/js" / (name + ".java")
+            if name in ("PdPowertrain", "PdGearState"): return ROOT / "app/src/main/java/com/veloster/dashboard/vehicle/pd" / (name + ".java")
+            return ROOT / "app/src/main/java/com/veloster/dashboard/vehicle" / (name + ".java")
         sources += [source_path(name) for name in ('Telemetry','ThemeSpec','ThemeTextMetrics','ThemePalette','ThemeSelectionDraft','ThemePreviewController','ThemeResources','ThemeLayout','PdPowertrain','PdGearState','JsPowertrain','JsGearState','JsTelemetryDecoder','JsDiagState','BluetoothRuntimeProbe','JsPitRenderer','ClusterRenderer','JsClusterRenderer','OverviewRenderer','OverviewCardRenderer','JsOverviewRenderer','JsDiagnosticsRenderer','JsGaugeRenderer','JsPerformanceRenderer','PitRenderer','PerformanceRenderer','DashboardPage','SettingsPageRenderer','ShiftGuide','MediaState','GaugeLayout','GaugeRenderer','OverviewLayout','GraphLayout','GraphRenderer')]
-        sources += [ROOT / 'apps/dashboard/src/main/java/com/veloster/dashboard/view' / (name + '.java') for name in ('MediaBar', 'MenuIcons')]
-        sources.append(ROOT / "apps/dashboard/src/0x1101L/java/com/veloster/dashboard/theme/ThemeSurface.java")
-        sources.append(ROOT / "apps/dashboard/src/0x1101L/java/com/veloster/dashboard/theme/LiquidGlassEngine.java")
-        sources += [ROOT / "tests/java_stubs/android/content/Context.java",ROOT / "tests/java_stubs/android/content/res/AssetManager.java"]
-        sources += [ROOT / "apps/dashboard/src/main/java/com/veloster/dashboard/vehicle/pd/PdTelemetryDecoder.java", ROOT / "apps/dashboard/src/main/java/com/veloster/dashboard/vehicle/jsn/JsnTelemetryDecoder.java"]
-        sources.extend(ROOT / 'apps/dashboard/src/0x1101L/java/com/veloster/dashboard/theme' / name
+        sources += [ROOT / 'app/src/main/java/com/veloster/dashboard/view' / (name + '.java') for name in ('MediaBar', 'MenuIcons')]
+        sources.append(ROOT / "app/src/0x1101L/java/com/veloster/dashboard/theme/ThemeSurface.java")
+        sources.append(ROOT / "app/src/0x1101L/java/com/veloster/dashboard/theme/LiquidGlassEngine.java")
+        sources += [ROOT / "studio/java_stubs/android/content/Context.java",ROOT / "studio/java_stubs/android/content/res/AssetManager.java"]
+        sources += [ROOT / "app/src/main/java/com/veloster/dashboard/vehicle/pd/PdTelemetryDecoder.java", ROOT / "app/src/main/java/com/veloster/dashboard/vehicle/jsn/JsnTelemetryDecoder.java"]
+        sources.extend(ROOT / 'app/src/0x1101L/java/com/veloster/dashboard/theme' / name
                        for name in ('ThemeCatalog.java','ThemeJsonParser.java'))
         sources.append(ROOT / 'shared/src/com/veloster/i18n/UiText.java')
-        sources.extend(sorted((ROOT / 'apps/dashboard/src/main/java/com/veloster/dashboard/view/widget').rglob('*.java')))
-        sources.extend(sorted((ROOT / 'engines/widget_canvas/src').rglob('*.java')))
+        sources.extend(sorted((ROOT / 'app/src/main/java/com/veloster/dashboard/view/widget').rglob('*.java')))
+        sources.extend(sorted((ROOT / 'engine/widget_canvas/src').rglob('*.java')))
         result = subprocess.run([javac,'-encoding','UTF-8','-d',str(root),*map(str,sources)],capture_output=True,text=True)
         if result.returncode: raise AssertionError(result.stderr)
         result = subprocess.run([java,'-Djava.awt.headless=true','-cp',str(root),'PerformancePreview',str(folder.resolve())],capture_output=True,text=True,timeout=40)

@@ -11,7 +11,7 @@ import unittest
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / 'tools'))
+sys.path[:0] = [str(ROOT / 'studio'), str(ROOT / 'tools')]
 from dashboard_runtime import compile_runtime, preference_directory
 import dashboard_runtime
 
@@ -25,7 +25,7 @@ class DashboardRuntimeTests(unittest.TestCase):
             from test_quick_entry_runtime import java_tools
             java_bin, javac = java_tools()
             subprocess.run([javac, '-encoding', 'UTF-8', '-cp', str(classes), '-d', str(classes), str(harness)], check=True)
-            result = subprocess.run([java_bin, '-Djava.awt.headless=true', '-Ddashboard.assets=' + str(ROOT / 'apps/dashboard/src/0x1101L/assets'), '-cp', str(classes), 'OverviewRpmModeComparisonHostTest'], capture_output=True, text=True, timeout=90)
+            result = subprocess.run([java_bin, '-Djava.awt.headless=true', '-Ddashboard.assets=' + str(ROOT / 'themes/assets'), '-cp', str(classes), 'OverviewRpmModeComparisonHostTest'], capture_output=True, text=True, timeout=90)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             self.assertIn('PASS production OverviewRenderer same-sample RPM legacy/shared scoped visual comparison; stable left card region, changed shared gauge/value region', result.stdout)
 
@@ -37,7 +37,7 @@ class DashboardRuntimeTests(unittest.TestCase):
             from test_quick_entry_runtime import java_tools
             java_bin, javac = java_tools()
             subprocess.run([javac, '-encoding', 'UTF-8', '-cp', str(classes), '-d', str(classes), str(harness)], check=True)
-            result = subprocess.run([java_bin, '-Djava.awt.headless=true', '-Ddashboard.assets=' + str(ROOT / 'apps/dashboard/src/0x1101L/assets'), '-cp', str(classes), 'OverviewRpmBoundsHostTest'], capture_output=True, text=True, timeout=90)
+            result = subprocess.run([java_bin, '-Djava.awt.headless=true', '-Ddashboard.assets=' + str(ROOT / 'themes/assets'), '-cp', str(classes), 'OverviewRpmBoundsHostTest'], capture_output=True, text=True, timeout=90)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             self.assertIn('PASS production OverviewRenderer shared RPM range 0..8000 rpm endpoints/midpoint host output contract', result.stdout)
 
@@ -49,7 +49,7 @@ class DashboardRuntimeTests(unittest.TestCase):
             from test_quick_entry_runtime import java_tools
             java_bin, javac = java_tools()
             subprocess.run([javac, '-encoding', 'UTF-8', '-cp', str(classes), '-d', str(classes), str(harness)], check=True)
-            result = subprocess.run([java_bin, '-Djava.awt.headless=true', '-Ddashboard.assets=' + str(ROOT / 'apps/dashboard/src/0x1101L/assets'), '-cp', str(classes), 'OverviewRpmFreshnessHostTest'], capture_output=True, text=True, timeout=90)
+            result = subprocess.run([java_bin, '-Djava.awt.headless=true', '-Ddashboard.assets=' + str(ROOT / 'themes/assets'), '-cp', str(classes), 'OverviewRpmFreshnessHostTest'], capture_output=True, text=True, timeout=90)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             self.assertIn('PASS production OverviewRenderer RPM single-injection missing/normal/stale/expired host states; stale persists, no separate expired visual state', result.stdout)
 
@@ -61,7 +61,7 @@ class DashboardRuntimeTests(unittest.TestCase):
             from test_quick_entry_runtime import java_tools
             java_bin, javac = java_tools()
             subprocess.run([javac, '-encoding', 'UTF-8', '-cp', str(classes), '-d', str(classes), str(harness)], check=True)
-            result = subprocess.run([java_bin, '-Djava.awt.headless=true', '-Ddashboard.assets=' + str(ROOT / 'apps/dashboard/src/0x1101L/assets'), '-cp', str(classes), 'OverviewRpmWidgetBindingHostTest'], capture_output=True, text=True, timeout=90)
+            result = subprocess.run([java_bin, '-Djava.awt.headless=true', '-Ddashboard.assets=' + str(ROOT / 'themes/assets'), '-cp', str(classes), 'OverviewRpmWidgetBindingHostTest'], capture_output=True, text=True, timeout=90)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             self.assertIn('PASS production OverviewRenderer RPM shared ARC path, range/status transitions and opt-out fallback', result.stdout)
 
@@ -73,7 +73,7 @@ class DashboardRuntimeTests(unittest.TestCase):
             from test_quick_entry_runtime import java_tools
             java_bin, javac = java_tools()
             subprocess.run([javac, '-encoding', 'UTF-8', '-cp', str(classes), '-d', str(classes), str(harness)], check=True)
-            result = subprocess.run([java_bin, '-Djava.awt.headless=true', '-Ddashboard.assets=' + str(ROOT / 'apps/dashboard/src/0x1101L/assets'), '-cp', str(classes), 'OverviewOilWidgetBindingHostTest'], capture_output=True, text=True, timeout=90)
+            result = subprocess.run([java_bin, '-Djava.awt.headless=true', '-Ddashboard.assets=' + str(ROOT / 'themes/assets'), '-cp', str(classes), 'OverviewOilWidgetBindingHostTest'], capture_output=True, text=True, timeout=90)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             self.assertIn('PASS production OverviewRenderer oil shared ARC range/unit/status and opt-out host path', result.stdout)
 
@@ -85,7 +85,7 @@ class DashboardRuntimeTests(unittest.TestCase):
             from test_quick_entry_runtime import java_tools
             java_bin, javac = java_tools()
             subprocess.run([javac, '-encoding', 'UTF-8', '-cp', str(classes), '-d', str(classes), str(harness)], check=True)
-            result = subprocess.run([java_bin, '-Djava.awt.headless=true', '-Ddashboard.assets=' + str(ROOT / 'apps/dashboard/src/0x1101L/assets'), '-cp', str(classes), 'OverviewCoolantWidgetBindingHostTest'], capture_output=True, text=True, timeout=90)
+            result = subprocess.run([java_bin, '-Djava.awt.headless=true', '-Ddashboard.assets=' + str(ROOT / 'themes/assets'), '-cp', str(classes), 'OverviewCoolantWidgetBindingHostTest'], capture_output=True, text=True, timeout=90)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             self.assertIn('PASS production OverviewRenderer coolant shared ARC range/unit/status and opt-out host path', result.stdout)
 
@@ -97,7 +97,7 @@ class DashboardRuntimeTests(unittest.TestCase):
             from test_quick_entry_runtime import java_tools
             java_bin, javac = java_tools()
             subprocess.run([javac, '-encoding', 'UTF-8', '-cp', str(classes), '-d', str(classes), str(harness)], check=True)
-            result = subprocess.run([java_bin, '-Djava.awt.headless=true', '-Ddashboard.assets=' + str(ROOT / 'apps/dashboard/src/0x1101L/assets'), '-cp', str(classes), 'OverviewWidgetBindingHostTest'], capture_output=True, text=True, timeout=90)
+            result = subprocess.run([java_bin, '-Djava.awt.headless=true', '-Ddashboard.assets=' + str(ROOT / 'themes/assets'), '-cp', str(classes), 'OverviewWidgetBindingHostTest'], capture_output=True, text=True, timeout=90)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             self.assertIn('PASS production OverviewRenderer live/unknown host path and shared role-widget telemetry fixture', result.stdout)
 
@@ -109,7 +109,7 @@ class DashboardRuntimeTests(unittest.TestCase):
             from test_quick_entry_runtime import java_tools
             java_bin, javac = java_tools()
             subprocess.run([javac, '-encoding', 'UTF-8', '-cp', str(classes), '-d', str(classes), str(harness)], check=True)
-            result = subprocess.run([java_bin, '-Djava.awt.headless=true', '-Ddashboard.assets=' + str(ROOT / 'apps/dashboard/src/0x1101L/assets'), '-cp', str(classes), 'DashboardStudioFactoryHostTest'], capture_output=True, text=True, timeout=90)
+            result = subprocess.run([java_bin, '-Djava.awt.headless=true', '-Ddashboard.assets=' + str(ROOT / 'themes/assets'), '-cp', str(classes), 'DashboardStudioFactoryHostTest'], capture_output=True, text=True, timeout=90)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             self.assertIn('PASS shared F1 factory DashboardView/Studio paint parity and independent speed/gear changes', result.stdout)
 
@@ -121,7 +121,7 @@ class DashboardRuntimeTests(unittest.TestCase):
             from test_quick_entry_runtime import java_tools
             java_bin, javac = java_tools()
             subprocess.run([javac, '-encoding', 'UTF-8', '-cp', str(classes), '-d', str(classes), str(harness)], check=True)
-            result = subprocess.run([java_bin, '-Djava.awt.headless=true', '-Ddashboard.assets=' + str(ROOT / 'apps/dashboard/src/0x1101L/assets'), '-cp', str(classes), 'DashboardF1FactoryHostTest'], capture_output=True, text=True, timeout=90)
+            result = subprocess.run([java_bin, '-Djava.awt.headless=true', '-Ddashboard.assets=' + str(ROOT / 'themes/assets'), '-cp', str(classes), 'DashboardF1FactoryHostTest'], capture_output=True, text=True, timeout=90)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             self.assertIn('PASS real DashboardView synthetic F1 factory opt-in draws and reflects input changes', result.stdout)
 
@@ -133,7 +133,7 @@ class DashboardRuntimeTests(unittest.TestCase):
             from test_quick_entry_runtime import java_tools
             java_bin, javac = java_tools()
             subprocess.run([javac, '-encoding', 'UTF-8', '-cp', str(classes), '-d', str(classes), str(harness)], check=True)
-            result = subprocess.run([java_bin, '-Djava.awt.headless=true', '-Ddashboard.assets=' + str(ROOT / 'apps/dashboard/src/0x1101L/assets'), '-cp', str(classes), 'DashboardF1TelemetryHostTest'], capture_output=True, text=True, timeout=90)
+            result = subprocess.run([java_bin, '-Djava.awt.headless=true', '-Ddashboard.assets=' + str(ROOT / 'themes/assets'), '-cp', str(classes), 'DashboardF1TelemetryHostTest'], capture_output=True, text=True, timeout=90)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             self.assertIn('PASS live F1 telemetry fields, freshness boundary, stale and opt-out branches', result.stdout)
 
@@ -146,7 +146,7 @@ class DashboardRuntimeTests(unittest.TestCase):
             java_bin, javac = java_tools()
             subprocess.run([javac, '-encoding', 'UTF-8', '-cp', str(classes), '-d', str(classes), str(harness)], check=True)
             evidence_dir = os.environ.get('WIDGET_CANVAS_EVIDENCE_DIR')
-            args = [java_bin, '-Djava.awt.headless=true', '-Ddashboard.assets=' + str(ROOT / 'apps/dashboard/src/0x1101L/assets'), '-cp', str(classes), 'DashboardWidgetPreviewHostTest']
+            args = [java_bin, '-Djava.awt.headless=true', '-Ddashboard.assets=' + str(ROOT / 'themes/assets'), '-cp', str(classes), 'DashboardWidgetPreviewHostTest']
             if evidence_dir:
                 args.append(str(Path(evidence_dir) / ('comparison-' + str(int(time.time() * 1000)))))
             result = subprocess.run(args, capture_output=True, text=True)
@@ -236,7 +236,7 @@ class DashboardRuntimeTests(unittest.TestCase):
             preferences = Path(folder) / 'preferences'
             result = subprocess.run(
                 [java, '-Djava.awt.headless=true',
-                 '-Ddashboard.assets=' + str(ROOT / 'apps/dashboard/src/0x1101L/assets'),
+                 '-Ddashboard.assets=' + str(ROOT / 'themes/assets'),
                  '-cp', str(classes), 'DashboardDesktop', '--check'],
                 capture_output=True, text=True, timeout=30,
             )
@@ -249,7 +249,7 @@ class DashboardRuntimeTests(unittest.TestCase):
                 result = subprocess.run(
                     [java, '-Djava.awt.headless=true',
                      '-Ddashboard.preferences.dir=' + str(preferences),
-                     '-Ddashboard.assets=' + str(ROOT / 'apps/dashboard/src/0x1101L/assets'),
+                     '-Ddashboard.assets=' + str(ROOT / 'themes/assets'),
                      '-cp', str(classes), 'DashboardDesktop', mode],
                     capture_output=True, text=True, timeout=30,
                 )
@@ -294,7 +294,7 @@ public final class CaptureClipboardHostTest {
             subprocess.run([javac, '-encoding', 'UTF-8', '-cp', str(classes), '-d', str(classes), str(harness)], check=True)
             result = subprocess.run(
                 [java_bin, '-Djava.awt.headless=true',
-                 '-Ddashboard.assets=' + str(ROOT / 'apps/dashboard/src/0x1101L/assets'),
+                 '-Ddashboard.assets=' + str(ROOT / 'themes/assets'),
                  '-cp', str(classes), 'CaptureClipboardHostTest', folder],
                 capture_output=True, text=True, timeout=30,
             )

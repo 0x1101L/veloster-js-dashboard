@@ -8,7 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 import sys
-sys.path.insert(0, str(ROOT / "tools"))
+sys.path[:0] = [str(ROOT / "studio"), str(ROOT / "tools")]
 from dashboard_runtime import compile_runtime
 
 
@@ -254,7 +254,7 @@ class LayoutEditorUiTests(unittest.TestCase):
     def test_custom_card_order_survives_view_restart(self):
         with tempfile.TemporaryDirectory(prefix="layout-editor-card-order-") as temp:
             assets = Path(temp) / "assets"
-            shutil.copytree(ROOT / "apps/dashboard/src/0x1101L/assets", assets)
+            shutil.copytree(ROOT / "themes/assets", assets)
             overview = assets / "themes/f1_2/layouts/overview.json"
             document = json.loads(overview.read_text())
             document["overview"]["cards"] = [dict(id=name, source=7, column=i, row=0, columnSpan=1, rowSpan=1)
@@ -377,7 +377,7 @@ public class CardOrderRestartCheck {
     def test_grouped_navigation_live_settings_and_resizable_panels(self):
         with tempfile.TemporaryDirectory(prefix="layout-editor-resize-") as temp:
             java, classes = compile_runtime(temp)
-            assets = ROOT / "apps/dashboard/src/0x1101L/assets"
+            assets = ROOT / "themes/assets"
             theme_ids = ",".join(json.loads((assets / "themes/catalog.json").read_text())["themeIds"])
             inspected = subprocess.run([java, "-Djava.awt.headless=true", "-Ddashboard.assets=" + str(assets),
                                         "-cp", str(classes), "DashboardDesktop", "--inspect-theme", "f1_2", theme_ids],
@@ -395,7 +395,7 @@ public class CardOrderRestartCheck {
                  "-Djava.util.prefs.userRoot=" + str(Path(temp) / "user-prefs"),
                  "-Djava.util.prefs.systemRoot=" + str(Path(temp) / "system-prefs"),
                  "-Ddashboard.assets="
-                 + str(ROOT / "apps/dashboard/src/0x1101L/assets"),
+                 + str(ROOT / "themes/assets"),
                  "-cp", str(classes), "LayoutEditorResizeCheck"],
                 capture_output=True, text=True, timeout=30)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)

@@ -2,7 +2,7 @@
 import json, shutil, subprocess, sys, tempfile, unittest
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
-sys.path[:0]=[str(ROOT/'tools'),str(ROOT/'tests')]
+sys.path[:0]=[str(ROOT / 'studio'), str(ROOT / 'tools'),str(ROOT/'tests')]
 import dashboard_runtime as runtime
 from test_quick_entry_runtime import java_tools
 CHECK=r'''
@@ -385,7 +385,7 @@ class DisplayTests(unittest.TestCase):
 '''+source[end:])
    subprocess.run([javac,'-encoding','UTF-8','-cp',str(classes),'-d',str(classes),str(probe)],check=True)
    assets=tmp/'assets'
-   shutil.copytree(ROOT/'apps/dashboard/src/0x1101L/assets', assets)
+   shutil.copytree(ROOT/'themes/assets', assets)
    fixtures={'aurora_focus':'test.png'}
    for name,image in fixtures.items():
     components=assets/'themes'/name/'components.json'

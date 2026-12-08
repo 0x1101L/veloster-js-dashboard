@@ -314,16 +314,15 @@ public final class QuickEntryRuntimeHarness {
 
 
 def java_tools():
-    home = os.environ.get("JAVA_HOME")
-    candidates = [Path(home)] if home else []
-    candidates += [Path("/opt/homebrew/opt/openjdk@17"), Path("/usr/lib/jvm/java-17-openjdk-amd64")]
-    for root in candidates:
-        if (root / "bin/java").is_file() and (root / "bin/javac").is_file():
-            return str(root / "bin/java"), str(root / "bin/javac")
-    java, javac = shutil.which("java"), shutil.which("javac")
-    if not java or not javac:
-        raise unittest.SkipTest("Java/Javac unavailable; set JAVA_HOME to JDK17")
-    return java, javac
+    import sys
+
+    sys.path.insert(0, str(ROOT / "studio"))
+    from java_tools import java_tools as find_java
+
+    try:
+        return find_java()
+    except FileNotFoundError as error:
+        raise unittest.SkipTest(str(error)) from error
 
 
 class QuickEntryRuntimeTests(unittest.TestCase):
@@ -340,7 +339,7 @@ class QuickEntryRuntimeTests(unittest.TestCase):
             harness = base / "com/veloster/carplayhub/QuickEntryRuntimeHarness.java"
             harness.write_text(HARNESS, encoding="utf-8")
             sources.append(harness)
-            production = ROOT / "apps/hub/src/com/veloster/carplayhub"
+            production = ROOT / "hub/src/com/veloster/carplayhub"
             sources.extend((ROOT / "shared/src/com/veloster/i18n" / (name + ".java")) for name in ("UiText", "LanguageSettings"))
             sources.extend(production / (name + ".java") for name in ("QuickEntryPolicy", "QuickEntryService", "QuickEntryReceiver"))
             classes = base / "classes"
@@ -354,7 +353,7 @@ class QuickEntryRuntimeTests(unittest.TestCase):
             self.assertIn("PASS: 23", ran.stdout)
 
     def test_manifest_keeps_controls_private_and_boot_scoped(self):
-        manifest = ET.parse(ROOT / "apps/hub/AndroidManifest.xml").getroot()
+        manifest = ET.parse(ROOT / "hub/AndroidManifest.xml").getroot()
         a = "{http://schemas.android.com/apk/res/android}"
         app = manifest.find("application")
         service = next(item for item in app.findall("service") if item.get(a + "name").endswith("QuickEntryService"))

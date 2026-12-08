@@ -35,5 +35,5 @@ logs/
 /theme/themes/*/*.pictures.json
 /theme/themes/*/*.history.json
 
-# Built locally by tools/build_layout_editor_app.sh.
+# Built locally by studio/build_layout_editor_app.sh.
 /dist/Dashboard Layout Studio.app/
