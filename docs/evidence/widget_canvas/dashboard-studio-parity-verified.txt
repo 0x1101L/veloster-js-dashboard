@@ -1,0 +1,7 @@
+CASE normal-rpm-6420 raw=0 normalized=0 argb-pair-counts={} coordinates=
+CASE normal-rpm-3000 raw=0 normalized=0 argb-pair-counts={} coordinates=
+CASE missing-rpm-6420 raw=0 normalized=0 argb-pair-counts={} coordinates=
+CASE missing-rpm-3000 raw=0 normalized=0 argb-pair-counts={} coordinates=
+CASE stale-rpm-6420 raw=0 normalized=0 argb-pair-counts={} coordinates=
+CASE stale-rpm-3000 raw=0 normalized=0 argb-pair-counts={} coordinates=
+PASS opt-in=false matches direct PitRenderer output

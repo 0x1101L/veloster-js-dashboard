@@ -1,0 +1,24 @@
+{
+  "fontCatalog": {
+    "source_han_sans": {
+      "name": "Source Han Sans K",
+      "weights": {
+        "400": "",
+        "700": ""
+      }
+    }
+  },
+  "textStyles": {
+    "common": {
+      "fontId": "source_han_sans",
+      "weight": 400,
+      "sizeScale": 100
+    },
+    "scopes": {},
+    "elements": {}
+  },
+  "typography": {
+    "gearSize": 152,
+    "combinedGearSize": 112
+  }
+}

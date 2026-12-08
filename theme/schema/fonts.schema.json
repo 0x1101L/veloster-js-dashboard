@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "fontCatalog": {
+      "type": "object",
+      "additionalProperties": {"$ref": "#/$defs/fontDefinition"}
+    },
+    "textStyles": {"$ref": "#/$defs/textStyles"},
+    "typography": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "gearSize": {"type": "integer", "minimum": 64, "maximum": 220},
+        "combinedGearSize": {"type": "integer", "minimum": 64, "maximum": 160}
+      }
+    }
+  },
+  "$defs": {
+    "fontDefinition": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {"type": "string", "minLength": 1, "maxLength": 64},
+        "weights": {
+          "type": "object",
+          "propertyNames": {"enum": ["400", "500", "600", "700"]},
+          "additionalProperties": {"type": "string", "pattern": "^(|fonts/[A-Za-z0-9_.-]+\\.(ttf|otf))$"}
+        }
+      }
+    },
+    "style": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "fontId": {"type": "string", "pattern": "^[a-z][a-z0-9_]{0,47}$"},
+        "weight": {"enum": [400, 500, 600, 700]},
+        "sizeScale": {"type": "integer", "minimum": 50, "maximum": 200}
+      }
+    },
+    "textStyles": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "common": {"$ref": "#/$defs/style"},
+        "scopes": {"type": "object", "additionalProperties": {"$ref": "#/$defs/style"}},
+        "elements": {"type": "object", "additionalProperties": {"$ref": "#/$defs/style"}}
+      }
+    }
+  }
+}

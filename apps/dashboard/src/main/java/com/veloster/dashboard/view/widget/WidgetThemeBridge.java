@@ -1,0 +1,333 @@
+package com.veloster.dashboard.view.widget;
+
+import android.graphics.Paint;
+import com.veloster.dashboard.engine.canvas.core.WidgetInteractionController;
+import com.veloster.dashboard.engine.canvas.core.InteractionFeedback;
+import com.veloster.dashboard.engine.canvas.widget.BoxWidget;
+import com.veloster.dashboard.engine.canvas.style.CornerShape;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.LinearGradient;
+import android.graphics.Shader;
+import java.util.ArrayList;
+import android.graphics.Typeface;
+import com.veloster.dashboard.engine.canvas.core.CanvasWidgetEngine;
+import com.veloster.dashboard.engine.canvas.style.ControlStyle;
+import com.veloster.dashboard.engine.canvas.material.FlatMaterial;
+import com.veloster.dashboard.engine.canvas.material.LiquidGlassMaterial;
+import com.veloster.dashboard.engine.canvas.material.MaterialAutoMaterial;
+import com.veloster.dashboard.engine.canvas.style.MediaStyle;
+import com.veloster.dashboard.engine.canvas.style.WidgetStyle;
+import com.veloster.dashboard.theme.ThemeResources;
+import com.veloster.dashboard.theme.ThemeSpec;
+import com.veloster.dashboard.vehicle.MediaState;
+
+/**
+ * Caches per-material shared widget engines and Paint, and translates ThemeSpec/ThemeResources/MediaState
+ * snapshots into explicit shared-engine styles without leaking theme classes into engines/widget_canvas.
+ */
+public final class WidgetThemeBridge {
+    private WidgetInteractionController interactionController;
+    private long interactionNowMs;
+    public void setInteractionContext(WidgetInteractionController controller, long nowMs) { interactionController=controller; interactionNowMs=nowMs; }
+    public InteractionFeedback feedbackFor(String key) { return interactionController==null||key==null?InteractionFeedback.NONE:interactionController.feedbackFor(key,interactionNowMs); }
+    public void drawBoxInteractive(Canvas canvas, ThemeSpec theme, ThemeSpec.SurfaceRole role, BoxWidget box, WidgetStyle style, String key) {
+        InteractionFeedback feedback=feedbackFor(key);
+        if(feedback==InteractionFeedback.NONE) engineFor(theme,role).drawBox(canvas,box,style,paint);
+        else engineFor(theme,role).drawBoxWithFeedback(canvas,box,style,paint,feedback);
+    }
+    private static boolean isChamferSurface(ThemeSpec theme, ThemeSpec.Material m) {
+        if (m != null && m.cornerShape != null && m.cornerShape.length() > 0) {
+            CornerShape explicit = CornerShape.fromName(m.cornerShape);
+            return explicit == CornerShape.CHAMFER_4 || explicit == CornerShape.CHAMFER_DIAG;
+        }
+        return theme != null && theme.cutPanels && (m == null || m.legacy());
+    }
+    public static int resolveCornerMask(ThemeSpec theme, ThemeSpec.SurfaceRole role) {
+        if (theme == null) return -1;
+        ThemeSpec.Material m = theme.materialFor(role == null ? ThemeSpec.SurfaceRole.PANEL : role);
+        if (m == null || m.chamferMask < 0) return -1;
+        if (m.chamferMask > 0 || isChamferSurface(theme, m)) return m.chamferMask;
+        return -1;
+    }
+    public static CornerShape resolveCornerShape(ThemeSpec theme, ThemeSpec.SurfaceRole role) {
+        if (theme == null) return CornerShape.ROUND;
+        ThemeSpec.Material m = theme.materialFor(role == null ? ThemeSpec.SurfaceRole.PANEL : role);
+        if (m != null && m.chamferMask > 0) return CornerShape.fromName(m.cornerShape) == CornerShape.CHAMFER_DIAG ? CornerShape.CHAMFER_DIAG : CornerShape.CHAMFER_4;
+        if (m != null && m.cornerShape != null && m.cornerShape.length() > 0) return CornerShape.fromName(m.cornerShape);
+        if ((m != null && m.glass()) || theme.shell().screenCorner == ThemeSpec.ScreenCorner.SQUIRCLE) return CornerShape.SQUIRCLE;
+        if (theme.cutPanels && (m == null || m.legacy())) return CornerShape.CHAMFER_DIAG;
+        return CornerShape.ROUND;
+    }
+    private static final class Viewport {
+        final float x,y,scale,width,height;
+        Viewport(float x,float y,float scale,float width,float height){this.x=x;this.y=y;this.scale=scale;this.width=width;this.height=height;}
+    }
+    private static final ThreadLocal<ArrayList<Viewport>> VIEWPORTS = new ThreadLocal<ArrayList<Viewport>>();
+    public static void pushViewport(float x,float y,float scale,float width,float height){
+        ArrayList<Viewport> stack=VIEWPORTS.get();
+        if(stack==null){stack=new ArrayList<Viewport>();VIEWPORTS.set(stack);}
+        stack.add(new Viewport(x,y,scale,width,height));
+    }
+    public static void popViewport(){
+        ArrayList<Viewport> stack=VIEWPORTS.get();
+        if(stack==null||stack.isEmpty())return;
+        stack.remove(stack.size()-1);if(stack.isEmpty())VIEWPORTS.remove();
+    }
+    private static Viewport viewport(){ArrayList<Viewport> stack=VIEWPORTS.get();return stack==null||stack.isEmpty()?null:stack.get(stack.size()-1);}
+    private ThemeSpec.Backdrop cachedBackdropSpec;
+    private int cachedBackdropBase, cachedBackdropWidth, cachedBackdropHeight;
+    private Bitmap cachedBackdrop;
+    private final FlatMaterial flatMaterial = new FlatMaterial();
+    private final MaterialAutoMaterial autoMaterial = new MaterialAutoMaterial();
+    private final LiquidGlassMaterial glassMaterial = new LiquidGlassMaterial(true);
+    private final LiquidGlassMaterial blurredFlatMaterial = new LiquidGlassMaterial(false);
+    private final CanvasWidgetEngine flatEngine = new CanvasWidgetEngine(flatMaterial);
+    private final CanvasWidgetEngine autoEngine = new CanvasWidgetEngine(autoMaterial);
+    private final CanvasWidgetEngine glassEngine = new CanvasWidgetEngine(glassMaterial);
+    private final CanvasWidgetEngine blurredFlatEngine = new CanvasWidgetEngine(blurredFlatMaterial);
+    private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | 2);
+    private final WidgetAssetLoader assetLoader = new WidgetAssetLoader();
+
+    public Paint paint() {
+        return paint;
+    }
+
+    public WidgetAssetLoader assetLoader() {
+        return assetLoader;
+    }
+
+    public CanvasWidgetEngine engineFor(ThemeSpec theme, ThemeSpec.SurfaceRole role) {
+        if (theme == null) return flatEngine;
+        ThemeSpec.SurfaceRole effectiveRole = role == null ? ThemeSpec.SurfaceRole.PANEL : role;
+        ThemeSpec.Material material = theme.materialFor(effectiveRole);
+        if (material == null) return flatEngine;
+        if (material.glass()) return glassEngine;
+        if (effectiveBlurRadius(theme, effectiveRole) > 0) return blurredFlatEngine;
+        if ("material".equals(material.style) || "auto".equals(material.style)
+                || "material_auto".equals(material.style)
+                || (!material.legacy() && theme.id != null && theme.id.startsWith("material_auto"))) {
+            return autoEngine;
+        }
+        return flatEngine;
+    }
+
+    public CanvasWidgetEngine engineForMaterialName(String materialName) {
+        if ("glass".equalsIgnoreCase(materialName) || "liquid_glass".equalsIgnoreCase(materialName)) {
+            return glassEngine;
+        }
+        if ("auto".equalsIgnoreCase(materialName) || "material".equalsIgnoreCase(materialName)
+                || "material_auto".equalsIgnoreCase(materialName)) {
+            return autoEngine;
+        }
+        return flatEngine;
+    }
+
+    private static int defaultGlassBlurFor(ThemeSpec.SurfaceRole role) {
+        if (role == ThemeSpec.SurfaceRole.NAVIGATION_DOCK
+                || role == ThemeSpec.SurfaceRole.MEDIA_CONTAINER
+                || role == ThemeSpec.SurfaceRole.PANEL
+                || role == ThemeSpec.SurfaceRole.SETTINGS_GROUP) {
+            return 14;
+        }
+        return 10;
+    }
+
+    private static int effectiveBlurRadius(ThemeSpec theme, ThemeSpec.SurfaceRole role) {
+        if (theme == null) return 0;
+        ThemeSpec.SurfaceRole effectiveRole=role==null?ThemeSpec.SurfaceRole.PANEL:role;
+        ThemeSpec.Material m=theme.materialFor(effectiveRole);
+        if(m==null||m.legacy())return 0;
+        boolean explicitBlur=theme.hasExplicitBlur(effectiveRole);
+        int strength=theme.blurFor(effectiveRole);
+        if(m.glass()||theme.usesLiquidGlass()){
+            int level=theme.liquidGlassBlurLevel();
+            if(theme.liquidGlassTransparencyReduced()||level==3)return 0;
+            if(!explicitBlur&&strength<=0)strength=m.glass()?defaultGlassBlurFor(effectiveRole):0;
+            if(strength<=0)return 0;
+            float factor=level==0?.5f:level==2?1.7f:level==4?3f:1f;
+            return Math.max(0,Math.min(36,Math.round(strength*factor)));
+        }
+        if(strength<=0)return 0;
+        return Math.max(0,Math.min(36,strength));
+    }
+    public void updateBackdrop(ThemeResources resources, ThemeSpec theme, ThemeSpec.SurfaceRole role,
+                               float originX, float originY, float scale) {
+        configureMaterials(theme,role,0);
+        int blurRadius=effectiveBlurRadius(theme,role);
+        Bitmap photo=resources==null?null:resources.background();
+        int base=resources==null?(theme==null?0xff000000:theme.background):resources.backdropColor();
+        ThemeSpec.Backdrop activeBackdrop=resources==null?(theme==null?null:theme.backdrop):resources.backdrop();
+        Viewport v=viewport();
+        float vw=v==null?0:v.width, vh=v==null?0:v.height;
+        if(v!=null){originX=v.x;originY=v.y;scale=v.scale;}
+        Bitmap backdrop=photo;
+        boolean coverFit=photo!=null;
+        if(backdrop==null&&blurRadius>0&&theme!=null)backdrop=syntheticBackdrop(base,activeBackdrop,vw,vh);
+        float safeScale=(!Float.isNaN(scale)&&!Float.isInfinite(scale)&&scale>0)?scale:1f;
+        float safeX=Float.isNaN(originX)||Float.isInfinite(originX)?0f:originX;
+        float safeY=Float.isNaN(originY)||Float.isInfinite(originY)?0f:originY;
+        LiquidGlassMaterial[] materials={glassMaterial,blurredFlatMaterial};
+        for(LiquidGlassMaterial material:materials){
+            material.setBackdrop(backdrop,blurRadius);
+            material.setBackdropViewport(vw,vh,coverFit);
+            material.setViewportTransform(safeX,safeY,safeScale);
+        }
+    }
+    private Bitmap syntheticBackdrop(int base,ThemeSpec.Backdrop backdrop,float vw,float vh){
+        float shrink=vw>0&&vh>0?Math.min(1f,384f/Math.max(vw,vh)):0f;
+        int sw=vw>0&&vh>0?Math.max(1,Math.round(vw*shrink)):160;
+        int sh=vw>0&&vh>0?Math.max(1,Math.round(vh*shrink)):96;
+        if(cachedBackdrop!=null&&cachedBackdropBase==base&&cachedBackdropSpec==backdrop&&cachedBackdropWidth==sw&&cachedBackdropHeight==sh)return cachedBackdrop;
+        Bitmap image=Bitmap.createBitmap(sw,sh,Bitmap.Config.ARGB_8888);
+        Canvas canvas=new Canvas(image);canvas.drawColor(base);
+        Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);
+        if(backdrop!=null&&backdrop.mode==ThemeSpec.Backdrop.Mode.GRADIENT){
+            int start=backdrop.startColor==null?base:backdrop.startColor.intValue();
+            p.setColor(0xffffffff);
+            p.setShader(new LinearGradient(0,0,8f*backdrop.endXPercent,480,start,backdrop.endColor,Shader.TileMode.CLAMP));
+            canvas.save();canvas.scale(sw/800f,sh/480f);canvas.drawRect(0,0,800,480,p);canvas.restore();p.setShader(null);
+        }
+        if(backdrop!=null&&(backdrop.scanlineColor>>>24)!=0){
+            canvas.save();canvas.scale(1,sh/480f);p.setColor(backdrop.scanlineColor);p.setStrokeWidth(1);
+            for(int y=56;y<480;y+=8)canvas.drawLine(0,y,sw,y,p);
+            canvas.restore();
+        }
+        cachedBackdropBase=base;cachedBackdropSpec=backdrop;cachedBackdropWidth=sw;cachedBackdropHeight=sh;cachedBackdrop=image;return image;
+    }
+    private static int alpha(int color,float scale){
+        int a=Math.max(0,Math.min(255,Math.round(((color>>>24)&255)*scale)));
+        return (a<<24)|(color&0xffffff);
+    }
+
+    private static int materialElevation(ThemeSpec.SurfaceRole role) {
+        if (role == ThemeSpec.SurfaceRole.NAVIGATION_DOCK
+                || role == ThemeSpec.SurfaceRole.CONTROL_BUTTON
+                || role == ThemeSpec.SurfaceRole.NAVIGATION_BUTTON
+                || role == ThemeSpec.SurfaceRole.MEDIA_BUTTON) {
+            return 4;
+        }
+        if (role == ThemeSpec.SurfaceRole.MEDIA_CONTAINER || role == ThemeSpec.SurfaceRole.GEAR_CARD) return 3;
+        if (role == ThemeSpec.SurfaceRole.PANEL || role == ThemeSpec.SurfaceRole.SETTINGS_GROUP) return 2;
+        return 1;
+    }
+
+    private void configureMaterials(ThemeSpec theme,ThemeSpec.SurfaceRole role,int fillOverride) {
+        configureMaterials(theme,role,fillOverride,false);
+    }
+
+    private void configureMaterials(ThemeSpec theme,ThemeSpec.SurfaceRole role,int fillOverride,boolean emphasizedOutline) {
+        if(theme==null)return;
+        ThemeSpec.SurfaceRole r=role==null?ThemeSpec.SurfaceRole.PANEL:role;
+        ThemeSpec.Material m=theme.materialFor(r);
+        int elevation=materialElevation(r);
+        autoMaterial.setTonalProfile(theme.accent,elevation,m.shadow==0?0x40101b2a:m.shadow,emphasizedOutline);
+        autoMaterial.setStateOverlay(0);
+        boolean reduced=theme.liquidGlassTransparencyReduced();
+        int level=theme.liquidGlassTransparencyLevel(); float factor=level==2?.35f:level==3?.7f:level==4?1.35f:1f;
+        int base=fillOverride!=0?fillOverride:theme.panel;
+        int top=alpha((m.topAlpha<<24)|(base&0xffffff),factor), bottom=alpha((m.bottomAlpha<<24)|(base&0xffffff),factor);
+        float highlight=theme.liquidGlassHighlightLevel()==0?.6f:theme.liquidGlassHighlightLevel()==2?1.25f:1f;
+        boolean squircle=theme.shell().screenCorner==ThemeSpec.ScreenCorner.SQUIRCLE;
+        boolean explicitShape=(m.cornerShape!=null&&m.cornerShape.length()>0)||resolveCornerMask(theme,r)>=0;
+        glassMaterial.setOpticalProfile(top,bottom,m.shadow,alpha(m.highlight,highlight),!explicitShape&&(squircle||m.glass()),reduced);
+        blurredFlatMaterial.setOpticalProfile(0,0,0,0,!explicitShape&&squircle,reduced);
+    }
+
+    public WidgetStyle boxStyle(ThemeSpec theme, ThemeSpec.SurfaceRole role,
+                                int fillOverride, int strokeOverride,
+                                float cornerRadiusOverride, float outlineWidth) {
+        configureMaterials(theme,role,fillOverride,theme!=null&&strokeOverride!=0&&strokeOverride==theme.accent);
+        int defaultFill = theme == null ? 0xff111415 : theme.panel;
+        int defaultStroke = theme == null ? 0xff222a2e : theme.stroke;
+        int textColor = theme == null ? 0xffeef4f6 : theme.textPrimary;
+        CornerShape shape=resolveCornerShape(theme,role);
+        int mask=resolveCornerMask(theme,role);
+        float defaultRadius = 0f;
+        ThemeSpec.Material effectiveMat = null;
+        if (theme != null) {
+            ThemeSpec.SurfaceRole effectiveRole = role == null ? ThemeSpec.SurfaceRole.PANEL : role;
+            effectiveMat = theme.materialFor(effectiveRole);
+            defaultRadius = Math.max(0f, effectiveMat.radius);
+        }
+        if(theme!=null&&(shape==CornerShape.CHAMFER_4||shape==CornerShape.CHAMFER_DIAG||mask>0)&&(defaultRadius==0f||(effectiveMat!=null&&(effectiveMat.cornerShape==null||effectiveMat.cornerShape.length()==0)&&theme.cutPanels&&effectiveMat.legacy()&&defaultRadius<=1f)))defaultRadius=12f;
+        float radius = cornerRadiusOverride >= 0f ? cornerRadiusOverride : defaultRadius;
+        float strokeWidth = Math.max(0f, outlineWidth);
+        int fill = fillOverride != 0 ? fillOverride : defaultFill;
+        int stroke = strokeOverride != 0 ? strokeOverride : defaultStroke;
+        if(theme!=null&&theme.materialFor(role==null?ThemeSpec.SurfaceRole.PANEL:role).glass()){
+            ThemeSpec.Material m=theme.materialFor(role==null?ThemeSpec.SurfaceRole.PANEL:role);
+            boolean reduced=theme.liquidGlassTransparencyReduced();
+            int top=reduced?Math.max(248,m.topAlpha):m.topAlpha;
+            int bottom=reduced?Math.max(240,m.bottomAlpha):m.bottomAlpha;
+            int level=theme.liquidGlassTransparencyLevel();
+            float a=level==2?.35f:level==3?.7f:level==4?1.35f:1f;
+            fill=alpha((((top+bottom)/2)<<24)|(fill&0xffffff),a);
+            float highlight=reduced?.72f:theme.liquidGlassHighlightLevel()==0?.6f:theme.liquidGlassHighlightLevel()==2?1.25f:1f;
+            stroke=alpha(m.highlight,highlight);
+        } else if(theme!=null&&theme.usesLiquidGlass()){
+            boolean reduced=theme.liquidGlassTransparencyReduced();
+            int level=theme.liquidGlassTransparencyLevel();
+            float a=level==2?.35f:level==3?.7f:level==4?1.35f:1f;
+            float highlight=reduced?.72f:theme.liquidGlassHighlightLevel()==0?.6f:theme.liquidGlassHighlightLevel()==2?1.25f:1f;
+            fill=reduced?(0xff000000|(fill&0xffffff)):alpha(fill,a);
+            stroke=alpha(stroke,highlight);
+        }
+        return WidgetStyle.of(fill, stroke, textColor, radius, strokeWidth).withCornerShape(shape).withCornerMask(mask);
+    }
+
+    public WidgetStyle textStyle(int textColor) {
+        return WidgetStyle.of(0, 0, textColor, 0f, 0f);
+    }
+
+    public Typeface fontFor(ThemeSpec theme, ThemeResources resources, String element,
+                            boolean defaultBold, String... scopes) {
+        if (resources != null && element != null) {
+            Typeface resolved = resources.fontForElement(element, scopes);
+            if (resolved != null) return resolved;
+        }
+        boolean bold = theme != null && element != null
+                ? theme.textElementBold(element, scopes)
+                : defaultBold;
+        return bold ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT;
+    }
+
+    public ControlStyle controlStyle(ThemeSpec theme, boolean selected, float radius, float textSize) {
+        int fill = theme == null ? (selected ? 0xff233b46 : 0xff111415)
+                : (selected ? theme.panelRaised : theme.panel);
+        int pressed = theme == null ? 0xff2f4f5e : theme.accent;
+        int focused = theme == null ? 0xff3f6c80 : theme.accent;
+        int text = theme == null ? 0xffeef4f6 : theme.textPrimary;
+        int disabledFill = theme == null ? 0xff14181a : theme.panel;
+        int disabledText = theme == null ? 0xff5a6870 : theme.unavailable;
+        return ControlStyle.of(fill, pressed, focused, text, disabledFill, disabledText,
+                Math.max(0f, radius), Math.max(1f, textSize));
+    }
+
+    public ControlStyle settingsRowControlStyle(ThemeSpec theme, boolean selected, float radius, float textSize) {
+        int fill = theme == null ? (selected ? 0x22a4d9ef : 0x00000000) : theme.settingsRowFill(selected);
+        int pressed = theme == null ? 0xff2f4f5e : theme.accent;
+        int focused = theme == null ? 0xff3f6c80 : theme.accent;
+        int text = theme == null ? 0xffeef4f6 : theme.textPrimary;
+        int disabledFill = 0x00000000;
+        int disabledText = theme == null ? 0xff5a6870 : theme.unavailable;
+        return ControlStyle.of(fill, pressed, focused, text, disabledFill, disabledText,
+                Math.max(0f, radius), Math.max(1f, textSize));
+    }
+
+    public MediaStyle mediaStyle(ThemeSpec theme, float cornerRadius, float padding) {
+        int bg = theme == null ? 0xff111415 : theme.panel;
+        int text = theme == null ? 0xffeef4f6 : theme.textPrimary;
+        int muted = theme == null ? 0xff91a5ae : theme.textSecondary;
+        int stale = 0x5510151c;
+        return MediaStyle.of(bg, text, muted, stale, Math.max(0f, cornerRadius), Math.max(0f, padding));
+    }
+
+    public static String mediaPlaybackState(MediaState.Snapshot media, long staleAfterMs) {
+        if (media == null) return "unknown";
+        if (media.hasProgress() && staleAfterMs > 0 && media.timeAgeMs > staleAfterMs) return "stale";
+        if (media.playState == 1) return "playing";
+        if (media.playState == 0) return "paused";
+        return media.title != null && media.title.length() > 0 ? "paused" : "unknown";
+    }
+}

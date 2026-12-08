@@ -11,6 +11,7 @@ public final class MediaState {
     private final Track[] tracks=new Track[ACTIONS.length];
     private int active=-1;
     private boolean modeKnown;
+    private boolean mediaObserved;
     private String announced="";
     private long pendingAt=-1,noticeUntil;
     private long artSerial;
@@ -37,11 +38,16 @@ public final class MediaState {
         public boolean hasProgress(){return positionMs>=0 && durationMs>0;}
         public float progress(){return hasProgress()?Math.min(1f,positionMs/(float)durationMs):0;}
     }
-    /** State-only updates neither invent progress nor trigger a track-change popup. */
+    /** State-only updates neither invent progress, trigger a popup, nor select their source. */
     public synchronized void playback(int source,int state){
         if(source<0||source>=tracks.length||state< -1||state>1)return;
         if(tracks[source]==null)tracks[source]=new Track();
         tracks[source].playState=state;
+    }
+    /** Drops observations tied to a receiver session before the next attach. */
+    public synchronized void reset(){
+        for(int i=0;i<tracks.length;i++)tracks[i]=null;
+        active=-1;modeKnown=false;mediaObserved=false;announced="";pendingAt=-1;noticeUntil=0;
     }
     public synchronized void dismissNotice(){
         if(active>=0&&tracks[active]!=null)announced=active+"\n"+tracks[active].title+"\n"+tracks[active].artist;
@@ -50,9 +56,11 @@ public final class MediaState {
     public static int source(String action){for(int i=0;i<ACTIONS.length;i++)if(ACTIONS[i].equals(action))return i;return -1;}
     public synchronized void mode(int mode){
         int next=mode==0x31?0:mode==0x36?1:mode==0x34?2:mode==0x73?3:mode==0x74?4:-1;
-        if(!modeKnown || active!=next){
-            active=next;pendingAt=-1;noticeUntil=0;announced="";
-            if(next>=0){tracks[next]=new Track();tracks[next].artworkRevision=++artSerial;}
+        if(!mediaObserved){
+            if(!modeKnown||active!=next){
+                active=next;pendingAt=-1;noticeUntil=0;announced="";
+                if(next>=0&&tracks[next]==null){tracks[next]=new Track();tracks[next].artworkRevision=++artSerial;}
+            }
         }
         modeKnown=true;
     }
@@ -73,12 +81,16 @@ public final class MediaState {
             if(active==source){if(!modeKnown)active=-1;pendingAt=-1;noticeUntil=0;announced="";}
             return;
         }
+        if(hasTitle||hasArtist||hasPosition||hasDuration){
+            if(active!=source){active=source;pendingAt=-1;noticeUntil=0;announced="";}
+            mediaObserved=true;
+        }
         String before=t.title+"\n"+t.artist;
         if(hasTitle){
             String next=clean(title);
             if(!t.title.equals(next)){
                 // A new track must not inherit the previous track's elapsed time or artist.
-                t.position=-1;t.duration=-1;t.timeAt=-1;
+                t.position=-1;t.duration=-1;t.timeAt=-1;t.playState=-1;
                 t.artworkUri="";t.artworkBytes=null;t.artworkRevision=++artSerial;
                 if(!hasArtist)t.artist="";
             }

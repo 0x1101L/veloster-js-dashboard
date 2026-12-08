@@ -2,6 +2,12 @@ package com.veloster.dashboard.view;
 
 import com.veloster.dashboard.vehicle.*;
 import com.veloster.dashboard.DashboardActivity;
+import com.veloster.dashboard.theme.ThemeCatalog;
+import com.veloster.dashboard.engine.canvas.screen.WidgetCanvasAdapter;
+import com.veloster.dashboard.theme.ThemeRepository;
+import com.veloster.dashboard.theme.ThemeSettingsStore;
+import com.veloster.dashboard.theme.ThemeSpec;
+import com.veloster.dashboard.theme.ThemePreviewController;
 import com.veloster.dashboard.vehicle.js.JsTransmissionSetting;
 import com.veloster.dashboard.debugger.JsDiagState;
 import com.veloster.dashboard.debugger.JsLogger;
@@ -23,7 +29,6 @@ import android.os.SystemClock;
 import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
-import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.Toast;
@@ -41,6 +46,12 @@ public final class DashboardView extends View implements Runnable {
     private final JsTransmissionSetting transmissionSetting;
     private final PitRenderer renderer=new PitRenderer();
     private final JsPitRenderer jsRenderer=new JsPitRenderer();
+    private final android.graphics.Paint widgetPreviewPaint=new android.graphics.Paint(3);
+    private final WidgetCanvasAdapter widgetPreviewAdapter=WidgetCanvasAdapter.createDefault();
+    private final com.veloster.dashboard.engine.canvas.core.CanvasWidgetEngine widgetPreviewEngine=
+            new com.veloster.dashboard.engine.canvas.core.CanvasWidgetEngine(new com.veloster.dashboard.engine.canvas.material.FlatMaterial());
+    private final com.veloster.dashboard.view.widget.WidgetThemeBridge widgetThemeBridge=
+            new com.veloster.dashboard.view.widget.WidgetThemeBridge();
     private final MediaState mediaState=new MediaState();
     private final MediaReceiver mediaReceiver=new MediaReceiver(mediaState);
     private final ArtworkLoader artwork;
@@ -49,34 +60,77 @@ public final class DashboardView extends View implements Runnable {
     private final GraphLayout graphLayout=new GraphLayout();
     private final GraphEditor graphEditor;
     private final OverviewLayout overviewLayout=new OverviewLayout();
+    private int[] overviewMigrationSignals;
+    private String overviewMigrationTheme,overviewMigrationOriginal;
+    private int overviewMigrationIndex;
+    private final java.util.ArrayList<String> overviewMigrationIds=new java.util.ArrayList<String>();
+    private final java.util.ArrayList<Integer> overviewMigrationValues=new java.util.ArrayList<Integer>();
+    private String[] overviewMigrationChoices=new String[0];
+    private boolean settingsVisible;
+    private ThemeCatalog themeCatalog;
+    private final ThemeSettingsStore themeStore;
+    private ThemeSpec selectedTheme,activeTheme;
+    private int menuPosition,menuDock,pedalBarStyle,brakeBarStyle,f1Order;
+    private int previewThemeIndex;
+    private final SettingsPageRenderer.Editor settingsEditor=new SettingsPageRenderer.Editor();
+    private boolean settingsPageTouch,settingsPageDragging;
+    private int settingsPageScreen;
+    private float settingsPageLastY;
+    private boolean selectionEditor,selectionOriginSettings;
+    private int editingGaugeSlot=-1,editingGraphSlot=-1;
+    private int[] gaugeDraftSignals,gaugeDraftStyles;
+    private String[] gaugeDraftCardIds;
+    private int graphDraftSignal,transmissionDraft;
+    private com.veloster.dashboard.theme.ThemeResources activeThemeResources;
     private int overviewDown=-1;
+    private final com.veloster.dashboard.engine.canvas.core.WidgetInteractionController interactionController=new com.veloster.dashboard.engine.canvas.core.WidgetInteractionController();
+    private String pressedInteractionId;
+    private boolean reduceMotion;
     private boolean media, touching;
+    private int mediaRegionDown=MediaBar.NONE,mediaOverlayDown=MediaBar.NONE;
+    private boolean sideMediaTouch,mediaOverlayTouch;
     private final DashboardPage.State pageState=new DashboardPage.State();
     private float downX,downY;
+    private float shellDownX,shellDownY;
+    private int shellDown=-1;
     private long lastDiagnostic;
     private long lastPolicyCheck;
     private boolean resumed;
     private long entryRequestUntil;
     private int shiftTarget;
+    private DashboardPage.Menu pageMenu=new DashboardPage.Menu();
+    private static final String MEDIA_BAR_POLICY="f1_media_bar_policy",MEDIA_NOTICES="media_notices",MEDIA_BUTTONS="media_buttons",MEDIA_BUTTON_STYLE="media_button_style";
+    private int mediaBarPolicy=MediaBar.DEFAULT;
+    private int mediaButtonStyle;
+    private boolean mediaNotices=true;
+    private boolean mediaButtons=true;
     private final java.util.concurrent.atomic.AtomicBoolean mediaPending=new java.util.concurrent.atomic.AtomicBoolean();
     private Button entry;
     private boolean blocked;
     private boolean standalone;
     private final Runnable editHold=new Runnable(){public void run(){
-        if((pageState.is(DashboardPage.GAUGES)||pageState.is(DashboardPage.GRAPHS))&&touching&&!blocked&&getVisibility()==VISIBLE){
+        if(!settingsVisible&&(pageState.is(DashboardPage.GAUGES)||pageState.is(DashboardPage.GRAPHS))&&touching&&!blocked&&getVisibility()==VISIBLE){
             int slot=pageState.is(DashboardPage.GRAPHS)?graphLayout.hit(downX,downY):gaugeEditor.hit(downX,downY);
-            if(slot>=0){touching=false;if(pageState.is(DashboardPage.GRAPHS))graphEditor.edit(slot);else gaugeEditor.edit(slot);}
+            if(slot>=0){touching=false;if(pageState.is(DashboardPage.GRAPHS))beginSelectionEditor(SettingsPageRenderer.GRAPH_SIGNAL,slot);else beginSelectionEditor(SettingsPageRenderer.GAUGE_MENU,slot);}
         }
     }};
-    private DashboardView(Activity a) { super(a); activity=a; transmissionSetting=new JsTransmissionSetting(a);DATA.jsTransmissionSetting(transmissionSetting.get()); artwork=new ArtworkLoader(a,this);
+    private DashboardView(Activity a) { super(a); activity=a; themeCatalog=ThemeCatalog.load(a);themeStore=new ThemeSettingsStore(a);reduceMotion=themeStore.reduceMotion();menuPosition=themeStore.menuPosition();menuDock=themeStore.menuDock();pedalBarStyle=themeStore.pedalBarStyle();brakeBarStyle=themeStore.brakeBarStyle();f1Order=themeStore.f1Order();applyTheme(new ThemeRepository(themeCatalog).load(themeStore.selectedId(),ThemeRepository.SUPPORTED_SCHEMA_VERSION)); transmissionSetting=new JsTransmissionSetting(a);DATA.jsTransmissionSetting(transmissionSetting.get()); artwork=new ArtworkLoader(a,this);overviewLayout.profile(DATA.pdProfile(),DATA.jsProfile(),DATA.jsnProfile());loadOverviewSignalPreference();
         gaugeEditor=new GaugeEditor(a,gaugeLayout,new Runnable(){public void run(){invalidate();}});
         graphEditor=new GraphEditor(a,graphLayout,new Runnable(){public void run(){invalidate();}});
         for(int i=0;i<Telemetry.LABELS.length;i++)try{
             overviewLayout.style(i,a.getSharedPreferences("pit_vehicle_ui",0).getInt("overview_style_"+i,2));
         }catch(IllegalArgumentException e){/* Retain default for an invalid saved style. */}
         catch(ClassCastException e){/* Retain default for incompatible preferences. */}
-        try{pageState.restore(a.getSharedPreferences("pit_vehicle_ui",0).getInt("dashboard_page",DashboardPage.OVERVIEW),DATA.jsProfile());}catch(ClassCastException ignored){pageState.restore(DashboardPage.OVERVIEW,DATA.jsProfile());}
-        shiftTarget=ShiftGuide.clamp(a.getSharedPreferences("pit_vehicle_ui",0).getInt("shift_target",ShiftGuide.DEFAULT),DATA.pdLayoutProfile()); setVisibility(GONE); }
+        try{pageState.restore(a.getSharedPreferences("pit_vehicle_ui",0).getInt("dashboard_page",DashboardPage.OVERVIEW));}catch(ClassCastException ignored){pageState.restore(DashboardPage.OVERVIEW);}
+        try{shiftTarget=ShiftGuide.clamp(a.getSharedPreferences("pit_vehicle_ui",0).getInt("shift_target",ShiftGuide.DEFAULT),DATA.pdLayoutProfile());}catch(ClassCastException ignored){shiftTarget=ShiftGuide.DEFAULT;}
+        try{mediaBarPolicy=MediaBar.normalize(a.getSharedPreferences("pit_vehicle_ui",0).getInt(MEDIA_BAR_POLICY,MediaBar.DEFAULT));}catch(ClassCastException ignored){}
+        try{mediaNotices=a.getSharedPreferences("pit_vehicle_ui",0).getInt(MEDIA_NOTICES,1)!=0;}catch(ClassCastException ignored){}
+        try{mediaButtons=a.getSharedPreferences("pit_vehicle_ui",0).getInt(MEDIA_BUTTONS,1)!=0;}catch(ClassCastException ignored){}
+        try{mediaButtonStyle=a.getSharedPreferences("pit_vehicle_ui",0).getInt(MEDIA_BUTTON_STYLE,0)==1?1:0;}catch(ClassCastException ignored){}
+        try{pageMenu=new DashboardPage.Menu(a.getSharedPreferences("pit_vehicle_ui",0).getInt("page_menu_visible_mask",DashboardPage.Menu.ALL));}catch(ClassCastException ignored){}
+        pageMenu.icons(activeTheme.shell().left()||themeStore.menuIcons(selectedTheme.id,selectedTheme.shell().menuIcons()));
+        pageMenu.segmented(themeStore.menuShape(selectedTheme.id)==1);
+        settingsRoot();setVisibility(GONE); }
     public static void attach(Activity a) {
         try {
             FrameLayout parent=(FrameLayout)a.findViewById(android.R.id.content);
@@ -113,7 +167,7 @@ public final class DashboardView extends View implements Runnable {
     }
     public static void stopStandaloneMedia(Activity a){DashboardView d=current.get();if(d!=null&&d.activity==a)d.mediaReceiver.stop();}
     private void showDashboard(){setVisibility(VISIBLE);if(entry!=null)entry.setVisibility(GONE);bringToFront();}
-    private void close() { entryRequestUntil=0;removeCallbacks(editHold);touching=false;gaugeEditor.dismiss();graphEditor.dismiss();setVisibility(GONE); if(entry!=null) entry.setVisibility(blocked?GONE:VISIBLE); }
+    private void close() { entryRequestUntil=0;removeCallbacks(editHold);touching=false;media=false;settingsVisible=false;selectionEditor=false;gaugeEditor.dismiss();graphEditor.dismiss();setVisibility(GONE); if(entry!=null) entry.setVisibility(blocked?GONE:VISIBLE); }
     public static void consumeEntryIntent(Activity a){entryIntent(a,a.getIntent());}
     /** Explicit opt-in only; consume once and require a live unrestricted OEM response. */
     public static void entryIntent(Activity a,android.content.Intent intent){
@@ -167,8 +221,16 @@ public final class DashboardView extends View implements Runnable {
     public static void setDiagnosticEventSink(DiagnosticEventSink sink){diagnosticEventSink=sink;}
     public static void diagReset(){DIAG.reset();}
     public static void diagEvent(String name,String detail){DIAG.event(name,detail,SystemClock.elapsedRealtime());DiagnosticEventSink sink=diagnosticEventSink;if(sink!=null&&("binding.media.3".equals(name)||name.startsWith("carplay.media.")))sink.event(name,detail);}
-    public static void diagWifi(int feature,int service,int state,int watch){DIAG.wifi(feature,service,state,watch);}
+    public static void diagWifi(int feature,int service,int state,int watch,int connection){DIAG.wifi(feature,service,state,watch,connection);}
     public static void diagHscan(int state){DIAG.hscan(state);}
+    public static void diagLighting(int cid,int function,byte[] data,long receivedAt){
+        if(cid!=0xc7||function!=0x01||data==null||data.length!=8)return;
+        DIAG.lighting(data[3]&255,data[4]&255,receivedAt);
+        final DashboardView view=current.get();if(view!=null)view.post(new Runnable(){public void run(){if(current.get()==view)view.invalidate();}});
+    }
+    public static void clearJsLighting(){
+        DIAG.clearLighting();final DashboardView view=current.get();if(view!=null)view.post(new Runnable(){public void run(){if(current.get()==view)view.invalidate();}});
+    }
     public static void rpm(byte[] data) { DATA.rpm(data,SystemClock.elapsedRealtime()); }
     public static void beginComputed(float rpm,float tqi,float acor,float standard,float boost,float ambient) { DATA.beginComputed(rpm,tqi,acor,standard,boost,ambient); }
     public static void computed(float power,float torque,float boostKpa) { DATA.computed(power,torque,boostKpa); }
@@ -188,6 +250,14 @@ public final class DashboardView extends View implements Runnable {
     public static void jsTcu11Frame(int canId,byte[] frame,long receivedAt){DATA.jsTcu11Frame(canId,frame,receivedAt);}
     protected void onAttachedToWindow() { super.onAttachedToWindow(); artwork.open();mediaReceiver.start(activity); post(this); }
     protected void onDetachedFromWindow() { removeCallbacks(this);removeCallbacks(editHold);touching=false;gaugeEditor.dismiss();graphEditor.dismiss();mediaReceiver.stop();artwork.close();super.onDetachedFromWindow(); }
+    /** True while UI interaction ripple, navigation slide, gauge damping, or media animation requires 60fps redraws. */
+    public boolean hasActiveUiMotion(){
+        long now=SystemClock.elapsedRealtime(),uiNow=SystemClock.uptimeMillis();
+        return (!media&&MediaBar.noticeVisible(displayRegions(),mediaBarPolicy,mediaNotices,mediaState.snapshot(now)))
+                ||interactionController.hasActive(uiNow)
+                ||renderer.hasActiveAnimations(uiNow)
+                ||jsRenderer.hasActiveAnimations(uiNow);
+    }
     public void run() {
         long delay=100;
         long tick=SystemClock.elapsedRealtime();
@@ -195,30 +265,89 @@ public final class DashboardView extends View implements Runnable {
         tryRequestedEntry();
         if(getVisibility()==VISIBLE) {
             invalidate();long now=SystemClock.elapsedRealtime();
-            if(pageState.is(DashboardPage.GRAPHS))delay=250;
-            else if(!pageState.is(DashboardPage.PERFORMANCE)&&!(pageState.is(DashboardPage.F1)&&media&&!pageState.is(DashboardPage.GAUGES)) && mediaState.snapshot(now).notice)delay=16;
+            if(hasActiveUiMotion())delay=16;
+            else if(!settingsVisible&&pageState.is(DashboardPage.GRAPHS))delay=250;
             if(now-lastDiagnostic>=5000) { lastDiagnostic=now;android.util.Log.i("VehicleDash",DATA.diagnostics(now));if(DATA.jsProfile())JsLogger.emit(now,DATA,DIAG.snapshot(now)); }
         }
         postDelayed(this,delay);
     }
     protected void onDraw(Canvas c) {
-        long now=SystemClock.elapsedRealtime();
+        com.veloster.dashboard.theme.ThemeTextMetrics.beginFrame();
+        long now=SystemClock.elapsedRealtime(),uiNow=SystemClock.uptimeMillis();
+        if(Boolean.getBoolean("dashboard.widget.preview")){
+            c.drawColor(0xff10151c);
+            long captured=Long.getLong("dashboard.widget.rpm.captured",now);
+            float rpm;
+            try{rpm=Float.parseFloat(System.getProperty("dashboard.widget.rpm","0"));}
+            catch(NumberFormatException ignored){rpm=0f;}
+            String status=System.getProperty("dashboard.widget.rpm.status","missing");
+            com.veloster.dashboard.engine.canvas.core.WidgetFrame frame=new com.veloster.dashboard.engine.canvas.core.WidgetFrame(
+                    getWidth(),getHeight(),captured,now,rpm,status,
+                    System.getProperty("dashboard.widget.title","Synthetic track"),"sample-album-art");
+            if(Boolean.getBoolean("dashboard.widget.f1.factory")){
+                com.veloster.dashboard.engine.canvas.tree.WidgetNode tree;
+                if(Boolean.getBoolean("dashboard.widget.f1.telemetry")){
+                    com.veloster.dashboard.vehicle.Telemetry.Sample[] samples=DATA.snapshot(now);
+                    com.veloster.dashboard.vehicle.Telemetry.Sample rpmSample=samples[0];
+                    com.veloster.dashboard.vehicle.Telemetry.Sample speedSample=samples[7];
+                    com.veloster.dashboard.vehicle.Telemetry.Sample gearSample=samples[8];
+                    com.veloster.dashboard.vehicle.ShiftGuide.Cue cue=
+                            com.veloster.dashboard.vehicle.ShiftGuide.evaluate(samples,shiftTarget,DATA.pdLayoutProfile());
+                    boolean cueFresh=rpmSample.valid&&rpmSample.ageMs<=500;
+                    String rpmStatus=rpmSample.valid?"normal":rpmSample.seen?"stale":"missing";
+                    tree=com.veloster.dashboard.engine.canvas.screen.F1WidgetScreenFactory.create(
+                            getWidth(),getHeight(),speedSample.valid?String.valueOf(Math.round(speedSample.value)):"—",
+                            gearSample.valid?com.veloster.dashboard.vehicle.Telemetry.gearLabel((int)gearSample.value):"—",
+                            rpmSample.valid?rpmSample.value:Float.NaN,rpmStatus,cue.leds,cue.shift,
+                            cue.shift&&(now/250)%2==0,shiftTarget,cueFresh);
+                }else{
+                    tree=com.veloster.dashboard.engine.canvas.screen.F1WidgetScreenFactory.create(
+                            getWidth(),getHeight(),System.getProperty("dashboard.widget.speed","0"),
+                            System.getProperty("dashboard.widget.gear","N"),
+                            rpm,
+                            frame.isRpmFresh(2000L)?"normal":("missing".equals(status)?"missing":"stale"),
+                            Integer.getInteger("dashboard.widget.shift.leds",0),
+                            Boolean.getBoolean("dashboard.widget.shift.active"),
+                            Boolean.getBoolean("dashboard.widget.shift.blink"),
+                            Integer.getInteger("dashboard.widget.shift.target",6000),
+                            Boolean.parseBoolean(System.getProperty("dashboard.widget.shift.fresh","true")));
+                }
+                widgetPreviewEngine.drawTree(c,tree,widgetPreviewPaint);
+                return;
+            }
+            widgetPreviewAdapter.draw(c,frame,com.veloster.dashboard.engine.canvas.screen.F1WidgetScreen.create(),widgetPreviewPaint);
+            return;
+        }
         MediaState.Snapshot track=mediaState.snapshot(now);artwork.request(track);
+        DashboardPage.Regions display=displayRegions();
+        syncUiSettings(display);
+        if(settingsVisible&&settingsEditor.screen==SettingsPageRenderer.WALLPAPER)
+            loadWallpaperThumbnails(display,track);
         if(DATA.jsProfile()){
-        jsRenderer.setPerformancePage(pageState.is(DashboardPage.PERFORMANCE));
-        jsRenderer.setDiagnosticPage(pageState.is(DashboardPage.DIAG),DIAG.snapshot(now));
+        jsRenderer.setSettingsEditor(settingsEditor);
+        jsRenderer.setPageMenu(pageMenu);
+        jsRenderer.setMediaDisplay(mediaBarPolicy,mediaNotices,mediaButtons,mediaButtonStyle==0);
+        jsRenderer.setPerformancePage(!settingsVisible&&pageState.is(DashboardPage.PERFORMANCE));
+        jsRenderer.setSettingsPage(settingsVisible&&!diagnosticsOpen(),languageLabel(),activeTheme.displayName,menuPositionLabel());
+        jsRenderer.setDiagnosticPage(diagnosticsOpen(),DIAG.snapshot(now));
         jsRenderer.setArtwork(artwork.bitmap());
-        jsRenderer.setGaugeLayout(pageState.is(DashboardPage.GAUGES)?gaugeLayout:null);
-        jsRenderer.setGraphLayout(pageState.is(DashboardPage.GRAPHS)?graphLayout:null);
+        jsRenderer.setGaugeLayout(!settingsVisible&&pageState.is(DashboardPage.GAUGES)?gaugeLayout:null);
+        jsRenderer.setGraphLayout(!settingsVisible&&pageState.is(DashboardPage.GRAPHS)?graphLayout:null);
         jsRenderer.setOverviewLayout(overviewLayout);
-        jsRenderer.draw(c,getWidth(),getHeight(),pageState.is(DashboardPage.F1),DATA,now,shiftTarget,media,track);
+        jsRenderer.setAnimationTime(uiNow);
+        jsRenderer.draw(c,getWidth(),getHeight(),!settingsVisible&&pageState.is(DashboardPage.F1),DATA,now,shiftTarget,media,track,display);
         }else{
-        renderer.setPerformancePage(pageState.is(DashboardPage.PERFORMANCE));
+        renderer.setSettingsEditor(settingsEditor);
+        renderer.setPageMenu(pageMenu);
+        renderer.setMediaDisplay(mediaBarPolicy,mediaNotices,mediaButtons,mediaButtonStyle==0);
+        renderer.setPerformancePage(!settingsVisible&&pageState.is(DashboardPage.PERFORMANCE));
+        renderer.setSettingsPage(settingsVisible,languageLabel(),activeTheme.displayName,menuPositionLabel());
         renderer.setArtwork(artwork.bitmap());
-        renderer.setGaugeLayout(pageState.is(DashboardPage.GAUGES)?gaugeLayout:null);
-        renderer.setGraphLayout(pageState.is(DashboardPage.GRAPHS)?graphLayout:null);
+        renderer.setGaugeLayout(!settingsVisible&&pageState.is(DashboardPage.GAUGES)?gaugeLayout:null);
+        renderer.setGraphLayout(!settingsVisible&&pageState.is(DashboardPage.GRAPHS)?graphLayout:null);
         renderer.setOverviewLayout(overviewLayout);
-        renderer.draw(c,getWidth(),getHeight(),pageState.is(DashboardPage.F1),DATA,now,shiftTarget,media,track);
+        renderer.setAnimationTime(uiNow);
+        renderer.draw(c,getWidth(),getHeight(),!settingsVisible&&pageState.is(DashboardPage.F1),DATA,now,shiftTarget,media,track,display);
         }
     }
     private void requestMedia(final int command){
@@ -236,13 +365,779 @@ public final class DashboardView extends View implements Runnable {
             }});
         }},"NMode-track-control").start();
     }
-    private boolean overviewCovered(float y){return y>=347&&mediaState.snapshot(SystemClock.elapsedRealtime()).notice;}
+    private DashboardPage.Regions displayRegions(){return DashboardPage.regions(getWidth(),getHeight(),activeTheme,media);}
+    private DashboardPage.Content pageContent(DashboardPage.Regions display,boolean footer){
+        return new DashboardPage.Content(activeTheme,viewportPage(),display,footer);
+    }
+    private int uiSettingsRowCount(DashboardPage.Regions display){
+        return 6+(activeTheme.shell().left()?1:2)+(display.mediaEnabled?0:2);
+    }
+    private int themeSettingsRowCount(){return 2
+            +(com.veloster.dashboard.theme.ThemePalette.supportsAccentSelection(activeTheme)?1:0)
+            +(activeTheme.usesLiquidGlass()?1:0);}
+    private void syncUiSettings(DashboardPage.Regions display){
+        if(display.mediaEnabled)media=false;
+        if(!settingsVisible)return;
+        int screen=settingsEditor.screen;
+        boolean unavailableMediaEditor=screen==SettingsPageRenderer.MEDIA_BAR||screen==SettingsPageRenderer.MEDIA_NOTICES;
+        boolean changedGroup=screen==SettingsPageRenderer.UI_GROUP&&settingsEditor.actions.length!=uiSettingsRowCount(display);
+        if(changedGroup||display.mediaEnabled&&unavailableMediaEditor){
+            openSettingsPage(SettingsPageRenderer.UI_GROUP);
+        }
+    }
+    private static String noticeLabel(boolean enabled){return UiText.t(enabled?"사용함":"사용 안 함");}
+    private static final int[] GLASS_TRANSPARENCY_CHOICES={1,4,0,3,2},GLASS_BLUR_CHOICES={3,0,1,2,4};
+    private static int glassChoiceIndex(int[] choices,int value){for(int i=0;i<choices.length;i++)if(choices[i]==value)return i;return 0;}
+    private static String[] glassTransparencyLabels(){return tr("투명도 감소","덜 투명하게","표준","더 투명하게","매우 투명하게");}
+    private static String[] glassBlurLabels(){return tr("사용 안 함","낮음","표준","높음","매우 높음");}
+    private void applyTheme(ThemeSpec theme){
+        String previousTheme=selectedTheme==null?null:selectedTheme.id;
+        selectedTheme=theme==null?ThemeSpec.original():theme;
+        themeStore.migrateLegacyMenuStyle(selectedTheme.id);
+        activeTheme=ThemeCatalog.withMenuPosition(selectedTheme,menuPosition).withMenuDock(menuDock)
+                .withDisplayOptions(pedalBarStyle,brakeBarStyle,f1Order)
+                .withLiquidGlassOptions(themeStore.liquidGlassTransparency(),themeStore.liquidGlassBlur(),themeStore.liquidGlassHighlight())
+                .withAccent(com.veloster.dashboard.theme.ThemePalette.accentColor(selectedTheme,themeStore.accentPalette(selectedTheme.id)));
+        pageMenu.icons(activeTheme.shell().left()||themeStore.menuIcons(selectedTheme.id,selectedTheme.shell().menuIcons()));
+        pageMenu.segmented(themeStore.menuShape(selectedTheme.id)==1);
+        ThemeSpec.Wallpaper selected=null;
+        String selectedId=themeStore.selectedWallpaperId();
+        if(selectedId.length()>0){
+            selected=themeCatalog.findWallpaper(selectedId);
+            if(selected==null)themeStore.saveWallpaperId("");
+        }
+        activeThemeResources=com.veloster.dashboard.theme.ThemeResources.load(activity,activeTheme,selected);
+        overviewLayout.theme(activeTheme);
+        if(previousTheme!=null&&!previousTheme.equals(activeTheme.id))loadOverviewSignalPreference();
+        interactionController.setReduceMotion(reduceMotion);
+        renderer.setInteractionController(interactionController);jsRenderer.setInteractionController(interactionController);
+        renderer.setReduceMotion(reduceMotion);jsRenderer.setReduceMotion(reduceMotion);
+        renderer.setTheme(activeTheme,activeThemeResources);jsRenderer.setTheme(activeTheme,activeThemeResources);invalidate();
+    }
+    /** Refresh the standalone desktop editor's theme while retaining the live view. */
+    void reloadTheme(ThemeCatalog catalog, String themeId, int position, int dock) {
+        ThemeSpec next = new ThemeRepository(catalog).load(themeId, ThemeRepository.SUPPORTED_SCHEMA_VERSION);
+        if (!themeId.equals(themeStore.selectedId())) themeStore.save(themeId);
+        themeCatalog = catalog;
+        menuPosition = position;
+        menuDock = dock;
+        applyTheme(next);
+        if (!settingsVisible) return;
+        int screen = settingsEditor.screen;
+        if (screen == SettingsPageRenderer.UI_GROUP || screen == SettingsPageRenderer.THEME_SETTINGS
+                || screen == SettingsPageRenderer.THEME || screen == SettingsPageRenderer.WALLPAPER) {
+            float scroll = settingsEditor.pageScrollY;
+            openSettingsPage(screen);
+            settingsEditor.pageScrollY = scroll;
+        }
+    }
+    private String languageLabel(){String selected=LanguageSettings.selection(activity);return "auto".equals(selected)?UiText.t("시스템 설정 따름"):"ko".equals(selected)?"한국어":"English";}
+    private static String[] tr(String... values){String[] result=values.clone();for(int i=0;i<result.length;i++)result[i]=UiText.t(result[i]);return result;}
+    private String barLabel(int style){return UiText.t(style==1?"분할 막대":"연속 막대");}
+    private String menuStyleLabel(){
+        int override=themeStore.menuStyleOverride(selectedTheme.id);
+        String presentation=override==0?UiText.t("텍스트"):override==1?UiText.t("아이콘"):
+                UiText.t("테마 기본값")+" ("+UiText.t(selectedTheme.shell().menuIcons()?"아이콘":"텍스트")+")";
+        return presentation;
+    }
+    private String menuShapeLabel(){return UiText.t(themeStore.menuShape(selectedTheme.id)==1?"세그먼트형":"버튼형");}
+    private String orderLabel(int value){
+        String label="";for(int i=0;i<3;i++){String id=DashboardPage.f1OrderNode(value,i);if(i>0)label+=" · ";label+=UiText.t("speed".equals(id)?"속도":"gear".equals(id)?"기어":"RPM");}return label;
+    }
+    private void settingsRoot(){settingsEditor.root(languageLabel(),DATA.jsProfile());}
+    private String overviewPreferenceKey(){return "overview_signals_v1_"+(DATA.jsProfile()?"js":DATA.jsnProfile()?"jsn":DATA.pdProfile()?"pd":"default");}
+    private String overviewCardPreferenceKey(){return overviewPreferenceKey()+"_cards_"+activeTheme.id;}
+    private String overviewHiddenCardPreferenceKey(){return overviewCardPreferenceKey()+"_hidden";}
+    private boolean legacyOverviewPending(){
+        android.content.SharedPreferences prefs=activity.getSharedPreferences("pit_vehicle_ui",0);
+        return activeTheme.overview()!=null&&prefs.getString(overviewCardPreferenceKey(),"").isEmpty()
+                &&!prefs.getString(overviewPreferenceKey(),"").isEmpty();
+    }
+    private void beginOverviewMigration(){
+        String encoded=activity.getSharedPreferences("pit_vehicle_ui",0).getString(overviewPreferenceKey(),"");
+        try{
+            String[] parts=encoded.split(",",-1);int[] signals=new int[parts.length];
+            for(int i=0;i<parts.length;i++){signals[i]=Integer.parseInt(parts[i]);if(signals[i]<0||signals[i]>=Telemetry.LABELS.length)throw new IllegalArgumentException();}
+            overviewMigrationSignals=signals;overviewMigrationTheme=activeTheme.id;overviewMigrationOriginal=encoded;
+            overviewMigrationIndex=0;overviewMigrationIds.clear();overviewMigrationValues.clear();
+            openSettingsPage(SettingsPageRenderer.OVERVIEW_MIGRATE);
+        }catch(RuntimeException invalid){settingsEditor.message=UiText.t("기존 설정을 읽을 수 없습니다");invalidate();}
+    }
+    private void loadOverviewSignalPreference(){
+        String cards=activity.getSharedPreferences("pit_vehicle_ui",0).getString(overviewCardPreferenceKey(),"");
+        if(activeTheme.overview()!=null&&"default".equals(cards)){overviewLayout.configuredSignals(null);return;}
+        if(activeTheme.overview()!=null&&!cards.isEmpty())try{
+            String[] parts=cards.split(","),ids=new String[parts.length];int[] signals=new int[parts.length];
+            for(int i=0;i<parts.length;i++){String[] pair=parts[i].split(":",-1);if(pair.length!=2)throw new IllegalArgumentException("invalid card preference");ids[i]=pair[0];signals[i]=Integer.parseInt(pair[1]);}
+            overviewLayout.configuredCards(ids,signals);
+            String hidden=activity.getSharedPreferences("pit_vehicle_ui",0).getString(overviewHiddenCardPreferenceKey(),"");
+            if(!hidden.isEmpty())try{
+                String[] entries=hidden.split(","),hiddenIds=new String[entries.length];int[] hiddenSignals=new int[entries.length];
+                for(int i=0;i<entries.length;i++){String[] pair=entries[i].split(":",-1);if(pair.length!=2)throw new IllegalArgumentException("invalid hidden card preference");hiddenIds[i]=pair[0];hiddenSignals[i]=Integer.parseInt(pair[1]);}
+                overviewLayout.restoreHiddenCards(hiddenIds,hiddenSignals);
+            }catch(RuntimeException ignored){}return;
+        }catch(RuntimeException ignored){overviewLayout.configuredSignals(null);return;}
+        String encoded=activity.getSharedPreferences("pit_vehicle_ui",0).getString(overviewPreferenceKey(),"");
+        if(encoded.length()==0)return;
+        try{String[] parts=encoded.split(",");int[] signals=new int[parts.length];for(int i=0;i<parts.length;i++)signals[i]=Integer.parseInt(parts[i]);overviewLayout.configuredSignals(signals);if(activeTheme.overview()!=null)saveOverviewSignalPreference();}
+        catch(RuntimeException ignored){overviewLayout.configuredSignals(null);}
+    }
+    private void saveOverviewSignalPreference(){
+        int[] signals=overviewLayout.configuredSignals();StringBuilder encoded=new StringBuilder();
+        if(signals!=null)for(int i=0;i<signals.length;i++){if(i>0)encoded.append(',');encoded.append(signals[i]);}
+        String[] ids=overviewLayout.configuredCardIds();StringBuilder cards=new StringBuilder();
+        if(ids!=null)for(int i=0;i<ids.length;i++){if(i>0)cards.append(',');cards.append(ids[i]).append(':').append(signals[i]);}
+        if(activeTheme.overview()!=null){
+            StringBuilder hidden=new StringBuilder();String[] hiddenIds=overviewLayout.hiddenCardIds();
+            for(int i=0;i<hiddenIds.length;i++){if(i>0)hidden.append(',');hidden.append(hiddenIds[i]).append(':').append(overviewLayout.hiddenCardSignal(hiddenIds[i]));}
+            activity.getSharedPreferences("pit_vehicle_ui",0).edit().putString(overviewCardPreferenceKey(),ids==null?"default":cards.toString()).putString(overviewHiddenCardPreferenceKey(),hidden.toString()).apply();
+        }
+        else activity.getSharedPreferences("pit_vehicle_ui",0).edit().putString(overviewPreferenceKey(),encoded.toString()).apply();
+    }
+    private boolean diagnosticsOpen(){return settingsVisible&&DATA.jsProfile()&&settingsEditor.screen==SettingsPageRenderer.DIAGNOSTICS;}
+    private void openSettingsPage(int screen){
+        int ui=SettingsPageRenderer.UI_GROUP,f1=SettingsPageRenderer.F1_GROUP;
+        String title="";String[] labels=new String[0],values=new String[0];int[] actions=new int[0];int selected=0,parent=ui;
+        String[] rowIds=new String[0];
+        int[] sectionStarts=null;String[] sectionTitles=null;
+        switch(screen){
+        case SettingsPageRenderer.DIAGNOSTICS:
+            if(!DATA.jsProfile())return;
+            title=UiText.t("진단");parent=-1;break;
+        case SettingsPageRenderer.UI_GROUP:{
+            title=UiText.t("UI 설정");
+            DashboardPage.Regions display=displayRegions();
+            int count=uiSettingsRowCount(display);
+            labels=new String[count];values=new String[count];actions=new int[count];rowIds=new String[count];int row=0;
+            labels[row]=UiText.t("테마 설정");values[row]=activeTheme.displayName;rowIds[row]="theme";actions[row++]=SettingsPageRenderer.THEME_SETTINGS;
+            int menuStart=row;
+            labels[row]=UiText.t("메뉴 배치");values[row]=menuPositionLabel();rowIds[row]="menu_position";actions[row++]=SettingsPageRenderer.MENU_POSITION;
+            if(activeTheme.shell().left()){
+                labels[row]=UiText.t("왼쪽 메뉴 독");values[row]=menuDockLabel();rowIds[row]="menu_dock";actions[row++]=SettingsPageRenderer.MENU_DOCK;
+            }else{
+                labels[row]=UiText.t("상단 메뉴 모양");values[row]=menuShapeLabel();rowIds[row]="menu_shape";actions[row++]=SettingsPageRenderer.MENU_SHAPE;
+                labels[row]=UiText.t("상단 메뉴 표시");values[row]=menuStyleLabel();rowIds[row]="menu_style";actions[row++]=SettingsPageRenderer.MENU_STYLE;
+            }
+            labels[row]=UiText.t("표시할 페이지");values[row]=pageMenu.count()+" / 5";rowIds[row]="page_menu";actions[row++]=SettingsPageRenderer.PAGE_MENU;
+            int mediaStart=row;
+            labels[row]=UiText.t("미디어 버튼");values[row]=noticeLabel(mediaButtons);rowIds[row]="media_buttons";actions[row++]=SettingsPageRenderer.MEDIA_BUTTONS;
+            labels[row]=UiText.t("미디어 버튼 표시 방식");values[row]=mediaButtonStyle==0?UiText.t("아이콘"):UiText.t("텍스트");rowIds[row]="media_button_style";actions[row++]=SettingsPageRenderer.MEDIA_BUTTON_STYLE;
+            if(!display.mediaEnabled){
+                labels[row]=UiText.t("하단 미디어 바");values[row]=MediaBar.label(mediaBarPolicy);rowIds[row]="media_bar";actions[row++]=SettingsPageRenderer.MEDIA_BAR;
+                labels[row]=UiText.t("미디어 알림");values[row]=noticeLabel(mediaNotices);rowIds[row]="media_notices";actions[row++]=SettingsPageRenderer.MEDIA_NOTICES;
+            }
+            int motionStart=row;
+            labels[row]=UiText.t("애니메이션 줄이기");values[row]=UiText.t(reduceMotion?"켜짐":"꺼짐");rowIds[row]="reduce_motion";actions[row++]=SettingsPageRenderer.REDUCE_MOTION;
+            sectionStarts=new int[]{0,menuStart,mediaStart,motionStart};
+            sectionTitles=tr("테마","메뉴","미디어","모션");
+            parent=-1;break;
+        }
+        case SettingsPageRenderer.THEME_SETTINGS:{
+            title=UiText.t("테마 설정");int count=themeSettingsRowCount();
+            labels=new String[count];values=new String[count];actions=new int[count];rowIds=new String[count];int row=0;
+            labels[row]=UiText.t("테마");values[row]=activeTheme.displayName;rowIds[row]="theme";actions[row++]=SettingsPageRenderer.THEME;
+            labels[row]=UiText.t("배경화면");values[row]=UiText.t(themeStore.selectedWallpaperId().length()==0?"테마 기본값":"사용자 선택");rowIds[row]="wallpaper";actions[row++]=SettingsPageRenderer.WALLPAPER;
+            if(com.veloster.dashboard.theme.ThemePalette.supportsAccentSelection(activeTheme)){
+                labels[row]=UiText.t("포인트 컬러");values[row]=com.veloster.dashboard.theme.ThemePalette.accentName(activeTheme.id,themeStore.accentPalette(activeTheme.id));rowIds[row]="accent";actions[row++]=SettingsPageRenderer.ACCENT_PALETTE;
+            }
+            if(activeTheme.usesLiquidGlass()){
+                labels[row]=UiText.t("Liquid Glass");values[row]=UiText.t("효과 설정");rowIds[row]="liquid_glass";actions[row++]=SettingsPageRenderer.LIQUID_GLASS;
+            }
+            break;
+        }
+        case SettingsPageRenderer.PAGE_GROUP:
+            title=UiText.t("페이지 설정");labels=tr("F1","전체 조망");rowIds=new String[]{"f1","overview"};actions=new int[]{f1,SettingsPageRenderer.OVERVIEW_GROUP};parent=-1;break;
+        case SettingsPageRenderer.VEHICLE_SETTINGS:
+            if(!DATA.jsProfile())return;
+            title=UiText.t("차량 설정");labels=tr("차량 프로필","차종","변속기 설정");
+            values=new String[]{"JS",UiText.t("Veloster (WIP)"),
+                UiText.t(transmissionSetting.get()==1?"DCT":transmissionSetting.get()==2?"수동":"미설정")};
+            rowIds=new String[]{"profile","vehicle","transmission"};
+            actions=new int[]{0,0,SettingsPageRenderer.TRANSMISSION};parent=-1;break;
+        case SettingsPageRenderer.OVERVIEW_GROUP:
+            title=UiText.t("전체 조망 설정");
+            if(legacyOverviewPending()){
+                labels=tr("표시 항목","카드 순서","기존 설정 이전","기본값 복원");
+                values=new String[]{overviewLayout.count()+" / "+overviewLayout.slotCapacity(),"","",UiText.t("차종 기본값")};
+                rowIds=new String[]{"signals","order","migrate","reset"};
+                actions=new int[]{SettingsPageRenderer.OVERVIEW_SIGNALS,SettingsPageRenderer.OVERVIEW_ORDER,SettingsPageRenderer.OVERVIEW_MIGRATE,SettingsPageRenderer.OVERVIEW_RESET};
+            }else{
+                labels=tr("표시 항목","카드 순서","기본값 복원");
+                values=new String[]{overviewLayout.count()+" / "+overviewLayout.slotCapacity(),"",UiText.t("차종 기본값")};
+                rowIds=new String[]{"signals","order","reset"};
+                actions=new int[]{SettingsPageRenderer.OVERVIEW_SIGNALS,SettingsPageRenderer.OVERVIEW_ORDER,SettingsPageRenderer.OVERVIEW_RESET};
+            }parent=-1;break;
+        case SettingsPageRenderer.OVERVIEW_MIGRATE:{
+            if(overviewMigrationSignals==null){beginOverviewMigration();return;}
+            int signal=overviewMigrationSignals[overviewMigrationIndex];
+            title=(overviewMigrationIndex+1)+" / "+overviewMigrationSignals.length+" · "+UiText.t(Telemetry.LABELS[signal]);
+            java.util.ArrayList<String> choices=new java.util.ArrayList<String>();
+            if(overviewLayout.available(signal))for(String id:overviewLayout.allCardIds())if(!overviewMigrationIds.contains(id))choices.add(id);
+            overviewMigrationChoices=choices.toArray(new String[choices.size()]);
+            labels=new String[choices.size()+1];rowIds=new String[labels.length];labels[0]=UiText.t("건너뛰기");rowIds[0]="skip";
+            for(int i=0;i<choices.size();i++){labels[i+1]=choices.get(i);rowIds[i+1]="card_"+choices.get(i);}
+            selected=-1;parent=SettingsPageRenderer.OVERVIEW_GROUP;break;
+        }
+        case SettingsPageRenderer.OVERVIEW_SIGNALS:{
+            title=UiText.t("표시 항목");
+            if(activeTheme.overview()!=null){
+                String[] ids=overviewLayout.selectableCardIds();labels=new String[ids.length];rowIds=new String[ids.length];
+                for(int i=0;i<ids.length;i++){labels[i]=UiText.t(Telemetry.LABELS[overviewLayout.cardSignal(ids[i])])+" · "+ids[i];rowIds[i]="card_"+ids[i];}
+            }else{
+                int[] available=overviewLayout.availableSignals();labels=new String[available.length];rowIds=new String[available.length];
+                for(int i=0;i<available.length;i++){labels[i]=UiText.t(Telemetry.LABELS[available[i]]);rowIds[i]="signal_"+available[i];}
+            }
+            parent=SettingsPageRenderer.OVERVIEW_GROUP;break;
+        }
+        case SettingsPageRenderer.OVERVIEW_ORDER:{
+            title=UiText.t("카드 순서");labels=new String[overviewLayout.count()];values=new String[labels.length];rowIds=new String[labels.length];
+            for(int i=0;i<labels.length;i++){labels[i]=UiText.t(Telemetry.LABELS[overviewLayout.signalAt(i)]);if(activeTheme.overview()!=null){labels[i]+=" · "+overviewLayout.textInstanceIdAt(i);rowIds[i]="card_"+overviewLayout.textInstanceIdAt(i);}else rowIds[i]="signal_"+overviewLayout.signalAt(i);values[i]=String.valueOf(i+1);}
+            parent=SettingsPageRenderer.OVERVIEW_GROUP;break;
+        }
+        case SettingsPageRenderer.OVERVIEW_RESET:
+            overviewLayout.configuredSignals(null);
+            if(activeTheme.overview()!=null)activity.getSharedPreferences("pit_vehicle_ui",0).edit().putString(overviewCardPreferenceKey(),"default").putString(overviewHiddenCardPreferenceKey(),"").apply();
+            else activity.getSharedPreferences("pit_vehicle_ui",0).edit().putString(overviewPreferenceKey(),"").apply();
+            openSettingsPage(SettingsPageRenderer.OVERVIEW_GROUP);return;
+        case SettingsPageRenderer.F1_GROUP:
+            title=UiText.t("F1 설정");labels=tr("가속 페달 바","브레이크 바","속도 · RPM · 기어 위치","F1 목표 RPM");
+            values=new String[]{barLabel(pedalBarStyle),barLabel(brakeBarStyle),orderLabel(f1Order),shiftTarget+" rpm"};
+            rowIds=new String[]{"pedal_bar","brake_bar","order","shift_target"};
+            actions=new int[]{SettingsPageRenderer.PEDAL_BAR,SettingsPageRenderer.BRAKE_BAR,SettingsPageRenderer.F1_ORDER,SettingsPageRenderer.SHIFT_TARGET};parent=SettingsPageRenderer.PAGE_GROUP;break;
+        case SettingsPageRenderer.LANGUAGE:
+            title=UiText.t("언어");labels=new String[]{UiText.t("시스템 설정 따름"),"한국어","English"};
+            rowIds=new String[]{"system","korean","english"};
+            String lang=LanguageSettings.selection(activity);selected="ko".equals(lang)?1:"en".equals(lang)?2:0;parent=-1;break;
+        case SettingsPageRenderer.THEME:
+            title=UiText.t("테마");ThemeSpec[] themes=themeCatalog.all().values().toArray(new ThemeSpec[0]);labels=new String[themes.length];rowIds=new String[themes.length];
+            for(int i=0;i<themes.length;i++){labels[i]=themes[i].displayName;rowIds[i]="theme_"+themes[i].id;if(themes[i].id.equals(selectedTheme.id))selected=i;}parent=SettingsPageRenderer.THEME_SETTINGS;break;
+        case SettingsPageRenderer.MENU_POSITION:
+            title=UiText.t("메뉴 배치");labels=tr("테마 기본값","상단","왼쪽");rowIds=new String[]{"theme","top","left"};selected=menuPosition;break;
+        case SettingsPageRenderer.MENU_DOCK:
+            if(!activeTheme.shell().left())return;
+            title=UiText.t("왼쪽 메뉴 독");labels=tr("테마 기본값","사용함","사용 안 함");rowIds=new String[]{"theme","on","off"};selected=menuDock;break;
+        case SettingsPageRenderer.LIQUID_GLASS:
+            if(!activeTheme.usesLiquidGlass())return;
+            title=UiText.t("Liquid Glass");labels=tr("투명도","블러 강도","하이라이트");
+            values=new String[]{glassTransparencyLabels()[glassChoiceIndex(GLASS_TRANSPARENCY_CHOICES,themeStore.liquidGlassTransparency())],
+                glassBlurLabels()[glassChoiceIndex(GLASS_BLUR_CHOICES,themeStore.liquidGlassBlur())],
+                UiText.t(new String[]{"은은하게","표준","강하게"}[themeStore.liquidGlassHighlight()])};
+            rowIds=new String[]{"transparency","blur","highlight"};
+            actions=new int[]{SettingsPageRenderer.LIQUID_GLASS_TRANSPARENCY,SettingsPageRenderer.LIQUID_GLASS_BLUR,SettingsPageRenderer.LIQUID_GLASS_HIGHLIGHT};parent=SettingsPageRenderer.THEME_SETTINGS;break;
+        case SettingsPageRenderer.LIQUID_GLASS_TRANSPARENCY:
+            title=UiText.t("투명도");labels=glassTransparencyLabels();rowIds=new String[]{"reduced","less","standard","more","most"};selected=glassChoiceIndex(GLASS_TRANSPARENCY_CHOICES,themeStore.liquidGlassTransparency());parent=SettingsPageRenderer.LIQUID_GLASS;break;
+        case SettingsPageRenderer.LIQUID_GLASS_BLUR:
+            title=UiText.t("블러 강도");labels=glassBlurLabels();rowIds=new String[]{"off","low","standard","high","highest"};selected=glassChoiceIndex(GLASS_BLUR_CHOICES,themeStore.liquidGlassBlur());parent=SettingsPageRenderer.LIQUID_GLASS;break;
+        case SettingsPageRenderer.LIQUID_GLASS_HIGHLIGHT:
+            title=UiText.t("하이라이트");labels=tr("은은하게","표준","강하게");rowIds=new String[]{"soft","standard","strong"};selected=themeStore.liquidGlassHighlight();parent=SettingsPageRenderer.LIQUID_GLASS;break;
+        case SettingsPageRenderer.ACCENT_PALETTE:{
+            if(!com.veloster.dashboard.theme.ThemePalette.supportsAccentSelection(activeTheme))return;
+            title=UiText.t("포인트 컬러");labels=new String[com.veloster.dashboard.theme.ThemePalette.accentCount(selectedTheme.id)];int[] colors=new int[labels.length];
+            for(int i=0;i<labels.length;i++){labels[i]=UiText.t(com.veloster.dashboard.theme.ThemePalette.accentName(selectedTheme.id,i));colors[i]=com.veloster.dashboard.theme.ThemePalette.accentColor(selectedTheme,i);}
+            settingsEditor.swatchPage(title,labels,colors,themeStore.accentPalette(selectedTheme.id),SettingsPageRenderer.THEME_SETTINGS);
+            settingsEditor.rowIds=new String[labels.length];for(int i=0;i<labels.length;i++)settingsEditor.rowIds[i]=com.veloster.dashboard.theme.ThemePalette.accentId(selectedTheme.id,i);
+            invalidate();return;
+        }
+        case SettingsPageRenderer.WALLPAPER:{
+            java.util.List<ThemeSpec.Wallpaper> wallpapers=themeCatalog.wallpapers();
+            selected=-1;
+            String selectedId=themeStore.selectedWallpaperId();
+            if(selectedId.length()==0)selectedId=selectedTheme.defaultWallpaperId();
+            ThemeSpec.Wallpaper[] items=wallpapers.toArray(new ThemeSpec.Wallpaper[0]);
+            for(int i=0;i<items.length;i++)if(items[i].id.equals(selectedId)){selected=i;break;}
+            settingsEditor.wallpaperPage(items,selected,SettingsPageRenderer.THEME_SETTINGS);
+            loadWallpaperThumbnails(displayRegions(),mediaState.snapshot(SystemClock.elapsedRealtime()));
+            invalidate();return;
+        }
+        case SettingsPageRenderer.MENU_STYLE:
+            title=UiText.t("상단 메뉴 표시");labels=tr("테마 기본값","텍스트","아이콘");
+            rowIds=new String[]{"theme","text","icon"};
+            int menuStyle=themeStore.menuStyleOverride(selectedTheme.id);selected=menuStyle<0?0:menuStyle+1;break;
+        case SettingsPageRenderer.MENU_SHAPE:
+            title=UiText.t("상단 메뉴 모양");labels=tr("버튼형","세그먼트형");rowIds=new String[]{"buttons","segmented"};selected=themeStore.menuShape(selectedTheme.id);break;
+        case SettingsPageRenderer.PAGE_MENU:
+            title=UiText.t("표시할 페이지");labels=new String[]{UiText.t("퍼포먼스"),UiText.t("전체 조망"),"F1",UiText.t("게이지"),UiText.t("그래프")};rowIds=new String[]{"performance","overview","f1","gauges","graphs"};break;
+        case SettingsPageRenderer.PEDAL_BAR:case SettingsPageRenderer.BRAKE_BAR:
+            title=UiText.t(screen==SettingsPageRenderer.PEDAL_BAR?"가속 페달 바":"브레이크 바");labels=tr("연속 막대","분할 막대");
+            rowIds=new String[]{"continuous","segmented"};
+            selected=screen==SettingsPageRenderer.PEDAL_BAR?pedalBarStyle:brakeBarStyle;parent=f1;break;
+        case SettingsPageRenderer.F1_ORDER:
+            title=UiText.t("속도 · RPM · 기어 위치");labels=new String[6];rowIds=new String[6];for(int i=0;i<6;i++){labels[i]=orderLabel(i);rowIds[i]=DashboardPage.f1OrderNode(i,0)+"_"+DashboardPage.f1OrderNode(i,1)+"_"+DashboardPage.f1OrderNode(i,2);}selected=f1Order;parent=f1;break;
+        case SettingsPageRenderer.REDUCE_MOTION:
+            title=UiText.t("애니메이션 줄이기");labels=tr("꺼짐","켜짐");rowIds=new String[]{"off","on"};selected=reduceMotion?1:0;parent=SettingsPageRenderer.UI_GROUP;break;
+        case SettingsPageRenderer.MEDIA_BAR:
+            title=UiText.t("하단 미디어 바");labels=new String[]{MediaBar.label(0),MediaBar.label(1),MediaBar.label(2)};rowIds=new String[]{"always","hidden","playing"};selected=mediaBarPolicy;break;
+        case SettingsPageRenderer.MEDIA_NOTICES:
+            title=UiText.t("미디어 알림");labels=new String[]{noticeLabel(true),noticeLabel(false)};rowIds=new String[]{"on","off"};selected=mediaNotices?0:1;break;
+        case SettingsPageRenderer.MEDIA_BUTTONS:
+            title=UiText.t("미디어 버튼");labels=new String[]{noticeLabel(true),noticeLabel(false)};rowIds=new String[]{"on","off"};selected=mediaButtons?0:1;break;
+        case SettingsPageRenderer.MEDIA_BUTTON_STYLE:
+            title=UiText.t("미디어 버튼 표시 방식");labels=tr("아이콘","텍스트");rowIds=new String[]{"icon","text"};selected=mediaButtonStyle;break;
+        case SettingsPageRenderer.SHIFT_TARGET:
+            title=UiText.t("F1 목표 RPM");int min=ShiftGuide.clamp(0,DATA.pdLayoutProfile()),max=ShiftGuide.clamp(Integer.MAX_VALUE,DATA.pdLayoutProfile());
+            labels=new String[(max-min)/100+1];rowIds=new String[labels.length];for(int i=0;i<labels.length;i++){int rpm=min+i*100;labels[i]=rpm+" rpm";rowIds[i]="rpm_"+rpm;}selected=(shiftTarget-min)/100;parent=f1;break;
+        }
+        settingsEditor.page(screen,parent,title,labels,values,actions);settingsEditor.rowIds=rowIds;settingsEditor.selected=selected;
+        if(sectionStarts!=null)settingsEditor.sections(sectionStarts,sectionTitles,new String[]{"theme","menu","media","motion"});
+        if(screen==SettingsPageRenderer.PAGE_MENU){settingsEditor.checked=new boolean[5];for(int i=0;i<5;i++)settingsEditor.checked[i]=pageMenu.visible(DashboardPage.menuPageAt(i));}
+        if(screen==SettingsPageRenderer.OVERVIEW_SIGNALS){
+            if(activeTheme.overview()!=null){
+                String[] ids=overviewLayout.selectableCardIds();settingsEditor.checked=new boolean[ids.length];
+                for(int i=0;i<ids.length;i++)settingsEditor.checked[i]=overviewLayout.selectedCardIndex(ids[i])>=0;
+            }else{
+                int[] available=overviewLayout.availableSignals();java.util.HashSet<Integer> selectedSignals=new java.util.HashSet<Integer>();
+                for(int i=0;i<overviewLayout.count();i++)selectedSignals.add(overviewLayout.signalAt(i));
+                settingsEditor.checked=new boolean[available.length];for(int i=0;i<available.length;i++)settingsEditor.checked[i]=selectedSignals.contains(available[i]);
+            }
+        }
+        invalidate();
+    }
+    private void settingsBack(){
+        if(settingsEditor.screen==SettingsPageRenderer.OVERVIEW_MIGRATE)overviewMigrationSignals=null;
+        if(selectionEditor){
+            int parent=settingsEditor.parent;
+            if(settingsEditor.screen==SettingsPageRenderer.GAUGE_MENU||settingsEditor.screen==SettingsPageRenderer.GRAPH_SIGNAL||settingsEditor.screen==SettingsPageRenderer.TRANSMISSION){cancelSelectionEditor();return;}
+            if(parent>=SettingsPageRenderer.GAUGE_MENU&&parent<=SettingsPageRenderer.TRANSMISSION){openSelectionPage(parent);return;}
+        }
+        int screen=settingsEditor.screen,parent=settingsEditor.parent;if(parent<0)settingsRoot();else openSettingsPage(parent);if(screen==11)settingsEditor.selected=previewThemeIndex;invalidate();
+    }
+    private void beginSelectionEditor(int screen,int slot){
+        selectionOriginSettings=settingsVisible;selectionEditor=true;settingsVisible=true;editingGaugeSlot=screen==SettingsPageRenderer.GAUGE_MENU?slot:-1;editingGraphSlot=screen==SettingsPageRenderer.GRAPH_SIGNAL?slot:-1;
+        if(screen==SettingsPageRenderer.GAUGE_MENU){gaugeDraftSignals=new int[GaugeLayout.SLOTS];gaugeDraftStyles=new int[GaugeLayout.SLOTS];gaugeDraftCardIds=new String[GaugeLayout.SLOTS];for(int i=0;i<GaugeLayout.SLOTS;i++){gaugeDraftSignals[i]=gaugeLayout.signal(i);gaugeDraftStyles[i]=gaugeLayout.style(i);gaugeDraftCardIds[i]=gaugeLayout.cardId(i);}}
+        if(screen==SettingsPageRenderer.GRAPH_SIGNAL)graphDraftSignal=graphLayout.signal(slot);
+        if(screen==SettingsPageRenderer.TRANSMISSION)transmissionDraft=transmissionSetting.get();
+        openSelectionPage(screen);invalidate();
+    }
+    private void openSelectionPage(int screen){
+        String title="";String[] labels=new String[0],values=new String[0];int[] actions=new int[0];int selected=0,parent=-1;
+        String[] rowIds=new String[0];
+        switch(screen){
+        case SettingsPageRenderer.GAUGE_MENU:
+            title=UiText.t("게이지 ")+(editingGaugeSlot+1);labels=tr("표시 항목","게이지 모양","다른 칸과 위치 바꾸기","전체 기본 배치로 복원");
+            values=new String[]{UiText.t(Telemetry.LABELS[gaugeDraftSignals[editingGaugeSlot]]),tr("원형","막대","숫자")[gaugeDraftStyles[editingGaugeSlot]],"", ""};
+            rowIds=new String[]{"signal","style","swap","reset"};
+            actions=new int[]{SettingsPageRenderer.GAUGE_SIGNAL,SettingsPageRenderer.GAUGE_STYLE,SettingsPageRenderer.GAUGE_SWAP,SettingsPageRenderer.GAUGE_RESET};break;
+        case SettingsPageRenderer.GAUGE_SIGNAL:
+            title=UiText.t("표시 항목");labels=UiText.list(Telemetry.LABELS);rowIds=new String[labels.length];for(int i=0;i<labels.length;i++)rowIds[i]="signal_"+i;selected=gaugeDraftSignals[editingGaugeSlot];parent=SettingsPageRenderer.GAUGE_MENU;break;
+        case SettingsPageRenderer.GAUGE_STYLE:
+            title=UiText.t("게이지 모양");labels=tr("원형","막대","숫자");rowIds=new String[]{"round","bar","digital"};selected=gaugeDraftStyles[editingGaugeSlot];parent=SettingsPageRenderer.GAUGE_MENU;break;
+        case SettingsPageRenderer.GAUGE_SWAP:
+            title=UiText.t("위치를 바꿀 칸");labels=new String[gaugeLayout.count()];rowIds=new String[labels.length];for(int i=0;i<labels.length;i++){labels[i]=(i+1)+UiText.t("번 · ")+UiText.t(Telemetry.LABELS[gaugeDraftSignals[i]]);rowIds[i]="card_"+gaugeDraftCardIds[i];}selected=editingGaugeSlot;parent=SettingsPageRenderer.GAUGE_MENU;break;
+        case SettingsPageRenderer.GAUGE_RESET:
+            title=UiText.t("기본 배치로 복원");labels=new String[]{UiText.t("모든 게이지의 항목과 모양을 초기화합니다.")};rowIds=new String[]{"description"};parent=SettingsPageRenderer.GAUGE_MENU;break;
+        case SettingsPageRenderer.GRAPH_SIGNAL:
+            title=UiText.t("그래프 ")+(editingGraphSlot+1)+UiText.t(" · 표시 항목");labels=UiText.list(Telemetry.LABELS);rowIds=new String[labels.length];for(int i=0;i<labels.length;i++)rowIds[i]="signal_"+i;selected=graphDraftSignal;break;
+        case SettingsPageRenderer.TRANSMISSION:
+            title=UiText.t("변속기 선택");labels=tr("DCT","수동");rowIds=new String[]{"dct","manual"};selected=transmissionDraft-1;break;
+        }
+        settingsEditor.page(screen,parent,title,labels,values,actions);settingsEditor.rowIds=rowIds;settingsEditor.selected=Math.max(0,selected);
+    }
+    private void cancelSelectionEditor(){
+        boolean transmission=settingsEditor.screen==SettingsPageRenderer.TRANSMISSION;
+        selectionEditor=false;settingsVisible=selectionOriginSettings;
+        if(settingsVisible){
+            if(transmission)openSettingsPage(SettingsPageRenderer.VEHICLE_SETTINGS);
+            else settingsRoot();
+        }
+        invalidate();
+    }
+    private void commitSelectionEditor(){
+        int screen=settingsEditor.screen,selected=settingsEditor.selected;
+        if(screen==SettingsPageRenderer.GAUGE_SIGNAL)gaugeDraftSignals[editingGaugeSlot]=selected;
+        else if(screen==SettingsPageRenderer.GAUGE_STYLE)gaugeDraftStyles[editingGaugeSlot]=selected;
+        else if(screen==SettingsPageRenderer.GAUGE_SWAP){int n=gaugeDraftSignals[editingGaugeSlot];gaugeDraftSignals[editingGaugeSlot]=gaugeDraftSignals[selected];gaugeDraftSignals[selected]=n;n=gaugeDraftStyles[editingGaugeSlot];gaugeDraftStyles[editingGaugeSlot]=gaugeDraftStyles[selected];gaugeDraftStyles[selected]=n;String id=gaugeDraftCardIds[editingGaugeSlot];gaugeDraftCardIds[editingGaugeSlot]=gaugeDraftCardIds[selected];gaugeDraftCardIds[selected]=id;}
+        else if(screen==SettingsPageRenderer.GAUGE_RESET){gaugeLayout.reset();gaugeEditor.save();cancelSelectionEditor();return;}
+        else if(screen==SettingsPageRenderer.GRAPH_SIGNAL){graphLayout.signal(editingGraphSlot,selected);graphEditor.save();cancelSelectionEditor();return;}
+        else if(screen==SettingsPageRenderer.TRANSMISSION){transmissionDraft=selected+1;transmissionSetting.save(transmissionDraft);DATA.jsTransmissionSetting(transmissionDraft);cancelSelectionEditor();return;}
+        else if(screen==SettingsPageRenderer.GAUGE_MENU){for(int i=0;i<GaugeLayout.SLOTS;i++)gaugeLayout.set(i,gaugeDraftSignals[i],gaugeDraftStyles[i]);gaugeLayout.cardIds(gaugeDraftCardIds);gaugeEditor.save();cancelSelectionEditor();return;}
+        if(screen==SettingsPageRenderer.GAUGE_SIGNAL||screen==SettingsPageRenderer.GAUGE_STYLE||screen==SettingsPageRenderer.GAUGE_SWAP){
+            for(int i=0;i<GaugeLayout.SLOTS;i++)gaugeLayout.set(i,gaugeDraftSignals[i],gaugeDraftStyles[i]);
+            gaugeLayout.cardIds(gaugeDraftCardIds);gaugeEditor.save();cancelSelectionEditor();return;
+        }
+        openSelectionPage(settingsEditor.parent);invalidate();
+    }
+    private void loadWallpaperThumbnails(DashboardPage.Regions display,MediaState.Snapshot track){
+        DashboardPage.Content content=pageContent(display,!media&&MediaBar.footerVisible(display,mediaBarPolicy,track));
+        SettingsPageRenderer.Layout layout=new SettingsPageRenderer.Layout(activeTheme,content,settingsEditor);
+        ThemeSpec.Wallpaper[] items=settingsEditor.wallpapers;
+        int first=layout.offset,end=first+layout.count;
+        for(int i=0;i<items.length;i++){
+            if(i>=first&&i<end){
+                if(items[i].color==null&&!settingsEditor.wallpaperThumbnailTried[i]){
+                    settingsEditor.wallpaperThumbnailTried[i]=true;
+                    settingsEditor.wallpaperThumbnails[i]=com.veloster.dashboard.theme.ThemeResources.loadThumbnail(activity,items[i]);
+                }
+            }else if(settingsEditor.wallpaperThumbnails[i]!=null){
+                settingsEditor.wallpaperThumbnails[i]=null;settingsEditor.wallpaperThumbnailTried[i]=false;
+            }
+        }
+    }
+    private void settingsTap(int item,float x,float y,SettingsPageRenderer.Layout layout){
+        if(item==-2){if(selectionEditor)cancelSelectionEditor();else if(settingsEditor.screen<0)settingsVisible=false;else settingsBack();invalidate();return;}
+        if(item==-7){layout.tapPreview(settingsEditor,x,y);invalidate();return;}
+        if(settingsEditor.screen==SettingsPageRenderer.WALLPAPER){
+            if(item==-8){
+                themeStore.saveWallpaperId("");
+                applyTheme(selectedTheme);
+                openSettingsPage(SettingsPageRenderer.WALLPAPER);
+            }else if(item>=0&&item<settingsEditor.wallpapers.length){
+                themeStore.saveWallpaperId(settingsEditor.wallpapers[item].id);
+                applyTheme(selectedTheme);
+                settingsEditor.selected=item;
+                settingsEditor.pageScrollY=layout.pageScrollY;
+            }
+            return;
+        }
+        if(item==-6){
+            previewThemeIndex=settingsEditor.selected;
+            ThemeSpec choice=themeCatalog.all().values().toArray(new ThemeSpec[0])[previewThemeIndex];
+            final ThemePreviewController preview=new ThemePreviewController(activity,DATA.pdProfile(),DATA.jsProfile(),DATA.jsnProfile(),menuPosition,menuDock);
+            preview.setMenuIcons(themeStore.menuIcons(choice.id,choice.shell().menuIcons()));
+            preview.setMenuSegmented(themeStore.menuShape(choice.id)==1);
+            preview.setDraft(choice.withDisplayOptions(pedalBarStyle,brakeBarStyle,f1Order)
+                    .withLiquidGlassOptions(themeStore.liquidGlassTransparency(),themeStore.liquidGlassBlur(),themeStore.liquidGlassHighlight())
+                    .withAccent(com.veloster.dashboard.theme.ThemePalette.accentColor(choice,themeStore.accentPalette(choice.id))));
+            preview.setMediaBarPolicy(mediaBarPolicy);
+            settingsEditor.page(SettingsPageRenderer.THEME_PREVIEW,SettingsPageRenderer.THEME,UiText.t("테마 미리보기"),new String[0],new String[0],new int[0]);
+            settingsEditor.preview=new SettingsPageRenderer.Editor.Preview(){
+                public void draw(Canvas canvas,int width,int height){preview.draw(canvas,width,height);}
+                public void tap(float x,float y,int width,int height){
+                }
+            };
+            invalidate();return;
+        }
+        if(item==-3){if(selectionEditor)commitSelectionEditor();else applySettingsPage();return;}
+        if(item<0)return;
+        if(settingsEditor.screen==SettingsPageRenderer.OVERVIEW_ORDER&&item<overviewLayout.count()){
+            overviewLayout.moveUp(item);saveOverviewSignalPreference();openSettingsPage(SettingsPageRenderer.OVERVIEW_ORDER);
+            settingsEditor.selected=Math.max(0,item-1);invalidate();return;
+        }
+        if(settingsEditor.actions.length>item){
+            int action=settingsEditor.actions[item];
+            if(action==0&&settingsEditor.screen!=-1){invalidate();return;}
+            if(action==SettingsPageRenderer.TRANSMISSION)beginSelectionEditor(action,-1);
+            else if(selectionEditor)openSelectionPage(action);else openSettingsPage(action);
+            return;
+        }
+        if(selectionEditor&&settingsEditor.actions.length>item){openSelectionPage(settingsEditor.actions[item]);return;}
+        if(settingsEditor.checked!=null)settingsEditor.checked[item]=!settingsEditor.checked[item];else settingsEditor.selected=item;
+        invalidate();
+    }
+    private void applySettingsPage(){
+        int selected=settingsEditor.selected;
+        switch(settingsEditor.screen){
+        case SettingsPageRenderer.OVERVIEW_MIGRATE:{
+            if(overviewMigrationSignals==null||!activeTheme.id.equals(overviewMigrationTheme)||!legacyOverviewPending()
+                    ||!overviewMigrationOriginal.equals(activity.getSharedPreferences("pit_vehicle_ui",0).getString(overviewPreferenceKey(),""))){
+                overviewMigrationSignals=null;openSettingsPage(SettingsPageRenderer.OVERVIEW_GROUP);
+                settingsEditor.message=UiText.t("기존 설정이 변경되어 이전을 취소했습니다");invalidate();return;
+            }
+            if(selected<0){settingsEditor.message=UiText.t("카드를 선택하거나 건너뛰세요");invalidate();return;}
+            if(selected>0){overviewMigrationIds.add(overviewMigrationChoices[selected-1]);overviewMigrationValues.add(Integer.valueOf(overviewMigrationSignals[overviewMigrationIndex]));}
+            if(++overviewMigrationIndex<overviewMigrationSignals.length){openSettingsPage(SettingsPageRenderer.OVERVIEW_MIGRATE);return;}
+            if(overviewMigrationIds.isEmpty()){overviewMigrationIndex--;settingsEditor.message=UiText.t("카드는 하나 이상 선택해야 합니다");invalidate();return;}
+            String[] ids=overviewMigrationIds.toArray(new String[overviewMigrationIds.size()]);int[] signals=new int[ids.length];
+            for(int i=0;i<signals.length;i++)signals[i]=overviewMigrationValues.get(i).intValue();
+            overviewLayout.configuredCards(ids,signals);saveOverviewSignalPreference();overviewMigrationSignals=null;
+            openSettingsPage(SettingsPageRenderer.OVERVIEW_GROUP);return;
+        }
+        case SettingsPageRenderer.OVERVIEW_SIGNALS:{
+            if(activeTheme.overview()!=null){
+                String[] available=overviewLayout.selectableCardIds();java.util.ArrayList<String> ordered=new java.util.ArrayList<String>();
+                for(int i=0;i<overviewLayout.count();i++){
+                    String id=overviewLayout.textInstanceIdAt(i);
+                    for(int j=0;j<available.length;j++)if(id.equals(available[j])&&settingsEditor.checked[j]){ordered.add(id);break;}
+                }
+                for(int i=0;i<available.length;i++)if(settingsEditor.checked[i]&&!ordered.contains(available[i]))ordered.add(available[i]);
+                if(ordered.isEmpty()){settingsEditor.message=UiText.t("카드는 하나 이상 선택해야 합니다");invalidate();return;}
+                String[] ids=ordered.toArray(new String[ordered.size()]);int[] signals=new int[ids.length];
+                for(int i=0;i<ids.length;i++)signals[i]=overviewLayout.cardSignal(ids[i]);
+                overviewLayout.configuredCards(ids,signals);saveOverviewSignalPreference();break;
+            }
+            int[] available=overviewLayout.availableSignals();java.util.ArrayList<Integer> ordered=new java.util.ArrayList<Integer>();
+            for(int i=0;i<overviewLayout.count();i++){
+                int signal=overviewLayout.signalAt(i);
+                for(int j=0;j<available.length;j++)if(available[j]==signal&&settingsEditor.checked[j]){ordered.add(Integer.valueOf(signal));break;}
+            }
+            for(int i=0;i<available.length;i++)if(settingsEditor.checked[i]&&!ordered.contains(Integer.valueOf(available[i])))ordered.add(Integer.valueOf(available[i]));
+            if(ordered.isEmpty()||ordered.size()>overviewLayout.slotCapacity()){
+                settingsEditor.message=UiText.t(ordered.isEmpty()?"카드는 하나 이상 선택해야 합니다":"선택한 카드가 화면 칸 수보다 많습니다");invalidate();return;
+            }
+            int[] signals=new int[ordered.size()];for(int i=0;i<signals.length;i++)signals[i]=ordered.get(i).intValue();
+            overviewLayout.configuredSignals(signals);saveOverviewSignalPreference();break;
+        }
+        case SettingsPageRenderer.LANGUAGE:
+            if(!LanguageSettings.save(activity,new String[]{"auto","ko","en"}[selected])){settingsEditor.message=UiText.t("언어 설정을 저장하지 못했습니다.");invalidate();return;}break;
+        case SettingsPageRenderer.THEME:
+            ThemeSpec choice=themeCatalog.all().values().toArray(new ThemeSpec[0])[selected];themeStore.save(choice.id);applyTheme(choice);break;
+        case SettingsPageRenderer.ACCENT_PALETTE:
+            themeStore.saveAccentPalette(selectedTheme.id,selected);applyTheme(selectedTheme);break;
+        case SettingsPageRenderer.MENU_POSITION:
+            if(selected!=ThemeSpec.MENU_THEME&&ThemeCatalog.withMenuPosition(selectedTheme,selected).shell().left()!=(selected==ThemeSpec.MENU_LEFT)){
+                settingsEditor.message=UiText.t("현재 테마에서 지원 안 함");invalidate();return;}
+            menuPosition=selected;themeStore.saveMenuPosition(selected);applyTheme(selectedTheme);break;
+        case SettingsPageRenderer.MENU_DOCK:
+            menuDock=selected;themeStore.saveMenuDock(selected);applyTheme(selectedTheme);break;
+        case SettingsPageRenderer.PAGE_MENU:
+            for(int i=0;i<5;i++)pageMenu.visible(DashboardPage.menuPageAt(i),settingsEditor.checked[i]);
+            activity.getSharedPreferences("pit_vehicle_ui",0).edit().putInt("page_menu_visible_mask",pageMenu.mask()).apply();break;
+        case SettingsPageRenderer.MENU_STYLE:
+            themeStore.saveMenuStyle(selectedTheme.id,selected-1);applyTheme(selectedTheme);break;
+        case SettingsPageRenderer.MENU_SHAPE:
+            themeStore.saveMenuShape(selectedTheme.id,selected);applyTheme(selectedTheme);break;
+        case SettingsPageRenderer.PEDAL_BAR:pedalBarStyle=selected;saveDisplayOptions();break;
+        case SettingsPageRenderer.BRAKE_BAR:brakeBarStyle=selected;saveDisplayOptions();break;
+        case SettingsPageRenderer.F1_ORDER:f1Order=selected;saveDisplayOptions();break;
+        case SettingsPageRenderer.LIQUID_GLASS_TRANSPARENCY:
+            themeStore.saveLiquidGlassOptions(GLASS_TRANSPARENCY_CHOICES[selected],themeStore.liquidGlassBlur(),themeStore.liquidGlassHighlight());applyTheme(selectedTheme);break;
+        case SettingsPageRenderer.LIQUID_GLASS_BLUR:
+            themeStore.saveLiquidGlassOptions(themeStore.liquidGlassTransparency(),GLASS_BLUR_CHOICES[selected],themeStore.liquidGlassHighlight());applyTheme(selectedTheme);break;
+        case SettingsPageRenderer.LIQUID_GLASS_HIGHLIGHT:
+            themeStore.saveLiquidGlassOptions(themeStore.liquidGlassTransparency(),themeStore.liquidGlassBlur(),selected);applyTheme(selectedTheme);break;
+        case SettingsPageRenderer.MEDIA_BAR:
+            mediaBarPolicy=selected;activity.getSharedPreferences("pit_vehicle_ui",0).edit().putInt(MEDIA_BAR_POLICY,selected).apply();break;
+        case SettingsPageRenderer.MEDIA_NOTICES:
+            mediaNotices=selected==0;activity.getSharedPreferences("pit_vehicle_ui",0).edit().putInt(MEDIA_NOTICES,mediaNotices?1:0).apply();break;
+        case SettingsPageRenderer.MEDIA_BUTTONS:
+            mediaButtons=selected==0;activity.getSharedPreferences("pit_vehicle_ui",0).edit().putInt(MEDIA_BUTTONS,mediaButtons?1:0).apply();break;
+        case SettingsPageRenderer.MEDIA_BUTTON_STYLE:
+            mediaButtonStyle=selected==0?0:1;activity.getSharedPreferences("pit_vehicle_ui",0).edit().putInt(MEDIA_BUTTON_STYLE,mediaButtonStyle).apply();break;
+        case SettingsPageRenderer.REDUCE_MOTION:
+            reduceMotion=selected==1;themeStore.saveReduceMotion(reduceMotion);
+            interactionController.setReduceMotion(reduceMotion);renderer.setReduceMotion(reduceMotion);jsRenderer.setReduceMotion(reduceMotion);
+            syncUiSettings(displayRegions());invalidate();break;
+        case SettingsPageRenderer.SHIFT_TARGET:
+            shiftTarget=ShiftGuide.clamp(0,DATA.pdLayoutProfile())+selected*100;
+            activity.getSharedPreferences("pit_vehicle_ui",0).edit().putInt("shift_target",shiftTarget).apply();break;
+        }
+        settingsBack();
+    }
+    private void saveDisplayOptions(){themeStore.saveDisplayOptions(pedalBarStyle,brakeBarStyle,f1Order);applyTheme(selectedTheme);}
+    private void showShiftTargetPicker(){openSettingsPage(SettingsPageRenderer.SHIFT_TARGET);}
+    private void showPageMenuPicker(){openSettingsPage(SettingsPageRenderer.PAGE_MENU);}
+    private void showMenuPositionPicker(){openSettingsPage(SettingsPageRenderer.MENU_POSITION);}
+    private void showThemePicker(){settingsVisible=true;openSettingsPage(SettingsPageRenderer.THEME);}
+    private String menuPositionLabel(){
+        int actual=activeTheme.shell().left()?ThemeSpec.MENU_LEFT:ThemeSpec.MENU_TOP;
+        return menuPosition==actual?SettingsPageRenderer.menuPositionLabel(menuPosition):
+            SettingsPageRenderer.menuPositionLabel(ThemeSpec.MENU_THEME)+" ("+SettingsPageRenderer.menuPositionLabel(actual)+")";
+    }
+    private String menuDockLabel(){
+        String actual=noticeLabel(activeTheme.shell().dock());
+        return menuDock==ThemeSpec.DOCK_THEME?UiText.t("테마 기본값")+" ("+actual+")":actual;
+    }
+    private String viewportPage(){return diagnosticsOpen()?"diagnostics":settingsVisible?"settings":pageState.is(DashboardPage.PERFORMANCE)?"performance":pageState.is(DashboardPage.GRAPHS)?"graphs":pageState.is(DashboardPage.GAUGES)?"gauges":pageState.is(DashboardPage.F1)?"f1":"overview";}
+    private void selectMenuTarget(int target){
+        media=false;
+        gaugeEditor.dismiss();graphEditor.dismiss();
+        if(target==DashboardPage.BACK){if(standalone)activity.finish();else close();}
+        else if(target==DashboardPage.SETTINGS){
+            if(!settingsVisible||diagnosticsOpen()||settingsEditor.screen==SettingsPageRenderer.TRANSMISSION){
+                settingsVisible=true;settingsRoot();
+            }else settingsVisible=false;
+            selectionEditor=false;
+            invalidate();
+        }else{
+            settingsVisible=false;selectionEditor=false;
+            int page=pageState.restore(target);
+            activity.getSharedPreferences("pit_vehicle_ui",0).edit().putInt("dashboard_page",page).apply();invalidate();
+        }
+    }
+    private void handleSettingsPageTouch(MotionEvent event,DashboardPage.Regions display) {
+        int action=event.getAction();
+        if(blocked||!settingsVisible||settingsEditor.screen!=settingsPageScreen
+                ||(action!=MotionEvent.ACTION_MOVE&&action!=MotionEvent.ACTION_UP)){
+            settingsPageTouch=touching=false;return;
+        }
+        float x=(event.getX()-display.left)/display.scale,y=(event.getY()-display.top)/display.scale;
+        float dx=Math.abs(x-downX),dy=Math.abs(y-downY);
+        if(action==MotionEvent.ACTION_MOVE){
+            if(dx>=16||dy>=16)touching=false;
+            if(dy>=16&&dy>=dx)settingsPageDragging=true;
+        }
+        MediaState.Snapshot track=mediaState.snapshot(SystemClock.elapsedRealtime());
+        DashboardPage.Content content=pageContent(display,!media&&MediaBar.footerVisible(display,mediaBarPolicy,track));
+        SettingsPageRenderer.Layout layout=new SettingsPageRenderer.Layout(activeTheme,content,settingsEditor);
+        if(settingsPageDragging){
+            if(layout.scrollPageBy(settingsEditor,settingsPageLastY-y))invalidate();
+            settingsPageLastY=y;
+        }else if(action==MotionEvent.ACTION_UP&&touching&&dx<16&&dy<16){
+            int row=layout.hit(settingsEditor,x,y);
+            if(row>=0&&row==layout.hit(settingsEditor,downX,downY))settingsTap(row,x,y,layout);
+        }
+        if(action==MotionEvent.ACTION_UP)settingsPageTouch=touching=false;
+    }
+    @Override public boolean onGenericMotionEvent(MotionEvent event){
+        if(event.getAction()==MotionEvent.ACTION_SCROLL&&settingsVisible&&!blocked&&!diagnosticsOpen()&&settingsEditor.preview==null){
+            DashboardPage.Regions display=displayRegions();
+            syncUiSettings(display);
+            if(media)return true;
+            MediaState.Snapshot track=mediaState.snapshot(SystemClock.elapsedRealtime());
+            DashboardPage.Content content=pageContent(display,!media&&MediaBar.footerVisible(display,mediaBarPolicy,track));
+            SettingsPageRenderer.Layout layout=new SettingsPageRenderer.Layout(activeTheme,content,settingsEditor);
+            float x=(event.getX()-display.left)/display.scale,y=(event.getY()-display.top)/display.scale;
+            if(layout.maxPageScroll>0&&layout.viewport.contains(x,y)){
+                if(layout.scrollPageBy(settingsEditor,-event.getAxisValue(MotionEvent.AXIS_VSCROLL)*44))invalidate();
+                return true;
+            }
+        }
+        return super.onGenericMotionEvent(event);
+    }
+    private String interactionHit(DashboardPage.Regions display,float px,float py){
+        if(blocked)return null;
+        if(display.mediaPanelVisible&&display.media.contains(px,py)){
+            int hit=MediaBar.regionHit(activeTheme,display.media,px,py,display.mediaEnabled,mediaButtons);
+            return hit==MediaBar.NONE?null:"media.side."+hit;
+        }
+        float x=(px-display.left)/display.scale,y=(py-display.top)/display.scale;
+        float topX=px/display.scale,topY=py/display.scale;
+        MediaState.Snapshot track=mediaState.snapshot(SystemClock.elapsedRealtime());
+        boolean footer=!media&&MediaBar.footerVisible(display,mediaBarPolicy,track);
+        DashboardPage.Content content=pageContent(display,footer);
+        if(footer&&content.footer(MediaBar.NONE).contains(x,y)){
+            int hit=MediaBar.hit(content,x,y,mediaButtons);
+            return hit==MediaBar.NONE?null:"media.footer."+hit;
+        }
+        int nav=DashboardPage.tap(activeTheme,pageMenu,topX,topY,x,y,display.logicalDisplayWidth);
+        if(nav>=0)return "nav."+nav;
+        if(settingsVisible){
+            if(diagnosticsOpen())return null;
+            int hit=new SettingsPageRenderer.Layout(activeTheme,content,settingsEditor).hit(settingsEditor,x,y);
+            if(hit==-2)return "settings.back";
+            if(hit==-3||hit==-8)return "settings.apply";
+            if(hit==-6)return "settings.preview";
+            return hit>=0?"settings.row."+hit:null;
+        }
+        if(pageState.is(DashboardPage.OVERVIEW)){
+            overviewLayout.viewport(display.logicalContentWidth+display.logicalOuterPaddingX,content.bodyViewportHeight+display.logicalOuterPaddingY,display.mediaPanelVisible);
+            int hit=content.contains(x,y)?overviewLayout.hit(x,y):-1;
+            return hit>=0?"overview.card."+hit:null;
+        }
+        if(pageState.is(DashboardPage.GAUGES)){
+            gaugeLayout.viewport(activeTheme,content);
+            if(gaugeLayout.toggle().contains(x,y))return "gauge.toggle";
+            int hit=gaugeLayout.hit(x,y);return hit>=0?"gauge.card."+hit:null;
+        }
+        if(pageState.is(DashboardPage.GRAPHS)){
+            graphLayout.viewport(activeTheme,content);
+            for(int i=0;i<2;i++)if(graphLayout.timeButton(i).contains(x,y))return "graph.time."+i;
+            int hit=graphLayout.hit(x,y);return hit>=0?"graph.card."+hit:null;
+        }
+        return null;
+    }
+    private void interactionTouch(MotionEvent event,DashboardPage.Regions display){
+        int action=event.getAction();long now=SystemClock.uptimeMillis();
+        if(action==MotionEvent.ACTION_DOWN){
+            if(pressedInteractionId!=null)interactionController.onCancel(pressedInteractionId,now);
+            pressedInteractionId=interactionHit(display,event.getX(),event.getY());
+            if(pressedInteractionId!=null){
+                boolean side=pressedInteractionId.startsWith("media.side.");
+                boolean topNav=pressedInteractionId.startsWith("nav.")&&!activeTheme.shell().left();
+                float x=side?event.getX():topNav?event.getX()/display.scale:(event.getX()-display.left)/display.scale;
+                float y=side?event.getY():topNav?event.getY()/display.scale:(event.getY()-display.top)/display.scale;
+                interactionController.onPress(pressedInteractionId,x,y,now);invalidate();
+            }
+        }else if(pressedInteractionId!=null){
+            if(action==MotionEvent.ACTION_CANCEL||(action==MotionEvent.ACTION_MOVE&&!pressedInteractionId.equals(interactionHit(display,event.getX(),event.getY())))){
+                interactionController.onCancel(pressedInteractionId,now);pressedInteractionId=null;invalidate();
+            }else if(action==MotionEvent.ACTION_UP){
+                if(pressedInteractionId.equals(interactionHit(display,event.getX(),event.getY())))interactionController.onRelease(pressedInteractionId,now);
+                else interactionController.onCancel(pressedInteractionId,now);
+                pressedInteractionId=null;invalidate();
+            }
+        }
+    }
     public boolean onTouchEvent(MotionEvent event) {
-        float x=event.getX()*800/getWidth(), y=event.getY()*480/getHeight();
+        DashboardPage.Regions display=displayRegions();
+        syncUiSettings(display);
+        interactionTouch(event,display);
+        int action=event.getAction();
+        if(action==MotionEvent.ACTION_DOWN)settingsPageTouch=false;
+        else if(settingsPageTouch){handleSettingsPageTouch(event,display);return true;}
+        float px=event.getX(),py=event.getY();
+        boolean inSide=display.mediaPanelVisible&&display.media.contains(px,py);
+        if(action==MotionEvent.ACTION_DOWN){
+            sideMediaTouch=inSide;
+            mediaRegionDown=inSide?MediaBar.regionHit(activeTheme,display.media,px,py,display.mediaEnabled,mediaButtons):MediaBar.NONE;
+            if(inSide){
+                downX=px;downY=py;touching=false;shellDown=-1;
+                mediaOverlayTouch=false;mediaOverlayDown=MediaBar.NONE;
+                removeCallbacks(editHold);return true;
+            }
+        }else if(sideMediaTouch){
+            float slop=16*display.scale;
+            boolean near=Math.abs(px-downX)<slop&&Math.abs(py-downY)<slop;
+            if(action==MotionEvent.ACTION_MOVE&&!near)mediaRegionDown=MediaBar.NONE;
+            if(action==MotionEvent.ACTION_UP||action==MotionEvent.ACTION_CANCEL){
+                int pressed=mediaRegionDown;
+                sideMediaTouch=false;mediaRegionDown=MediaBar.NONE;
+                if(action==MotionEvent.ACTION_UP&&near&&inSide&&!blocked&&pressed!=MediaBar.NONE
+                        &&pressed==MediaBar.regionHit(activeTheme,display.media,px,py,display.mediaEnabled,mediaButtons)){
+                    if(pressed==MediaBar.TOGGLE){media=false;mediaState.dismissNotice();invalidate();}
+                    else requestMedia(pressed);
+                }
+            }
+            return true;
+        }
+        float x=(event.getX()-display.left)/display.scale,y=(event.getY()-display.top)/display.scale;
+        MediaState.Snapshot track=mediaState.snapshot(SystemClock.elapsedRealtime());
+        boolean footer=!media&&MediaBar.footerVisible(display,mediaBarPolicy,track);
+        DashboardPage.Content content=pageContent(display,footer);
+        boolean inFooter=footer&&content.footer(MediaBar.NONE).contains(x,y);
+        boolean inNotice=!media&&MediaBar.noticeVisible(display,mediaBarPolicy,mediaNotices,track)&&content.contains(x,y)
+                &&MediaBar.noticeBounds(content.notice(activeTheme),track.noticeAgeMs).contains(x,y);
+        int mediaAction=inFooter?MediaBar.hit(content,x,y,mediaButtons):MediaBar.NONE;
+        if(action==MotionEvent.ACTION_DOWN){
+            mediaOverlayTouch=inFooter||inNotice;
+            mediaOverlayDown=mediaAction;
+            if(mediaOverlayTouch){
+                downX=x;downY=y;touching=false;shellDown=-1;removeCallbacks(editHold);return true;
+            }
+        }else if(mediaOverlayTouch){
+            if(action==MotionEvent.ACTION_MOVE&&(Math.abs(x-downX)>=16||Math.abs(y-downY)>=16))mediaOverlayDown=MediaBar.NONE;
+            if(action==MotionEvent.ACTION_UP||action==MotionEvent.ACTION_CANCEL){
+                int pressed=mediaOverlayDown;
+                mediaOverlayTouch=false;mediaOverlayDown=MediaBar.NONE;
+                if(action==MotionEvent.ACTION_UP&&!blocked&&pressed!=MediaBar.NONE&&pressed==mediaAction
+                        &&Math.abs(x-downX)<16&&Math.abs(y-downY)<16){
+                    if(pressed==MediaBar.TOGGLE){media=!media;mediaState.dismissNotice();invalidate();}
+                    else requestMedia(pressed);
+                }
+            }
+            return true;
+        }else if(action==MotionEvent.ACTION_UP&&(inFooter||inNotice||inSide)){
+            touching=false;shellDown=-1;removeCallbacks(editHold);return true;
+        }
+        if(activeTheme.shell().left()){
+            if(event.getAction()==MotionEvent.ACTION_DOWN){shellDownX=x;shellDownY=y;shellDown=DashboardPage.shellHit(activeTheme,pageMenu,x,y);}
+            if(event.getAction()==MotionEvent.ACTION_UP&&shellDown>=0){
+                int target=DashboardPage.shellHit(activeTheme,pageMenu,x,y);
+                boolean shellTap=touching&&target==shellDown&&Math.abs(x-shellDownX)<16&&Math.abs(y-shellDownY)<16;
+                shellDown=-1;touching=false;removeCallbacks(editHold);
+                if(shellTap&&!blocked)selectMenuTarget(target);
+                return true;
+            }
+        }
+        boolean inPage=content.contains(x,y);
+        boolean diagnostics=diagnosticsOpen();
+        if(!settingsVisible&&pageState.is(DashboardPage.GAUGES))gaugeLayout.viewport(activeTheme,content);
+        if(!settingsVisible&&pageState.is(DashboardPage.GRAPHS))graphLayout.viewport(activeTheme,content);
+        if(diagnostics)jsRenderer.diagnosticsViewport(content);
+        overviewLayout.viewport(display.logicalContentWidth+display.logicalOuterPaddingX,
+            content.bodyViewportHeight+display.logicalOuterPaddingY,display.mediaPanelVisible);
         if(event.getAction()==MotionEvent.ACTION_DOWN) {
             removeCallbacks(editHold);touching=true;downX=x;downY=y;
-            overviewDown=!pageState.is(DashboardPage.DIAG)&&!pageState.is(DashboardPage.PERFORMANCE)&&!pageState.is(DashboardPage.F1)&&!pageState.is(DashboardPage.GAUGES)&&!pageState.is(DashboardPage.GRAPHS)&&!blocked&&!overviewCovered(y)?overviewLayout.hit(x,y):-1;
-            if(!blocked&&((pageState.is(DashboardPage.GAUGES)&&gaugeEditor.hit(x,y)>=0)||(pageState.is(DashboardPage.GRAPHS)&&graphLayout.hit(x,y)>=0)))postDelayed(editHold,600);
+            if(settingsVisible&&!blocked&&!diagnostics&&settingsEditor.preview==null){
+                SettingsPageRenderer.Layout layout=new SettingsPageRenderer.Layout(activeTheme,content,settingsEditor);
+                if(layout.maxPageScroll>0&&layout.viewport.contains(x,y)){
+                    settingsPageTouch=true;settingsPageDragging=false;settingsPageLastY=y;
+                    settingsPageScreen=settingsEditor.screen;
+                    settingsEditor.pageScrollY=layout.pageScrollY;
+                    return true;
+                }
+            }
+            overviewDown=!settingsVisible&&pageState.is(DashboardPage.OVERVIEW)&&!blocked&&inPage?overviewLayout.hit(x,y):-1;
+            if(!settingsVisible&&!blocked&&((pageState.is(DashboardPage.GAUGES)&&gaugeEditor.hit(x,y)>=0)||(pageState.is(DashboardPage.GRAPHS)&&graphLayout.hit(x,y)>=0)))postDelayed(editHold,600);
             return true;
         }
         if(event.getAction()==MotionEvent.ACTION_MOVE){if(Math.abs(x-downX)>=16||Math.abs(y-downY)>=16){touching=false;removeCallbacks(editHold);}return true;}
@@ -251,60 +1146,43 @@ public final class DashboardView extends View implements Runnable {
         removeCallbacks(editHold);
         boolean tap=touching && Math.abs(x-downX)<16 && Math.abs(y-downY)<16;
         touching=false;
-        if(standalone&&tap&&x>=666&&x<=782&&downX>=666&&downX<=782&&y>=8&&y<=46&&downY>=8&&downY<=46){activity.finish();return true;}
-        if(tap&&!blocked&&pageState.is(DashboardPage.DIAG)&&jsRenderer.selectDiagnosticTab(downX,downY,x,y)){invalidate();return true;}
-        if(tap&&!blocked&&DATA.jsProfile()&&pageState.is(DashboardPage.DIAG)&&jsRenderer.carPlayImportHit(downX,downY)&&jsRenderer.carPlayImportHit(x,y)){
+        if(!blocked&&diagnostics&&inPage&&jsRenderer.swipeDiagnosticVehiclePage(downX,downY,x,y)){invalidate();return true;}
+        if(settingsVisible&&!diagnostics){
+            if(!tap)return true;
+            if(!blocked&&inPage){
+                SettingsPageRenderer.Layout layout=new SettingsPageRenderer.Layout(activeTheme,content,settingsEditor);
+                int item=layout.hit(settingsEditor,x,y);
+                if(item==layout.hit(settingsEditor,downX,downY))settingsTap(item,x,y,layout);
+            }
+            if(activeTheme.shell().left()||event.getY()>=display.headerHeight)return true;
+        }
+        if(tap&&!blocked&&diagnostics&&inPage&&jsRenderer.selectDiagnosticTab(downX,downY,x,y)){invalidate();return true;}
+        if(tap&&!blocked&&diagnostics&&inPage&&jsRenderer.carPlayImportHit(downX,downY)&&jsRenderer.carPlayImportHit(x,y)){
             try{Intent intent=new Intent(Intent.ACTION_GET_CONTENT);intent.setType("application/octet-stream");activity.startActivityForResult(Intent.createChooser(intent,UiText.t("CarPlay 캡처 선택")),DashboardActivity.REQUEST_CARPLAY_CAPTURE);}
             catch(RuntimeException e){Toast.makeText(activity,UiText.t("파일 선택기를 열 수 없습니다"),Toast.LENGTH_SHORT).show();}
             return true;
         }
-        if(tap&&!blocked&&DATA.jsProfile()&&pageState.is(DashboardPage.DIAG)&&jsRenderer.transmissionHit(downX,downY)&&jsRenderer.transmissionHit(x,y)){
-            transmissionSetting.show(new Runnable(){public void run(){DATA.jsTransmissionSetting(transmissionSetting.get());invalidate();}});return true;
-        }
-        if(tap&&!blocked&&DATA.jsProfile()&&pageState.is(DashboardPage.DIAG)&&jsRenderer.wifiSettingsHit(downX,downY)&&jsRenderer.wifiSettingsHit(x,y)){
+        if(tap&&!blocked&&diagnostics&&inPage&&jsRenderer.wifiSettingsHit(downX,downY)&&jsRenderer.wifiSettingsHit(x,y)){
             try{activity.startActivity(new Intent("android.settings.WIFI_SETTINGS"));}
             catch(RuntimeException e){Toast.makeText(activity,UiText.t("Wi-Fi 설정을 열 수 없습니다"),Toast.LENGTH_SHORT).show();}
             return true;
         }
-        if(tap&&!blocked&&!pageState.is(DashboardPage.DIAG)&&!pageState.is(DashboardPage.PERFORMANCE)&&!pageState.is(DashboardPage.F1)&&!pageState.is(DashboardPage.GAUGES)&&!pageState.is(DashboardPage.GRAPHS)&&overviewDown>=0&&overviewLayout.hit(x,y)==overviewDown&&!overviewCovered(y)){
+        if(tap&&!blocked&&!settingsVisible&&pageState.is(DashboardPage.OVERVIEW)&&overviewDown>=0&&overviewLayout.hit(x,y)==overviewDown&&inPage){
             if(OverviewLayout.dctCard(overviewDown,DATA.jsProfile()))return true;
             overviewLayout.cycle(overviewDown);
             activity.getSharedPreferences("pit_vehicle_ui",0).edit().putInt("overview_style_"+overviewDown,overviewLayout.style(overviewDown)).apply();
             invalidate();return true;
         }
-        if(tap&&!blocked&&pageState.is(DashboardPage.GAUGES)&&x>=650&&x<=788&&downX>=650&&downX<=788&&y>=54&&y<=78&&downY>=54&&downY<=78){gaugeEditor.toggleGrid();return true;}
-        if(tap&&!blocked&&pageState.is(DashboardPage.GRAPHS)&&y>=54&&y<=79&&downY>=54&&downY<=79){
-            if(x>=628&&x<=702&&downX>=628&&downX<=702)graphEditor.window(60000);
-            else if(x>=708&&x<=782&&downX>=708&&downX<=782)graphEditor.window(300000);
-            return true;
+        if(tap&&!blocked&&!settingsVisible&&pageState.is(DashboardPage.GAUGES)&&gaugeLayout.toggle().contains(x,y)&&gaugeLayout.toggle().contains(downX,downY)){gaugeEditor.toggleGrid();return true;}
+        if(tap&&!blocked&&!settingsVisible&&pageState.is(DashboardPage.GRAPHS)){
+            for(int i=0;i<2;i++)if(graphLayout.timeButton(i).contains(x,y)&&graphLayout.timeButton(i).contains(downX,downY)){
+                graphEditor.window(i==0?60000:300000);return true;
+            }
         }
-        if(tap&&!blocked&&pageState.is(DashboardPage.F1)&&!pageState.is(DashboardPage.GAUGES)){
-            boolean small=x>=18&&x<=70&&downX>=18&&downX<=70&&y>=436&&y<=480&&downY>=436&&downY<=480;
-            boolean large=media&&x>=518&&x<=758&&downX>=518&&downX<=758&&y>=72&&y<=312&&downY>=72&&downY<=312;
-            if(small||large){media=!media;mediaState.dismissNotice();invalidate();return true;}
+        if(tap&&!blocked&&!activeTheme.shell().left()){
+            int selected=DashboardPage.tap(activeTheme,pageMenu,downX,downY,x,y,display.logicalDisplayWidth);
+            if(selected>=0)selectMenuTarget(selected);
         }
-        if(tap && !blocked && pageState.is(DashboardPage.F1) && y>=452 && y<=480 && downY>=452 && downY<=480) {
-            if(media && x>=494 && x<=580 && downX>=494 && downX<=580){requestMedia(-1);return true;}
-            if(media && x>=588 && x<=686 && downX>=588 && downX<=686){requestMedia(0);return true;}
-            if(media && x>=694 && x<=782 && downX>=694 && downX<=782){requestMedia(1);return true;}
-            int next=shiftTarget;
-            float minus=media?210:548,plus=media?440:740;
-            if(x>=minus && x<=minus+42 && downX>=minus && downX<=minus+42)next-=100;
-            if(x>=plus && x<=plus+42 && downX>=plus && downX<=plus+42)next+=100;
-            shiftTarget=ShiftGuide.clamp(next,DATA.pdLayoutProfile());
-            activity.getSharedPreferences("pit_vehicle_ui",0).edit().putInt("shift_target",shiftTarget).apply();
-            invalidate();return true;
-        }
-        if(!tap || blocked || y<8 || y>46 || downY<8 || downY>46)return true;
-        gaugeEditor.dismiss();graphEditor.dismiss();
-        int selected=DashboardPage.tap(downX,downY,x,y);
-        if(selected>=0){
-            int page=pageState.selectPage(selected,DATA.jsProfile());
-            activity.getSharedPreferences("pit_vehicle_ui",0).edit().putInt("dashboard_page",page).apply();
-            invalidate();
-        }
-        else if(x>=534 && x<=582 && downX>=534 && downX<=582){LanguageSettings.show(activity,new Runnable(){public void run(){invalidate();}});}
-        else if(x>=666 && x<=782 && downX>=666 && downX<=782)close();
         return true;
     }
 }

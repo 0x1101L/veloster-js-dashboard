@@ -1,0 +1,34 @@
+{
+  "fonts": {
+    "body": "",
+    "numeric": "",
+    "display": ""
+  },
+  "typography": {
+    "bodyScale": 100,
+    "numericScale": 100,
+    "displayScale": 100,
+    "gearSize": 128,
+    "combinedGearSize": 100
+  },
+  "material": {
+    "style": "flat",
+    "radius": 0,
+    "topAlpha": 255,
+    "bottomAlpha": 255,
+    "highlight": "#D9FFFFFF",
+    "shadow": "#0F2859A0"
+  },
+  "backdrop": {
+    "style": "solid"
+  },
+  "layout": {
+    "columns": 5,
+    "rows": 4,
+    "spacing": {
+      "horizontal": 8,
+      "vertical": 8,
+      "gap": 8
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "shell": {
+    "frame": {
+      "padding": {
+        "horizontal": 16,
+        "vertical": 16
+      }
+    }
+  }
+}

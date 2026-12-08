@@ -1,0 +1,18 @@
+{
+  "material": {
+    "style": "legacy",
+    "radius": 1,
+    "topAlpha": 255,
+    "bottomAlpha": 255,
+    "highlight": "#D9FFFFFF",
+    "shadow": "#0F2859A0"
+  },
+  "assets": {
+    "background": ""
+  },
+  "fills": {
+    "settingsRow": "#00000000",
+    "navigation": "#FF111415",
+    "gaugeToggle": "#FF233B46"
+  }
+}
