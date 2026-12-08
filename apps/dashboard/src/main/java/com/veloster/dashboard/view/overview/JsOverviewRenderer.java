@@ -7,6 +7,7 @@ import com.veloster.dashboard.theme.ThemeSurface;
 import com.veloster.dashboard.vehicle.Telemetry;
 import com.veloster.dashboard.vehicle.js.JsGearState;
 import com.veloster.dashboard.view.gauge.JsGaugeRenderer;
+import com.veloster.dashboard.view.widget.WidgetEngineFlags;
 import com.veloster.i18n.UiText;
 import java.util.Locale;
 
@@ -22,6 +23,8 @@ public final class JsOverviewRenderer {
         theme=value==null?ThemeSpec.original():value;
         cards.setTheme(theme,assets);
     }
+    public void setInteractionContext(com.veloster.dashboard.engine.canvas.core.WidgetInteractionController controller,long nowMs){cards.setInteractionContext(controller,nowMs);}
+    public void setTransitions(com.veloster.dashboard.engine.canvas.core.WidgetTransitionState transitions,long nowMs){cards.setTransitions(transitions,nowMs);}
 
     public void draw(Canvas c,Telemetry.Sample[] samples,OverviewLayout layout,boolean pd,boolean js,
             Telemetry.DctTemperatures dct,Telemetry.JsDriveMode mode,float trial){
@@ -31,8 +34,8 @@ public final class JsOverviewRenderer {
             if(OverviewLayout.dctCard(i,js)){
                 cards.dctTemperature(c,layout,slot,dct,dctValue(dct.oddC),dctValue(dct.evenC));
             }else if(js&&i==Telemetry.CLUSTER_FUEL){
-                cards.fuelEconomy(c,layout,slot,fuelValue(samples[Telemetry.CLUSTER_FUEL],"%.1f km/L"),
-                    fuelValue(samples[Telemetry.CLUSTER_RANGE],"%.0f km"));
+                cards.fuelEconomy(c,layout,slot,fuelValue(samples[Telemetry.CLUSTER_FUEL],"%.1f"),samples[Telemetry.CLUSTER_FUEL].hasDisplayValue(),
+                    fuelValue(samples[Telemetry.CLUSTER_RANGE],"%.0f"),samples[Telemetry.CLUSTER_RANGE].hasDisplayValue());
             }else if(i==Telemetry.TPMS_FL){
                 cards.tirePressure(c,layout,slot,new String[]{value(samples,i),value(samples,i+1),value(samples,i+2),value(samples,i+3)},false);
             }else if(i==Telemetry.TCS||i==Telemetry.PD_TCS_ENABLED){
@@ -48,7 +51,7 @@ public final class JsOverviewRenderer {
                 float fraction=position?Math.max(0,Math.min(1,(Telemetry.displayValue(i,sample.value)-lo)/(hi-lo))):0;
                 cards.standard(c,layout,slot,headline?names[slot]:UiText.t(Telemetry.LABELS[i]),
                     value(samples,i),unit,color,headline&&i==0?rpmAccent(js,mode):theme.accent,layout.style(i),position,
-                    fraction,lo<0?-lo/(hi-lo):0);
+                    fraction,lo<0?-lo/(hi-lo):0,WidgetEngineFlags.isOverviewFullEnabled()?sample:null,lo,hi);
             }
         }
     }

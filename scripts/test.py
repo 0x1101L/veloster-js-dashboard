@@ -28,6 +28,7 @@ def main():
                *[ROOT / "apps/dashboard/src/main/java/com/veloster/dashboard/vehicle/js" / (name + ".java") for name in ("JsPowertrain", "JsGearState", "JsTelemetryDecoder")],
                ROOT / "apps/dashboard/src/main/java/com/veloster/dashboard/vehicle/ShiftGuide.java",
                ROOT / "apps/dashboard/src/0x1101L/java/com/veloster/dashboard/theme/ThemeSpec.java",
+               ROOT / "apps/dashboard/src/0x1101L/java/com/veloster/dashboard/theme/ThemeTextMetrics.java",
                ROOT / "apps/dashboard/src/0x1101L/java/com/veloster/dashboard/theme/ThemeCatalog.java",
                ROOT / "apps/dashboard/src/0x1101L/java/com/veloster/dashboard/theme/ThemeRepository.java",
                ROOT / "apps/dashboard/src/0x1101L/java/com/veloster/dashboard/theme/ThemeJsonParser.java",
@@ -55,7 +56,7 @@ def main():
         for test in tests:
             cls = ("com.veloster.dashboard.vehicle." if test.stem == "HscanFrameDecoderTest" else
                    "com.veloster.carplayhub." if test.stem == "EngineerWifiControlTest" else
-                   "com.veloster.dashboard.theme." if test.stem == "ThemeResourcesTest" else "") + test.stem
+                   "com.veloster.dashboard.theme." if test.stem in ("ThemeResourcesTest", "TextStyleInheritanceTest") else "") + test.stem
             command=[str(java), "-ea", "-cp", temporary, cls]
             if test.stem=="ThemeManifestTest":
                 command += [str(ROOT/"apps/dashboard/src/0x1101L/assets/themes")]

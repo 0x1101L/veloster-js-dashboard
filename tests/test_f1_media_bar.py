@@ -242,10 +242,8 @@ CHECK = r'''
    screenTap(view,play.atX(.5f),play.atY(.5f));drainMedia(view);
    check(com.veloster.dashboard.vehicle.MediaControl.calls.get()==count+1,"transport reaches control on "+names[page]);
    screenTap(view,play.atX(.5f)-200,play.atY(.5f));drainMedia(view);
-   check(com.veloster.dashboard.vehicle.MediaControl.calls.get()==count+1,"metadata is not a button on "+names[page]);
-   com.veloster.dashboard.view.DashboardPage.Bounds art=area.footer(2);
-   screenTap(view,art.atX(.5f),art.atY(.5f));
-   check((Boolean)field(view,"media")&&viewRegions(view).mediaPanelVisible,"footer opens the player on "+names[page]);
+   check(com.veloster.dashboard.vehicle.MediaControl.calls.get()==count+1 && (Boolean)field(view,"media") && !footer(view),"metadata opens player without transport on "+names[page]);
+   check(viewRegions(view).mediaPanelVisible,"footer opens the player on "+names[page]);
    com.veloster.dashboard.view.DashboardPage.Regions split=viewRegions(view);
    com.veloster.dashboard.view.DashboardPage.Regions full=com.veloster.dashboard.view.DashboardPage.regions(split.displayWidth,split.displayHeight,currentTheme(view));
    float fixedNav=currentTheme(view).shell().left()?currentTheme(view).shell().width*split.scale:0;
@@ -255,6 +253,9 @@ CHECK = r'''
          &&split.logicalContentWidth<full.logicalContentWidth&&Math.abs(split.contentWidth-expectedContent)<.01f&&!footer(view),
          "compact player keeps fixed navigation then splits remaining width 5:2 on "+names[page]);
    int playerCalls=com.veloster.dashboard.vehicle.MediaControl.calls.get();
+   screenTap(view,split.left+split.contentWidth*.5f,play.atY(.5f));drainMedia(view);
+   check((Boolean)field(view,"media") && !footer(view) && com.veloster.dashboard.vehicle.MediaControl.calls.get()==playerCalls,
+         "ghost footer does not toggle or transport on "+names[page]);
    float playerX=-1,playerY=-1;
    for(float py=split.media.y;py<split.media.bottom()&&playerX<0;py+=2*split.scale)
     for(float px=split.media.x;px<split.media.right();px+=2*split.scale)
@@ -352,6 +353,12 @@ CHECK = r'''
     chooseMediaButtons(view,false);check(!(Boolean)field(view,"mediaButtons")&&a.getSharedPreferences("pit_vehicle_ui",0).getInt("media_buttons",1)==0,"media controls setting persists hidden state");
     int calls=com.veloster.dashboard.vehicle.MediaControl.calls.get();footerTap(view,com.veloster.dashboard.view.MediaBar.PLAY);drainMedia(view);
     check(com.veloster.dashboard.vehicle.MediaControl.calls.get()==calls,"hidden media control has no touch action");
+    footerTap(view,com.veloster.dashboard.view.MediaBar.TOGGLE);drainMedia(view);
+    check((Boolean)field(view,"media")&&!footer(view)&&com.veloster.dashboard.vehicle.MediaControl.calls.get()==calls,"hidden controls: footer metadata opens player without transport");
+    com.veloster.dashboard.view.DashboardPage.Regions hiddenSplit=viewRegions(view);
+    float[] hiddenClose=regionPoint(view,hiddenSplit,com.veloster.dashboard.view.MediaBar.TOGGLE);
+    screenTap(view,hiddenClose[0],hiddenClose[1]);drainMedia(view);
+    check(!(Boolean)field(view,"media")&&footer(view)&&com.veloster.dashboard.vehicle.MediaControl.calls.get()==calls,"hidden controls: side artwork closes player and restores footer");
     chooseMediaButtons(view,true);check((Boolean)field(view,"mediaButtons"),"media controls can be restored");
     chooseMediaButtonStyle(view,1);
     com.veloster.dashboard.vehicle.MediaState styleState=(com.veloster.dashboard.vehicle.MediaState)field(view,"mediaState");

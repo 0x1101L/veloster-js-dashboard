@@ -5,12 +5,22 @@ import com.veloster.dashboard.view.DashboardPage.Bounds;
 import com.veloster.dashboard.theme.ThemeSpec;
 import android.graphics.Canvas;
 import android.graphics.Bitmap;
+import com.veloster.dashboard.view.widget.WidgetEngineFlags;
+import com.veloster.dashboard.view.widget.WidgetThemeBridge;
+import com.veloster.dashboard.engine.canvas.widget.BoxWidget;
+import com.veloster.dashboard.engine.canvas.widget.ControlWidget;
+import com.veloster.dashboard.engine.canvas.renderer.ControlActionRouter;
+import com.veloster.dashboard.engine.canvas.widget.TextWidget;
+import com.veloster.dashboard.view.widget.WidgetAssetLoader;
+import com.veloster.dashboard.engine.canvas.widget.ImageWidget;
+import com.veloster.dashboard.engine.canvas.style.ImageStyle;
 import android.graphics.Paint;
 import android.graphics.Typeface;
 import com.veloster.i18n.UiText;
 
 /** Settings and selection pages share the same grouped rows and content geometry. */
 public final class SettingsPageRenderer {
+    private final WidgetThemeBridge widgetBridge=new WidgetThemeBridge();
     private ThemeSpec theme=ThemeSpec.original();
     private final com.veloster.dashboard.theme.ThemeSurface surface;
     private final com.veloster.dashboard.theme.ThemeSurface wallpaperSurface=new com.veloster.dashboard.theme.ThemeSurface();
@@ -19,8 +29,13 @@ public final class SettingsPageRenderer {
     private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);
 
     static final int LANGUAGE=0,THEME=1,SHIFT_TARGET=2,MEDIA_BAR=3,PAGE_MENU=4,MENU_POSITION=5,VEHICLE_SETTINGS=40;
-    static final int PEDAL_BAR=6,BRAKE_BAR=7,F1_ORDER=8,UI_GROUP=9,F1_GROUP=10,MENU_STYLE=12,MEDIA_NOTICES=13,MEDIA_BUTTONS=29,MEDIA_BUTTON_STYLE=30,PAGE_GROUP=31,THEME_SETTINGS=32,MENU_SHAPE=33;
+    static final int PEDAL_BAR=6,BRAKE_BAR=7,F1_ORDER=8,UI_GROUP=9,F1_GROUP=10,THEME_PREVIEW=11,MENU_STYLE=12,MEDIA_NOTICES=13,MEDIA_BUTTONS=29,MEDIA_BUTTON_STYLE=30,PAGE_GROUP=31,THEME_SETTINGS=32,MENU_SHAPE=33;
     static final int OVERVIEW_GROUP=36,OVERVIEW_SIGNALS=37,OVERVIEW_ORDER=38,OVERVIEW_RESET=39;
+    static final int OVERVIEW_MIGRATE=41;
+    public static final int REDUCE_MOTION=42;
+    private com.veloster.dashboard.engine.canvas.core.WidgetInteractionController interactionController;
+    private long interactionNowMs;
+    public void setInteractionContext(com.veloster.dashboard.engine.canvas.core.WidgetInteractionController controller,long nowMs){interactionController=controller;interactionNowMs=nowMs;widgetBridge.setInteractionContext(controller,nowMs);}
     static final int WALLPAPER=14,DIAGNOSTICS=15,MENU_DOCK=16;
     static final int LIQUID_GLASS=17,LIQUID_GLASS_TRANSPARENCY=18,LIQUID_GLASS_BLUR=19,LIQUID_GLASS_HIGHLIGHT=27;
     static final int ACCENT_PALETTE=28;
@@ -31,8 +46,28 @@ public final class SettingsPageRenderer {
     private static final int ITEM_HORIZONTAL_INSET=12;
     private static final int HEADER_ACTION_INSET=12;
     private static final int GROUP_INSET=0;
-    private static boolean choicePage(int screen){return screen>=0&&screen<=8||screen==MENU_STYLE||screen==MENU_SHAPE||screen==MEDIA_NOTICES||screen==MEDIA_BUTTONS||screen==MEDIA_BUTTON_STYLE||screen==OVERVIEW_SIGNALS||screen==MENU_DOCK||screen==LIQUID_GLASS_TRANSPARENCY||screen==LIQUID_GLASS_BLUR||screen==LIQUID_GLASS_HIGHLIGHT||screen==ACCENT_PALETTE||screen>=GAUGE_SIGNAL&&screen<=GAUGE_SWAP||screen==GRAPH_SIGNAL||screen==TRANSMISSION;}
+    private static boolean choicePage(int screen){return screen==REDUCE_MOTION||screen>=0&&screen<=8||screen==MENU_STYLE||screen==MENU_SHAPE||screen==MEDIA_NOTICES||screen==MEDIA_BUTTONS||screen==MEDIA_BUTTON_STYLE||screen==OVERVIEW_SIGNALS||screen==OVERVIEW_MIGRATE||screen==MENU_DOCK||screen==LIQUID_GLASS_TRANSPARENCY||screen==LIQUID_GLASS_BLUR||screen==LIQUID_GLASS_HIGHLIGHT||screen==ACCENT_PALETTE||screen>=GAUGE_SIGNAL&&screen<=GAUGE_SWAP||screen==GRAPH_SIGNAL||screen==TRANSMISSION;}
     private static boolean applyPage(int screen){return choicePage(screen)||screen==GAUGE_RESET;}
+    /** Stable page identifiers are independent of translated titles and positions. */
+    private static String pageId(int screen){
+        switch(screen){
+        case REDUCE_MOTION:return "reduce_motion";case -1:return "root";case LANGUAGE:return "language";case THEME:return "theme";case SHIFT_TARGET:return "shift_target";
+        case MEDIA_BAR:return "media_bar";case PAGE_MENU:return "page_menu";case MENU_POSITION:return "menu_position";
+        case PEDAL_BAR:return "pedal_bar";case BRAKE_BAR:return "brake_bar";case F1_ORDER:return "f1_order";
+        case UI_GROUP:return "ui";case F1_GROUP:return "f1";case THEME_PREVIEW:return "theme_preview";case MENU_STYLE:return "menu_style";case MEDIA_NOTICES:return "media_notices";
+        case WALLPAPER:return "wallpaper";case DIAGNOSTICS:return "diagnostics";case MENU_DOCK:return "menu_dock";
+        case LIQUID_GLASS:return "liquid_glass";case LIQUID_GLASS_TRANSPARENCY:return "glass_transparency";
+        case LIQUID_GLASS_BLUR:return "glass_blur";case LIQUID_GLASS_HIGHLIGHT:return "glass_highlight";
+        case ACCENT_PALETTE:return "accent_palette";case MEDIA_BUTTONS:return "media_buttons";case MEDIA_BUTTON_STYLE:return "media_button_style";
+        case PAGE_GROUP:return "pages";case THEME_SETTINGS:return "theme_settings";case MENU_SHAPE:return "menu_shape";
+        case OVERVIEW_GROUP:return "overview";case OVERVIEW_SIGNALS:return "overview_signals";case OVERVIEW_ORDER:return "overview_order";
+        case OVERVIEW_MIGRATE:return "overview_migrate";
+        case OVERVIEW_RESET:return "overview_reset";case VEHICLE_SETTINGS:return "vehicle";case GAUGE_MENU:return "gauge";
+        case GAUGE_SIGNAL:return "gauge_signal";case GAUGE_STYLE:return "gauge_style";case GAUGE_SWAP:return "gauge_swap";
+        case GAUGE_RESET:return "gauge_reset";case GRAPH_SIGNAL:return "graph_signal";case TRANSMISSION:return "transmission";
+        default:throw new IllegalArgumentException("unknown settings page");
+        }
+    }
     public static final class Editor {
         public interface Preview {void draw(Canvas canvas,int width,int height);void tap(float x,float y,int width,int height);}
         int screen=-1,parent=-1,selected;boolean[] checked;
@@ -43,18 +78,21 @@ public final class SettingsPageRenderer {
         boolean[] wallpaperThumbnailTried=new boolean[0];
         int[] swatches;
         String title="",message="";String[] labels=new String[0],values=new String[0];int[] actions=new int[0];
-        int[] sectionStarts={0};String[] sectionTitles={""};
+        String[] rowIds=new String[0];
+        int[] sectionStarts={0};String[] sectionTitles={""},sectionIds={""};
         public void page(int id,int parent,String title,String[] labels,String[] values,int[] actions){
             this.screen=id;this.parent=parent;this.title=title;this.labels=labels;this.values=values;this.actions=actions;pageScrollY=Float.NaN;checked=null;message="";preview=null;
-            sectionStarts=new int[]{0};sectionTitles=new String[]{""};
+            rowIds=new String[0];
+            sectionStarts=new int[]{0};sectionTitles=new String[]{""};sectionIds=new String[]{""};
             wallpapers=new ThemeSpec.Wallpaper[0];wallpaperThumbnails=new Bitmap[0];wallpaperThumbnailTried=new boolean[0];swatches=null;
         }
-        void sections(int[] starts,String[] titles){sectionStarts=starts.clone();sectionTitles=titles.clone();}
+        void sections(int[] starts,String[] titles,String[] ids){sectionStarts=starts.clone();sectionTitles=titles.clone();sectionIds=ids.clone();}
         void root(String language,boolean js){
             if(js)page(-1,-1,UiText.t("설정"),UiText.list(new String[]{"UI 설정","페이지 설정","차량 설정","언어","진단"}),
                 new String[]{"","","",language,""},new int[]{UI_GROUP,PAGE_GROUP,VEHICLE_SETTINGS,LANGUAGE,DIAGNOSTICS});
             else page(-1,-1,UiText.t("설정"),UiText.list(new String[]{"UI 설정","페이지 설정","언어"}),
                 new String[]{"","",language},new int[]{UI_GROUP,PAGE_GROUP,LANGUAGE});
+            rowIds=js?new String[]{"ui","pages","vehicle","language","diagnostics"}:new String[]{"ui","pages","language"};
         }
         void wallpaperPage(ThemeSpec.Wallpaper[] items,int selected,int parent){
             page(WALLPAPER,parent,UiText.t("배경화면"),new String[items.length],new String[0],new int[0]);
@@ -161,6 +199,12 @@ public final class SettingsPageRenderer {
             editor.pageScrollY=next;
             return true;
         }
+        /** Dispatch an existing settings hit without changing its precedence or result. */
+        public boolean dispatch(Editor editor,float x,float y,ControlActionRouter.Listener listener){
+            int result=hit(editor,x,y);
+            if(result==-1||listener==null)return false;
+            return ControlActionRouter.activate(new ControlWidget(x,y,1,1,"",Integer.toString(result),true,false),x,y,listener);
+        }
         public void tapPreview(Editor editor,float x,float y){
             editor.preview.tap(x-preview.x,y-preview.y,(int)preview.width,(int)preview.height);
         }
@@ -168,23 +212,49 @@ public final class SettingsPageRenderer {
     public void draw(Canvas c,ThemeSpec theme,ThemeResources resources,Editor editor,DashboardPage.Content content){
         this.theme=theme;
         Layout l=new Layout(theme,content,editor);
+        String page="settings."+pageId(editor.screen);
         float pad=HEADER_ACTION_INSET;
         String backLabel="‹ "+UiText.t("돌아가기");
-        float backBaseline=centeredBaseline(l.back,resources,backLabel,HEADER_ACTION_TEXT_SIZE,true);
-        text(c,resources,backLabel,l.back.x+pad,backBaseline,HEADER_ACTION_TEXT_SIZE,theme.accent,true);
+        if(WidgetEngineFlags.isEnabled(WidgetEngineFlags.SETTINGS)){
+            Bounds backBox=headerActionBox(l.back,resources,page+".back",backLabel,HEADER_ACTION_TEXT_SIZE,false);
+            drawHeaderAction(c,resources,backBox,page+".back",backLabel,HEADER_ACTION_TEXT_SIZE,"settings.back");
+            Bounds applyBox=null;
+            if(applyPage(editor.screen)){
+                String label=UiText.t(editor.screen==GAUGE_RESET?"복원":"적용");
+                applyBox=headerActionBox(l.apply,resources,page+".apply",label,ROW_TEXT_SIZE,true);
+                drawHeaderAction(c,resources,applyBox,page+".apply",label,ROW_TEXT_SIZE,"settings.apply");
+            }else if(editor.screen==WALLPAPER){
+                String label=UiText.t("테마 기본값");
+                applyBox=headerActionBox(l.apply,resources,page+".default",label,HEADER_ACTION_TEXT_SIZE,true);
+                drawHeaderAction(c,resources,applyBox,page+".default",label,HEADER_ACTION_TEXT_SIZE,"settings.apply");
+            }
+            Bounds previewBox=null;
+            if(editor.screen==THEME){
+                String label=UiText.t("미리보기");
+                previewBox=headerActionBox(l.previewButton,resources,page+".preview",label,HEADER_ACTION_TEXT_SIZE,true);
+                drawHeaderAction(c,resources,previewBox,page+".preview",label,HEADER_ACTION_TEXT_SIZE,"settings.preview");
+            }
+            float titleLeft=backBox.right()+theme.layoutSpacing().gap;
+            float titleRight=previewBox!=null?previewBox.x-theme.layoutSpacing().gap:applyBox!=null?applyBox.x-theme.layoutSpacing().gap:l.area.right();
+            float titleBaseline=elementBaseline(l.back,resources,page+".title",TITLE_TEXT_SIZE);
+            element(c,resources,page+".title",editor.title,titleLeft,titleBaseline,TITLE_TEXT_SIZE,Math.max(1,titleRight-titleLeft),theme.textPrimary);
+        }else{
+        float backBaseline=elementBaseline(l.back,resources,page+".back",HEADER_ACTION_TEXT_SIZE);
+        element(c,resources,page+".back",backLabel,l.back.x+pad,backBaseline,HEADER_ACTION_TEXT_SIZE,Float.MAX_VALUE,theme.accent);
         float titleLeft=l.back.right()+theme.layoutSpacing().gap;
         float titleRight=editor.screen==THEME?l.previewButton.x:
             (applyPage(editor.screen)||editor.screen==WALLPAPER)?l.apply.x:l.area.right();
-        float titleBaseline=centeredBaseline(l.back,resources,editor.title,TITLE_TEXT_SIZE,true);
-        fitted(c,theme,resources,editor.title,titleLeft,titleBaseline,TITLE_TEXT_SIZE,Math.max(1,titleRight-titleLeft),theme.textPrimary,true);
+        float titleBaseline=elementBaseline(l.back,resources,page+".title",TITLE_TEXT_SIZE);
+        element(c,resources,page+".title",editor.title,titleLeft,titleBaseline,TITLE_TEXT_SIZE,Math.max(1,titleRight-titleLeft),theme.textPrimary);
         if(applyPage(editor.screen)){
             String applyLabel=UiText.t(editor.screen==GAUGE_RESET?"복원":"적용");
-            text(c,resources,applyLabel,l.apply.x+pad,centeredBaseline(l.apply,resources,applyLabel,ROW_TEXT_SIZE,true),ROW_TEXT_SIZE,theme.accent,true);
+            element(c,resources,page+".apply",applyLabel,l.apply.x+pad,elementBaseline(l.apply,resources,page+".apply",ROW_TEXT_SIZE),ROW_TEXT_SIZE,Float.MAX_VALUE,theme.accent);
         }
-        if(editor.screen==WALLPAPER){String label=UiText.t("테마 기본값");text(c,resources,label,l.apply.x+pad,centeredBaseline(l.apply,resources,label,HEADER_ACTION_TEXT_SIZE,true),HEADER_ACTION_TEXT_SIZE,theme.accent,true);}
-        if(editor.screen==THEME){String label=UiText.t("미리보기");text(c,resources,label,l.previewButton.x+pad,centeredBaseline(l.previewButton,resources,label,HEADER_ACTION_TEXT_SIZE,true),HEADER_ACTION_TEXT_SIZE,theme.accent,true);}
+        if(editor.screen==WALLPAPER){String label=UiText.t("테마 기본값");element(c,resources,page+".default",label,l.apply.x+pad,elementBaseline(l.apply,resources,page+".default",HEADER_ACTION_TEXT_SIZE),HEADER_ACTION_TEXT_SIZE,Float.MAX_VALUE,theme.accent);}
+        if(editor.screen==THEME){String label=UiText.t("미리보기");element(c,resources,page+".preview",label,l.previewButton.x+pad,elementBaseline(l.previewButton,resources,page+".preview",HEADER_ACTION_TEXT_SIZE),HEADER_ACTION_TEXT_SIZE,Float.MAX_VALUE,theme.accent);}
+        }
         if(editor.preview!=null){
-            text(c,resources,UiText.t("예시 데이터"),l.preview.x+pad,l.preview.y-6,14,theme.textSecondary,false);
+            element(c,resources,page+".preview_note",UiText.t("예시 데이터"),l.preview.x+pad,l.preview.y-6,14,Float.MAX_VALUE,theme.textSecondary);
             c.save();c.clipRect(l.preview.x,l.preview.y,l.preview.right(),l.preview.bottom());
             c.translate(l.preview.x,l.preview.y);editor.preview.draw(c,(int)l.preview.width,(int)l.preview.height);c.restore();
             return;
@@ -194,8 +264,9 @@ public final class SettingsPageRenderer {
             drawWallpapers(c,resources,editor,l);c.restore();
             return;
         }
-        if(editor.screen==F1_ORDER)text(c,resources,UiText.t("왼쪽 → 오른쪽"),l.viewport.x+l.rowPad,l.viewport.y-6,14,theme.textSecondary,false);
-        if(editor.screen==OVERVIEW_ORDER)text(c,resources,UiText.t("카드를 누르면 한 칸 위로 이동"),l.viewport.x+l.rowPad,l.viewport.y-6,14,theme.textSecondary,false);
+        if(editor.rowIds.length!=editor.labels.length)throw new IllegalStateException("settings row IDs must match labels: "+page);
+        if(editor.screen==F1_ORDER)element(c,resources,page+".hint",UiText.t("왼쪽 → 오른쪽"),l.viewport.x+l.rowPad,l.viewport.y-6,14,Float.MAX_VALUE,theme.textSecondary);
+        if(editor.screen==OVERVIEW_ORDER)element(c,resources,page+".hint",UiText.t("카드를 누르면 한 칸 위로 이동"),l.viewport.x+l.rowPad,l.viewport.y-6,14,Float.MAX_VALUE,theme.textSecondary);
         c.save();c.clipRect(l.viewport.x,l.viewport.y,l.viewport.right(),l.viewport.bottom());
         for(int section=0;section<l.sectionCount;section++){
             int start=editor.sectionStarts.length==0?0:editor.sectionStarts[section];
@@ -204,26 +275,73 @@ public final class SettingsPageRenderer {
             float bodyTop=l.viewport.y+l.sectionBodyTops[section]-l.pageScrollY;
             float bodyBottom=l.viewport.y+l.sectionBottoms[section]-l.pageScrollY;
             if(editor.sectionTitles.length>section&&editor.sectionTitles[section].length()>0)
-                text(c,resources,UiText.t(editor.sectionTitles[section]),l.viewport.x+l.rowPad,headerTop+19,15,theme.textSecondary,true);
-            if(end>start)surface.settingsGroup(c,theme,l.viewport.x,bodyTop,l.viewport.width,bodyBottom-bodyTop);
+                element(c,resources,page+".section."+editor.sectionIds[section],UiText.t(editor.sectionTitles[section]),l.viewport.x+l.rowPad,headerTop+19,15,Float.MAX_VALUE,theme.textSecondary);
+            if(end>start){
+                if(WidgetEngineFlags.isEnabled(WidgetEngineFlags.SETTINGS)){
+                    widgetBridge.updateBackdrop(resources,theme,ThemeSpec.SurfaceRole.SETTINGS_GROUP,0,0,1);
+                    widgetBridge.engineFor(theme,ThemeSpec.SurfaceRole.SETTINGS_GROUP).drawBox(c,new BoxWidget(l.viewport.x,bodyTop,l.viewport.width,Math.max(0,bodyBottom-bodyTop)),widgetBridge.boxStyle(theme,ThemeSpec.SurfaceRole.SETTINGS_GROUP,theme.panel,theme.stroke,-1,1),widgetBridge.paint());
+                }else surface.settingsGroup(c,theme,l.viewport.x,bodyTop,l.viewport.width,bodyBottom-bodyTop);
+            }
             for(int index=start;index<end;index++){
                 float top=l.viewport.y+l.rowTops[index]-l.pageScrollY;
+                if(top+l.rowHeight<=l.viewport.y||top>=l.viewport.bottom())continue;
                 if(index>start){paint.setColor(theme.stroke);paint.setStrokeWidth(1);c.drawLine(l.viewport.x+l.rowPad,top,l.viewport.right()-l.rowPad,top,paint);}
+            int rowSave=-1;
+            Bounds rb=l.rowBounds(index);
+            com.veloster.dashboard.engine.canvas.core.InteractionFeedback rowFeedback=interactionController==null?com.veloster.dashboard.engine.canvas.core.InteractionFeedback.NONE:interactionController.feedbackFor("settings.row."+index,interactionNowMs);
+            if(WidgetEngineFlags.isEnabled(WidgetEngineFlags.SETTINGS)){
+                rowSave=widgetBridge.engineFor(theme,ThemeSpec.SurfaceRole.SETTINGS_GROUP).beginInteraction(c,rb.x,rb.y,rb.width,rb.height,rowFeedback);
+            }
             String value=editor.values.length>index?editor.values[index]:"";
             if(choicePage(editor.screen))value=editor.checked!=null?(editor.checked[index]?"✓":""):(editor.selected==index?"✓":"");
             boolean arrowSlot=!choicePage(editor.screen)&&editor.screen!=GAUGE_RESET||editor.screen==VEHICLE_SETTINGS;
             boolean showChevron=arrowSlot&&(editor.screen!=VEHICLE_SETTINGS||editor.actions.length<=index||editor.actions[index]!=0);
-            row(c,theme,resources,editor.labels[index],value,l,top,showChevron,arrowSlot);
+            String rowId=page+".row."+editor.rowIds[index];
+            if(WidgetEngineFlags.isEnabled(WidgetEngineFlags.SETTINGS))widgetControl(c,l.rowBounds(index),"",rowId,choicePage(editor.screen)&&(editor.checked!=null?editor.checked[index]:editor.selected==index));
+            if(WidgetEngineFlags.isEnabled(WidgetEngineFlags.SETTINGS)&&rowFeedback.active&&rowFeedback.press>0){
+                int pressTint=com.veloster.dashboard.engine.canvas.material.MaterialSurfaceTokens.scaleAlpha(theme.accent,0.14f*rowFeedback.press);
+                widgetBridge.engineForMaterialName("flat").drawBox(c,new BoxWidget(rb.x,rb.y,rb.width,rb.height),com.veloster.dashboard.engine.canvas.style.WidgetStyle.of(pressTint,0,0,0,0),widgetBridge.paint());
+            }
+            row(c,theme,resources,rowId,editor.labels[index],value,l,top,showChevron,arrowSlot);
             if(editor.swatches!=null&&index<editor.swatches.length){
                 float cx=l.viewport.right()-l.rowPad-16,cy=top+l.rowHeight*.5f,radius=Math.min(12,l.rowHeight*.25f);
                 paint.setColor(editor.swatches[index]);paint.setStyle(Paint.Style.FILL);c.drawCircle(cx,cy,radius,paint);
                 paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(index==editor.selected?3:1);
                 paint.setColor(index==editor.selected?theme.accent:theme.stroke);c.drawCircle(cx,cy,radius+2,paint);paint.setStyle(Paint.Style.FILL);
             }
+            if(rowSave>=0)widgetBridge.engineFor(theme,ThemeSpec.SurfaceRole.SETTINGS_GROUP).endInteraction(c,rowSave);
             }
         }
         c.restore();
-        if(editor.message.length()>0)fitted(c,theme,resources,editor.message,l.viewport.x+pad,l.viewport.bottom()+19,16,l.viewport.width-2*pad,theme.critical,false);
+        if(editor.message.length()>0)element(c,resources,page+".message",editor.message,l.viewport.x+pad,l.viewport.bottom()+19,16,l.viewport.width-2*pad,theme.critical);
+    }
+    private Bounds headerActionBox(Bounds slot,ThemeResources resources,String elementId,String label,int baseSize,boolean alignRight){
+        boolean bold=theme.textElementBold(elementId,"settings");
+        paint.setTypeface(resources==null?(bold?Typeface.DEFAULT_BOLD:Typeface.DEFAULT):resources.fontForElement(elementId,"settings"));
+        paint.setTextSize(theme.textElementSize(elementId,baseSize,"settings"));
+        float w=Math.min(slot.width,Math.max(72f,paint.measureText(label)+2f*HEADER_ACTION_INSET));
+        float h=Math.min(32f,slot.height);
+        float x=alignRight?slot.right()-w:slot.x;
+        return new Bounds(x,slot.y+(slot.height-h)*.5f,w,h);
+    }
+    private void drawHeaderAction(Canvas c,ThemeResources resources,Bounds box,String elementId,String label,int baseSize,String interactionKey){
+        widgetBridge.updateBackdrop(resources,theme,ThemeSpec.SurfaceRole.CONTROL_BUTTON,0,0,1);
+        com.veloster.dashboard.engine.canvas.style.WidgetStyle style=widgetBridge.boxStyle(theme,ThemeSpec.SurfaceRole.CONTROL_BUTTON,theme.navigationFill(false),theme.stroke,-1,1);
+        widgetBridge.drawBoxInteractive(c,theme,ThemeSpec.SurfaceRole.CONTROL_BUTTON,new BoxWidget(box.x,box.y,box.width,box.height),style,interactionKey);
+        boolean bold=theme.textElementBold(elementId,"settings");
+        paint.setTypeface(resources==null?(bold?Typeface.DEFAULT_BOLD:Typeface.DEFAULT):resources.fontForElement(elementId,"settings"));
+        paint.setTextSize(theme.textElementSize(elementId,baseSize,"settings"));
+        float availW=Math.max(1f,box.width-2f*HEADER_ACTION_INSET);
+        float measured=paint.measureText(label);
+        if(measured>availW){paint.setTextSize(paint.getTextSize()*availW/measured);measured=paint.measureText(label);}
+        Paint.FontMetrics metrics=paint.getFontMetrics();
+        float textX=box.x+(box.width-measured)*.5f;
+        float baseline=box.y+box.height*.5f-(metrics.ascent+metrics.descent)*.5f;
+        element(c,resources,elementId,label,textX,baseline,baseSize,availW,theme.accent);
+    }
+    private void widgetControl(Canvas c,Bounds b,String label,String id,boolean selected){
+        if(b.width<=0||b.height<=0)return;
+        widgetBridge.engineFor(theme,ThemeSpec.SurfaceRole.SETTINGS_GROUP).drawControl(c,new ControlWidget(b.x,b.y,b.width,b.height,label,id,true,false,selected),widgetBridge.settingsRowControlStyle(theme,selected,Math.min(10f,theme.materialFor(ThemeSpec.SurfaceRole.SETTINGS_GROUP).radius),14),widgetBridge.paint());
     }
     private void drawWallpapers(Canvas c,ThemeResources resources,Editor editor,Layout layout){
         for(int i=0;i<layout.count;i++){
@@ -231,7 +349,10 @@ public final class SettingsPageRenderer {
             Bounds tile=layout.wallpaperTile(index);
             Bitmap thumbnail=editor.wallpaperThumbnails[index];
             float imageHeight=tile.height-26;
-            if(thumbnail!=null&&imageHeight>0){
+            if(thumbnail!=null&&imageHeight>0&&WidgetEngineFlags.isEnabled(WidgetEngineFlags.SETTINGS)){
+                WidgetAssetLoader.LoadedImage image=WidgetAssetLoader.fromBitmap(thumbnail,false,0);
+                widgetBridge.engineFor(theme,ThemeSpec.SurfaceRole.SETTINGS_GROUP).drawImage(c,new ImageWidget(image.bitmap,tile.x,tile.y,tile.width,imageHeight,image.status),ImageStyle.of(theme.panelRaised,0x5510151c,8,ImageStyle.Fit.COVER),widgetBridge.paint());
+            }else if(thumbnail!=null&&imageHeight>0){
                 float scale=Math.max(tile.width/thumbnail.getWidth(),imageHeight/thumbnail.getHeight());
                 float dx=(tile.width-thumbnail.getWidth()*scale)/2,dy=(imageHeight-thumbnail.getHeight()*scale)/2;
                 c.save();
@@ -254,13 +375,24 @@ public final class SettingsPageRenderer {
             paint.setColor(index==editor.selected?theme.accent:theme.stroke);
             surface.roundRect(c,theme,new android.graphics.RectF(tile.x,tile.y,tile.right(),tile.y+tile.height-26),8,8,paint);
             paint.setStyle(Paint.Style.FILL);
-            fitted(c,theme,resources,UiText.t(editor.labels[index]),tile.x+4,tile.y+tile.height-5,15,tile.width-8,theme.textPrimary,index==editor.selected);
+            String wallpaperId=wallpaperElementId(editor.wallpapers[index].id);
+            wallpaperElement(c,resources,wallpaperId+".title",UiText.t(editor.labels[index]),tile.x+4,tile.y+tile.height-5,15,tile.width-8,theme.textPrimary);
             if(index==editor.selected){
                 float x=tile.right()-22,y=tile.y+6;
                 paint.setColor(theme.accent);c.drawCircle(x,y,11,paint);
-                text(c,resources,"✓",x-6,y+6,14,0xffffffff,true);
+                wallpaperElement(c,resources,wallpaperId+".selected","✓",x-6,y+6,14,Float.MAX_VALUE,0xffffffff);
             }
         }
+    }
+    /** Catalog IDs can contain paths or punctuation; encode them without collisions. */
+    private static String wallpaperElementId(String id){
+        try{
+            byte[] digest=java.security.MessageDigest.getInstance("SHA-256").digest(id.getBytes("UTF-8"));
+            StringBuilder result=new StringBuilder("settings.wallpaper.item.w_");
+            for(byte value:digest)result.append(String.format(java.util.Locale.US,"%02x",value&255));
+            return result.toString();
+        }catch(java.security.NoSuchAlgorithmException e){throw new IllegalStateException(e);}
+        catch(java.io.UnsupportedEncodingException e){throw new IllegalStateException(e);}
     }
     public static String menuPositionLabel(int position){
         return UiText.t(position==ThemeSpec.MENU_TOP?"상단":position==ThemeSpec.MENU_LEFT?"왼쪽":"테마 기본값");
@@ -272,31 +404,40 @@ public final class SettingsPageRenderer {
         draw(canvas,theme,resources,editor,content);
     }
 
-    private void row(Canvas c,ThemeSpec t,ThemeResources r,String label,String value,Layout l,float top,boolean chevron,boolean reserveChevron){
+    private void row(Canvas c,ThemeSpec t,ThemeResources r,String id,String label,String value,Layout l,float top,boolean chevron,boolean reserveChevron){
         float x=l.viewport.x+l.rowPad,y=top+l.rowHeight*.65f,right=l.viewport.right()-l.rowPad;
         float split=l.viewport.atX(.54f);
-        fitted(c,t,r,label,x,y,ROW_TEXT_SIZE,Math.max(1,split-x),t.textPrimary,false);
-        float size=t.textSize(value,ROW_TEXT_SIZE,false);
-        paint.setTypeface(r==null?Typeface.DEFAULT:r.fontForText(value,false));paint.setTextSize(size);
+        element(c,r,id+".title",label,x,y,ROW_TEXT_SIZE,Math.max(1,split-x),t.textPrimary);
+        float size=t.textElementSize(id+".value",ROW_TEXT_SIZE,"settings");
+        boolean bold=t.textElementBold(id+".value","settings");
+        paint.setTypeface(r==null?(bold?Typeface.DEFAULT_BOLD:Typeface.DEFAULT):r.fontForElement(id+".value","settings"));paint.setTextSize(size);
         float max=Math.max(1,right-split-(reserveChevron?20:0));
         float w=paint.measureText(value);
         if(w>max){size*=max/w;paint.setTextSize(size);w=paint.measureText(value);}
-        paint.setColor(t.textSecondary);c.drawText(value,right-(reserveChevron?20:0)-w,y,paint);
+        paint.setColor(t.textSecondary);com.veloster.dashboard.theme.ThemeTextMetrics.record(id+".value",paint.getTextSize());
+        c.drawText(value,right-(reserveChevron?20:0)-w,y,paint);
         if(chevron){float mid=top+l.rowHeight*.5f;paint.setStrokeWidth(2);c.drawLine(right-7,mid-5,right,mid,paint);c.drawLine(right,mid,right-7,mid+5,paint);}
     }
-    private void fitted(Canvas c,ThemeSpec t,ThemeResources r,String value,float x,float y,float size,float width,int color,boolean bold){
-        paint.setColor(color);paint.setTextSize(t.textSize(value,size,bold));
-        paint.setTypeface(r==null?(bold?Typeface.DEFAULT_BOLD:Typeface.DEFAULT):r.fontForText(value,bold));
-        float w=paint.measureText(value);if(w>width)paint.setTextSize(paint.getTextSize()*width/w);
-        c.drawText(value,x,y,paint);
+    private void element(Canvas c,ThemeResources resources,String id,String value,float x,float y,float size,float width,int color){
+        elementWithScopes(c,resources,id,value,x,y,size,width,color,"settings");
     }
-    private float centeredBaseline(Bounds bounds,ThemeResources resources,String value,int size,boolean bold){
-        paint.setTypeface(resources==null?(bold?Typeface.DEFAULT_BOLD:Typeface.DEFAULT):resources.fontForText(value,bold));
-        paint.setTextSize(theme.textSize(value,size,bold));
-        Paint.FontMetrics metrics=paint.getFontMetrics();
+    private void wallpaperElement(Canvas c,ThemeResources resources,String id,String value,float x,float y,float size,float width,int color){
+        elementWithScopes(c,resources,id,value,x,y,size,width,color,"settings","settings.wallpaper.item");
+    }
+    private void elementWithScopes(Canvas c,ThemeResources resources,String id,String value,float x,float y,float size,float width,int color,String... scopes){
+        boolean bold=theme.textElementBold(id,scopes);paint.setTypeface(resources==null?(bold?Typeface.DEFAULT_BOLD:Typeface.DEFAULT):resources.fontForElement(id,scopes));
+        paint.setTextSize(theme.textElementSize(id,size,scopes));float measured=paint.measureText(value);
+        if(measured>width)paint.setTextSize(paint.getTextSize()*width/measured);
+        paint.setColor(color);com.veloster.dashboard.theme.ThemeTextMetrics.record(id,paint.getTextSize());
+        if(WidgetEngineFlags.isEnabled(WidgetEngineFlags.SETTINGS)){
+            widgetBridge.engineFor(theme,ThemeSpec.SurfaceRole.SETTINGS_GROUP).drawText(c,
+                new TextWidget(x,y,id,value,paint.getTextSize()).withLayout(Paint.Align.LEFT,bold,Math.max(0,width),paint.getTypeface()),
+                widgetBridge.textStyle(color),widgetBridge.paint());
+        }else c.drawText(value,x,y,paint);
+    }
+    private float elementBaseline(Bounds bounds,ThemeResources resources,String id,int size){
+        boolean bold=theme.textElementBold(id,"settings");paint.setTypeface(resources==null?(bold?Typeface.DEFAULT_BOLD:Typeface.DEFAULT):resources.fontForElement(id,"settings"));
+        paint.setTextSize(theme.textElementSize(id,size,"settings"));Paint.FontMetrics metrics=paint.getFontMetrics();
         return bounds.y+bounds.height/2-(metrics.ascent+metrics.descent)/2;
-    }
-    private void text(Canvas c,ThemeResources r,String value,float x,float y,float size,int color,boolean bold){
-        fitted(c,theme,r,value,x,y,size,Float.MAX_VALUE,color,bold);
     }
 }

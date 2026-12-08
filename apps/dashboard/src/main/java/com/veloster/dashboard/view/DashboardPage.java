@@ -348,7 +348,11 @@ public final class DashboardPage {
             float outerPaddingX=theme.layoutSpacing().horizontalPadding,outerPaddingY=theme.layoutSpacing().verticalPadding;
             ThemeSpec.Insets area=theme.shell().contentPadding;
             x=outerPaddingX+(theme.shell().left()?theme.shell().width+horizontalGap:0)+(v==null?0:v.left)+area.left;
-            y=outerPaddingY+(theme.shell().left()?0:theme.shell().topMenuHeight()+verticalGap)+(v==null?0:v.top)+area.top;
+            float top=outerPaddingY+(theme.shell().left()?0:theme.shell().topMenuHeight()+verticalGap);
+            // Original paints a 52-unit navigation region, regardless of its
+            // button height. Overview cards must start below that region and gap.
+            if("overview".equals(page)&&"original".equals(theme.id)&&!theme.shell().left())top=Math.max(top,52+verticalGap);
+            y=top+(v==null?0:v.top)+area.top;
             pageBottom=viewportHeight-outerPaddingY-(v==null?0:v.bottom)-area.bottom;
             float reserve=footer?FOOTER_HEIGHT+verticalGap:0;
             bodyViewportHeight=Math.max(0,pageBottom-reserve);

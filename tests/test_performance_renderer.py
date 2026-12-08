@@ -16,7 +16,7 @@ import com.veloster.dashboard.debugger.view.*;
 import com.veloster.dashboard.view.f1.*;
 import com.veloster.dashboard.view.graph.*;
 import com.veloster.dashboard.view.gauge.*;
-import com.veloster.dashboard.view.overview.*;import com.veloster.dashboard.theme.ThemeSpec;import com.veloster.dashboard.theme.ThemePreviewController;import com.veloster.dashboard.theme.ThemeSelectionDraft;import com.veloster.i18n.UiText;import android.graphics.Canvas;
+import com.veloster.dashboard.view.overview.*;import com.veloster.dashboard.theme.ThemeSpec;import com.veloster.dashboard.theme.ThemeSurface;import com.veloster.dashboard.theme.ThemePreviewController;import com.veloster.dashboard.theme.ThemeSelectionDraft;import com.veloster.i18n.UiText;import android.graphics.Canvas;
 public class PerformancePreview {
  static void check(boolean v,String m){if(!v)throw new AssertionError(m);}
  static int pixelDifference(Canvas a,Canvas b){int different=0;for(int y=0;y<480;y+=2)for(int x=0;x<800;x+=2)if(a.pixel(x,y)!=b.pixel(x,y))different++;return different;}
@@ -38,7 +38,10 @@ public class PerformancePreview {
    t.hscanJs(0xc7,0x04,new byte[]{0,0,0,0,0,(byte)mode[0],0,0},now);
    for(boolean media:new boolean[]{false,true}){
     Canvas c=new Canvas(800,480);new JsPitRenderer().draw(c,800,480,true,t,now,6000,media,null);
-    check(c.pixel(media?185:299,media?150:125)==mode[1],"F1 mode color "+mode[0]+" media="+media+" actual="+Integer.toHexString(c.pixel(media?185:299,media?150:125)));
+    ThemeSpec theme=ThemeSpec.original();DashboardPage.Regions regions=DashboardPage.regions(800,480,theme,media);
+    DashboardPage.Bounds gear=new DashboardPage.Content(theme,"f1",regions,true).f1(theme,"gear");
+    int gearX=Math.round(gear.x+gear.width*.25f),gearY=Math.round(gear.y+gear.height*.18f);
+    check(c.pixel(gearX,gearY)==mode[1],"F1 gear card mode color "+mode[0]+" media="+media+" actual="+Integer.toHexString(c.pixel(gearX,gearY)));
     check(c.texts.contains("BOOST")&&c.texts.contains("INTAKE")&&!c.texts.contains("OIL TEMP"),"F1 replacement labels");
    }
    now+=10;
@@ -55,7 +58,8 @@ public class PerformancePreview {
    if(page==2){GaugeLayout g=new GaugeLayout();g.set(0,7,2);r.setGaugeLayout(g);}
    if(page==3){GraphLayout g=new GraphLayout();g.signal(0,7);r.setGraphLayout(g);}
    r.draw(c,800,480,page>=4,t,5000,6000,page==5,null);
-   check(c.texts.contains(page==3?"60 km/h":"60"),"held speed shown without prefix on page "+page+": "+c.texts);
+   check(c.texts.contains("60"),"held speed shown without prefix on page "+page+": "+c.texts);
+   if(page==3)check(c.texts.contains(" km/h"),"graph speed unit remains independently rendered: "+c.texts);
    for(String text:c.texts)check(!text.contains("LAST 4s 60"),"speed has no LAST prefix");
   }
  }
@@ -68,7 +72,8 @@ public class PerformancePreview {
   for(int[] mode:cases){
    t.hscanJs(0xc7,0x04,new byte[]{0,0,0,0,0,(byte)mode[0],0,0},now);
    Canvas c=new Canvas(800,480);renderer.draw(c,800,480,false,t,now++);
-   check(c.pixel((int)layout.leftAt(1)+20,(int)layout.topAt(1)+1)==mode[1]&&c.pixel((int)layout.leftAt(0)+20,(int)layout.topAt(0)+1)==0xffa4d9ef,"RPM accent only, mode="+mode[0]);
+   int rpmPixel=c.pixel((int)layout.leftAt(1)+20,(int)layout.topAt(1)+1),speedPixel=c.pixel((int)layout.leftAt(0)+20,(int)layout.topAt(0)+1);
+   check(rpmPixel==mode[1]&&speedPixel==0xffa4d9ef,"RPM accent only, mode="+mode[0]+" rpm="+Integer.toHexString(rpmPixel)+" speed="+Integer.toHexString(speedPixel));
    c.write(folder+"/js-rpm-mode-"+Integer.toHexString(mode[0])+".png");
   }
   t.hscanJs(0xc7,0x04,new byte[]{0,0,0,0,0,0x30,0,0},now);
@@ -84,15 +89,14 @@ public class PerformancePreview {
   t.jsDctTemperatureReply(reply,1000);
   t.jsDctTemperatureReply(new byte[]{0x62,1,(byte)0xa4},1200);
   UiText.configure("ko","ko");Canvas ko=new Canvas(800,425);new JsPitRenderer().draw(ko,800,425,false,t,1500);
-  check(ko.texts.contains("DCT 온도")&&!ko.texts.contains("홀수단")&&!ko.texts.contains("짝수단")
-      &&ko.texts.contains("L 96 | R 58"),"Korean DCT overview uses one combined reading without graph headers");
+  check(ko.texts.contains("DCT 온도")&&ko.texts.contains("L")&&ko.texts.contains("R")
+      &&ko.texts.contains("96")&&ko.texts.contains("58")&&!ko.texts.contains("L 96 | R 58"),"DCT labels and values are drawn separately for independent typography");
   ko.write(folder+"/js-dct-ko.png");UiText.configure("en","en");
   for(String state:new String[]{"received","one-missing","stale"}){
    if(state.equals("one-missing")){reply[34]=(byte)0xff;reply[35]=(byte)0xff;t.jsDctTemperatureReply(reply,1500);}
    Canvas c=new Canvas(800,480);new JsPitRenderer().draw(c,800,480,false,t,state.equals("stale")?6500:1500);
-   check(c.texts.contains("DCT temperature")&&!c.texts.contains("Odd")&&!c.texts.contains("Even")&&!c.texts.contains("L")&&!c.texts.contains("R")&&!c.texts.contains("Oil temperature"),"DCT replaces only JS overview oil card without graph labels");
-   String expected=state.equals("received")?"L 96 | R 58":state.equals("one-missing")?"L 96 | R —":"L — | R —";
-   check(c.texts.contains(expected),"DCT combined reading, independent invalid channel and expiry: "+state);
+   check(c.texts.contains("DCT temperature")&&!c.texts.contains("Odd")&&!c.texts.contains("Even")&&c.texts.contains("L")&&c.texts.contains("R")&&!c.texts.contains("Oil temperature"),"DCT replaces only JS overview oil card");
+   check(c.texts.contains(state.equals("stale")?"—":"96")&&c.texts.contains(state.equals("received")?"58":"—"),"DCT values, independent invalid channel and expiry: "+state);
    c.write(folder+"/js-dct-"+state+".png");
   }
   t.clear();check(Float.isNaN(t.dctTemperatures(1600).oddC),"no DCT values across ignition reset");
@@ -104,14 +108,16 @@ public class PerformancePreview {
   check(Float.isNaN(pd.dctTemperatures(1000).oddC),"PD does not accept JS DCT reply");
  }
  static void focusOverview(String folder)throws Exception{
+  ThemeSpec focusTheme=ThemeSpec.auroraFocus();Canvas backdrop=new Canvas(800,480);
+  new ThemeSurface().backdrop(backdrop,focusTheme,null,800,480);
+  check(backdrop.pixel(400,479)==focusTheme.background,"Focus backdrop base color is applied before page content");
   for(int profile=0;profile<3;profile++){
    Telemetry t=profile==0?fixture():new Telemetry();if(profile==1)t.profile(true,false,false);if(profile==2)t.profile(false,true,false);
-   OverviewLayout layout=new OverviewLayout();layout.theme(ThemeSpec.auroraFocus());
+   OverviewLayout layout=new OverviewLayout();layout.theme(focusTheme);
   for(int page=0;page<1;page++){
     Canvas c=new Canvas(800,480);
-    if(profile==2){JsPitRenderer r=new JsPitRenderer();r.setTheme(ThemeSpec.auroraFocus());r.setOverviewLayout(layout);r.draw(c,800,480,false,t,1000);}
-    else {PitRenderer r=new PitRenderer();r.setTheme(ThemeSpec.auroraFocus());r.setOverviewLayout(layout);r.draw(c,800,480,false,t,1000);}
-    check(c.pixel(799,479)==0xff071118,"Focus background applied");
+    if(profile==2){JsPitRenderer r=new JsPitRenderer();r.setTheme(focusTheme);r.setOverviewLayout(layout);r.draw(c,800,480,false,t,1000);}
+    else {PitRenderer r=new PitRenderer();r.setTheme(focusTheme);r.setOverviewLayout(layout);r.draw(c,800,480,false,t,1000);}
    check(!c.texts.contains(" / 2"),"5x4 Focus overview has no pager");
     check(c.texts.size()>=20,"overview renderer draws the active profile page");
     c.write(folder+"/focus-profile-"+profile+"-page-"+page+".png");
@@ -159,10 +165,13 @@ public class PerformancePreview {
    if(page==2){GaugeLayout layout=new GaugeLayout();layout.set(0,8,2);r.setGaugeLayout(layout);}
    if(page==3){GraphLayout layout=new GraphLayout();layout.signal(0,8);r.setGraphLayout(layout);}
    r.draw(c,800,480,page>=4,t,now,6000,page==5,null);
-   check(c.texts.contains(page==3?mode+number+" ":mode+number),"combined JS mode and gear on page "+page+": "+c.texts);
+   check(c.texts.contains(mode+number),"combined JS mode and gear on page "+page+": "+c.texts);
   }
  }
  public static void main(String[] args)throws Exception{
+  java.lang.reflect.Method wallpaperId=SettingsPageRenderer.class.getDeclaredMethod("wallpaperElementId",String.class);
+  wallpaperId.setAccessible(true);
+  check(wallpaperId.invoke(null,"f1_2_blue").equals("settings.wallpaper.item.w_a04d98f33d4302351db5a094cc44aa08d3dfa185ad93913ffa18fddddb1efe1f"),"wallpaper text ID matches editor catalog identity");
   int rendered=0;
   for(String language:new String[]{"ko","en"})for(int height:new int[]{480,425})for(String state:new String[]{"received","waiting","stale","invalid"}){
    UiText.configure(language,language);Telemetry t=state.equals("waiting")?new Telemetry():fixture();if(state.equals("waiting"))t.profile(false,false,true);
@@ -171,7 +180,7 @@ public class PerformancePreview {
    check(c.texts.contains("PERFORMANCE")&&c.texts.contains("TPMS"),"new page rendered");
    for(String text:c.texts){check(!text.contains("NaN")&&!text.contains("Infinity"),"no invalid numeric text");if(language.equals("en"))check(!text.matches(".*[가-힣].*"),"English translation: "+text);}
    check(!c.texts.contains("D")&&!c.texts.contains("SPORT"),"no unsupported transmission/mode");
-   if(state.equals("received")){check(c.texts.contains("2,190")&&c.texts.contains("75")&&c.texts.contains("3"),"received headline");check(c.texts.contains("14.20 V")&&c.texts.contains("+13.5 °")&&c.texts.contains("37"),"battery steering tires");}
+   if(state.equals("received")){check(c.texts.contains("2,190")&&c.texts.contains("75")&&c.texts.contains("3"),"received headline");check(c.texts.contains("14.20")&&c.texts.contains(" V")&&c.texts.contains("+13.5")&&c.texts.contains(" °")&&c.texts.contains("37"),"battery steering tires");}
    if(state.equals("waiting")||state.equals("stale")){check(!c.texts.contains("75")&&!c.texts.contains("2,190")&&!c.texts.contains("37"),"no absent/expired readings");int unknown=0;for(String text:c.texts)if(text.startsWith("—"))unknown++;check(unknown==17,"all 17 values unknown: "+unknown);}
    if(state.equals("invalid"))check(!c.texts.contains("2,190")&&!c.texts.contains("37"),"invalid packet clears readings");
    c.write(args[0]+"/performance-"+language+"-"+height+"-"+state+".png");rendered++;
@@ -192,9 +201,10 @@ public class PerformancePreview {
    if(page==2){GaugeLayout g=new GaugeLayout();g.set(0,Telemetry.BAT_VOLTAGE,2);r.setGaugeLayout(g);}
    if(page==3){GraphLayout g=new GraphLayout();g.signal(0,Telemetry.BAT_VOLTAGE);r.setGraphLayout(g);}
    r.draw(c,800,480,page>=4,js,now,6000,page==5,null);
-   String expected=page>=4?"42.0":page==1||page==3?"14.2 V":"14.2";
+   String expected=page>=4?"42.0":page==1?"14.2":"14.2";
    boolean displayed=c.texts.contains(expected)||(page>=4&&c.texts.contains(expected+" °C"));
    check(displayed,"last valid number on page "+page+" at "+now+": "+c.texts);
+   if(page<4)check(c.texts.contains("V")||c.texts.contains(" V"),"voltage unit remains independently rendered: "+c.texts);
    for(String value:c.texts)check(!value.startsWith("LAST "),"no LAST prefix on page "+page);
   }
   Telemetry gearbox=new Telemetry();gearbox.profile(false,true,false);
@@ -238,6 +248,7 @@ def render(folder):
         groups = {'OverviewLayout': 'overview', 'OverviewRenderer': 'overview', 'OverviewCardRenderer': 'overview', 'JsOverviewRenderer': 'overview', 'GaugeEditor': 'gauge', 'GaugeLayout': 'gauge', 'GaugeRenderer': 'gauge', 'JsGaugeRenderer': 'gauge', 'GraphEditor': 'graph', 'GraphLayout': 'graph', 'GraphRenderer': 'graph', 'ClusterRenderer': 'cluster', 'JsClusterRenderer': 'cluster', 'JsDiagnosticsRenderer': 'diagnostics', 'PerformanceRenderer': 'performance', 'JsPerformanceRenderer': 'performance'}
         def source_path(name):
             if name == 'ThemeSpec': return ROOT / 'apps/dashboard/src/0x1101L/java/com/veloster/dashboard/theme/ThemeSpec.java'
+            if name == 'ThemeTextMetrics': return ROOT / 'apps/dashboard/src/0x1101L/java/com/veloster/dashboard/theme/ThemeTextMetrics.java'
             if name == 'ThemePalette': return ROOT / 'apps/dashboard/src/0x1101L/java/com/veloster/dashboard/theme/ThemePalette.java'
             if name == 'ThemeSelectionDraft': return ROOT / 'apps/dashboard/src/0x1101L/java/com/veloster/dashboard/theme/ThemeSelectionDraft.java'
             if name == 'ThemePreviewController': return ROOT / 'apps/dashboard/src/0x1101L/java/com/veloster/dashboard/theme/ThemePreviewController.java'
@@ -249,7 +260,7 @@ def render(folder):
             if name in ("JsPowertrain", "JsGearState", "JsTelemetryDecoder"): return ROOT / "apps/dashboard/src/main/java/com/veloster/dashboard/vehicle/js" / (name + ".java")
             if name in ("PdPowertrain", "PdGearState"): return ROOT / "apps/dashboard/src/main/java/com/veloster/dashboard/vehicle/pd" / (name + ".java")
             return ROOT / "apps/dashboard/src/main/java/com/veloster/dashboard/vehicle" / (name + ".java")
-        sources += [source_path(name) for name in ('Telemetry','ThemeSpec','ThemePalette','ThemeSelectionDraft','ThemePreviewController','ThemeResources','ThemeLayout','PdPowertrain','PdGearState','JsPowertrain','JsGearState','JsTelemetryDecoder','JsDiagState','BluetoothRuntimeProbe','JsPitRenderer','ClusterRenderer','JsClusterRenderer','OverviewRenderer','OverviewCardRenderer','JsOverviewRenderer','JsDiagnosticsRenderer','JsGaugeRenderer','JsPerformanceRenderer','PitRenderer','PerformanceRenderer','DashboardPage','SettingsPageRenderer','ShiftGuide','MediaState','GaugeLayout','GaugeRenderer','OverviewLayout','GraphLayout','GraphRenderer')]
+        sources += [source_path(name) for name in ('Telemetry','ThemeSpec','ThemeTextMetrics','ThemePalette','ThemeSelectionDraft','ThemePreviewController','ThemeResources','ThemeLayout','PdPowertrain','PdGearState','JsPowertrain','JsGearState','JsTelemetryDecoder','JsDiagState','BluetoothRuntimeProbe','JsPitRenderer','ClusterRenderer','JsClusterRenderer','OverviewRenderer','OverviewCardRenderer','JsOverviewRenderer','JsDiagnosticsRenderer','JsGaugeRenderer','JsPerformanceRenderer','PitRenderer','PerformanceRenderer','DashboardPage','SettingsPageRenderer','ShiftGuide','MediaState','GaugeLayout','GaugeRenderer','OverviewLayout','GraphLayout','GraphRenderer')]
         sources += [ROOT / 'apps/dashboard/src/main/java/com/veloster/dashboard/view' / (name + '.java') for name in ('MediaBar', 'MenuIcons')]
         sources.append(ROOT / "apps/dashboard/src/0x1101L/java/com/veloster/dashboard/theme/ThemeSurface.java")
         sources.append(ROOT / "apps/dashboard/src/0x1101L/java/com/veloster/dashboard/theme/LiquidGlassEngine.java")
@@ -258,6 +269,8 @@ def render(folder):
         sources.extend(ROOT / 'apps/dashboard/src/0x1101L/java/com/veloster/dashboard/theme' / name
                        for name in ('ThemeCatalog.java','ThemeJsonParser.java'))
         sources.append(ROOT / 'shared/src/com/veloster/i18n/UiText.java')
+        sources.extend(sorted((ROOT / 'apps/dashboard/src/main/java/com/veloster/dashboard/view/widget').rglob('*.java')))
+        sources.extend(sorted((ROOT / 'engines/widget_canvas/src').rglob('*.java')))
         result = subprocess.run([javac,'-encoding','UTF-8','-d',str(root),*map(str,sources)],capture_output=True,text=True)
         if result.returncode: raise AssertionError(result.stderr)
         result = subprocess.run([java,'-Djava.awt.headless=true','-cp',str(root),'PerformancePreview',str(folder.resolve())],capture_output=True,text=True,timeout=40)

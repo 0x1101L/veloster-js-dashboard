@@ -69,12 +69,13 @@ public class JsDiagnosticsPreview {
   d.event("method","updateTBTInfo");d.event("micom.service","present");d.wifi(1,1,1,1,1);d.event("navigation.dipo.service","present");d.event("navigation.dipo.status","stat=1 turnByTurn=1",1400);d.hscan(1);d.event("binding.bcm","registered",1000);d.event("binding.bcm","received",1500);
   if(state.equals("received")||state.equals("held")) { d.lighting(0x80,0xe0,1700);d.lighting(0x00,0x00,1900); }
   if(state.equals("invalid")){d.event("navigation.route.invalid","bad payload");d.event("navigation.state.error","SecurityException");}
+  if(state.equals("unknown")){d.event("navigation.route.source","future-source");d.event("navigation.route_state","not-an-integer",1000);}
   return d;
  }
  public static void main(String[] args)throws Exception{
   int rendered=0;
   for(String language:new String[]{"ko","en"})for(int height:new int[]{480,425})
-   for(String state:new String[]{"waiting","received","invalid","held","expired"})for(int tab=0;tab<5;tab++){
+   for(String state:new String[]{"waiting","received","invalid","held","expired","unknown"})for(int tab=0;tab<5;tab++){
     UiText.configure(language,language);Telemetry t=fixture(state);JsDiagState d=observations(state);
     long now=state.equals("expired")?62000:2000;
     JsPitRenderer r=new JsPitRenderer();r.setDiagnosticPage(true,d.snapshot(now));
@@ -93,30 +94,40 @@ public class JsDiagnosticsPreview {
      check(c.texts.contains(UiText.t("내비 수신"))&&c.texts.contains(UiText.t("HUD 정보")),"navigation and service evidence separated");
      if(state.equals("received"))check(c.texts.contains(UiText.t("초기 sticky"))&&c.texts.contains("-1")&&c.texts.contains("1.0s"),"sticky source, negative raw provider and app reception age");
      if(state.equals("invalid"))check(c.texts.contains(UiText.t("형식 오류"))&&c.texts.contains(UiText.t("권한 오류")),"failure reason retained");
+     if(state.equals("unknown"))check(c.texts.contains(UiText.t("미확인"))&&!c.texts.contains("future-source")&&!c.texts.contains("not-an-integer"),"unknown enum and malformed raw observation remain safe and localized");
     }else if(tab==1){
      check(c.texts.contains(UiText.t("CarPlay 미디어"))&&c.texts.contains(UiText.t("iAP2 연결 진단"))&&c.texts.contains(UiText.t("프로세스 로드"))&&c.texts.contains(UiText.t("Frida 후킹"))&&c.texts.contains(UiText.t("미확인")),"CarPlay media and native iAP2 evidence separated");
      if(state.equals("waiting"))check(!c.texts.contains("Example Track"),"no invented media");
      else check(c.texts.contains("Example Track")&&c.texts.contains("Example Artist"),"actual CarPlay media snapshot rendered");
     }else if(tab==2){
      check(c.texts.contains(UiText.t("신호별 수신 · 유효성")),"signal page");
-     check(c.pixel(300,height-15)!=c.pixel(300,height-2),"vehicle diagnostics panel uses the available content height");
+     check(c.texts.contains("1 / 2"),"vehicle tab opens on its first page");
+     check(c.pixel(300,height-70)!=c.pixel(300,height-45),"vehicle diagnostics panel extends to the content boundary above the media bar");
      check(c.texts.contains(UiText.t("DCT 관측"))&&c.texts.contains(UiText.t("변속기 종류")),"diagnostics reports transmission data");
      check(!c.texts.contains(UiText.t("변속기 설정")),"transmission setting moved out of diagnostics");
-     check(c.texts.contains(UiText.t("차체 · 조명 (실험)"))&&c.texts.contains(UiText.t("원시 b3/b4"))&&c.texts.contains(UiText.t("비트 후보")),"lighting experiment sits below DCT on vehicle page");
-     check(c.texts.contains(UiText.t("AUTO · Day/Night 의미 미확인")),"unverified lighting semantics remain explicit");
-     if(state.equals("received"))check(c.texts.contains("00/00 · 2x · 0.1s")&&c.texts.contains("lamp7=0 sw=0"),"lighting shows latest bytes, candidate bits, count, and age");
+     check(!r.swipeDiagnosticVehiclePage(700,220,660,225),"short horizontal movement does not switch vehicle pages");
+     check(!r.swipeDiagnosticVehiclePage(700,220,650,300),"vertical movement does not switch vehicle pages");
+     check(!r.swipeDiagnosticVehiclePage(700,70,100,70),"diagnostics tab strip does not switch vehicle pages");
+     check(r.swipeDiagnosticVehiclePage(700,220,100,225),"left swipe opens the lighting page");
+     Canvas lightingPage=new Canvas(800,height);r.draw(lightingPage,800,height,false,t,now,ShiftGuide.DEFAULT,false,media.snapshot(now));
+     check(lightingPage.texts.contains(UiText.t("라이트 스위치"))&&lightingPage.texts.contains("2 / 2"),"vehicle tab second page renders lighting diagnostics");
+     if(state.equals("waiting"))check(lightingPage.texts.contains(UiText.t("미수신"))&&lightingPage.texts.contains("—")&&lightingPage.texts.contains(UiText.t("라이트 스위치"))&&lightingPage.texts.contains("0")&&lightingPage.texts.contains("—"),"lighting page itself shows unknown switch, payload, and empty reception evidence before first frame");
+     lightingPage.write(args[0]+"/diag-"+language+"-"+height+"-"+state+"-vehicle-light.png");rendered++;
+     check(r.swipeDiagnosticVehiclePage(100,220,700,225),"right swipe returns to vehicle diagnostics");
+     Canvas vehiclePage=new Canvas(800,height);r.draw(vehiclePage,800,height,false,t,now,ShiftGuide.DEFAULT,false,media.snapshot(now));
+     check(vehiclePage.texts.contains(UiText.t("신호별 수신 · 유효성"))&&vehiclePage.texts.contains("1 / 2"),"right swipe restores the first vehicle page");
      if(state.equals("received")){
       for(int signal:new int[]{10,11,12})check(t.sample(signal,now).hasDisplayValue(),"received preview seeds signal "+Telemetry.LABELS[signal]);
-      check(c.texts.contains(String.format(java.util.Locale.US,"%+.2f G",t.sample(11,now).value))
-       &&c.texts.contains(String.format(java.util.Locale.US,"%+.2f G",t.sample(12,now).value))
-       &&c.texts.contains(String.format(java.util.Locale.US,"%.1f bar",t.sample(10,now).value)),"received preview renders brake pressure and both acceleration samples");
+      check(c.texts.contains(String.format(java.util.Locale.US,"%+.2f",t.sample(11,now).value))
+       &&c.texts.contains(String.format(java.util.Locale.US,"%+.2f",t.sample(12,now).value))
+       &&c.texts.contains(String.format(java.util.Locale.US,"%.1f",t.sample(10,now).value))&&c.texts.contains(" G")&&c.texts.contains(" bar"),"received preview renders brake pressure and both acceleration samples");
      }
-     if(state.equals("waiting"))check(c.texts.contains(UiText.t("미수신")),"lighting stays unknown before first frame");
+
      String expected=state.equals("waiting")?"미수신":state.equals("invalid")?"무효 수신":state.equals("held")?"보관값":state.equals("expired")?"만료":"유효";
      check(c.texts.contains(UiText.t(expected)),"distinct signal state: "+state);
-     if(state.equals("invalid"))check(!c.texts.contains("14.20 V")&&t.sample(Telemetry.BAT_VOLTAGE,now).receivedCount==1,"invalid-only reception is counted without a fabricated value");
-     if(state.equals("held"))check(c.texts.contains("14.20 V")&&!c.texts.contains("2 · 0.0s / 1.0s")&&t.sample(Telemetry.BAT_VOLTAGE,now).receivedCount==2,"held value remains visible without the removed count and age column");
-     if(state.equals("expired"))check(c.texts.contains("14.20 V"),"expired battery still shows its last valid voltage");
+     if(state.equals("invalid"))check(!c.texts.contains("14.20")&&t.sample(Telemetry.BAT_VOLTAGE,now).receivedCount==1,"invalid-only reception is counted without a fabricated value");
+     if(state.equals("held"))check(c.texts.contains("14.20")&&c.texts.contains(" V")&&!c.texts.contains("2 · 0.0s / 1.0s")&&t.sample(Telemetry.BAT_VOLTAGE,now).receivedCount==2,"held value remains visible without the removed count and age column");
+     if(state.equals("expired"))check(c.texts.contains("14.20")&&c.texts.contains(" V"),"expired battery still shows its last valid voltage");
     }else if(tab==3){
      check(c.texts.contains(UiText.t("Wi-Fi 상태"))&&c.texts.contains(UiText.t("Wi-Fi 서비스")),"Wi-Fi status rendered");
      check(c.texts.contains(UiText.t("Bluetooth HAL 관찰"))&&c.texts.contains(UiText.t("컨트롤러"))&&c.texts.contains(UiText.t("로그 기록만으로는 미확정")),"Wi-Fi and Bluetooth share one page");
@@ -131,6 +142,37 @@ public class JsDiagnosticsPreview {
     }
     c.write(args[0]+"/diag-"+language+"-"+height+"-"+state+"-"+tab+".png");rendered++;
    }
+  for(String language:new String[]{"ko","en"}){
+   UiText.configure(language,language);
+   Canvas previousLight=null;
+   for(int sw=0;sw<4;sw++){
+    JsDiagState d=new JsDiagState();d.lighting(0x80,(sw<<6)|0x20,1000);
+    JsPitRenderer r=new JsPitRenderer();r.setDiagnosticPage(true,d.snapshot(1100));r.selectDiagnosticTab(348,80,348,80);check(r.swipeDiagnosticVehiclePage(700,220,100,225),"open lighting page for switch-value test");
+    Canvas c=new Canvas(800,480);r.draw(c,800,480,false,fixture("waiting"),1100,ShiftGuide.DEFAULT,false,new MediaState().snapshot(1100));
+    String[] korean={"꺼짐","미등","하향등","AUTO"};String[] english={"Off","Position lights","Low beam","AUTO"};
+    check(c.texts.contains(UiText.t("스위치 상태")+": ")&&c.texts.contains(language.equals("ko")?korean[sw]:english[sw]),"light switch title and value are drawn separately "+sw+" in "+language);
+    check(c.texts.contains(UiText.t("마지막 수신값"))&&java.util.Collections.frequency(c.texts,UiText.t("켜짐"))==2,"low and AUTO bits on independently of switch value "+sw);
+    check(java.util.Collections.frequency(c.texts,UiText.t("꺼짐"))==2+(sw==0?1:0),"high bit remains off with low and AUTO bits on");
+    if(sw>0)check(pixelDifference(previousLight,c)>0,"selected switch position changes the light card");
+    previousLight=c;
+   }
+   for(int bits=0;bits<8;bits++){
+    JsDiagState d=new JsDiagState();d.lighting((bits&1)!=0?0x80:0,0xc0|((bits&2)!=0?1:0)|((bits&4)!=0?0x20:0),1000);
+    JsPitRenderer r=new JsPitRenderer();r.setDiagnosticPage(true,d.snapshot(20000));r.selectDiagnosticTab(348,80,348,80);check(r.swipeDiagnosticVehiclePage(700,220,100,225),"open lighting page for bit-combination test");
+    Canvas c=new Canvas(800,480);r.draw(c,800,480,false,fixture("waiting"),20000,ShiftGuide.DEFAULT,false,new MediaState().snapshot(20000));
+    check(c.texts.contains(UiText.t("스위치 상태")+": ")&&java.util.Collections.frequency(c.texts,"AUTO")>=2,"AUTO switch remains selected for every lamp combination");
+    check(java.util.Collections.frequency(c.texts,UiText.t("켜짐"))==Integer.bitCount(bits),"independent lamp bits "+bits);
+    check(c.texts.contains(UiText.t("마지막 수신값"))&&c.texts.contains(UiText.t("수신 횟수")+" ")&&c.texts.contains("1")&&c.texts.contains(UiText.t("마지막 수신")+" ")&&c.texts.contains("19s"),"old observations retain their separately rendered count and age");
+   }
+  }
+  JsDiagState boundary=new JsDiagState();
+  boundary.event("navigation.route.starting","start");
+  boundary.event("navigation.route_state",String.valueOf(Integer.MIN_VALUE),10);
+  check(boundary.snapshot(10).routeNotice==1&&boundary.snapshot(10).routeValue==Integer.MIN_VALUE,"minimum signed route-state boundary remains a valid observed integer");
+  boundary.event("navigation.route_state",String.valueOf(Integer.MAX_VALUE),20);
+  check(boundary.snapshot(20).routeNotice==1&&boundary.snapshot(20).routeValue==Integer.MAX_VALUE,"maximum signed route-state boundary remains a valid observed integer");
+  boundary.event("navigation.route_state","2147483648",30);
+  check(boundary.snapshot(30).routeNotice==-1&&boundary.snapshot(30).routeError==2,"overflowing route-state integer is rejected as malformed");
   Telemetry chosen=fixture("waiting");chosen.jsTransmissionSetting(1);chosen.clear();
   check(chosen.dctTemperatures(1).transmissionSetting==1,"DCT choice survives ignition clear");
   chosen.jsTransmissionSetting(2);check(chosen.dctTemperatures(1).transmissionSetting==2,"MT choice replaces DCT");
@@ -177,13 +219,14 @@ def render(folder):
         harness = root / "JsDiagnosticsPreview.java"
         harness.write_text(HARNESS)
         sources.append(harness)
-        names = ("Telemetry", "ThemeSpec", "ThemePalette", "ThemeResources", "ThemeLayout", "PdPowertrain", "PdGearState", "JsPowertrain", "JsGearState", "SettingsPageRenderer",
+        names = ("Telemetry", "ThemeSpec", "ThemeTextMetrics", "ThemePalette", "ThemeResources", "ThemeLayout", "PdPowertrain", "PdGearState", "JsPowertrain", "JsGearState", "SettingsPageRenderer",
                  "JsTelemetryDecoder", "JsDiagState", "BluetoothRuntimeProbe", "JsPitRenderer", "ClusterRenderer", "JsClusterRenderer", "JsOverviewRenderer", "JsDiagnosticsRenderer", "JsGaugeRenderer",
                  "JsPerformanceRenderer", "DashboardPage", "ShiftGuide", "MediaState",
                  "GaugeLayout", "GaugeRenderer", "OverviewLayout", "OverviewCardRenderer", "GraphLayout", "GraphRenderer")
         groups = {'OverviewLayout': 'overview', 'OverviewRenderer': 'overview', 'OverviewCardRenderer': 'overview', 'JsOverviewRenderer': 'overview', 'GaugeEditor': 'gauge', 'GaugeLayout': 'gauge', 'GaugeRenderer': 'gauge', 'JsGaugeRenderer': 'gauge', 'GraphEditor': 'graph', 'GraphLayout': 'graph', 'GraphRenderer': 'graph', 'ClusterRenderer': 'cluster', 'JsClusterRenderer': 'cluster', 'JsDiagnosticsRenderer': 'diagnostics', 'PerformanceRenderer': 'performance', 'JsPerformanceRenderer': 'performance'}
         def source_path(name):
             if name == "ThemeSpec": return ROOT / "apps/dashboard/src/0x1101L/java/com/veloster/dashboard/theme/ThemeSpec.java"
+            if name == "ThemeTextMetrics": return ROOT / "apps/dashboard/src/0x1101L/java/com/veloster/dashboard/theme/ThemeTextMetrics.java"
             if name == "ThemePalette": return ROOT / "apps/dashboard/src/0x1101L/java/com/veloster/dashboard/theme/ThemePalette.java"
             if name == "ThemeResources": return ROOT / "tests/java_stubs/com/veloster/dashboard/theme/ThemeResources.java"
             if name in ("JsDiagState", "JsLogger", "BluetoothRuntimeProbe", "JsDiagnosticsRenderer"): return ROOT / ("apps/dashboard/src/0x1101L/java/com/veloster/dashboard/debugger/view" if name == "JsDiagnosticsRenderer" else "apps/dashboard/src/0x1101L/java/com/veloster/dashboard/debugger") / (name + ".java")
@@ -200,6 +243,8 @@ def render(folder):
         sources += [ROOT / "tests/java_stubs/android/content/Context.java", ROOT / "tests/java_stubs/android/content/res/AssetManager.java"]
         sources += [ROOT / "apps/dashboard/src/main/java/com/veloster/dashboard/vehicle/pd/PdTelemetryDecoder.java", ROOT / "apps/dashboard/src/main/java/com/veloster/dashboard/vehicle/jsn/JsnTelemetryDecoder.java"]
         sources.append(ROOT / "shared/src/com/veloster/i18n/UiText.java")
+        sources.extend(sorted((ROOT / 'apps/dashboard/src/main/java/com/veloster/dashboard/view/widget').rglob('*.java')))
+        sources.extend(sorted((ROOT / 'engines/widget_canvas/src').rglob('*.java')))
         result = subprocess.run([javac, "-encoding", "UTF-8", "-d", str(root), *map(str, sources)],
                                 capture_output=True, text=True)
         if result.returncode:
@@ -215,7 +260,7 @@ def render(folder):
 class JsDiagnosticsRendererTests(unittest.TestCase):
     def test_observed_states(self):
         with tempfile.TemporaryDirectory() as folder:
-            self.assertIn("PASS 100", render(folder))
+            self.assertIn("PASS 144", render(folder))
 
 
 if __name__ == "__main__":

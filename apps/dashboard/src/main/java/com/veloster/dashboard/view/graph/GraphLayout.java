@@ -11,8 +11,16 @@ import com.veloster.dashboard.vehicle.js.JsGearState;
 public final class GraphLayout {
     public static final int SLOTS=3;
     private final int[] signals={1,2,Telemetry.STEERING};
+    private final String[] cardIds={"graph_1","graph_2","graph_3"};
     private long window=60000;
     public int signal(int slot){check(slot);return signals[slot];}
+    public String cardId(int slot){check(slot);return cardIds[slot];}
+    public void cardIds(String[] ids){
+        if(ids==null||ids.length!=SLOTS)throw new IllegalArgumentException("graph card ids");
+        java.util.HashSet<String> seen=new java.util.HashSet<String>();
+        for(String id:ids)if(id==null||!id.matches("graph_[1-3]")||!seen.add(id))throw new IllegalArgumentException("graph card id");
+        System.arraycopy(ids,0,cardIds,0,SLOTS);
+    }
     public void signal(int slot,int signal){check(slot);if(signal<0||signal>=Telemetry.LABELS.length)throw new IllegalArgumentException("graph signal");signals[slot]=signal;}
     public long window(){return window;}
     public void window(long value){if(value!=60000&&value!=300000)throw new IllegalArgumentException("graph window");window=value;}

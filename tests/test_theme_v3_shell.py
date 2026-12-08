@@ -1,5 +1,6 @@
 """Exercise v3 shell against the production DashboardView on a temporary asset overlay."""
 import json
+import base64
 from pathlib import Path
 import shutil
 import subprocess
@@ -10,9 +11,275 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 import dashboard_runtime as runtime
+from layout_editor_runtime import LayoutEditorModel
+from layout_editor_host import _document
 
 CHECK = '''
+ static void stableReadouts()throws Exception{
+  for(String vehicle:new String[]{"js","js_n","pd"}){
+   fixture("received",vehicle);Activity a=new Activity();
+   a.getSharedPreferences("dashboard_theme",0).edit().putString("theme_id","f1_2").apply();
+   DashboardView view=create(a);
+   ((com.veloster.dashboard.view.graph.GraphLayout)field(view,"graphLayout")).signal(0,0);
+   Object data=field(DashboardView.class,"DATA");
+   Method put=data.getClass().getDeclaredMethod("put",int.class,float.class,boolean.class,long.class);put.setAccessible(true);
+   com.veloster.dashboard.theme.ThemeTextMetrics.setEnabled(true);
+   for(String page:new String[]{"f1","overview","graphs","performance"}){
+    editorPage(view,page);
+    String id=page.equals("f1")?"f1.rpm.value":page.equals("overview")?"overview.signal.0.value":
+        page.equals("graphs")?"graphs.instance.graph_1.value":"performance.engine.value";
+    float size=-1,baseline=-1;
+    for(int rpm:new int[]{999,1000,1111,8888,16384}){
+     put.invoke(data,0,(float)rpm,true,2000L);
+     android.graphics.Canvas frame=draw(view);
+     Float current=com.veloster.dashboard.theme.ThemeTextMetrics.lastDrawn(id);
+     android.graphics.Canvas.TextDraw reading=null;
+     String printed=page.equals("performance")?String.format(java.util.Locale.US,"%,d",rpm):String.valueOf(rpm);
+     for(android.graphics.Canvas.TextDraw t:frame.commands)if(t.text.equals(printed)&&current!=null&&Math.abs(current-t.size)<.001f){reading=t;break;}
+     check(current!=null&&reading!=null&&Math.abs(current-reading.size)<.001f,"RPM is rendered and measured: "+vehicle+" "+page+" "+rpm);
+     if(size<0){size=current;baseline=reading.y;}
+     check(Math.abs(current-size)<.001f&&Math.abs(reading.y-baseline)<.001f,
+        "RPM size and baseline remain stable: "+vehicle+" "+page+" "+rpm+" expected="+size+" actual="+current);
+    }
+   }
+   com.veloster.dashboard.theme.ThemeTextMetrics.setEnabled(false);
+  }
+ }
+ static final java.util.Set<String> emittedTextIds=new java.util.HashSet<String>();
+ static String injectedElementId;
+ static DashboardView injectedView;
+ static android.graphics.Typeface injectedFace;
+ static DashboardView currentDrawView;
+ static int injectionHits;
+ static void expectFont(android.graphics.Typeface actual,android.graphics.Typeface expected,String label){
+  if(actual!=expected)throw new AssertionError(label);
+ }
+ static android.graphics.Typeface checkedFont(android.graphics.Typeface actual,String elementId,com.veloster.dashboard.theme.ThemeResources fonts){
+  if(injectedView!=null&&injectedElementId.equals(elementId)){injectionHits++;return injectedFace;}
+  return actual;
+ }
+
+ static android.graphics.Canvas drawAndCheckFont(DashboardView view)throws Exception{
+  currentDrawView=view;
+  android.graphics.Canvas frame;
+  try{frame=draw(view);}finally{currentDrawView=null;}
+  if(activeTheme(view).id.startsWith("f1_2")){
+   com.veloster.dashboard.theme.ThemeResources fonts=(com.veloster.dashboard.theme.ThemeResources)field(view,"activeThemeResources");
+   java.util.Set<android.graphics.Typeface> faces=new java.util.HashSet<android.graphics.Typeface>();
+   for(int weight:new int[]{400,500,600,700}){
+    com.veloster.dashboard.theme.ThemeResources.FontResolution font=fonts.resolveFontFile("pretendard",weight);
+    check(!font.fallback,"Bundled Pretendard weight is available: "+weight);faces.add(font.face);
+   }
+   com.veloster.dashboard.theme.ThemeResources.FontResolution speed=fonts.resolveFont("f1.speed.value","f1");
+   check(!speed.fallback&&speed.path.endsWith("InterMono-Bold.ttf"),"Liquid Glass speed readout uses its declared Inter Mono override");
+   boolean speedValueDrawn=false;
+   for(android.graphics.Canvas.TextDraw text:frame.commands){
+    if("f1.speed.value".equals(text.elementId)){
+     speedValueDrawn=true;
+     expectFont(checkedFont(text.type,text.elementId,fonts),speed.face,"F1 speed draw uses explicit Inter Mono for value: "+text.text);
+    } else {
+     check(text.elementId!=null,"every observed dashboard text draw has an element ID");
+     check(text.type!=speed.face,"non-speed draw must not reuse F1 speed Inter Mono: "+text.elementId);
+     if(text.elementId.startsWith("f1.")){
+      android.graphics.Typeface configured=fonts.resolveFont(text.elementId,"f1").face;
+      expectFont(checkedFont(text.type,text.elementId,fonts),configured,"F1 general draw uses its configured Pretendard face: "+text.elementId);
+      if(!"f1.speed.value".equals(text.elementId))check(faces.contains(configured),"F1 general element resolves within bundled Pretendard face set: "+text.elementId);
+     }
+     else check(faces.contains(text.type),"Non-speed Liquid Glass text uses Pretendard: "+text.elementId+" text="+text.text);
+    }
+   }
+   if(((com.veloster.dashboard.view.DashboardPage.State)field(view,"pageState")).is(com.veloster.dashboard.view.DashboardPage.F1))check(speedValueDrawn,"F1 page visibly draws its identified speed readout");
+  }
+  return frame;
+ }
+ static void emitTextIds(String theme,String role){
+  for(String id:com.veloster.dashboard.theme.ThemeTextMetrics.snapshot().keySet()){
+   String line="TEXT_ID\\t"+theme+"\\t"+role+"\\t"+id;
+   if(emittedTextIds.add(line))System.out.println(line);
+  }
+ }
+ static void wrongFaceInjectionCheck()throws Exception{
+  com.veloster.dashboard.theme.ThemeTextMetrics.setEnabled(true);
+  com.veloster.dashboard.theme.ThemeTextMetrics.record("f1.speed.value",20);
+  android.graphics.Canvas identityProbe=new android.graphics.Canvas(32,32);
+  android.graphics.Paint identityPaint=new android.graphics.Paint(3);
+  identityProbe.drawText("recorded",1,10,identityPaint);
+  identityProbe.drawText("no-record",1,20,identityPaint);
+  check("f1.speed.value".equals(identityProbe.commands.get(0).elementId),"recorded ID is consumed by exactly one draw");
+  check(identityProbe.commands.get(1).elementId==null,"draw without a new record has no stale identity");
+  com.veloster.dashboard.theme.ThemeTextMetrics.record("f1.speed.value",20);
+  com.veloster.dashboard.theme.ThemeTextMetrics.setEnabled(false);
+  android.graphics.Canvas disabledProbe=new android.graphics.Canvas(32,32);
+  disabledProbe.drawText("record-disabled",1,10,identityPaint);
+  check(disabledProbe.commands.get(0).elementId==null,"disabled metrics clear pending identity instead of leaking it");
+  com.veloster.dashboard.theme.ThemeTextMetrics.setEnabled(true);
+
+  fixture("received","js");Activity a=new Activity();LanguageSettings.save(a,"ko");
+  a.getSharedPreferences("dashboard_theme",0).edit().putString("theme_id","f1_2").apply();
+  DashboardView view=create(a);com.veloster.dashboard.theme.ThemeResources fonts=(com.veloster.dashboard.theme.ThemeResources)field(view,"activeThemeResources");
+  android.graphics.Typeface expectedSpeed=fonts.resolveFont("f1.speed.value","f1").face;
+  check(!fonts.resolveFont("f1.speed.value","f1").fallback,"expected speed face is configured, not fallback");
+  check("themes/f1_2/fonts/InterMono-Bold.ttf".equals(fonts.resolveFont("f1.speed.value","f1").path),"F1 speed exception is sourced from F1-2 Inter Mono Bold");
+  com.veloster.dashboard.theme.ThemeResources.FontResolution general=fonts.resolveFont("f1.rpm.value","f1");
+  check(!general.fallback,"expected general F1 face is configured, not fallback");
+  android.graphics.Typeface expectedGeneral=general.face;
+  android.graphics.Typeface wrongSpeed=fonts.resolveFontFile("pretendard",700).face;
+  check(!fonts.resolveFontFile("pretendard",700).fallback&&expectedSpeed!=wrongSpeed,"speed negative face is real Pretendard and differs from speed face");
+  java.util.Set<android.graphics.Typeface> allowedPretendard=new java.util.HashSet<android.graphics.Typeface>();
+  for(int weight:new int[]{400,500,600,700}){
+   com.veloster.dashboard.theme.ThemeResources.FontResolution configured=fonts.resolveFontFile("pretendard",weight);
+   check(!configured.fallback,"Pretendard contract face is bundled: "+weight);allowedPretendard.add(configured.face);
+  }
+  check(allowedPretendard.contains(expectedGeneral),"general F1 contract resolves to configured Pretendard");
+  check(expectedGeneral!=expectedSpeed,"general and speed face contracts are distinct");
+  editorPage(view,"f1");boolean sawSpeed=false;
+  injectedView=view;injectedElementId="f1.speed.value";injectedFace=wrongSpeed;
+  injectionHits=0;
+  AssertionError speedFailure=null;try{drawAndCheckFont(view);}catch(AssertionError failure){speedFailure=failure;}
+  finally{injectedView=null;injectedElementId=null;injectedFace=null;}
+  check(injectionHits>0,"speed injection reached its identified draw assertion");
+  check(speedFailure!=null&&speedFailure.getMessage()!=null&&speedFailure.getMessage().startsWith("F1 speed draw uses explicit Inter Mono for value:"),"speed injection fails at the expected speed face assertion, not setup");
+  injectedView=view;injectedElementId="f1.rpm.value";injectedFace=expectedSpeed;
+  injectionHits=0;
+  AssertionError generalFailure=null;try{drawAndCheckFont(view);}catch(AssertionError failure){generalFailure=failure;}
+  finally{injectedView=null;injectedElementId=null;injectedFace=null;}
+  check(injectionHits>0,"non-speed injection reached its identified draw assertion");
+  check(generalFailure!=null&&generalFailure.getMessage()!=null&&generalFailure.getMessage().startsWith("F1 general draw uses its configured Pretendard face:"),"speed face injection fails at the expected general face assertion, not setup");
+  editorPage(view,"f1");
+  for(android.graphics.Canvas.TextDraw text:drawAndCheckFont(view).commands)if("f1.speed.value".equals(text.elementId)){
+   sawSpeed=true;check(text.type==expectedSpeed,"actual F1 speed draw uses its configured Inter Mono face");
+  }
+  check(sawSpeed,"F1 fixture observes identified speed element");
+ }
+ static void textIdentityCoverage()throws Exception{
+  com.veloster.dashboard.theme.ThemeTextMetrics.setEnabled(true);
+  Activity inspection=new Activity();ThemeCatalog catalog=ThemeCatalog.load(inspection);
+  for(String theme:new String[]{"original","f1_2","duplicate_overview"})System.out.println("INSPECT\\t"+theme+"\\t"+LayoutEditorUi.inspect(catalog.find(theme),inspection,catalog));
+  for(String theme:new String[]{"original","f1_2","f1_2_flat","f1_2_optics","duplicate_overview"})for(String vehicle:new String[]{"js","js_n","pd"})for(String sample:new String[]{"received","expired"}){
+   fixture(sample,vehicle);Activity a=new Activity();LanguageSettings.save(a,"ko");
+   a.getSharedPreferences("dashboard_theme",0).edit().putString("theme_id",theme).apply();
+   DashboardView view=create(a);
+   for(String role:new String[]{"overview","f1","gauges","graphs","performance","settings"}){
+    editorPage(view,role);drawAndCheckFont(view);emitTextIds(theme,role);
+   }
+   if(vehicle.equals("js")&&sample.equals("received")){
+    editorPage(view,"overview");
+    com.veloster.dashboard.view.overview.OverviewLayout overview=(com.veloster.dashboard.view.overview.OverviewLayout)field(view,"overviewLayout");
+    for(int signal=0;signal<com.veloster.dashboard.vehicle.Telemetry.LABELS.length;signal++)if(overview.available(signal)){
+     if(overview.allCardIds().length==0)overview.configuredSignals(new int[]{signal});
+     else overview.configuredCards(new String[]{overview.allCardIds()[0]},new int[]{signal});
+     drawAndCheckFont(view);emitTextIds(theme,"overview");
+    }
+    menuNavigation(view,2);com.veloster.dashboard.view.gauge.GaugeLayout gauges=(com.veloster.dashboard.view.gauge.GaugeLayout)field(view,"gaugeLayout");
+    gauges.dense(true);for(int style=0;style<3;style++){
+     for(int i=0;i<com.veloster.dashboard.view.gauge.GaugeLayout.SLOTS;i++)gauges.set(i,gauges.signal(i),style);
+     drawAndCheckFont(view);emitTextIds(theme,"gauges");
+    }
+    editorPage(view,"overview");com.veloster.dashboard.vehicle.MediaState mediaState=(com.veloster.dashboard.vehicle.MediaState)field(view,"mediaState");
+    mediaState.mode(0x73);mediaState.update(3,true,"Midnight Drive",true,"Neon Avenue",true,79000,true,222000,false,1000);mediaState.playback(3,1);
+    java.lang.reflect.Field buttonStyle=view.getClass().getDeclaredField("mediaButtonStyle");buttonStyle.setAccessible(true);buttonStyle.setInt(view,1);
+    java.lang.reflect.Field media=view.getClass().getDeclaredField("media");media.setAccessible(true);
+    media.setBoolean(view,false);drawAndCheckFont(view);emitTextIds(theme,"overview");
+    media.setBoolean(view,true);drawAndCheckFont(view);emitTextIds(theme,"overview");media.setBoolean(view,false);
+    for(int page:new int[]{0,1,2,3,4,5,6,7,8,9,10,12,13,14,16,17,18,19,27,28,29,30,31,32,33,36,37,38,40}){
+     openSettingsPage(view,page);drawAndCheckFont(view);emitTextIds(theme,"settings");
+     java.lang.reflect.Field scroll=editor(view).getClass().getDeclaredField("pageScrollY");scroll.setAccessible(true);
+     scroll.setFloat(editor(view),Float.MAX_VALUE);drawAndCheckFont(view);emitTextIds(theme,"settings");
+    }
+    editorPage(view,"diagnostics");Object diag=field(field(view,"jsRenderer"),"diagnosticsRenderer");
+    java.lang.reflect.Field tab=diag.getClass().getDeclaredField("diagnosticTab");tab.setAccessible(true);
+    for(int i=0;i<5;i++){tab.setInt(diag,i);drawAndCheckFont(view);emitTextIds(theme,"diagnostics");}
+    java.lang.reflect.Field vehiclePage=diag.getClass().getDeclaredField("vehicleDiagnosticPage");vehiclePage.setAccessible(true);
+    tab.setInt(diag,2);vehiclePage.setInt(diag,1);drawAndCheckFont(view);emitTextIds(theme,"diagnostics");
+   }
+  }
+  com.veloster.dashboard.theme.ThemeTextMetrics.setEnabled(false);
+ }
+ static void identityContractCoverage()throws Exception{
+  for(String vehicle:new String[]{"js","js_n","pd"}){
+   fixture("received",vehicle);Activity a=new Activity();LanguageSettings.save(a,"ko");
+   a.getSharedPreferences("dashboard_theme",0).edit().putString("theme_id","f1_2").apply();
+   DashboardView view=create(a);
+   com.veloster.dashboard.theme.ThemeTextMetrics.setEnabled(true);
+   editorPage(view,"overview");draw(view);
+   java.util.Map<String,Float> ids=com.veloster.dashboard.theme.ThemeTextMetrics.snapshot();
+   check(ids.containsKey("overview.signal.0.title")&&ids.containsKey("overview.signal.0.value"),"overview legacy signal IDs remain connected: "+vehicle);
+   check(ids.containsKey("overview.card.tire_pressure.title")||ids.containsKey("overview.card.stability.title"),"overview kind IDs remain connected: "+vehicle);
+   com.veloster.dashboard.view.overview.OverviewLayout overview=(com.veloster.dashboard.view.overview.OverviewLayout)field(view,"overviewLayout");
+   if(overview.textInstanceIdAt(0)!=null){
+    String overviewId="overview.instance."+overview.textInstanceIdAt(0)+".value";
+    check(ids.containsKey(overviewId),"overview instance ID remains connected: "+vehicle+" "+overviewId);
+   }
+   editorPage(view,"graphs");draw(view);ids=com.veloster.dashboard.theme.ThemeTextMetrics.snapshot();
+   check(ids.containsKey("graphs.instance.graph_1.title")&&ids.containsKey("graphs.instance.graph_1.axis.max")
+      &&ids.containsKey("graphs.instance.graph_1.axis.middle")&&ids.containsKey("graphs.instance.graph_1.axis.min")
+      &&ids.containsKey("graphs.instance.graph_1.time.start")&&ids.containsKey("graphs.instance.graph_1.time.middle")
+      &&ids.containsKey("graphs.instance.graph_1.time.now")&&ids.containsKey("graphs.period.one_minute")
+      &&ids.containsKey("graphs.period.five_minutes"),"graph ID contract and period IDs remain connected: "+vehicle+" "+ids.keySet());
+   editorPage(view,"gauges");draw(view);ids=com.veloster.dashboard.theme.ThemeTextMetrics.snapshot();
+   check(ids.containsKey("gauges.instance.gauge_1.title")&&ids.containsKey("gauges.instance.gauge_1.value")
+      &&ids.containsKey("gauges.instance.gauge_1.unit")&&ids.containsKey("gauges.instance.gauge_1.axis.min")
+      &&ids.containsKey("gauges.instance.gauge_1.axis.max"),"gauge instance IDs remain connected: "+vehicle);
+   com.veloster.dashboard.theme.ThemeTextMetrics.setEnabled(false);
+  }
+ }
  static Object editor(DashboardView view)throws Exception{return field(view,"settingsEditor");}
+ static void overviewLegacyMigrationCheck()throws Exception{
+  fixture("received","js");Activity a=new Activity();LanguageSettings.save(a,"ko");
+  a.getSharedPreferences("dashboard_theme",0).edit().putString("theme_id","duplicate_overview").apply();
+  android.content.SharedPreferences prefs=a.getSharedPreferences("pit_vehicle_ui",0);
+  prefs.edit().putString("overview_signals_v1_js","7,7").apply();
+  DashboardView view=create(a);String key="overview_signals_v1_js_cards_duplicate_overview";
+  check(prefs.getString(key,"").isEmpty(),"ambiguous legacy values must not be automatically migrated");
+  openSettingsPage(view,36);
+  check(java.util.Arrays.asList((String[])field(editor(view),"rowIds")).contains("migrate"),"migration entry missing");
+  openSettingsPage(view,41);draw(view);
+  java.lang.reflect.Field selected=editor(view).getClass().getDeclaredField("selected");selected.setAccessible(true);
+  invoke(view,"applySettingsPage");check(prefs.getString(key,"").isEmpty(),"selection is required before migration");
+  selected.setInt(editor(view),2);invoke(view,"applySettingsPage");
+  check(prefs.getString(key,"").isEmpty(),"partial migration must not be saved");
+  invoke(view,"settingsBack");check(prefs.getString(key,"").isEmpty(),"cancel must preserve legacy values");
+  openSettingsPage(view,41);selected.setInt(editor(view),2);invoke(view,"applySettingsPage");
+  String[] labels=(String[])field(editor(view),"labels");check(labels.length==2&&labels[1].equals("speed_a"),"already assigned card must not be offered twice");
+  selected.setInt(editor(view),1);invoke(view,"applySettingsPage");
+  check(prefs.getString(key,"").equals("speed_b:7,speed_a:7")&&prefs.getString("overview_signals_v1_js","").equals("7,7"),"migration must preserve chosen order and legacy source");
+  DashboardView reopened=create(a);com.veloster.dashboard.view.overview.OverviewLayout layout=(com.veloster.dashboard.view.overview.OverviewLayout)field(reopened,"overviewLayout");
+  check(layout.count()==2&&layout.textInstanceIdAt(0).equals("speed_b")&&layout.textInstanceIdAt(1).equals("speed_a"),"migrated choices must survive recreation");
+  prefs.edit().putString(key,"").apply();view=create(a);openSettingsPage(view,41);
+  selected.setInt(editor(view),0);invoke(view,"applySettingsPage");selected.setInt(editor(view),0);invoke(view,"applySettingsPage");
+  check(prefs.getString(key,"").isEmpty(),"skipping every signal cannot save an empty layout");
+  selected.setInt(editor(view),1);invoke(view,"applySettingsPage");
+  check(prefs.getString(key,"").equals("speed_a:7"),"a skipped signal stays out of the migrated layout");
+  prefs.edit().putString(key,"").putString("overview_signals_v1_js","7,7").apply();view=create(a);openSettingsPage(view,41);
+  selected.setInt(editor(view),1);invoke(view,"applySettingsPage");prefs.edit().putString("overview_signals_v1_js","7").apply();
+  selected.setInt(editor(view),1);invoke(view,"applySettingsPage");
+  check(prefs.getString(key,"").isEmpty(),"changed legacy source cancels a pending migration");
+ }
+ static int overviewSignalsScreen()throws Exception{java.lang.reflect.Field f=com.veloster.dashboard.view.SettingsPageRenderer.class.getDeclaredField("OVERVIEW_SIGNALS");f.setAccessible(true);return f.getInt(null);}
+ static void overviewDuplicateSelectionCheck()throws Exception{
+  fixture("received","js");Activity a=new Activity();LanguageSettings.save(a,"ko");
+  a.getSharedPreferences("dashboard_theme",0).edit().putString("theme_id","duplicate_overview").apply();
+  DashboardView view=create(a);
+  com.veloster.dashboard.theme.ThemeTextMetrics.setEnabled(true);menuNavigation(view,0);draw(view);
+  java.util.Map<String,Float> drawn=com.veloster.dashboard.theme.ThemeTextMetrics.snapshot();
+  check(drawn.containsKey("overview.instance.speed_a.value")&&drawn.containsKey("overview.instance.speed_b.value"),"duplicate overview cards must report independent rendered IDs: "+drawn.keySet());
+  menuNavigation(view,1);draw(view);drawn=com.veloster.dashboard.theme.ThemeTextMetrics.snapshot();
+  check(drawn.containsKey("f1.speed.value")&&!drawn.containsKey("overview.instance.speed_a.value"),"page switch must report current F1 IDs: "+drawn.keySet());
+  com.veloster.dashboard.theme.ThemeTextMetrics.setEnabled(false);
+  openSettingsPage(view,overviewSignalsScreen());
+  String[] labels=(String[])field(editor(view),"labels");boolean[] checked=(boolean[])field(editor(view),"checked");
+  check(labels.length==2&&labels[0].contains("speed_a")&&labels[1].contains("speed_b")&&checked[0]&&checked[1],"duplicate-source cards have distinct selection entries: "+java.util.Arrays.toString(labels)+" "+java.util.Arrays.toString(checked));
+  com.veloster.dashboard.view.overview.OverviewLayout layout=(com.veloster.dashboard.view.overview.OverviewLayout)field(view,"overviewLayout");
+  layout.configuredCards(new String[]{"speed_a","speed_b"},new int[]{0,7});
+  checked[0]=false;invoke(view,"applySettingsPage");
+  check(layout.count()==1&&"speed_b".equals(layout.textInstanceIdAt(0)),"selection removes only the requested card");
+  view=create(a);layout=(com.veloster.dashboard.view.overview.OverviewLayout)field(view,"overviewLayout");
+  check(layout.count()==1&&"speed_b".equals(layout.textInstanceIdAt(0)),"card ID selection survives view recreation");
+  openSettingsPage(view,overviewSignalsScreen());checked=(boolean[])field(editor(view),"checked");
+  check(!checked[0]&&checked[1],"saved individual selections reopen correctly");
+  checked[0]=true;invoke(view,"applySettingsPage");
+  check(layout.count()==2&&"speed_b".equals(layout.textInstanceIdAt(0))&&"speed_a".equals(layout.textInstanceIdAt(1))&&layout.signalAt(1)==0,"restored card retains its customized signal without moving the selected card");
+ }
  static void pageHold(DashboardView view,String page)throws Exception{
   com.veloster.dashboard.theme.ThemeSpec t=(com.veloster.dashboard.theme.ThemeSpec)field(view,"activeTheme");
   com.veloster.dashboard.view.DashboardPage.Regions r=com.veloster.dashboard.view.DashboardPage.regions(view.getWidth(),view.getHeight(),t);
@@ -190,7 +457,7 @@ CHECK = '''
    Activity a=new Activity();
    a.getSharedPreferences("dashboard_theme",0).edit().putString("theme_id",id).apply();
    com.veloster.dashboard.theme.ThemeSpec theme=activeTheme(create(a));
-   int expected=id.startsWith("f1_2")||id.equals("circle_glass")||id.equals("alias_glass")?32:0;
+   int expected=id.startsWith("f1_2")||id.equals("circle_glass")||id.equals("alias_glass")?36:id.equals("square_glass")?1:0;
    check(id.equals(theme.id)&&theme.shell().screenCornerRadius==expected,id+" resolves its screen corner radius");
    boolean squircle=id.startsWith("f1_2")||id.equals("square_glass")||id.equals("alias_glass");
    check(theme.shell().screenCorner.name().equals(squircle?"SQUIRCLE":"CIRCLE"),id+" resolves its screen corner shape");
@@ -212,7 +479,9 @@ CHECK = '''
     10,10,80,80,0xffffffff,0xff000000);
   cardSurface.draw(squircleCard,catalog.find("f1_2"),com.veloster.dashboard.theme.ThemeSpec.SurfaceRole.DATA_CARD,
     10,10,80,80,0xffffffff,0xff000000);
-  check(circleCard.pixel(15,15)==0&&squircleCard.pixel(15,15)!=0,
+  int circleOnly=0;
+  for(int y=10;y<30;y++)for(int x=10;x<30;x++)if(circleCard.pixel(x,y)==0&&squircleCard.pixel(x,y)!=0)circleOnly++;
+  check(circleOnly>0,
     "Liquid Glass component surfaces use the theme's squircle curve, while circle uses a circular arc");
    java.lang.reflect.Method apply=DashboardView.class.getDeclaredMethod("applyTheme",com.veloster.dashboard.theme.ThemeSpec.class);
    apply.setAccessible(true);
@@ -223,7 +492,7 @@ CHECK = '''
     apply.invoke(views[0],catalog.find("circle_glass"));
     android.graphics.Canvas circle=draw(views[0]);
     int right=size[0]-1,bottom=size[1]-1;
-    int radius=size[1]/15; // 32 at 480 px high.
+    int radius=size[1]*36/480; // Both comparison themes use the same 36-unit screen radius.
     for(int startX:new int[]{0,right})for(int startY:new int[]{0,bottom}){
      int dx=startX==0?1:-1,dy=startY==0?1:-1;
      int between=radius*11/48,safe=radius/2;
@@ -289,15 +558,25 @@ CHECK = '''
   DashboardView view=create(a);view.setSize(800,425);uiSettings(view);
   String[] labels=(String[])field(editor(view),"labels");
   int[] starts=(int[])field(editor(view),"sectionStarts");String[] titles=(String[])field(editor(view),"sectionTitles");
-  check(starts.length==3&&starts[0]==0&&starts[1]==1&&titles[0].equals("테마")
-        &&titles[1].equals("메뉴")&&titles[2].equals("미디어"),"UI settings render theme, menu and media as separate lists");
+  check(starts.length==4&&starts[0]==0&&starts[1]==1&&titles[0].equals("테마")
+        &&titles[1].equals("메뉴")&&titles[2].equals("미디어")&&titles[3].equals("모션"),"UI settings render theme, menu, media and motion as separate lists");
   check(labels[0].equals("테마 설정")&&labels[1].equals("메뉴 배치")&&labels[2].equals("왼쪽 메뉴 독")
         &&labels[3].equals("표시할 페이지"),"left navigation shows only its relevant menu appearance setting");
+  check(!new com.veloster.dashboard.theme.ThemeSettingsStore(a).reduceMotion(),"motion initially off");
+  tapEditorLabel(view,UiText.t("애니메이션 줄이기"));
+  check(draw(view).texts.contains(UiText.t("꺼짐"))&&draw(view).texts.contains(UiText.t("켜짐")),"motion choices visible");
+  tapEditorLabel(view,UiText.t("켜짐"));settingsTap(view,700,88);
+  check(new com.veloster.dashboard.theme.ThemeSettingsStore(a).reduceMotion(),"motion on persists");
+  tapEditorLabel(view,UiText.t("애니메이션 줄이기"));tapEditorLabel(view,UiText.t("꺼짐"));settingsTap(view,700,88);
+  check(!new com.veloster.dashboard.theme.ThemeSettingsStore(a).reduceMotion(),"motion off persists");
   tapEditorLabel(view,UiText.t("테마 설정"));
   String[] themeLabels=(String[])field(editor(view),"labels");
   check(themeLabels.length==4&&themeLabels[0].equals("테마")&&themeLabels[1].equals("배경화면")
         &&themeLabels[2].equals("포인트 컬러")&&themeLabels[3].equals("Liquid Glass"),
         "theme selection, wallpaper, accent color and Liquid Glass effects share the Theme settings group");
+  tapEditorLabel(view,"테마");settingsTap(view,400,88);
+  check(settingsScreen(view)==11&&draw(view).texts.contains("예시 데이터"),"theme preview has a registered page and draws its sample note");
+  settingsTap(view,70,88);settingsTap(view,70,88);
   Object themeLayout=settingsLayout(view);
   check((Float)field(themeLayout,"rowHeight")==44f&&(Float)field(themeLayout,"contentHeight")==176f,
         "short settings lists keep content-sized rows instead of stretching to fill the page");
@@ -386,22 +665,40 @@ CHECK = '''
   boolean compactFooter=com.veloster.dashboard.view.MediaBar.footerVisible(split,(Integer)field(view,"mediaBarPolicy"),expandedTrack.snapshot(android.os.SystemClock.elapsedRealtime()));
   check(split.mediaPanelVisible&&!split.mediaEnabled&&split.contentWidth<split.displayWidth&&split.scale==full.scale
         &&split.logicalContentWidth<full.logicalContentWidth&&Math.abs(split.contentWidth-expectedContent)<.01f&&compactFooter,"compact player keeps the fixed menu, layout gap and 5:2 split while retaining the footer");
-  com.veloster.dashboard.view.DashboardPage.Content expandedArea=new com.veloster.dashboard.view.DashboardPage.Content(active,"f1",split,true);
   for(int action=-1;action<=1;action++){
-   com.veloster.dashboard.view.DashboardPage.Bounds b=expandedArea.footer(action);
-   tapLogical(view,b.atX(.5f),b.atY(.5f));waitForTimers();
+   float hx=-1,hy=-1;
+   for(float py=split.media.y;py<split.media.bottom()&&hx<0;py+=2*split.scale)
+    for(float px=split.media.x;px<split.media.right();px+=2*split.scale)
+     if(com.veloster.dashboard.view.MediaBar.regionHit(active,split.media,px,py,split.mediaEnabled)==action){hx=px;hy=py;break;}
+   check(hx>=0,"side media action hit region "+action);tap(view,hx,hy);waitForTimers();
   }
-  check(com.veloster.dashboard.vehicle.MediaControl.previous==1&&com.veloster.dashboard.vehicle.MediaControl.toggles==1&&com.veloster.dashboard.vehicle.MediaControl.next==1,"transformed media previous, play and next actions");
+  check(com.veloster.dashboard.vehicle.MediaControl.previous==1&&com.veloster.dashboard.vehicle.MediaControl.toggles==1&&com.veloster.dashboard.vehicle.MediaControl.next==1,"side media previous, play and next actions");
   tapLogical(view,300,160);check((Boolean)field(view,"media"),"page content remains interactive beside the shared panel");
-  com.veloster.dashboard.view.DashboardPage.Bounds expandedToggle=expandedArea.footer(2);
-  tapLogical(view,expandedToggle.atX(.5f),expandedToggle.atY(.5f));check(!(Boolean)field(view,"media"),"shared panel closes from the common footer artwork");
+  float coverX=split.media.atX(.5f),coverY=split.media.atY(.25f);
+  touch(view,0,coverX,coverY);touch(view,2,coverX,coverY+24);touch(view,1,coverX,coverY);
+  check((Boolean)field(view,"media"),"dragging from the cover does not collapse the player");
+  tap(view,coverX,coverY);
+  check(!viewRegions(view).mediaPanelVisible,"tapping the expanded player cover closes the panel");
+  java.lang.reflect.Field controls=DashboardView.class.getDeclaredField("mediaButtons");controls.setAccessible(true);
+  controls.setBoolean(view,false);
+  tapLogical(view,toggle.atX(.5f),toggle.atY(.5f));
+  check(viewRegions(view).mediaPanelVisible,"the footer opens the player even with transport hidden");
+  tap(view,coverX,coverY);
+  check(!viewRegions(view).mediaPanelVisible,"the cover closes the player even with transport hidden");
+  controls.setBoolean(view,true);
+  check(com.veloster.dashboard.vehicle.MediaControl.previous==1&&com.veloster.dashboard.vehicle.MediaControl.toggles==1&&com.veloster.dashboard.vehicle.MediaControl.next==1,"the cover tap sends no transport command");
   menuNavigation(view,0);menuNavigation(view,0);
   check(((com.veloster.dashboard.view.DashboardPage.State)field(view,"pageState")).is(0)&&!draw(view).texts.contains(UiText.t("HUD · 내비")),"left overview button stays on overview");
   LanguageSettings.save(a,"en");rootSettings(view);android.graphics.Canvas englishRoot=draw(view);
   check(englishRoot.texts.contains(UiText.t("언어")),"English settings remains reachable");
-  settingsTap(view,150,158);android.graphics.Canvas english=draw(view);
+  settingsTap(view,150,158);com.veloster.dashboard.theme.ThemeTextMetrics.setEnabled(true);android.graphics.Canvas english=draw(view);
   android.graphics.Canvas.TextDraw label=null,value=null;for(android.graphics.Canvas.TextDraw command:english.commands){if(command.text.equals(UiText.t("테마"))&&command.y>60)label=command;if(command.text.startsWith("Very long theme"))value=command;}
   check(label!=null&&value!=null&&value.x>=label.x+label.width+15.5f,"long theme name fits beside settings label");
+  Float observed=com.veloster.dashboard.theme.ThemeTextMetrics.lastDrawn("settings.ui.row.theme.value");
+  check(observed!=null&&Math.abs(observed-value.size)<.001f&&value.size<16,"observed setting size matches fitted canvas text");
+  menuNavigation(view,1);draw(view);
+  check(com.veloster.dashboard.theme.ThemeTextMetrics.lastDrawn("settings.ui.row.theme.value")==null,"frame change clears old text metrics");
+  com.veloster.dashboard.theme.ThemeTextMetrics.setEnabled(false);
   view.setSize(400,240);menuNavigation(view,4);check(draw(view).texts.contains("PERFORMANCE"),"scaled viewport navigation");
   menuNavigation(view,8);check(a.isFinishing(),"left back action reaches real activity close");
   for(String vehicle:new String[]{"js","js_n","pd"}){
@@ -433,9 +730,9 @@ CHECK = '''
         &&theme.shell().topMenuButtonMargin.bottom==4&&theme.shell().topMenuButtonMargin.left==7
         &&"end".equals(theme.shell().topMenuContentAlignment)&&"start".equals(theme.shell().topMenuClockPosition),
         "top-menu margins, content alignment and clock position load from layout settings");
-  check(Math.abs(button.x-28.48f)<.01f&&button.y==21&&Math.abs(button.width-71.04f)<.01f&&button.height==27
-        &&Math.abs(com.veloster.dashboard.view.DashboardPage.topMenuContentX(theme,button)-91.52f)<.01f
-        &&Math.abs(clock.x-611.2f)<.01f&&clock.y==18&&Math.abs(clock.width-65.28f)<.01f&&clock.height==34,
+  check(Math.abs(button.x-20.74f)<.01f&&button.y==13&&Math.abs(button.width-72.52f)<.01f&&button.height==27
+        &&Math.abs(com.veloster.dashboard.view.DashboardPage.topMenuContentX(theme,button)-85.26f)<.01f
+        &&Math.abs(clock.x-615.6f)<.01f&&clock.y==10&&Math.abs(clock.width-66.64f)<.01f&&clock.height==34,
         "top-menu control settings update button bounds while retaining the clock slot: button="+button.x+","+button.y+","+button.width+","+button.height+" clock="+clock.x+","+clock.y+","+clock.width+","+clock.height+" contentX="+com.veloster.dashboard.view.DashboardPage.topMenuContentX(theme,button));
   System.out.println("PASS top-menu margins, content alignment and clock position");
  }
@@ -448,7 +745,7 @@ CHECK = '''
   com.veloster.dashboard.view.DashboardPage.Bounds dock=com.veloster.dashboard.view.DashboardPage.leftMenuBounds(theme);
   check(theme.layoutSpacing().padding==16&&regions.content.x==16&&regions.content.y==16
         &&theme.shell().width==64&&theme.shell().top==8&&theme.shell().bottom==8
-        &&content.x==96&&content.y==16&&content.x+content.width==784&&content.y+content.height==464,
+        &&content.x==88&&content.y==16&&content.x+content.width==784&&content.y+content.height==464,
         "Liquid Glass applies 16-unit outer layout padding and keeps left-menu content inset");
   check(dock.x==16&&dock.y==16&&dock.width==64&&dock.height==448,
         "Liquid Glass left-menu surface fills its fixed padded layout region");
@@ -456,7 +753,7 @@ CHECK = '''
         (com.veloster.dashboard.view.DashboardPage.Menu)field(view,"pageMenu"),com.veloster.dashboard.view.DashboardPage.CLOCK).x==16,
         "Liquid Glass left navigation shares the outer layout inset");
   draw(view);com.veloster.dashboard.view.overview.OverviewLayout overview=(com.veloster.dashboard.view.overview.OverviewLayout)field(view,"overviewLayout");
-  check(overview.leftAt(0)==96&&overview.topAt(0)==16,"Liquid Glass Overview grid follows the padded dock and 16-unit region gap");
+  check(overview.leftAt(0)==88&&overview.topAt(0)==16,"Liquid Glass Overview grid follows the padded dock and inherited 8-unit region gap");
   com.veloster.dashboard.theme.ThemeCatalog catalog=(com.veloster.dashboard.theme.ThemeCatalog)field(view,"themeCatalog");
   com.veloster.dashboard.theme.ThemeSpec horizontalPadding=catalog.find("left_padding_dock");
   check(horizontalPadding!=null,"left-padding dock fixture loads");
@@ -526,7 +823,7 @@ class ThemeV3ShellTests(unittest.TestCase):
             data = json.loads(catalog.read_text())
             data['schemaVersion'] = 3
             corner_controls = {
-                'square_glass': {'frame': {'cornerRadius': 0}},
+                'square_glass': {'frame': {'cornerRadius': 1}},
                 'circle_glass': {'frame': {'cornerShape': 'circle'}},
                 'alias_glass': {'frame': {'cornerShape': 'sqircle'}},
                 'top_menu_controls': {'navigationPosition': 'top', 'sideMenuBar': {'appearance': 'buttons'}, 'topMenuBar': {
@@ -538,7 +835,7 @@ class ThemeV3ShellTests(unittest.TestCase):
                 'left_padding_buttons': {'frame': {'padding': {'horizontal': 16, 'vertical': 16}},
                     'sideMenuBar': {'width': 64, 'padding': {'left': 20, 'right': 8, 'vertical': 12}, 'appearance': 'buttons'}},
             }
-            data['themeIds'].extend(['shell_test', *corner_controls])
+            data['themeIds'].extend(['duplicate_overview', 'shell_test', *corner_controls])
             catalog.write_text(json.dumps(data))
             draft = assets / 'themes/shell_test'
             (draft / 'layouts').mkdir(parents=True)
@@ -549,15 +846,19 @@ class ThemeV3ShellTests(unittest.TestCase):
                     'displayName': theme_id.replace('_', ' ').title(), 'extends': 'f1_2', 'files': {'shell': 'shell.json'}}))
                 (control / 'shell.json').write_text(json.dumps({'shell': shell}))
             (draft / 'manifest.json').write_text(json.dumps({'schemaVersion': 3, 'id': 'shell_test', 'displayName': 'Very long theme name for settings row and fitting behavior test', 'extends': 'original', 'files': {'fonts': 'fonts.json', 'shell': 'layouts/shell.json', 'f1': 'layouts/f1.json', 'overview': 'layouts/overview.json', 'gauges': 'layouts/gauges.json'}}))
-            (draft / 'fonts.json').write_text(json.dumps({'typography': {'bodyScale': 120, 'numericScale': 120, 'displayScale': 125, 'gearSize': 200}, 'weights': {'numeric': 'regular'}}))
+            (draft / 'fonts.json').write_text(json.dumps({'typography': {'gearSize': 200}, 'textStyles': {'common': {'sizeScale': 120}}}))
             (draft / 'layouts/shell.json').write_text(json.dumps({'shell': {'navigationPosition': 'left', 'frame': {'padding': 0, 'gap': {'horizontal': 0, 'vertical': 0}}, 'sideMenuBar': {'alignment': 'center', 'width': 160, 'gap': 5, 'itemGap': 5, 'buttonHeight': 40}}}))
             (draft / 'layouts/gauges.json').write_text(json.dumps({'viewport': {'alignment': 'end'}}))
             bounds = {'shift': (18, 60, 764, 48), 'gear': (294, 120, 212, 247), 'speed': (524, 120, 258, 158), 'boost': (524, 278, 258, 89), 'rpm': (18, 120, 258, 158), 'temperatures': (18, 278, 258, 89), 'pedal': (18, 377, 376, 57), 'brake': (406, 377, 376, 57)}
             f1 = {key: dict(zip(('x', 'y', 'width', 'height'), value)) for key, value in bounds.items()}
-            f1['speed'].update({'fontRole': 'numeric', 'colorRole': 'accent', 'alignment': 'center'})
+            f1['speed'].update({'colorRole': 'accent', 'alignment': 'center'})
             (draft / 'layouts/f1.json').write_text(json.dumps({'f1': f1}))
             cards = [dict(zip(('id', 'source', 'column', 'row', 'columnSpan', 'rowSpan'), card)) for card in [('speed', 7, 0, 0, 2, 1), ('temp', 2, 2, 0, 1, 1), ('rpm', 0, 3, 0, 1, 1), ('fuel', 34, 4, 0, 1, 1)]]
             (draft / 'layouts/overview.json').write_text(json.dumps({'overview': {'grid': {'columns': 5, 'rows': 4, 'itemGapX': 8, 'itemGapY': 0}, 'cards': cards}}))
+            duplicate = assets / 'themes/duplicate_overview'
+            duplicate.mkdir()
+            (duplicate / 'manifest.json').write_text(json.dumps({'schemaVersion': 3, 'id': 'duplicate_overview', 'displayName': 'Duplicate overview', 'extends': 'shell_test', 'files': {'overview': 'overview.json'}}))
+            (duplicate / 'overview.json').write_text(json.dumps({'overview': {'grid': {'columns': 5, 'rows': 4, 'itemGapX': 8, 'itemGapY': 0}, 'cards': [dict(id='speed_a', source=7, column=0, row=0, columnSpan=1, rowSpan=1), dict(id='speed_b', source=7, column=1, row=0, columnSpan=1, rowSpan=1)]}}))
             original = runtime.STUBS['DashboardDesktop.java']
             media_control = runtime.STUBS['com/veloster/dashboard/vehicle/MediaControl.java']
             try:
@@ -568,15 +869,64 @@ public class MediaControl {public static volatile int previous,next,toggles;
 '''
                 runtime.STUBS['DashboardDesktop.java'] = original.replace(' public static void main(String[] args)throws Exception{', CHECK + '''
  public static void main(String[] args)throws Exception{
-  if(args.length>0&&args[0].equals("--shell-check")){SwingUtilities.invokeAndWait(()->{try{topMenuControlCheck();menuStyleCheck();layoutPaddingCheck();System.out.println("PASS theme-specific menu defaults and overrides");dockCheck();System.out.println("PASS Liquid Glass theme-default left dock and overrides");settingsScrollCheck();System.out.println("PASS separate settings lists and page-level scrolling");shellCheck();f1MenuCheck();screenCornerCheck();}catch(Exception e){throw new RuntimeException(e);}});return;}
+  if(args.length>0&&args[0].equals("--stable-readout-check")){SwingUtilities.invokeAndWait(()->{try{stableReadouts();}catch(Exception e){throw new RuntimeException(e);}});return;}
+  if(args.length>0&&args[0].equals("--shell-check")){SwingUtilities.invokeAndWait(()->{try{topMenuControlCheck();menuStyleCheck();layoutPaddingCheck();System.out.println("PASS theme-specific menu defaults and overrides");dockCheck();System.out.println("PASS Liquid Glass theme-default left dock and overrides");settingsScrollCheck();System.out.println("PASS separate settings lists and page-level scrolling");shellCheck();f1MenuCheck();screenCornerCheck();overviewDuplicateSelectionCheck();overviewLegacyMigrationCheck();}catch(Exception e){throw new RuntimeException(e);}});return;}
+  if(args.length>0&&args[0].equals("--wrong-face-injection-check")){SwingUtilities.invokeAndWait(()->{try{wrongFaceInjectionCheck();System.out.println("PASS F1 speed/general wrong-face injection checks");}catch(Exception e){throw new RuntimeException(e);}});return;}
+  if(args.length>0&&args[0].equals("--text-id-check")){SwingUtilities.invokeAndWait(()->{try{textIdentityCoverage();}catch(Exception e){throw new RuntimeException(e);}});return;}
+  if(args.length>0&&args[0].equals("--identity-contract-check")){SwingUtilities.invokeAndWait(()->{try{identityContractCoverage();System.out.println("PASS overview, graph and gauge ID contracts for js/js_n/pd");}catch(Exception e){throw new RuntimeException(e);}});return;}
+
 ''', 1)
                 java, classes = runtime.compile_runtime(folder)
             finally:
                 runtime.STUBS['DashboardDesktop.java'] = original
                 runtime.STUBS['com/veloster/dashboard/vehicle/MediaControl.java'] = media_control
+            result = subprocess.run([java, '-Djava.awt.headless=true', '-Ddashboard.assets=' + str(assets), '-cp', str(classes), 'DashboardDesktop', '--stable-readout-check'], capture_output=True, text=True, timeout=30)
+            self.assertEqual(result.returncode, 0, result.stderr + '\n' + result.stdout[-4000:])
             result = subprocess.run([java, '-Djava.awt.headless=true', '-Ddashboard.assets=' + str(assets), '-cp', str(classes), 'DashboardDesktop', '--shell-check'], capture_output=True, text=True, timeout=30)
-            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertEqual(result.returncode, 0, result.stderr + '\n' + result.stdout[-4000:])
             self.assertIn('PASS production left shell', result.stdout)
+            result = subprocess.run([java, '-Djava.awt.headless=true', '-Ddashboard.assets=' + str(assets), '-cp', str(classes), 'DashboardDesktop', '--identity-contract-check'], capture_output=True, text=True, timeout=30)
+            self.assertEqual(result.returncode, 0, result.stderr + '\n' + result.stdout[-4000:])
+            self.assertIn('PASS overview, graph and gauge ID contracts', result.stdout)
+
+            result = subprocess.run([java, '-Djava.awt.headless=true', '-Ddashboard.assets=' + str(assets), '-cp', str(classes), 'DashboardDesktop', '--wrong-face-injection-check'], capture_output=True, text=True, timeout=30)
+            self.assertEqual(result.returncode, 0, result.stderr + '\n' + result.stdout[-4000:])
+            self.assertIn('PASS F1 speed/general wrong-face injection checks', result.stdout)
+
+            result = subprocess.run([java, '-Djava.awt.headless=true', '-Ddashboard.assets=' + str(assets), '-cp', str(classes), 'DashboardDesktop', '--text-id-check'], capture_output=True, text=True, timeout=90)
+            self.assertEqual(result.returncode, 0, result.stderr + '\n' + result.stdout[-4000:])
+            model = LayoutEditorModel(assets, root / 'editor-assets')
+            inspection = {parts[1]: json.loads(parts[2]) for line in result.stdout.splitlines()
+                          if line.startswith('INSPECT\t') for parts in [line.split('\t', 2)]}
+            self.assertEqual(set(inspection), {'original', 'f1_2', 'duplicate_overview'})
+            model.inspect = lambda theme: inspection[theme]
+            exposed = {}
+            def collect(node):
+                path = node['path']
+                if len(path) == 4 and path[:3] == ['$fonts', 'textStyles', 'elements']:
+                    yield path[3]
+                for child in node['children']:
+                    yield from collect(child)
+            for theme in ('original', 'f1_2', 'duplicate_overview'):
+                for role in ('shell', 'overview', 'f1', 'gauges', 'graphs', 'performance', 'settings', 'diagnostics'):
+                    model.load(theme, role)
+                    document = json.loads(base64.b64decode(_document(model).split('\t')[4]))
+                    exposed[theme, role] = set(collect(document))
+            observed = [line.split('\t') for line in result.stdout.splitlines() if line.startswith('TEXT_ID\t')]
+            self.assertGreater(len(observed), 100)
+            observed_ids = {(theme, role, identity) for _, theme, role, identity in observed if theme in inspection}
+            for expected in (('original', 'f1', 'f1.speed.value'),
+                             ('original', 'gauges', 'gauges.instance.gauge_12.value'),
+                             ('original', 'overview', 'shell.media.transport.play'),
+                             ('original', 'diagnostics', 'diagnostics.lighting.switch.state.title'),
+                             ('duplicate_overview', 'overview', 'overview.instance.speed_a.value.front_left')):
+                self.assertIn(expected, observed_ids, 'Expected dynamic rendering branch was not exercised')
+            missing = set()
+            for theme, role, identity in observed_ids:
+                owner = 'shell' if identity.startswith('shell.') else role
+                if identity not in exposed[theme, owner]:
+                    missing.add((theme, owner, identity))
+            self.assertFalse(missing, 'Rendered IDs missing from editor: ' + repr(sorted(missing)))
 
 
 if __name__ == '__main__':

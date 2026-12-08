@@ -1,6 +1,11 @@
 package com.veloster.dashboard.view;
 
 import com.veloster.dashboard.vehicle.*;
+import com.veloster.dashboard.view.widget.WidgetEngineFlags;
+import com.veloster.dashboard.view.widget.WidgetThemeBridge;
+import com.veloster.dashboard.engine.canvas.widget.BoxWidget;
+import com.veloster.dashboard.engine.canvas.widget.ControlWidget;
+
 import com.veloster.dashboard.theme.ThemeSpec;
 import com.veloster.dashboard.theme.ThemeSurface;
 import com.veloster.dashboard.theme.ThemeResources;
@@ -15,6 +20,9 @@ import com.veloster.dashboard.view.f1.ClusterRenderer;
 import com.veloster.dashboard.view.performance.PerformanceRenderer;
 
 import com.veloster.i18n.UiText;
+import com.veloster.dashboard.engine.canvas.core.WidgetInteractionController;
+import com.veloster.dashboard.engine.canvas.core.WidgetTransitionState;
+import com.veloster.dashboard.engine.canvas.core.InteractionFeedback;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Typeface;
@@ -24,6 +32,23 @@ import java.util.Locale;
 
 /** Original N/PIT drawing geometry, with only received vehicle samples as values. */
 public final class PitRenderer {
+    private final WidgetThemeBridge widgetBridge=new WidgetThemeBridge();
+    private final WidgetTransitionState transitions=new WidgetTransitionState();
+    private WidgetInteractionController interactionController;
+    private long animationTime=-1L;
+    private long activeUiNow;
+    public void setReduceMotion(boolean value){transitions.setReduceMotion(value);}
+    public void setInteractionController(WidgetInteractionController controller){interactionController=controller;}
+    public void setAnimationTime(long now){animationTime=now;}
+    public boolean hasActiveAnimations(long now){return transitions.hasActive(now);}
+    private void drawNavTransition(Canvas c,int activePage,float navWidth,long now){
+        DashboardPage.Bounds b=DashboardPage.navigationBounds(theme,pageMenu,activePage,navWidth);
+        transitions.setActiveNav(activePage,b.x,b.y,b.width,b.height,now);
+        float inset=theme.shell().dock()?2f:0f;
+        if(transitions.isNavSliding(now)&&WidgetEngineFlags.isEnabled(WidgetEngineFlags.PIT))
+            widgetBridge.engineForMaterialName("flat").drawBox(c,new BoxWidget(transitions.navX(now)+inset,transitions.navY(now)+inset,Math.max(0,transitions.navW(now)-2*inset),Math.max(0,transitions.navH(now)-2*inset)),
+                com.veloster.dashboard.engine.canvas.style.WidgetStyle.of(0x28000000|(theme.accent&0xffffff),0,theme.accent,Math.min(b.width,b.height)/4f,0),widgetBridge.paint());
+    }
     private final ThemeSurface surface=new ThemeSurface();
     private final Paint paint=new Paint(3);
 
@@ -53,6 +78,8 @@ public final class PitRenderer {
     private long clockMinute=Long.MIN_VALUE;
     private String clockText="";
     private String clock(){
+        String fixed=System.getProperty("dashboard.preview.clock");
+        if(fixed!=null&&fixed.length()>0)return fixed;
         long now=System.currentTimeMillis(),minute=now/60000;
         if(minute!=clockMinute){clockMinute=minute;clockFormat.setTimeZone(java.util.TimeZone.getDefault());clockText=clockFormat.format(new java.util.Date(now));}
         return clockText;
@@ -77,10 +104,24 @@ public final class PitRenderer {
         draw(c,width,height,cluster,model,now,target,false,null);
     }
     public void draw(Canvas c,int width,int height,boolean cluster,Telemetry model,long now,int target,boolean media,MediaState.Snapshot track){
-        draw(c,width,height,cluster,model,now,target,media,track,DashboardPage.regions(width,height,theme));
+        draw(c,width,height,cluster,model,now,target,media,track,DashboardPage.regions(width,height,theme,media));
     }
     void draw(Canvas c,int width,int height,boolean cluster,Telemetry model,long now,int target,boolean media,MediaState.Snapshot track,DashboardPage.Regions regions){
+        long uiNow=animationTime>=0L?animationTime:now;
+        animationTime=-1L;
+        activeUiNow=uiNow;
         boolean expanded=media&&!regions.mediaEnabled;
+        boolean animateMedia=!regions.mediaEnabled&&(WidgetEngineFlags.isEnabled(WidgetEngineFlags.PIT)||WidgetEngineFlags.isEnabled(WidgetEngineFlags.MEDIA));
+        widgetBridge.setInteractionContext(interactionController,uiNow);
+        mediaBar.setInteractionContext(interactionController,uiNow);
+        settingsRenderer.setInteractionContext(interactionController,uiNow);
+        overviewRenderer.setInteractionContext(interactionController,uiNow);overviewRenderer.setTransitions(transitions,uiNow);
+        clusterRenderer.setTransitions(transitions,uiNow);
+        gaugeRenderer.setInteractionContext(interactionController,uiNow);gaugeRenderer.setTransitions(transitions,uiNow);
+        graphRenderer.setInteractionContext(interactionController,uiNow);
+        performanceRenderer.setTransitions(transitions,uiNow);
+        if(animateMedia)transitions.setMediaExpanded(expanded,uiNow);
+        float mediaProgress=animateMedia?transitions.mediaProgress(uiNow):(expanded?1f:0f);
         boolean pdProfile=model.pdProfile(),jsProfile=model.jsProfile();
         overviewLayout.pdProfile(pdProfile||jsProfile);performanceRenderer.profile(pdProfile,jsProfile,model.jsnProfile(),model.supportedProfile());
         Telemetry.Sample[] samples=model.snapshot(now);
@@ -91,7 +132,11 @@ public final class PitRenderer {
             float outerX=theme.layoutSpacing().horizontalPadding*regions.scale,outerY=theme.layoutSpacing().verticalPadding*regions.scale;
             box(c,outerX,outerY,width-outerX,outerY+regions.headerHeight,theme.panel);box(c,outerX,outerY+regions.headerHeight-1,width-outerX,outerY+regions.headerHeight,theme.stroke);
             c.scale(regions.scale,regions.scale);
+            WidgetThemeBridge.pushViewport(0,0,regions.scale,width,height);
+            try {
             float navWidth=regions.logicalDisplayWidth;
+            int activePage=settingsPage?DashboardPage.SETTINGS:performancePage?DashboardPage.PERFORMANCE:graphLayout!=null?DashboardPage.GRAPHS:gaugeLayout!=null?DashboardPage.GAUGES:cluster?DashboardPage.F1:DashboardPage.OVERVIEW;
+            drawNavTransition(c,activePage,navWidth,uiNow);
             menuButton(c,UiText.t("퍼포먼스"),DashboardPage.PERFORMANCE,performancePage,navWidth);
             menuButton(c,UiText.t("전체 조망"),DashboardPage.OVERVIEW,!settingsPage&&!performancePage&&!cluster&&gaugeLayout==null&&graphLayout==null,navWidth);
             menuButton(c,"F1",DashboardPage.F1,cluster&&gaugeLayout==null&&graphLayout==null,navWidth);
@@ -99,16 +144,24 @@ public final class PitRenderer {
             menuButton(c,UiText.t("그래프"),DashboardPage.GRAPHS,graphLayout!=null,navWidth);
             menuButton(c,UiText.t("설정"),DashboardPage.SETTINGS,settingsPage,navWidth);
             DashboardPage.Bounds topClock=DashboardPage.navigationBounds(theme,pageMenu,DashboardPage.CLOCK,navWidth);
-            surface.navigationClock(c,theme,resources,paint,clock(),topClock.x,topClock.y,topClock.width,topClock.height,theme.shell().topMenuClockPosition);
+            surface.navigationClock(c,theme,resources,paint,clock(),topClock.x,topClock.y,topClock.width,topClock.height,theme.shell().topMenuClockPosition,"shell.clock.top");
             menuButton(c,UiText.t("돌아가기"),DashboardPage.BACK,false,navWidth);
-            c.restore();
+            } finally { WidgetThemeBridge.popViewport(); c.restore(); }
         }
         c.save();c.clipRect(regions.content.x,regions.content.y,regions.content.x+regions.content.width,regions.content.y+regions.content.height);
         c.translate(regions.left,regions.top);c.scale(regions.scale,regions.scale);
         surface.coordinates(regions.left,regions.top,regions.scale);
+        WidgetThemeBridge.pushViewport(regions.left,regions.top,regions.scale,width,height);
+        try {
         if(theme.shell().left()){
             DashboardPage.Bounds menuSurface=DashboardPage.leftMenuBounds(theme);
-            surface.navigationMenu(c,theme,paint,menuSurface.x,menuSurface.y,menuSurface.width,menuSurface.height);
+            if(WidgetEngineFlags.isEnabled(WidgetEngineFlags.PIT)&&theme.shell().dock()) {
+                ThemeSpec.SurfaceRole role=ThemeSpec.SurfaceRole.NAVIGATION_DOCK;
+                widgetBridge.updateBackdrop(resources,theme,role,0,0,1);
+                widgetBridge.engineFor(theme,role).drawBox(c,new BoxWidget(menuSurface.x,menuSurface.y,menuSurface.width,menuSurface.height),widgetBridge.boxStyle(theme,role,theme.panel,theme.stroke,-1,1),widgetBridge.paint());
+            } else surface.navigationMenu(c,theme,paint,menuSurface.x,menuSurface.y,menuSurface.width,menuSurface.height);
+            int activePage=settingsPage?DashboardPage.SETTINGS:performancePage?DashboardPage.PERFORMANCE:graphLayout!=null?DashboardPage.GRAPHS:gaugeLayout!=null?DashboardPage.GAUGES:cluster?DashboardPage.F1:DashboardPage.OVERVIEW;
+            drawNavTransition(c,activePage,800,uiNow);
             menuButton(c,UiText.t("퍼포먼스"),DashboardPage.PERFORMANCE,performancePage);
             menuButton(c,UiText.t("전체 조망"),DashboardPage.OVERVIEW,!settingsPage&&!performancePage&&!cluster&&gaugeLayout==null&&graphLayout==null);
             menuButton(c,"F1",DashboardPage.F1,cluster&&gaugeLayout==null&&graphLayout==null);
@@ -116,11 +169,11 @@ public final class PitRenderer {
             menuButton(c,UiText.t("그래프"),DashboardPage.GRAPHS,graphLayout!=null);
             menuButton(c,UiText.t("설정"),DashboardPage.SETTINGS,settingsPage);
             DashboardPage.Bounds sideClock=DashboardPage.navigationBounds(theme,pageMenu,DashboardPage.CLOCK);
-            surface.navigationClock(c,theme,resources,paint,clock(),sideClock.x,sideClock.y,sideClock.width,sideClock.height);
+            surface.navigationClock(c,theme,resources,paint,clock(),sideClock.x,sideClock.y,sideClock.width,sideClock.height,"center","shell.clock.left");
             menuButton(c,UiText.t("돌아가기"),DashboardPage.BACK,false);
         }
         String page=settingsPage?"settings":performancePage?"performance":graphLayout!=null?"graphs":gaugeLayout!=null?"gauges":cluster?"f1":"overview";
-        boolean footer=MediaBar.footerVisible(regions,mediaBarPolicy,track);
+        boolean footer=MediaBar.footerVisible(regions,mediaBarPolicy,track)&&!expanded;
         DashboardPage.Content content=new DashboardPage.Content(theme,page,regions,footer);
         overviewLayout.viewport(regions.logicalContentWidth+regions.logicalOuterPaddingX,
             content.bodyViewportHeight+regions.logicalOuterPaddingY,regions.mediaPanelVisible);
@@ -131,22 +184,46 @@ public final class PitRenderer {
         else if(gaugeLayout!=null){gaugeLayout.viewport(theme,content);gaugeRenderer.draw(c,model,now,gaugeLayout);}
         else if(cluster)clusterRenderer.drawAdaptive(c,content);
         else {overviewRenderer.draw(c,samples,overviewLayout,pdProfile,jsProfile);}
-        if(!expanded&&MediaBar.noticeVisible(regions,mediaBarPolicy,mediaNotices,track))clusterRenderer.drawMedia(c,content.notice(theme));
+        if(!expanded&&MediaBar.noticeVisible(regions,mediaBarPolicy,mediaNotices,track)){
+            if(WidgetEngineFlags.isEnabled(WidgetEngineFlags.MEDIA))mediaBar.drawNotice(c,theme,resources,track,artwork,content.notice(theme));
+            else clusterRenderer.drawMedia(c,content.notice(theme));
+        }
         c.restore();
-        if(footer)mediaBar.drawAdaptive(c,theme,resources,track,artwork,expanded,content);
-        c.restore();
-        if(regions.mediaPanelVisible){
-            surface.coordinates(0,0,1);
-            mediaBar.drawRegion(c,theme,resources,track,artwork,regions.media,regions.mediaEnabled);
+        if(footer){
+            float footerBottom=regions.logicalHeight+regions.logicalOuterPaddingY;
+            float footerTravel=Math.max(0f,footerBottom-content.footer(MediaBar.NONE).y);
+            float footerOffsetY=(animateMedia&&mediaProgress>0f)?mediaProgress*footerTravel:0f;
+            c.save();
+            if(footerOffsetY>0f){
+                c.clipRect(Math.max(0f,content.x-2f),content.y+content.height,content.x+content.width+2f,footerBottom);
+                c.translate(0,footerOffsetY);
+                surface.coordinates(regions.left,regions.top+footerOffsetY*regions.scale,regions.scale);
+                WidgetThemeBridge.pushViewport(regions.left,regions.top+footerOffsetY*regions.scale,regions.scale,width,height);
+            }
+            try{mediaBar.drawAdaptive(c,theme,resources,track,artwork,false,content);}
+            finally{
+                if(footerOffsetY>0f){WidgetThemeBridge.popViewport();surface.coordinates(regions.left,regions.top,regions.scale);}
+                c.restore();
+            }
+        }
+        } finally { WidgetThemeBridge.popViewport(); c.restore(); }
+        if(regions.mediaPanelVisible&&(regions.mediaEnabled||!animateMedia||mediaProgress>0f)){
+            float dx=(!regions.mediaEnabled&&animateMedia)?(1f-mediaProgress)*(width-regions.media.x+2f):0f;
+            c.save();
+            if(!regions.mediaEnabled)c.clipRect(Math.max(regions.content.x+regions.content.width,regions.media.x-1f),regions.media.y,width,height);
+            if(dx!=0f)c.translate(dx,0);
+            surface.coordinates(dx,0,1);
+            WidgetThemeBridge.pushViewport(dx,0,1,width,height);
+            try { mediaBar.drawRegion(c,theme,resources,track,artwork,regions.media,regions.mediaEnabled); }
+            finally { WidgetThemeBridge.popViewport(); c.restore(); }
         }
         surface.maskScreenCorners(c,theme,width,height,regions.scale);
     }
-    private void box(Canvas c,float l,float t,float r,float b,int color){paint.setColor(color);c.drawRect(l,t,r,b,paint);}
-    private void text(Canvas c,String s,float x,float y,float size,int color,boolean bold){
-        rawText(c,s,x,y,theme.textSize(s,size,bold),color,bold);
-    }
-    private void rawText(Canvas c,String s,float x,float y,float size,int color,boolean bold){
-        paint.setColor(color);paint.setTextSize(size);paint.setTypeface(resources==null?(bold?Typeface.DEFAULT_BOLD:Typeface.DEFAULT):resources.fontForText(s,bold));c.drawText(s,x,y,paint);
+    private void box(Canvas c,float l,float t,float r,float b,int color){
+        if(WidgetEngineFlags.isEnabled(WidgetEngineFlags.PIT)&&r>=l&&b>=t){
+            widgetBridge.updateBackdrop(resources,theme,ThemeSpec.SurfaceRole.PANEL,0,0,1);
+            widgetBridge.engineFor(theme,ThemeSpec.SurfaceRole.PANEL).drawBox(c,new BoxWidget(l,t,r-l,b-t),widgetBridge.boxStyle(theme,ThemeSpec.SurfaceRole.PANEL,color,theme.stroke,0,0),widgetBridge.paint());
+        }else{paint.setColor(color);c.drawRect(l,t,r,b,paint);}
     }
     private void menuButton(Canvas c,String label,int id,boolean on){
         menuButton(c,label,id,on,800);
@@ -157,12 +234,38 @@ public final class PitRenderer {
         float x=bounds.x,y=bounds.y,w=bounds.width,h=bounds.height;
         boolean icons=pageMenu.icons();
         float contentX=theme.shell().left()?x+w/2:DashboardPage.topMenuContentX(theme,bounds);
-        surface.navigationButton(c,theme,resources,paint,icons?null:label,x,y,w,h,on,theme.accent,theme.shell().left()?"center":theme.shell().topMenuContentAlignment);
+        if(WidgetEngineFlags.isEnabled(WidgetEngineFlags.PIT)&&w>0&&h>0){
+            ThemeSpec.SurfaceRole role=ThemeSpec.SurfaceRole.NAVIGATION_BUTTON;
+            widgetBridge.updateBackdrop(resources,theme,role,0,0,1);
+            if(theme.shell().dock()) {
+                InteractionFeedback fb=widgetBridge.feedbackFor("nav."+id);
+                boolean drawActive=on&&!transitions.isNavSliding(activeUiNow);
+                if(drawActive||fb.active) widgetBridge.engineForMaterialName("flat").drawBoxWithFeedback(c,new BoxWidget(x+2,y+2,Math.max(0,w-4),Math.max(0,h-4)),
+                    com.veloster.dashboard.engine.canvas.style.WidgetStyle.of((drawActive?0x28000000:(Math.round(255*.16f*fb.press)<<24))|(theme.accent&0xffffff),0,theme.accent,Math.min(w,h)/4f,0),widgetBridge.paint(),fb);
+                if(!icons) { paint.setColor(on?theme.accent:theme.textSecondary); paint.setTextSize(14); c.drawText(label,contentX-paint.measureText(label)/2,y+h/2+5,paint); }
+            } else {
+                widgetBridge.drawBoxInteractive(c,theme,role,new BoxWidget(x,y,w,h),
+                    widgetBridge.boxStyle(theme,role,theme.navigationFill(on),on?theme.accent:theme.stroke,-1,1),"nav."+id);
+                if(on&&theme.navigationUnderline()&&w>18)
+                    widgetBridge.engineForMaterialName("flat").drawBox(c,new BoxWidget(x+9,y+h-3,w-18,2),
+                        com.veloster.dashboard.engine.canvas.style.WidgetStyle.of(theme.accent,0,theme.accent,0,0),widgetBridge.paint());
+                if(!icons&&label!=null) {
+                    String el="shell.menu."+(theme.shell().left()?"left.":"top.")+menuElement(id);
+                    android.graphics.Typeface face=widgetBridge.fontFor(theme,resources,el,true,"shell","shell.menu");
+                    float size=theme.textElementSize(el,14,"shell","shell.menu");
+                    int textColor=on?theme.accent:theme.color(ThemeSpec.ColorRole.ON_SURFACE_VARIANT);
+                    widgetBridge.engineFor(theme,role).drawText(c,
+                        new com.veloster.dashboard.engine.canvas.widget.TextWidget(contentX,y+h/2+5,el,label,size).withLayout(Paint.Align.CENTER,false,Math.max(1,w-4),face),
+                        widgetBridge.textStyle(textColor),widgetBridge.paint());
+                }
+            }
+        }else surface.navigationButton(c,theme,resources,paint,icons?null:label,x,y,w,h,on,theme.accent,theme.shell().left()?"center":theme.shell().topMenuContentAlignment,
+            "shell.menu."+(theme.shell().left()?"left.":"top.")+menuElement(id));
         if(icons)menuIcons.draw(c,id,contentX,y+h/2,on?theme.accent:theme.textSecondary);
     }
-    private void centered(Canvas c,String s,float x,float y,float size,int color,boolean bold){
-        size=theme.textSize(s,size,bold);
-        paint.setTextSize(size);paint.setTypeface(resources==null?(bold?Typeface.DEFAULT_BOLD:Typeface.DEFAULT):resources.fontForText(s,bold));
-        rawText(c,s,x-paint.measureText(s)/2,y,size,color,bold);
+    private static String menuElement(int id){
+        switch(id){case DashboardPage.PERFORMANCE:return "performance";case DashboardPage.OVERVIEW:return "overview";
+            case DashboardPage.F1:return "f1";case DashboardPage.GAUGES:return "gauges";case DashboardPage.GRAPHS:return "graphs";
+            case DashboardPage.SETTINGS:return "settings";case DashboardPage.BACK:return "back";default:return "item";}
     }
 }

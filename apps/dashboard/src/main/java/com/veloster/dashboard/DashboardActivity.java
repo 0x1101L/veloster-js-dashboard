@@ -64,7 +64,7 @@ public final class DashboardActivity extends Activity {
         DashboardView.attachStandalone(this);
         client=new VehicleDataClient(this);
         if(jsProfile)try{
-            JsHudProbe.Sink diagnosticSink=new JsHudProbe.Sink(){
+            final JsHudProbe.Sink diagnosticSink=new JsHudProbe.Sink(){
                 public void event(final String name,final String detail){DashboardView.diagEvent(name,detail);android.util.Log.i("JsHudProbe",name+" "+detail);
                     recordHudEvent(name,detail);}
             };

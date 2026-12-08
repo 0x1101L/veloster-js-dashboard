@@ -12,11 +12,20 @@ public final class GaugeLayout {
     public static final int SLOTS=12;
     private static final int[] DEFAULT_SIGNALS={0,7,9,1,2,10,11,12,15,16,17,13};
     private final int[] signals=new int[SLOTS], styles=new int[SLOTS];
+    private final String[] cardIds=new String[SLOTS];
     private boolean dense;
-    public GaugeLayout(){reset();}
+    public GaugeLayout(){for(int i=0;i<SLOTS;i++)cardIds[i]="gauge_"+(i+1);reset();}
     private static void slot(int i){if(i<0||i>=SLOTS)throw new IllegalArgumentException("slot");}
     public int signal(int i){slot(i);return signals[i];}
     public int style(int i){slot(i);return styles[i];}
+    public String cardId(int i){slot(i);return cardIds[i];}
+    /** Restore the complete identity permutation atomically; malformed preferences leave it unchanged. */
+    public void cardIds(String[] ids){
+        if(ids==null||ids.length!=SLOTS)throw new IllegalArgumentException("gauge card ids");
+        java.util.HashSet<String> seen=new java.util.HashSet<String>();
+        for(String id:ids)if(id==null||!id.matches("gauge_([1-9]|1[0-2])")||!seen.add(id))throw new IllegalArgumentException("gauge card id");
+        System.arraycopy(ids,0,cardIds,0,SLOTS);
+    }
     public int count(){return dense?12:6;}
     public int columns(){return dense?4:3;}
     public boolean dense(){return dense;}
@@ -41,7 +50,7 @@ public final class GaugeLayout {
         if(signal<0||signal>=Telemetry.LABELS.length||style<0||style>2)throw new IllegalArgumentException("gauge selection");
         signals[i]=signal;styles[i]=style;
     }
-    public void swap(int a,int b){slot(a);slot(b);int n=signals[a];signals[a]=signals[b];signals[b]=n;n=styles[a];styles[a]=styles[b];styles[b]=n;}
+    public void swap(int a,int b){slot(a);slot(b);int n=signals[a];signals[a]=signals[b];signals[b]=n;n=styles[a];styles[a]=styles[b];styles[b]=n;String id=cardIds[a];cardIds[a]=cardIds[b];cardIds[b]=id;}
     public void reset(){for(int i=0;i<SLOTS;i++){signals[i]=DEFAULT_SIGNALS[i];styles[i]=i<3?0:2;}}
     /** Card bounds in the current viewport. Gaps are not touch targets. */
     public int hit(float x,float y){

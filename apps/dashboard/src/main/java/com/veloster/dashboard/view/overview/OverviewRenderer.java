@@ -21,6 +21,8 @@ public final class OverviewRenderer {
         theme=value==null?ThemeSpec.original():value;
         cards.setTheme(theme,assets);
     }
+    public void setInteractionContext(com.veloster.dashboard.engine.canvas.core.WidgetInteractionController controller,long nowMs){cards.setInteractionContext(controller,nowMs);}
+    public void setTransitions(com.veloster.dashboard.engine.canvas.core.WidgetTransitionState transitions,long nowMs){cards.setTransitions(transitions,nowMs);}
 
     public void draw(Canvas c,Telemetry.Sample[] samples,OverviewLayout layout,boolean pd,boolean js){
         String[] names={"SPEED","ENGINE",pd||js?"GEAR":"EMS GEAR",pd||js?"ACCEL":"THROTTLE","BRAKE"};
@@ -41,7 +43,7 @@ public final class OverviewRenderer {
                 float fraction=position?Math.max(0,Math.min(1,(Telemetry.displayValue(i,sample.value)-lo)/(hi-lo))):0;
                 cards.standard(c,layout,slot,headline?names[slot]:UiText.t(Telemetry.LABELS[i]),
                     (valid?value(samples,i):"—"),unit,color,headline&&i==0?theme.critical:theme.accent,layout.style(i),position,
-                    fraction,lo<0?-lo/(hi-lo):0);
+                    fraction,lo<0?-lo/(hi-lo):0,sample,lo,hi);
             }
         }
     }
