@@ -127,6 +127,10 @@ public final class PitRenderer {
         Telemetry.Sample[] samples=model.snapshot(now);
         clusterRenderer.prepare(model,samples,now,ShiftGuide.clamp(target,model.pdLayoutProfile()),false,track,artwork);
         surface.backdrop(c,theme,resources,width,height);
+        if(WidgetEngineFlags.isEnabled(WidgetEngineFlags.PIT)){
+            int veil=widgetBridge.wallpaperVeil(resources,theme);
+            if(veil!=0)c.drawColor(veil);
+        }
         if(!theme.shell().left()){
             c.save();c.clipRect(regions.topMenu.x,regions.topMenu.y,regions.topMenu.x+regions.topMenu.width,regions.topMenu.y+regions.topMenu.height);
             float outerX=theme.layoutSpacing().horizontalPadding*regions.scale,outerY=theme.layoutSpacing().verticalPadding*regions.scale;

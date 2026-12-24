@@ -8,6 +8,7 @@ import com.veloster.dashboard.engine.canvas.style.CornerShape;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.LinearGradient;
+import android.graphics.RectF;
 import android.graphics.Shader;
 import java.util.ArrayList;
 import android.graphics.Typeface;
@@ -33,6 +34,10 @@ import com.veloster.dashboard.vehicle.MediaState;
  */
 public final class WidgetThemeBridge {
     private int inkAccent, inkPrimary, inkResult;
+    private ThemeResources veilResources;
+    private ThemeSpec veilTheme;
+    private int veil, cachedBackdropVeil;
+    private Bitmap cachedBackdropPhoto;
     private WidgetInteractionController interactionController;
     private long interactionNowMs;
     public void setInteractionContext(WidgetInteractionController controller, long nowMs) { interactionController=controller; interactionNowMs=nowMs; }
@@ -169,7 +174,10 @@ public final class WidgetThemeBridge {
         if(v!=null){originX=v.x;originY=v.y;scale=v.scale;}
         Bitmap backdrop=photo;
         boolean coverFit=photo!=null;
-        if(backdrop==null&&blurRadius>0&&theme!=null)backdrop=syntheticBackdrop(base,activeBackdrop,vw,vh);
+        int veil=wallpaperVeil(resources,theme);
+        if(theme!=null&&(veil!=0||backdrop==null&&blurRadius>0)){
+            backdrop=syntheticBackdrop(base,activeBackdrop,photo,veil,vw,vh);coverFit=false;
+        }
         float safeScale=(!Float.isNaN(scale)&&!Float.isInfinite(scale)&&scale>0)?scale:1f;
         float safeX=Float.isNaN(originX)||Float.isInfinite(originX)?0f:originX;
         float safeY=Float.isNaN(originY)||Float.isInfinite(originY)?0f:originY;
@@ -180,11 +188,15 @@ public final class WidgetThemeBridge {
             material.setViewportTransform(safeX,safeY,safeScale);
         }
     }
-    private Bitmap syntheticBackdrop(int base,ThemeSpec.Backdrop backdrop,float vw,float vh){
+    private Bitmap syntheticBackdrop(int base,ThemeSpec.Backdrop backdrop,Bitmap photo,int veil,float vw,float vh){
         float shrink=vw>0&&vh>0?Math.min(1f,384f/Math.max(vw,vh)):0f;
         int sw=vw>0&&vh>0?Math.max(1,Math.round(vw*shrink)):160;
         int sh=vw>0&&vh>0?Math.max(1,Math.round(vh*shrink)):96;
-        if(cachedBackdrop!=null&&cachedBackdropBase==base&&cachedBackdropSpec==backdrop&&cachedBackdropWidth==sw&&cachedBackdropHeight==sh)return cachedBackdrop;
+        if(cachedBackdrop!=null&&cachedBackdropBase==base&&cachedBackdropSpec==backdrop&&cachedBackdropWidth==sw&&cachedBackdropHeight==sh&&cachedBackdropPhoto==photo&&cachedBackdropVeil==veil)return cachedBackdrop;
+        Bitmap image=backdropImage(base,backdrop,photo,veil,sw,sh);
+        cachedBackdropBase=base;cachedBackdropSpec=backdrop;cachedBackdropWidth=sw;cachedBackdropHeight=sh;cachedBackdropPhoto=photo;cachedBackdropVeil=veil;cachedBackdrop=image;return image;
+    }
+    private static Bitmap backdropImage(int base,ThemeSpec.Backdrop backdrop,Bitmap photo,int veil,int sw,int sh){
         Bitmap image=Bitmap.createBitmap(sw,sh,Bitmap.Config.ARGB_8888);
         Canvas canvas=new Canvas(image);canvas.drawColor(base);
         Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -199,7 +211,45 @@ public final class WidgetThemeBridge {
             for(int y=56;y<480;y+=8)canvas.drawLine(0,y,sw,y,p);
             canvas.restore();
         }
-        cachedBackdropBase=base;cachedBackdropSpec=backdrop;cachedBackdropWidth=sw;cachedBackdropHeight=sh;cachedBackdrop=image;return image;
+        if(photo!=null){
+            float cover=Math.max(sw/(float)photo.getWidth(),sh/(float)photo.getHeight());
+            float x=(sw-photo.getWidth()*cover)/2,y=(sh-photo.getHeight()*cover)/2;
+            p.setColor(0xffffffff);canvas.drawBitmap(photo,null,new RectF(x,y,sw-x,sh-y),p);
+        }
+        if(veil!=0)canvas.drawColor(veil);
+        return image;
+    }
+
+    /** Theme colour laid over a wallpaper whose brightness would hide the text drawn straight on it; 0 when none is needed. */
+    public int wallpaperVeil(ThemeResources resources, ThemeSpec theme) {
+        if (resources == null || theme == null) return 0;
+        if (veilResources != resources || veilTheme != theme) {
+            int[] pixels = new int[24 * 14];
+            backdropImage(resources.backdropColor(), resources.backdrop(), resources.background(), 0, 24, 14)
+                    .getPixels(pixels, 0, 24, 0, 0, 24, 14);
+            veil = veilFor(pixels, theme.background, theme.textSecondary);
+            veilResources = resources; veilTheme = theme;
+        }
+        return veil;
+    }
+
+    /** Weakest veil that gives nine tenths of the wallpaper 5:1 against the text. */
+    public static int veilFor(int[] pixels, int background, int text) {
+        if (readable(pixels, background, text, 0, 3.0) >= .5f) return 0;
+        for (int percent = 40; percent < 95; percent += 5)
+            if (readable(pixels, background, text, percent, 5.0) >= .9f) return veilColor(background, percent);
+        return veilColor(background, 95);
+    }
+    private static int veilColor(int background, int percent) { return (255 * percent / 100) << 24 | background & 0xffffff; }
+    private static float readable(int[] pixels, int background, int text, int percent, double ratio) {
+        int count = 0;
+        for (int pixel : pixels) {
+            int mixed = 0xff000000;
+            for (int shift = 0; shift <= 16; shift += 8)
+                mixed |= ((pixel >> shift & 255) * (100 - percent) + (background >> shift & 255) * percent) / 100 << shift;
+            if (contrast(mixed, text) >= ratio) count++;
+        }
+        return count / (float) Math.max(1, pixels.length);
     }
     private static int alpha(int color,float scale){
         int a=Math.max(0,Math.min(255,Math.round(((color>>>24)&255)*scale)));

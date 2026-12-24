@@ -55,6 +55,11 @@ public class WidgetBridgeStylesHost {
   ok(WidgetThemeBridge.readableInk(0xff70d991,0xffffffff,0xff000000)==0xff000000,"white on eco green switches");
   ok(WidgetThemeBridge.readableInk(0xff2060ff,0xffffffff,0xff000000)==0xffffffff,"white on blue stays");
   ok(WidgetThemeBridge.readableInk(0xffa4d9ef,0xff040506,0xffffffff)==0xff040506,"dark on accent stays");
+  int[] black=new int[8],white=new int[8];java.util.Arrays.fill(black,0xff000000);java.util.Arrays.fill(white,0xffffffff);
+  ok(WidgetThemeBridge.veilFor(white,0xffffffff,0xff404a58)==0&&WidgetThemeBridge.veilFor(black,0xff040506,0xff91a5ae)==0,"matching wallpaper stays untouched");
+  int light=WidgetThemeBridge.veilFor(black,0xffffffff,0xff404a58),dark=WidgetThemeBridge.veilFor(white,0xff040506,0xff91a5ae);
+  ok((light&0xffffff)==0xffffff&&(light>>>24)>=102&&(light>>>24)<255,"dark wallpaper is lifted under dark text");
+  ok((dark&0xffffff)==0x040506&&(dark>>>24)>=102&&(dark>>>24)<255,"light wallpaper is dimmed under light text");
   ok(WidgetThemeBridge.accentInk(0xff0040ff,0xff000000)==0xff0040ff,"legible accent keeps its colour");
   ok(WidgetThemeBridge.accentInk(0xffff9020,0xffffffff)==0xffff9020,"dark themes keep their accent");
   int orange=WidgetThemeBridge.accentInk(0xffff9020,0xff000000);
