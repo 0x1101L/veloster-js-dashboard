@@ -1,0 +1,40 @@
+{
+  "material": {
+    "style": "glass",
+    "radius": 30,
+    "topAlpha": 150,
+    "bottomAlpha": 120,
+    "highlight": "#8CFFFFFF",
+    "shadow": "#142859A0"
+  },
+  "assets": {
+    "background": "backgrounds/panes.png"
+  },
+  "wallpapers": [
+    {
+      "id": "glass_dock_panes",
+      "name": "Glass Panes",
+      "asset": "backgrounds/panes.png",
+      "thumbnail": "backgrounds/thumbnails/panes.png",
+      "default": true
+    }
+  ],
+  "surfaceMaterials": {
+    "navigationDock": {
+      "radius": 40,
+      "topAlpha": 52,
+      "bottomAlpha": 30
+    },
+    "dataCard": {
+      "radius": 36
+    },
+    "gearCard": {
+      "radius": 36,
+      "topAlpha": 240,
+      "bottomAlpha": 228
+    },
+    "mediaContainer": {
+      "radius": 34
+    }
+  }
+}

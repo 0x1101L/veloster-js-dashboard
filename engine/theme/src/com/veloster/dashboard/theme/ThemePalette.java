@@ -17,15 +17,17 @@ public final class ThemePalette {
     private ThemePalette() {}
 
     public static boolean supportsAccentSelection(ThemeSpec theme){
-        return theme!=null&&("material_auto_cowork".equals(theme.id)||"f1_2".equals(theme.id)
-                ||"f1_2_flat".equals(theme.id)||"f1_2_optics".equals(theme.id));
+        return theme!=null&&(material(theme.id)||"f1_2".equals(theme.id)
+                ||"f1_2_flat".equals(theme.id)||"f1_2_optics".equals(theme.id)
+                ||"glass_dock".equals(theme.id)||"glass_dock_dark".equals(theme.id));
     }
+    private static boolean material(String themeId){return "material_auto_cowork".equals(themeId)||"auto_rail".equals(themeId);}
     public static int accentCount(String themeId){return names(themeId).length;}
     public static String accentName(String themeId,int index){
         String[] names=names(themeId);return names[index>=0&&index<names.length?index:0];
     }
     public static String accentId(String themeId,int index){
-        String[] ids="material_auto_cowork".equals(themeId)?MATERIAL_IDS:GLASS_IDS;
+        String[] ids=material(themeId)?MATERIAL_IDS:GLASS_IDS;
         if(index<0||index>=ids.length)throw new IllegalArgumentException("accent index");return ids[index];
     }
     public static int accentColor(ThemeSpec theme,int index){
@@ -39,7 +41,7 @@ public final class ThemePalette {
                 :(lightScheme?MATERIAL_LIGHT:MATERIAL_DARK);
         return colors[index];
     }
-    private static String[] names(String themeId){return "material_auto_cowork".equals(themeId)?MATERIAL_NAMES:GLASS_NAMES;}
+    private static String[] names(String themeId){return material(themeId)?MATERIAL_NAMES:GLASS_NAMES;}
     public static int accent(ThemeSpec theme,int original){return theme==null||theme.usesComponentPalette()?original:theme.accent;}
     public static int primary(ThemeSpec theme,int original){return theme==null||theme.usesComponentPalette()?original:theme.textPrimary;}
     public static int secondary(ThemeSpec theme,int original){return theme==null||theme.usesComponentPalette()?original:theme.textSecondary;}

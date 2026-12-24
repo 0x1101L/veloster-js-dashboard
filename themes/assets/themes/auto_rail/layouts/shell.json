@@ -1,0 +1,31 @@
+{
+  "shell": {
+    "navigationPosition": "left",
+    "frame": {
+      "padding": {
+        "horizontal": 8,
+        "vertical": 9
+      },
+      "gap": {
+        "horizontal": 6,
+        "vertical": 8
+      },
+      "cornerShape": "circle",
+      "cornerRadius": 30
+    },
+    "sideMenuBar": {
+      "width": 76,
+      "alignment": "center",
+      "buttonHeight": 34,
+      "padding": {
+        "vertical": 4,
+        "left": 0,
+        "right": 0
+      },
+      "gap": 0,
+      "itemGap": 0,
+      "appearance": "dock",
+      "presentation": "icons"
+    }
+  }
+}

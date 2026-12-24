@@ -1,0 +1,15 @@
+{
+  "textStyles": {
+    "scopes": {
+      "shell.clock": {
+        "weight": 700
+      }
+    },
+    "elements": {
+      "shell.clock.left": {
+        "weight": 700,
+        "sizeScale": 130
+      }
+    }
+  }
+}

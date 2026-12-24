@@ -264,8 +264,8 @@ final class OverviewCardRenderer {
         }
         if(suffix!=null)suffix.draw(c,a.x,y+s.valueUnitGap*scale,suffix.height()*scale,scale,false,a.w);
     }
-    /** Readings stay in the primary ink; Material Auto joins Liquid Glass in the new engine, as on Android Auto. */
-    private boolean glassValues(){return theme!=null&&(theme.id.startsWith("f1_2")||WidgetEngineFlags.isOverviewFullEnabled()&&WidgetThemeBridge.androidAuto(theme));}
+    /** Readings stay in the primary ink instead of the accent. */
+    private boolean glassValues(){return theme!=null&&(theme.id.startsWith("f1_2")||WidgetThemeBridge.glassDock(theme)||WidgetThemeBridge.autoRail(theme));}
     private void drawDctGauge(Canvas c,float x,float y,float w,float h,Telemetry.DctTemperatures dct){
         float oddC=dct.oddC,evenC=dct.evenC;
         if(WidgetEngineFlags.isOverviewFullEnabled()&&transitions!=null){

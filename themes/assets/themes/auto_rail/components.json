@@ -1,0 +1,33 @@
+{
+  "material": {
+    "style": "flat",
+    "radius": 12,
+    "topAlpha": 255,
+    "bottomAlpha": 255,
+    "highlight": "#FFD8EBFF",
+    "shadow": "#00000000"
+  },
+  "surfaceMaterials": {
+    "dataCard": {
+      "radius": 22
+    },
+    "gearCard": {
+      "radius": 22
+    },
+    "panel": {
+      "radius": 22
+    },
+    "settingsGroup": {
+      "radius": 22
+    },
+    "mediaContainer": {
+      "radius": 22
+    }
+  },
+  "fills": {
+    "settingsRow": "#00000000",
+    "navigation": "#FF242827",
+    "navigationSelected": "#FF3B4A63",
+    "gaugeToggle": "#FF313635"
+  }
+}

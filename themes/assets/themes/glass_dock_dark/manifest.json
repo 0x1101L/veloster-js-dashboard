@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 3,
+  "id": "glass_dock_dark",
+  "displayName": "Glass Dock (Dark)",
+  "extends": "glass_dock",
+  "files": {
+    "colors": "colors.json",
+    "components": "components.json"
+  }
+}

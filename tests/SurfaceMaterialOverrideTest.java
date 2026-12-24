@@ -16,7 +16,7 @@ public final class SurfaceMaterialOverrideTest {
     public static void main(String[] args)throws Exception {
         Path root=Paths.get("themes/assets/themes");
         Map<String,String> files=new LinkedHashMap<String,String>();
-        for(String id:new String[]{"original","aurora_focus","f1_2","f1_2_flat","f1_2_optics","material_auto_cowork"}) {
+        for(String id:new String[]{"original","aurora_focus","f1_2","f1_2_flat","f1_2_optics","material_auto_cowork","glass_dock","glass_dock_dark","auto_rail"}) {
             String manifest=read(root.resolve(id+"/manifest.json"));files.put(id,manifest);
             Matcher names=Pattern.compile("\\\"[a-zA-Z0-9_]+\\\"\\s*:\\s*\\\"([^\\\"]+\\.json)\\\"")
                 .matcher(manifest.substring(manifest.indexOf("\"files\"")+7));

@@ -322,7 +322,9 @@ public final class MediaBar {
         if(WidgetEngineFlags.isEnabled(WidgetEngineFlags.MEDIA)){
             int save=widgetBridge.engineFor(theme,SurfaceRole.MEDIA_CONTAINER).beginInteraction(c,b.x,b.y,b.width,b.height,feedbackFor("media.side."+action));
             if(hasButtons(theme))widgetControl(c,theme,b,action,playing,false,12);
-            if(buttonIcons)panelTransportIcon(c,b,action,playing,v,mediaIconColor(theme));
+            boolean disc=buttonIcons&&action==PLAY&&WidgetEngineFlags.isEnabled(WidgetEngineFlags.MEDIA)&&WidgetThemeBridge.autoRail(theme);
+            if(disc)playDisc(c,theme,b);
+            if(buttonIcons)panelTransportIcon(c,b,action,playing,v,disc?theme.background:mediaIconColor(theme));
             else if(!hasButtons(theme))centeredText(c,theme,resources,"shell.media.transport."+buttonId(action),buttonLabel(action,playing),b.x,b.y,b.width,b.height,v.sideWidth>=72?18:12,mediaIconColor(theme));
             widgetBridge.engineFor(theme,SurfaceRole.MEDIA_CONTAINER).endInteraction(c,save);
             return;
@@ -344,6 +346,11 @@ public final class MediaBar {
                 :UiText.t(playing?"일시정지":"재생");
     }
     private static int mediaIconColor(ThemeSpec theme){return ThemePalette.primary(theme,0xffffffff);}
+    /** Android Auto puts play/pause on a filled accent disc. */
+    private void playDisc(Canvas c,ThemeSpec theme,DashboardPage.Bounds b){
+        paint.setShader(null);paint.setStyle(Paint.Style.FILL);paint.setColor(theme.accent);
+        c.drawCircle(b.atX(.5f),b.atY(.5f),Math.min(b.width,b.height)*.45f,paint);
+    }
     private void panelTransportIcon(Canvas c,DashboardPage.Bounds b,int action,boolean playing,Values v,int ink){
         paint.setColor(ink);
         float x=b.atX(.5f),y=b.atY(.5f),bar=v.iconHalfWidth*.3f;
@@ -448,8 +455,11 @@ public final class MediaBar {
                 int save=widgetBridge.engineFor(theme,SurfaceRole.MEDIA_CONTAINER).beginInteraction(c,b.x,b.y,b.width,b.height,feedbackFor("media.footer."+action));
                 if(theme.footerButtonBackground())widgetControl(c,theme,b,action,playing,selected,11);
                 if(action!=TOGGLE){
-                    if(buttonIcons)panelTransportIcon(c,b,action,playing,NORMAL,mediaIconColor(theme));
-                    else if(!theme.footerButtonBackground())centeredText(c,theme,resources,"shell.media.compact.transport."+buttonId(action),buttonLabel(action,playing),b.x,b.y,b.width,b.height,11,mediaIconColor(theme));
+                    if(buttonIcons){
+                        boolean disc=action==PLAY&&WidgetThemeBridge.autoRail(theme);
+                        if(disc)playDisc(c,theme,b);
+                        panelTransportIcon(c,b,action,playing,NORMAL,disc?theme.background:mediaIconColor(theme));
+                    }else if(!theme.footerButtonBackground())centeredText(c,theme,resources,"shell.media.compact.transport."+buttonId(action),buttonLabel(action,playing),b.x,b.y,b.width,b.height,11,mediaIconColor(theme));
                 }
                 if(save>=0)widgetBridge.engineFor(theme,SurfaceRole.MEDIA_CONTAINER).endInteraction(c,save);
                 continue;

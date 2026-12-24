@@ -48,7 +48,7 @@ public final class JsPitRenderer {
         DashboardPage.Bounds b=DashboardPage.navigationBounds(theme,pageMenu,activePage,navWidth);
         transitions.setActiveNav(activePage,b.x,b.y,b.width,b.height,now);
         if(DockStyle.of(theme)!=DockStyle.PLAIN){
-            if(transitions.isNavSliding(now))dockStyle.marker(c,theme,widgetBridge,transitions.navX(now),transitions.navY(now),transitions.navW(now),transitions.navH(now));
+            if(transitions.isNavSliding(now))dockStyle.marker(c,theme,transitions.navY(now),transitions.navH(now));
             return;
         }
         float inset=theme.shell().dock()?2f:0f;
@@ -73,7 +73,7 @@ public final class JsPitRenderer {
     private boolean performancePage;
     private boolean settingsPage;
     private final MenuIcons menuIcons=new MenuIcons();
-    private final DockStyle dockStyle=new DockStyle(menuIcons,surface);
+    private final DockStyle dockStyle=new DockStyle();
     private DashboardPage.Menu pageMenu=new DashboardPage.Menu();
     public void setPageMenu(DashboardPage.Menu value){pageMenu=value;}
     private int mediaBarPolicy=MediaBar.DEFAULT;
@@ -194,7 +194,7 @@ public final class JsPitRenderer {
         try {
         if(theme.shell().left()){
             DashboardPage.Bounds menuSurface=DashboardPage.leftMenuBounds(theme);
-            if(DockStyle.of(theme)==DockStyle.ANDROID_AUTO) { /* the rail is part of the background */ }
+            if(DockStyle.of(theme)==DockStyle.ROUND_ICONS) { /* the rail is part of the background */ }
             else if(WidgetEngineFlags.isEnabled(WidgetEngineFlags.PIT)&&theme.shell().dock()) {
                 ThemeSpec.SurfaceRole role=ThemeSpec.SurfaceRole.NAVIGATION_DOCK;
                 widgetBridge.updateBackdrop(resources,theme,role,0,0,1);
@@ -276,7 +276,7 @@ public final class JsPitRenderer {
         float x=bounds.x,y=bounds.y,w=bounds.width,h=bounds.height;
         boolean icons=pageMenu.icons();
         if(icons&&DockStyle.of(theme)!=DockStyle.PLAIN){
-            dockStyle.button(c,theme,widgetBridge,id,bounds,on,transitions.isNavSliding(activeUiNow),widgetBridge.feedbackFor("nav."+id));
+            dockStyle.button(c,theme,id,bounds,on,transitions.isNavSliding(activeUiNow),widgetBridge.feedbackFor("nav."+id));
             return;
         }
         float contentX=theme.shell().left()?x+w/2:DashboardPage.topMenuContentX(theme,bounds);

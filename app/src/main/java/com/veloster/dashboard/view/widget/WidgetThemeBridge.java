@@ -91,7 +91,6 @@ public final class WidgetThemeBridge {
     private Bitmap cachedBackdrop;
     private final FlatMaterial flatMaterial = new FlatMaterial();
     private final MaterialAutoMaterial autoMaterial = new MaterialAutoMaterial();
-    { autoMaterial.setTonalOutline(false); }
     private final LiquidGlassMaterial glassMaterial = new LiquidGlassMaterial(true);
     private final LiquidGlassMaterial blurredFlatMaterial = new LiquidGlassMaterial(false);
     private final CanvasWidgetEngine flatEngine = new CanvasWidgetEngine(flatMaterial);
@@ -291,15 +290,10 @@ public final class WidgetThemeBridge {
         blurredFlatMaterial.setOpticalProfile(0,0,0,0,!explicitShape&&squircle,reduced);
     }
 
-    private static final float ANDROID_AUTO_CARD_RADIUS=32f,CARPLAY_DOCK_RADIUS=38f,CARPLAY_MEDIA_RADIUS=30f;
-    /** The Liquid Glass family is an homage to CarPlay. */
-    public static boolean carPlay(ThemeSpec theme){return theme!=null&&("f1_2".equals(theme.id)||theme.id.startsWith("f1_2_"));}
-    /** Material Auto is an homage to Android Auto; the matching tweaks exist only in the new engine. */
-    public static boolean androidAuto(ThemeSpec theme){return theme!=null&&"material_auto_cowork".equals(theme.id);}
-    private static boolean card(ThemeSpec.SurfaceRole role){
-        return role==ThemeSpec.SurfaceRole.DATA_CARD||role==ThemeSpec.SurfaceRole.GEAR_CARD||role==ThemeSpec.SurfaceRole.PANEL
-            ||role==ThemeSpec.SurfaceRole.SETTINGS_GROUP||role==ThemeSpec.SurfaceRole.MEDIA_CONTAINER;
-    }
+    /** Themes modelled on the CarPlay screen: app tiles on a clear floating dock. */
+    public static boolean glassDock(ThemeSpec theme){return theme!=null&&("glass_dock".equals(theme.id)||"glass_dock_dark".equals(theme.id));}
+    /** Theme modelled on the Android Auto screen: round app icons on a rail that is part of the background. */
+    public static boolean autoRail(ThemeSpec theme){return theme!=null&&"auto_rail".equals(theme.id);}
 
     public WidgetStyle boxStyle(ThemeSpec theme, ThemeSpec.SurfaceRole role,
                                 int fillOverride, int strokeOverride,
@@ -319,6 +313,7 @@ public final class WidgetThemeBridge {
         }
         if(theme!=null&&(shape==CornerShape.CHAMFER_4||shape==CornerShape.CHAMFER_DIAG||mask>0)&&(defaultRadius==0f||(effectiveMat!=null&&(effectiveMat.cornerShape==null||effectiveMat.cornerShape.length()==0)&&theme.cutPanels&&effectiveMat.legacy()&&defaultRadius<=1f)))defaultRadius=12f;
         float radius = cornerRadiusOverride >= 0f ? cornerRadiusOverride : defaultRadius;
+        if(role==ThemeSpec.SurfaceRole.MEDIA_CONTAINER&&(glassDock(theme)||autoRail(theme)))radius=Math.max(radius,defaultRadius);
         float strokeWidth = Math.max(0f, outlineWidth);
         int fill = fillOverride != 0 ? fillOverride : defaultFill;
         int stroke = strokeOverride != 0 ? strokeOverride : defaultStroke;
@@ -340,13 +335,8 @@ public final class WidgetThemeBridge {
             fill=reduced?(0xff000000|(fill&0xffffff)):alpha(fill,a);
             stroke=alpha(stroke,highlight);
         }
-        if(carPlay(theme)&&cornerRadiusOverride!=0f&&(role==ThemeSpec.SurfaceRole.NAVIGATION_DOCK||role==ThemeSpec.SurfaceRole.MEDIA_CONTAINER))
-            radius=Math.max(radius,role==ThemeSpec.SurfaceRole.NAVIGATION_DOCK?CARPLAY_DOCK_RADIUS:CARPLAY_MEDIA_RADIUS);
-        if(androidAuto(theme)&&role!=null&&card(role)){
-            // Android Auto cards are separated by tone and large corners, not outlines.
-            if(stroke==theme.stroke)stroke=0;
-            if(cornerRadiusOverride!=0f)radius=Math.max(radius,ANDROID_AUTO_CARD_RADIUS);
-        }
+        // Android Auto separates cards by tone; only an accent outline is drawn.
+        if(autoRail(theme)&&stroke==theme.stroke)strokeWidth=0f;
         return WidgetStyle.of(fill, stroke, textColor, radius, strokeWidth).withCornerShape(shape).withCornerMask(mask);
     }
 

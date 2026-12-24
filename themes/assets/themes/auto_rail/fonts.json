@@ -1,0 +1,10 @@
+{
+  "textStyles": {
+    "elements": {
+      "shell.clock.left": {
+        "weight": 400,
+        "sizeScale": 128
+      }
+    }
+  }
+}
