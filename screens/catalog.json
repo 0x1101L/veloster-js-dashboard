@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "screens": {
+    "shell": "shell.json",
+    "overview": "overview.json",
+    "f1": "f1.json",
+    "graphs": "graphs.json",
+    "gauges": "gauges.json",
+    "performance": "performance.json",
+    "pit": "pit.json",
+    "media_bar": "media_bar.json"
+  }
+}

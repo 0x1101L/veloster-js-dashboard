@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "f1_2_optics",
+  "displayName": "Liquid Glass (Optics)",
+  "extends": "f1_2",
+  "files": {
+    "widgets": "widgets.json",
+    "colors": "colors.json"
+  }
+}

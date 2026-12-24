@@ -16,6 +16,7 @@ SIGNER = "c8a2e9bccf597c2fb6dc66bee293fc13f2fc47ec77bc6b2b0d52c11f51192ab8"
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--js-api-jar", type=Path)
     parser.add_argument("--java", required=True, type=Path, help="Compatible JDK java executable")
     parser.add_argument("--android-jar", required=True, type=Path)
     parser.add_argument("--build-tools", required=True, type=Path)
@@ -43,7 +44,8 @@ def main():
                               stdout=subprocess.PIPE if capture else None, check=True).stdout
 
     run(sys.executable, ROOT / "scripts/build.py", "dashboard", "--java", java,
-        "--android-jar", args.android_jar, "--aapt2", tools / "aapt2", "--r8-jar", tools / "lib/d8.jar", "--out", out)
+        "--android-jar", args.android_jar, "--aapt2", tools / "aapt2", "--r8-jar", tools / "lib/d8.jar", "--out", out,
+        *(["--js-api-jar", args.js_api_jar] if args.js_api_jar else []))
     aligned, signed = out / "dashboard-aligned.apk", out / "dashboard-signed.apk"
     run(tools / "zipalign", "-f", "4", out / "dashboard-UNSIGNED.apk", aligned)
     run(tools / "apksigner", "sign", "--key", key, "--cert", cert, "--min-sdk-version", "17",

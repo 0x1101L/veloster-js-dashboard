@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "gen5_standard_kia",
+  "displayName": "Standard Gen5 · Kia Study",
+  "files": {
+    "widgets": "widgets.json",
+    "colors": "colors.json",
+    "fonts": "fonts.json"
+  }
+}

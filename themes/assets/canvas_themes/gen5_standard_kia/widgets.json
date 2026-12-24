@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "box": {
+    "fillColor": "panel",
+    "strokeColor": "stroke",
+    "textColor": "textPrimary",
+    "cornerRadius": 10,
+    "cornerShape": "round",
+    "cornerMask": -1,
+    "strokeWidth": 1,
+    "material": "flat",
+    "topAlpha": 255,
+    "bottomAlpha": 255,
+    "highlightColor": "#FFFFB347",
+    "shadowColor": "#80000000"
+  },
+  "text": {
+    "textColor": "textPrimary",
+    "mutedColor": "textSecondary",
+    "fontId": "source_han_sans",
+    "weight": 400,
+    "sizeScale": 100
+  },
+  "control": {
+    "fillColor": "#FF20252B",
+    "pressedColor": "accent",
+    "focusedColor": "accent",
+    "textColor": "textPrimary",
+    "disabledFillColor": "panel",
+    "disabledTextColor": "unavailable",
+    "cornerRadius": 10,
+    "material": "flat"
+  },
+  "media": {
+    "backgroundColor": "panel",
+    "textColor": "textPrimary",
+    "mutedColor": "textSecondary",
+    "staleOverlayColor": "#5510151C",
+    "cornerRadius": 10,
+    "material": "flat"
+  },
+  "gauge": {
+    "trackColor": "stroke",
+    "valueColor": "accent",
+    "textColor": "textPrimary",
+    "mutedColor": "textSecondary",
+    "strokeWidth": 5
+  },
+  "graph": {
+    "backgroundColor": "transparent",
+    "lineColor": "accent",
+    "gridColor": "transparent",
+    "zeroLineColor": "stroke",
+    "strokeWidth": 2
+  },
+  "image": {
+    "placeholderColor": "panelRaised",
+    "staleOverlayColor": "#5510151C",
+    "cornerRadius": 10,
+    "fit": "contain"
+  },
+  "shiftIndicator": {
+    "lowColor": "accent",
+    "midColor": "textPrimary",
+    "highColor": "critical",
+    "inactiveColor": "stroke",
+    "shiftColor": "critical",
+    "textColor": "textPrimary",
+    "mutedColor": "textSecondary"
+  },
+  "elements": {
+    "navigationButton": {
+      "widgetType": "control",
+      "fillColor": "#FF20252B"
+    },
+    "gaugeToggle": {
+      "widgetType": "control",
+      "fillColor": "#FF20252B"
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "original",
+  "displayName": "Original",
+  "files": {
+    "widgets": "widgets.json",
+    "colors": "colors.json",
+    "fonts": "fonts.json"
+  }
+}

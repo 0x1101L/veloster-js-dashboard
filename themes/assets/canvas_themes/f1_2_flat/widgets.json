@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "box": {
+    "material": "flat",
+    "blurRadius": 0
+  },
+  "control": {
+    "material": "flat"
+  },
+  "media": {
+    "material": "flat"
+  },
+  "elements": {
+    "navigationDock": {
+      "widgetType": "box",
+      "material": "flat",
+      "blurRadius": 0
+    }
+  }
+}

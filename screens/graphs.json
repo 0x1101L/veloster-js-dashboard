@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "screenId": "graphs",
+  "rootId": "root",
+  "nodes": {
+    "root": {
+      "widgetType": "box",
+      "layoutMode": "column",
+      "children": [
+        "graph.rpm",
+        "graph.speed",
+        "graph.temperature"
+      ]
+    },
+    "graph.rpm": {
+      "widgetType": "graph",
+      "elementId": "graph.rpm",
+      "signal": "graph.rpm"
+    },
+    "graph.speed": {
+      "widgetType": "graph",
+      "elementId": "graph.speed",
+      "signal": "graph.speed"
+    },
+    "graph.temperature": {
+      "widgetType": "graph",
+      "elementId": "graph.temperature",
+      "signal": "graph.temperature"
+    }
+  }
+}

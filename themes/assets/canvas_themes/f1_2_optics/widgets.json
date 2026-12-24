@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "box": {
+    "topAlpha": 203,
+    "bottomAlpha": 136,
+    "highlightColor": "#8AFFFFFF",
+    "shadowColor": "#08222F40"
+  },
+  "elements": {
+    "dataCard": {
+      "widgetType": "box",
+      "material": "flat",
+      "blurRadius": 10
+    },
+    "gearCard": {
+      "widgetType": "box",
+      "material": "flat",
+      "blurRadius": 10
+    },
+    "settingsGroup": {
+      "widgetType": "box",
+      "material": "flat",
+      "blurRadius": 10
+    },
+    "mediaContainer": {
+      "widgetType": "box",
+      "material": "flat",
+      "blurRadius": 16
+    },
+    "navigationDock": {
+      "widgetType": "box",
+      "material": "flat",
+      "blurRadius": 12
+    }
+  }
+}

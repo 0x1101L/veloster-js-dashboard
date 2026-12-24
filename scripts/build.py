@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Build an unsigned API17 APK from public sources. Never connects to a vehicle."""
 import argparse
+import hashlib
 import os
 from pathlib import Path
 import shutil
@@ -9,6 +10,18 @@ import sys
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+JS_API_SHA256 = "c36c0d3fe85c99178480243eac855f4483b9d6958d71ac750763cd123b950218"
+
+
+def checked_js_api_jar(path):
+    if path is None:
+        return None
+    path = path.resolve()
+    if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != JS_API_SHA256:
+        raise SystemExit("js-api JAR missing or SHA-256 does not match the dashboard bridge contract")
+    return path
 
 
 def executable(value):
@@ -26,7 +39,11 @@ def main():
     parser.add_argument("--aapt2", required=True)
     parser.add_argument("--java", default="java")
     parser.add_argument("--out", type=Path)
+    parser.add_argument("--js-api-jar", type=Path)
     args = parser.parse_args()
+    if args.js_api_jar and args.app != "dashboard":
+        parser.error("--js-api-jar is only supported for dashboard")
+    js_api = checked_js_api_jar(args.js_api_jar)
     subprocess.run([sys.executable, str(ROOT / "scripts/generate_translations.py"), "--check"], check=True)
     java = executable(args.java)
     javac = executable(java.with_name("javac.exe" if os.name == "nt" else "javac"))
@@ -64,11 +81,14 @@ def main():
         sources.append(shared / "com/veloster/vehicle/UsbDebugControl.java")
         sources += sorted((shared / "com/veloster/i18n").rglob("*.java"))
         sources += sorted((shared / "com/veloster/diagnostics").rglob("*.java"))
+    if js_api:
+        classpath += os.pathsep + str(js_api)
+        sources += sorted((ROOT / "integration/js-api/src").rglob("*.java"))
     run("javac", [javac, "-encoding", "UTF-8", "-source", "7", "-target", "7",
                   "-classpath", classpath, "-d", classes, *sources])
-    # Only app classes enter D8; compile-only OEM declarations never enter the APK.
+    # Keep compile-only OEM declarations out of the APK.
     run("d8", [java, "-cp", r8, "com.android.tools.r8.D8", "--min-api", "17",
-               "--lib", sdk, "--output", out, *sorted(classes.rglob("*.class"))])
+               "--lib", sdk, "--output", out, *sorted(classes.rglob("*.class")), *([js_api] if js_api else [])])
     dex = out / "classes.dex"
     if dex.read_bytes()[:8] != b"dex\n035\0":
         raise SystemExit("Unexpected DEX version; API17 requires DEX035")
@@ -81,6 +101,9 @@ def main():
     asset_roots = [app / "src" / "main" / "assets"]
     if args.app == "dashboard":
         asset_roots.append(ROOT / "themes" / "assets")
+        if (ROOT / "screens").is_dir():
+            shutil.copytree(ROOT / "screens", out / "screen-assets" / "screens")
+            asset_roots.append(out / "screen-assets")
     asset_args = [value for root in asset_roots if root.is_dir() for value in ("-A", root)]
     run("manifest", [aapt2, "link", "-I", sdk, "--manifest", app / "AndroidManifest.xml", *resources, *asset_args,
                      "--min-sdk-version", "17", "--target-sdk-version", "17", "-o", out / "base.apk"])
