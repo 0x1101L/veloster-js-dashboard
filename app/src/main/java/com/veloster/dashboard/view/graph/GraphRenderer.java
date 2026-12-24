@@ -123,7 +123,7 @@ public final class GraphRenderer {
             for(int i=0;i<points.length;i++)points[i]=new GraphSample(extended.times[i],displayValue(signal,extended.values[i],jsGear),extended.valid[i]?"normal":"stale",extended.breakBefore[i]);
             if(right>left&&bottom>plotTop&&now>=0){
                 GraphWidget graph=GraphWidget.fromWindowSeries(left,plotTop,right-left,bottom-plotTop,now,layout.window(),new GraphSeries(points));
-                GraphStyle gs=GraphStyle.of(0,ThemePalette.accent(theme,0xffa4d9ef),0,lo,hi,2).withZeroLineColor(0xff49616c);
+                GraphStyle gs=widgetBridge.graphStyle(theme,lo,hi);
                 widgetBridge.engineFor(theme,SurfaceRole.DATA_CARD).drawGraph(c,graph,gs,widgetBridge.paint());
             }
             return;

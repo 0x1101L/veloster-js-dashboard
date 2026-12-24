@@ -96,7 +96,7 @@ final class OverviewCardRenderer {
             float gaugeY=mode==0?gaugeTop+(gaugeHeight-diameter*scale)/2:gaugeTop;
             float gaugeW=mode==0?a.w-diameter*scale-gaugeGap:a.w;
             float gaugeH=mode==0?diameter*scale:gaugeHeight;
-            GaugeStyle gaugeStyle=GaugeStyle.of(theme.stroke,gaugeColor,theme.textPrimary,theme.textSecondary,Math.max(1,s.dialSize*.14f),variant);
+            GaugeStyle gaugeStyle=widgetBridge.gaugeStyle(theme,theme.stroke,gaugeColor,theme.textPrimary,theme.textSecondary,Math.max(1,s.dialSize*.14f),variant);
             float gaugeValue=Telemetry.displayValue(signal,sample.value);
             SHARED_GAUGE.drawGauge(c,new GaugeWidget(gaugeX,gaugeY,gaugeW,gaugeH,gaugeValue,min,max,unit,status),gaugeStyle,paint);
 
@@ -307,7 +307,7 @@ final class OverviewCardRenderer {
     }
 
     private void widgetGauge(Canvas c,float x,float y,float w,float h,boolean valid,float fraction,float zero,int variant,Telemetry.Sample sample,float min,float max,String formatted,String unit){
-        GaugeStyle style=GaugeStyle.of(theme.stroke,theme.accent,0,0,Math.max(1,variant==GaugeStyle.ARC?w*.14f:h*.12f),variant).withZeroFraction(zero).withDialDecorations(false,variant==GaugeStyle.ARC).withShowText(false);
+        GaugeStyle style=widgetBridge.gaugeStyle(theme,theme.stroke,theme.accent,0,0,Math.max(1,variant==GaugeStyle.ARC?w*.14f:h*.12f),variant).withZeroFraction(zero).withDialDecorations(false,variant==GaugeStyle.ARC).withShowText(false);
         String status=valid?"normal":sample!=null&&sample.seen?"stale":"missing";
         float smoothed=transitions==null?fraction:transitions.dampGauge(Math.min(31,Math.max(0,gaugeSlot)),fraction,valid,interactionNowMs);
         float gaugeValue=sample==null?smoothed:min+smoothed*(max-min);

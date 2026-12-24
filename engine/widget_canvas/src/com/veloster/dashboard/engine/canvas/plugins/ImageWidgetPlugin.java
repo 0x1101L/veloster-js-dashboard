@@ -16,6 +16,8 @@ import com.veloster.dashboard.engine.canvas.widget.GraphWidget;
 import com.veloster.dashboard.engine.canvas.widget.TextWidget;
 import com.veloster.dashboard.engine.canvas.style.WidgetStyle;
 import com.veloster.dashboard.engine.canvas.style.ImageStyle;
+import com.veloster.dashboard.engine.canvas.style.CornerShape;
+import com.veloster.dashboard.engine.canvas.material.LiquidGlassOptics;
 import com.veloster.dashboard.engine.canvas.widget.ImageWidget;
 import com.veloster.dashboard.engine.canvas.style.ControlStyle;
 import com.veloster.dashboard.engine.canvas.widget.ControlWidget;
@@ -41,6 +43,13 @@ public final class ImageWidgetPlugin implements WidgetPlugin {
     public void drawShiftIndicator(Canvas canvas, ShiftIndicatorWidget widget,
                                    ShiftIndicatorStyle style, Paint paint) { unsupported("shift indicator"); }
     private void unsupported(String role) { throw new IllegalArgumentException("image plugin does not render " + role + " widgets"); }
+    private final android.graphics.Path outline = new android.graphics.Path();
+    private void shaped(Canvas canvas, RectF rect, float radius, ImageStyle style, Paint paint) {
+        if (radius > 0 && style.cornerShape == CornerShape.SQUIRCLE) {
+            LiquidGlassOptics.buildSquirclePath(outline, rect, radius);
+            canvas.drawPath(outline, paint);
+        } else canvas.drawRoundRect(rect, radius, radius, paint);
+    }
     public void drawImage(Canvas canvas, ImageWidget image, ImageStyle style, Paint paint) {
         if(canvas==null||image==null||style==null||paint==null)throw new IllegalArgumentException("canvas, image, style and paint are required");
         if (image.width <= 0 || image.height <= 0) return;
@@ -48,8 +57,8 @@ public final class ImageWidgetPlugin implements WidgetPlugin {
         bounds.set(image.x,image.y,image.x+image.width,image.y+image.height);
         if (image.bitmap == null) {
             placeholderPaint.setColor(style.placeholderColor);
-            canvas.drawRoundRect(bounds,radius,radius,placeholderPaint);
-            if ("stale".equals(image.status)) { overlayPaint.setColor(style.staleOverlayColor); canvas.drawRoundRect(bounds,radius,radius,overlayPaint); }
+            shaped(canvas,bounds,radius,style,placeholderPaint);
+            if ("stale".equals(image.status)) { overlayPaint.setColor(style.staleOverlayColor); shaped(canvas,bounds,radius,style,overlayPaint); }
             return;
         }
         float left=image.x, top=image.y, width=image.width, height=image.height;
@@ -74,9 +83,9 @@ public final class ImageWidgetPlugin implements WidgetPlugin {
             BitmapShader shader=new BitmapShader(image.bitmap,Shader.TileMode.CLAMP,Shader.TileMode.CLAMP);
             matrix.setScale(width/bw,height/bh); matrix.postTranslate(left,top); shader.setLocalMatrix(matrix);
             imagePaint.setShader(shader);
-            try { canvas.drawRoundRect(target,targetRadius,targetRadius,imagePaint); }
+            try { shaped(canvas,target,targetRadius,style,imagePaint); }
             finally { imagePaint.setShader(null); }
-            if ("stale".equals(image.status)) { overlayPaint.setColor(style.staleOverlayColor); canvas.drawRoundRect(target,targetRadius,targetRadius,overlayPaint); }
+            if ("stale".equals(image.status)) { overlayPaint.setColor(style.staleOverlayColor); shaped(canvas,target,targetRadius,style,overlayPaint); }
         }
     }
 }

@@ -17,6 +17,11 @@ import com.veloster.dashboard.engine.canvas.material.FlatMaterial;
 import com.veloster.dashboard.engine.canvas.material.LiquidGlassMaterial;
 import com.veloster.dashboard.engine.canvas.material.MaterialAutoMaterial;
 import com.veloster.dashboard.engine.canvas.style.MediaStyle;
+import com.veloster.dashboard.engine.canvas.style.GaugeStyle;
+import com.veloster.dashboard.engine.canvas.style.GraphStyle;
+import com.veloster.dashboard.engine.canvas.style.ImageStyle;
+import com.veloster.dashboard.engine.canvas.style.ShiftIndicatorStyle;
+import com.veloster.dashboard.theme.ThemePalette;
 import com.veloster.dashboard.engine.canvas.style.WidgetStyle;
 import com.veloster.dashboard.theme.ThemeResources;
 import com.veloster.dashboard.theme.ThemeSpec;
@@ -316,11 +321,65 @@ public final class WidgetThemeBridge {
     }
 
     public MediaStyle mediaStyle(ThemeSpec theme, float cornerRadius, float padding) {
-        int bg = theme == null ? 0xff111415 : theme.panel;
+        return mediaStyle(theme, cornerRadius, padding, false);
+    }
+
+    public MediaStyle mediaStyle(ThemeSpec theme, float cornerRadius, float padding, boolean transparentBackground) {
+        int bg = transparentBackground ? 0 : (theme == null ? 0xff111415 : theme.panel);
         int text = theme == null ? 0xffeef4f6 : theme.textPrimary;
         int muted = theme == null ? 0xff91a5ae : theme.textSecondary;
         int stale = 0x5510151c;
-        return MediaStyle.of(bg, text, muted, stale, Math.max(0f, cornerRadius), Math.max(0f, padding));
+        return MediaStyle.of(bg, text, muted, stale, Math.max(0f, cornerRadius), Math.max(0f, padding)).withoutBadge();
+    }
+
+    public GaugeStyle gaugeStyle(ThemeSpec theme, float strokeWidth, int variant) {
+        return gaugeStyle(theme, 0, strokeWidth, variant);
+    }
+
+    public GaugeStyle gaugeStyle(ThemeSpec theme, int valueColorOverride, float strokeWidth, int variant) {
+        int track = theme == null ? 0xff293943 : theme.stroke;
+        int value = valueColorOverride != 0 ? valueColorOverride : (theme == null ? 0xffa4d9ef : theme.accent);
+        int text = theme == null ? 0xffe1edf2 : theme.textPrimary;
+        int muted = theme == null ? 0xff8299a4 : theme.textSecondary;
+        return gaugeStyle(theme, track, value, text, muted, strokeWidth, variant);
+    }
+
+    public GaugeStyle gaugeStyle(ThemeSpec theme, int trackColor, int valueColor, int textColor, int mutedColor, float strokeWidth, int variant) {
+        float effectiveStroke = strokeWidth > 0f ? strokeWidth : (variant == GaugeStyle.LINEAR ? 12f : 5f);
+        return GaugeStyle.of(trackColor, valueColor, textColor, mutedColor, effectiveStroke, variant);
+    }
+
+    public GraphStyle graphStyle(ThemeSpec theme, float minY, float maxY) {
+        return graphStyle(theme, 0, ThemePalette.accent(theme, 0xffa4d9ef), 0, minY, maxY, 2f, 0xff49616c);
+    }
+
+    public GraphStyle graphStyle(ThemeSpec theme, int backgroundColor, int lineColor, int gridColor, float minY, float maxY, float strokeWidth, int zeroLineColor) {
+        int effectiveLine = lineColor != 0 ? lineColor : ThemePalette.accent(theme, 0xffa4d9ef);
+        float effectiveStroke = strokeWidth > 0f ? strokeWidth : 2f;
+        return GraphStyle.of(backgroundColor, effectiveLine, gridColor, minY, maxY, effectiveStroke).withZeroLineColor(zeroLineColor);
+    }
+
+    public ImageStyle imageStyle(ThemeSpec theme, float cornerRadius, ImageStyle.Fit fit) {
+        int placeholder = theme == null ? 0xff162129 : theme.panelRaised;
+        return imageStyle(theme, placeholder, cornerRadius, fit);
+    }
+
+    public ImageStyle imageStyle(ThemeSpec theme, int placeholderColor, float cornerRadius, ImageStyle.Fit fit) {
+        float radius = cornerRadius >= 0f ? cornerRadius : (theme == null ? 0f : Math.max(0f, theme.material.radius));
+        ImageStyle.Fit effectiveFit = fit == null ? ImageStyle.Fit.CONTAIN : fit;
+        return ImageStyle.of(placeholderColor, 0x5510151c, radius, effectiveFit);
+    }
+
+    /** Media artwork follows the theme's component outline, as the legacy renderer does. */
+    public ImageStyle artworkStyle(ThemeSpec theme, int placeholderColor, float cornerRadius) {
+        ImageStyle style = imageStyle(theme, placeholderColor, cornerRadius, ImageStyle.Fit.CONTAIN);
+        return theme != null && theme.shell().screenCorner == ThemeSpec.ScreenCorner.SQUIRCLE
+                ? style.withCornerShape(com.veloster.dashboard.engine.canvas.style.CornerShape.SQUIRCLE) : style;
+    }
+
+    public ShiftIndicatorStyle shiftIndicatorStyle(ThemeSpec theme) {
+        if (theme == null) return ShiftIndicatorStyle.dashboard();
+        return ShiftIndicatorStyle.of(theme.accent, theme.textPrimary, theme.critical, theme.stroke, theme.critical, theme.textPrimary, theme.textSecondary);
     }
 
     public static String mediaPlaybackState(MediaState.Snapshot media, long staleAfterMs) {

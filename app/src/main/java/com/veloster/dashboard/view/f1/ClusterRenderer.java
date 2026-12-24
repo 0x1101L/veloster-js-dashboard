@@ -103,7 +103,7 @@ public final class ClusterRenderer {
         boolean valid=i>=0 && i<samples.length && samples[i].valid && !Float.isNaN(samples[i].value) && !Float.isInfinite(samples[i].value);
         String status=valid?"normal":i>=0 && i<samples.length && samples[i].stale?"stale":"missing";
         float gw=width/.76f,gh=Math.max(height/.12f,2);
-        GaugeStyle style=GaugeStyle.of(theme.stroke,color,theme.textPrimary,theme.textSecondary,height,GaugeStyle.LINEAR).withShowText(false);
+        GaugeStyle style=widgetBridge.gaugeStyle(theme,theme.stroke,color,theme.textPrimary,theme.textSecondary,height,GaugeStyle.LINEAR).withShowText(false);
         if(min<0 && max>0)style=style.withZeroFraction(-min/(max-min));
         widgetBridge.engineFor(theme,SurfaceRole.DATA_CARD).drawGauge(c,
                 new GaugeWidget(left-gw*.12f,top-gh*.78f,gw,gh,transitions==null?(valid?numeric(signal):0):transitions.dampGauge(i<0?0:i%16,valid?numeric(signal):0,valid,transitionNowMs),min,max,"",status),style,widgetBridge.paint());
@@ -116,7 +116,7 @@ public final class ClusterRenderer {
             WidgetAssetLoader.LoadedImage image=WidgetAssetLoader.fromBitmap(artwork,false,0);
             widgetBridge.engineFor(theme,SurfaceRole.MEDIA_CONTAINER).drawImage(c,
                     new ImageWidget(image.bitmap,x,y,size,size,image.status),
-                    ImageStyle.of(theme.panelRaised,0x5510151c,radius,ImageStyle.Fit.CONTAIN),widgetBridge.paint());
+                    widgetBridge.imageStyle(theme,radius,ImageStyle.Fit.CONTAIN),widgetBridge.paint());
         }else if(artwork!=null){
             MediaBar.drawArtwork(c,artwork,x,y,size,radius,theme,surface);
         }else{
@@ -271,8 +271,7 @@ public final class ClusterRenderer {
                     widgetBridge.engineFor(theme,SurfaceRole.DATA_CARD).drawShiftIndicator(c,
                             new ShiftIndicatorWidget(b.x,b.y,b.width,b.height,cue.leds,cue.shift,
                                     (frameTime/250)%2==0,Math.max(0,shiftTarget),fresh).withLedAlphas(transitions==null?null:transitions.updateShiftLeds(cue.leds,cue.shift,(frameTime/250)%2==0,fresh,transitionNowMs)),
-                            ShiftIndicatorStyle.of(theme.accent,theme.textPrimary,theme.critical,theme.stroke,
-                                    theme.critical,theme.textPrimary,theme.textSecondary),widgetBridge.paint());
+                            widgetBridge.shiftIndicatorStyle(theme),widgetBridge.paint());
                 } else {
                 adaptiveElementText(c,"f1.shift.title",cue.shift?"SHIFT ↑":"SHIFT / LED",b,0.36f,11,secondary,true,false,0.4f);
                 com.veloster.dashboard.view.DashboardPage.Bounds right=new com.veloster.dashboard.view.DashboardPage.Bounds(b.x+b.width*0.72f,b.y,b.width*0.28f,b.height);

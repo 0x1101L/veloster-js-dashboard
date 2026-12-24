@@ -67,6 +67,16 @@ public final class WidgetMediaContractTest {
   Canvas tiny=new Canvas(36,24);
   engine.drawTree(tiny,WidgetNode.media(new MediaWidget(0,0,36,24,"Song","Artist","playing"),MediaStyle.of(0xff102030,0xffffffff,0xff405060,0xffaa5500,5,4)),new Paint(3));
   if(tiny.texts.size()!=3)throw new AssertionError("tiny media layout should still emit title, artist and state");
+  Paint p=new Paint(3);p.setColor(0xff123456);p.setTextSize(27);p.setTextAlign(Paint.Align.RIGHT);p.setStyle(Paint.Style.STROKE);p.setTypeface(Typeface.DEFAULT_BOLD);
+  Canvas lines=new Canvas(300,100);
+  com.veloster.dashboard.engine.canvas.renderer.MediaWidgetRenderer.drawLine(lines,p,"A long title",10,0,35,30,15,14,14,0xffffffff,Typeface.DEFAULT,false,0,0);
+  if(!lines.texts.get(0).endsWith("…")||lines.commands.get(0).y!=15||lines.commands.get(0).x!=10)throw new AssertionError("footer ellipsis/baseline");
+  com.veloster.dashboard.engine.canvas.renderer.MediaWidgetRenderer.drawLine(lines,p,"A very long marquee title",10,0,35,30,0,14,14,0xffffffff,Typeface.DEFAULT,true,2000,0);
+  if(lines.commands.size()!=3||lines.commands.get(1).x>=10)throw new AssertionError("marquee scrolling");
+  if(p.getColor()!=0xff123456||p.getTextSize()!=27||p.getTextAlign()!=Paint.Align.RIGHT||p.getStyle()!=Paint.Style.STROKE||p.getTypeface()!=Typeface.DEFAULT_BOLD)throw new AssertionError("paint restoration");
+  Canvas noBadge=new Canvas(200,100);
+  engine.drawMedia(noBadge,new MediaWidget(0,0,180,80,"Song","Artist","playing"),MediaStyle.of(0,0xffffffff,0xff405060,0,0,2).withoutBadge(),new Paint(3));
+  if(!noBadge.texts.contains("Song")||!noBadge.texts.contains("Artist")||noBadge.texts.contains("Ⅱ"))throw new AssertionError("badge suppression");
   boolean badState=false;try{new MediaWidget(0,0,10,10,"Song","Artist","buffering");}catch(IllegalArgumentException expectedError){badState=true;}
   if(!badState)throw new AssertionError("unsupported state must reject");
   boolean badBounds=false;try{new MediaWidget(Float.NaN,0,10,10,"Song","Artist","playing");}catch(IllegalArgumentException expectedError){badBounds=true;}

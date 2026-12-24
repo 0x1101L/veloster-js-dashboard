@@ -17,6 +17,7 @@ public final class WidgetStyle {
     public final float fraction;
     public final String unit;
     public final String status;
+    public final float paddingLeft, paddingTop, paddingRight, paddingBottom;
 
     private WidgetStyle(int fillColor, int outlineColor, int textColor,
                         float cornerRadius, float outlineWidth) {
@@ -28,10 +29,14 @@ public final class WidgetStyle {
                         int mutedColor, float cornerRadius, float outlineWidth, float rangeMin,
                         float rangeMax, float value, float fraction, String unit,
                         String status) {
-        this(fillColor, outlineColor, textColor, mutedColor, cornerRadius, outlineWidth, rangeMin, rangeMax, value, fraction, unit, status, CornerShape.ROUND, -1);
+        this(fillColor, outlineColor, textColor, mutedColor, cornerRadius, outlineWidth, rangeMin, rangeMax, value, fraction, unit, status, CornerShape.ROUND, -1, 0f, 0f, 0f, 0f);
     }
 
-    private WidgetStyle(int fillColor, int outlineColor, int textColor, int mutedColor, float cornerRadius, float outlineWidth, float rangeMin, float rangeMax, float value, float fraction, String unit, String status, CornerShape shape, int cornerMask) {
+    private WidgetStyle(int fillColor, int outlineColor, int textColor, int mutedColor, float cornerRadius, float outlineWidth, float rangeMin, float rangeMax, float value, float fraction, String unit, String status, CornerShape shape, int cornerMask, float paddingLeft, float paddingTop, float paddingRight, float paddingBottom) {
+        validatePadding(paddingLeft); validatePadding(paddingTop);
+        validatePadding(paddingRight); validatePadding(paddingBottom);
+        this.paddingLeft = paddingLeft; this.paddingTop = paddingTop;
+        this.paddingRight = paddingRight; this.paddingBottom = paddingBottom;
         this.cornerShape = shape == null ? CornerShape.ROUND : shape;
         this.cornerMask = cornerMask < 0 ? -1 : (cornerMask & 15);
         this.fillColor = fillColor;
@@ -49,11 +54,29 @@ public final class WidgetStyle {
     }
 
     public WidgetStyle withCornerShape(CornerShape shape) {
-        return new WidgetStyle(fillColor, outlineColor, textColor, mutedColor, cornerRadius, outlineWidth, rangeMin, rangeMax, value, fraction, unit, status, shape, cornerMask);
+        return new WidgetStyle(fillColor, outlineColor, textColor, mutedColor, cornerRadius, outlineWidth, rangeMin, rangeMax, value, fraction, unit, status, shape, cornerMask, paddingLeft, paddingTop, paddingRight, paddingBottom);
     }
 
     public WidgetStyle withCornerMask(int mask) {
-        return new WidgetStyle(fillColor, outlineColor, textColor, mutedColor, cornerRadius, outlineWidth, rangeMin, rangeMax, value, fraction, unit, status, cornerShape, mask < 0 ? -1 : (mask & 15));
+        return new WidgetStyle(fillColor, outlineColor, textColor, mutedColor, cornerRadius, outlineWidth, rangeMin, rangeMax, value, fraction, unit, status, cornerShape, mask < 0 ? -1 : (mask & 15), paddingLeft, paddingTop, paddingRight, paddingBottom);
+    }
+
+    private static void validatePadding(float value) {
+        if (Float.isNaN(value) || Float.isInfinite(value) || value < 0f)
+            throw new IllegalArgumentException("padding must be finite and non-negative");
+    }
+
+    public WidgetStyle withPadding(float all) { return withPadding(all, all, all, all); }
+    public WidgetStyle withPadding(float horizontal, float vertical) {
+        return withPadding(horizontal, vertical, horizontal, vertical);
+    }
+    public WidgetStyle withPadding(float left, float top, float right, float bottom) {
+        return new WidgetStyle(fillColor, outlineColor, textColor, mutedColor, cornerRadius,
+                outlineWidth, rangeMin, rangeMax, value, fraction, unit, status,
+                cornerShape, cornerMask, left, top, right, bottom);
+    }
+    public boolean hasPadding() {
+        return paddingLeft > 0f || paddingTop > 0f || paddingRight > 0f || paddingBottom > 0f;
     }
 
     public int effectiveCornerMask() {

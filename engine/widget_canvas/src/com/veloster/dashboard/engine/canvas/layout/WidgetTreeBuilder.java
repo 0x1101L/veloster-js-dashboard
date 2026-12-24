@@ -21,27 +21,50 @@ import com.veloster.dashboard.engine.canvas.tree.WidgetNode;
 public final class WidgetTreeBuilder {
     private WidgetTreeBuilder() { }
 
-    public static WidgetNode row(BoxWidget container, WidgetStyle style, WidgetNode... children) {
+    public static WidgetNode box(BoxWidget container, WidgetStyle style, WidgetNode... children) {
         requireContainer(container, style, children);
-        WidgetLayout.Rect[] cells = WidgetLayout.row(container.x, container.y, container.width,
-                container.height, children.length, 0);
+        WidgetLayout.Rect content = WidgetLayout.contentBounds(container, style);
+        List<WidgetNode> nodes = new ArrayList<WidgetNode>();
+        for (WidgetNode child : children)
+            nodes.add(translate(child, content.x, content.y, content.width, content.height));
+        return container(container, style, nodes);
+    }
+
+    public static WidgetNode row(BoxWidget container, WidgetStyle style, WidgetNode... children) {
+        return row(container, style, 0f, children);
+    }
+
+    public static WidgetNode row(BoxWidget container, WidgetStyle style, float gap, WidgetNode... children) {
+        requireContainer(container, style, children);
+        WidgetLayout.Rect content = WidgetLayout.contentBounds(container, style);
+        WidgetLayout.Rect[] cells = WidgetLayout.row(content.x, content.y, content.width,
+                content.height, children.length, gap);
         return container(container, style, place(children, cells, true, false));
     }
 
     public static WidgetNode column(BoxWidget container, WidgetStyle style, WidgetNode... children) {
+        return column(container, style, 0f, children);
+    }
+
+    public static WidgetNode column(BoxWidget container, WidgetStyle style, float gap, WidgetNode... children) {
         requireContainer(container, style, children);
-        WidgetLayout.Rect[] cells = WidgetLayout.column(container.x, container.y, container.width,
-                container.height, children.length, 0);
+        WidgetLayout.Rect content = WidgetLayout.contentBounds(container, style);
+        WidgetLayout.Rect[] cells = WidgetLayout.column(content.x, content.y, content.width,
+                content.height, children.length, gap);
         return container(container, style, place(children, cells, false, true));
     }
 
     public static WidgetNode grid(BoxWidget container, WidgetStyle style, int columns,
                                   float gap, WidgetNode... children) {
+        return grid(container, style, columns, gap, gap, children);
+    }
+
+    public static WidgetNode grid(BoxWidget container, WidgetStyle style, int columns,
+                                  float horizontalGap, float verticalGap, WidgetNode... children) {
         requireContainer(container, style, children);
-        if (columns <= 0 || Float.isNaN(gap) || Float.isInfinite(gap) || gap < 0)
-            throw new IllegalArgumentException("positive columns and non-negative finite gap required");
-        WidgetLayout.Rect[] cells = WidgetLayout.grid(container.x, container.y, container.width,
-                container.height, children.length, columns, gap, gap);
+        WidgetLayout.Rect content = WidgetLayout.contentBounds(container, style);
+        WidgetLayout.Rect[] cells = WidgetLayout.grid(content.x, content.y, content.width,
+                content.height, children.length, columns, horizontalGap, verticalGap);
         return container(container, style, place(children, cells, true, true));
     }
 

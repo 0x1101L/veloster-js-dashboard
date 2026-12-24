@@ -98,7 +98,7 @@ public final class GaugeRenderer {
             if(WidgetEngineFlags.isEnabled(WidgetEngineFlags.GAUGE)){
                 if(style!=2){
                     String status=ok?"normal":s.seen?"stale":"missing";
-                    GaugeStyle gs=GaugeStyle.of(ThemePalette.stroke(theme,0xff293943),ThemePalette.accent(theme,0xffa4d9ef),ThemePalette.primary(theme,0xffe1edf2),ThemePalette.secondary(theme,0xff8299a4),style==0?5:12,style==0?GaugeStyle.ARC:GaugeStyle.LINEAR).withDialDecorations(style==0,style==0).withShowText(false);
+                    GaugeStyle gs=widgetBridge.gaugeStyle(theme,ThemePalette.stroke(theme,0xff293943),ThemePalette.accent(theme,0xffa4d9ef),ThemePalette.primary(theme,0xffe1edf2),ThemePalette.secondary(theme,0xff8299a4),style==0?5:12,style==0?GaugeStyle.ARC:GaugeStyle.LINEAR).withDialDecorations(style==0,style==0).withShowText(false);
                     if(lo<0&&hi>0)gs=gs.withZeroFraction(-lo/(hi-lo));
                     float graphicValue=transitions==null?displayed:transitions.dampGauge(slot,displayed,ok,transitionNowMs);
                     GaugeWidget gauge=new GaugeWidget(style==0?45:0,style==0?30:0,style==0?162:252,style==0?162:190,graphicValue,lo,hi,"",status).withFormattedValue(value);

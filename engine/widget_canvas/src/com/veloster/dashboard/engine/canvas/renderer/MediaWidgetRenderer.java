@@ -5,6 +5,7 @@ import com.veloster.dashboard.engine.canvas.widget.MediaWidget;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.RectF;
+import android.graphics.Typeface;
 
 /** Minimal flat rendering for media metadata and playback freshness. */
 public final class MediaWidgetRenderer {
@@ -39,7 +40,7 @@ public final class MediaWidgetRenderer {
         float maxCenter=right-style.padding-badgeWidth*.5f;
         float badgeCenterX=maxCenter >= minCenter ? Math.max(minCenter, Math.min(maxCenter, right-style.padding-indicatorSize)) : (left+right)*.5f;
         float badgeLeft=badgeCenterX-badgeWidth*.5f;
-        float maxTextWidth=badgeLeft-style.padding*.5f-contentX;
+        float maxTextWidth=(style.showBadge ? badgeLeft-style.padding*.5f : right-style.padding)-contentX;
         if(maxTextWidth>1f){
             paint.setTextAlign(Paint.Align.LEFT);
             float titleSize=Math.max(12,Math.min(24,widget.height*.24f));
@@ -55,14 +56,60 @@ public final class MediaWidgetRenderer {
             paint.setColor(style.mutedColor);
             canvas.drawText(widget.artist,contentX,centerY+artistSize*1.2f,paint);
         }
+        if (style.showBadge) {
         paint.setTextAlign(Paint.Align.CENTER);
         paint.setTextSize(indicatorSize);
         paint.setColor("stale".equals(widget.state) ? style.staleOverlayColor : style.textColor);
         canvas.drawText(indicator,badgeCenterX,centerY,paint);
+        }
         paint.setColor(originalColor);
         paint.setStrokeWidth(originalStrokeWidth);
         paint.setTextSize(savedTextSize);
         paint.setStyle(originalStyle != null ? originalStyle : Paint.Style.FILL);
         if (originalAlign != null) paint.setTextAlign(originalAlign);
     }
+    /** Draw one app-resolved line using the legacy footer or marquee overflow behavior. */
+    public static void drawLine(Canvas canvas, Paint paint, String value, float x, float y,
+                                float width, float height, float baseline, float size, float gapSize,
+                                int color, Typeface typeface, boolean marquee, long nowMs, long phaseMs) {
+        int oldColor=paint.getColor();
+        float oldSize=paint.getTextSize();
+        Paint.Align oldAlign=paint.getTextAlign();
+        Paint.Style oldStyle=paint.getStyle();
+        Typeface oldTypeface=paint.getTypeface();
+        try {
+            paint.setColor(color); paint.setTextSize(size); paint.setTypeface(typeface);
+            paint.setTextAlign(Paint.Align.LEFT); paint.setStyle(Paint.Style.FILL);
+            if (!marquee) {
+                if (paint.measureText(value)>width) {
+                    if (paint.measureText("…")>width) value="";
+                    else {
+                        int end=value.length();
+                        while(end>0 && paint.measureText(value.substring(0,end)+"…")>width) end--;
+                        if(end>0 && Character.isHighSurrogate(value.charAt(end-1))) end--;
+                        value=value.substring(0,end)+"…";
+                    }
+                }
+                canvas.drawText(value,x,baseline,paint);
+                return;
+            }
+            Paint.FontMetrics metrics=paint.getFontMetrics();
+            float textWidth=paint.measureText(value), textY=y+height*.5f-(metrics.ascent+metrics.descent)/2;
+            if(textWidth<=width){canvas.drawText(value,x,textY,paint);return;}
+            float gap=Math.max(gapSize*1.5f,24f),travel=textWidth-width+gap;
+            long pause=900,moveMs=(long)(travel/36f*1000f),period=pause+moveMs+pause;
+            long elapsed=(nowMs+phaseMs)%Math.max(1,period);
+            float offset=elapsed<pause?0:elapsed<pause+moveMs?-travel*(elapsed-pause)/(float)moveMs:-travel;
+            int save=canvas.save();
+            try {
+                canvas.clipRect(x,y,x+width,y+height);
+                canvas.drawText(value,x+offset,textY,paint);
+                if(offset<0)canvas.drawText(value,x+offset+textWidth+gap,textY,paint);
+            } finally { canvas.restoreToCount(save); }
+        } finally {
+            paint.setTypeface(oldTypeface); paint.setTextAlign(oldAlign); paint.setStyle(oldStyle);
+            paint.setTextSize(oldSize); paint.setColor(oldColor);
+        }
+    }
+
 }

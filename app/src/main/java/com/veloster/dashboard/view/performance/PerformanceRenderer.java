@@ -111,7 +111,7 @@ public final class PerformanceRenderer {
     private void widgetBar(Canvas c,float left,float top,float width,float height,int signal,float min,float max) {
         float px=x(left),py=y(top),pw=w(width),ph=h(height),gw=pw/.76f,gh=Math.max(ph/.12f,2);
         String status=valid(signal)?"normal":samples[signal].stale?"stale":"missing";
-        GaugeStyle style=GaugeStyle.of(ThemePalette.stroke(theme,0xff29424e),ThemePalette.accent(theme,0xffa4d9ec),theme.textPrimary,theme.textSecondary,ph,GaugeStyle.LINEAR).withShowText(false);
+        GaugeStyle style=widgetBridge.gaugeStyle(theme,ThemePalette.stroke(theme,0xff29424e),ThemePalette.accent(theme,0xffa4d9ec),theme.textPrimary,theme.textSecondary,ph,GaugeStyle.LINEAR).withShowText(false);
         if(min<0 && max>0)style=style.withZeroFraction(-min/(max-min));
         widgetBridge.engineFor(theme,ThemeSpec.SurfaceRole.DATA_CARD).drawGauge(c,
                 new GaugeWidget(px-gw*.12f,py-gh*.78f,gw,gh,transitions==null?(valid(signal)?number(signal):0):transitions.dampGauge(signal==Telemetry.BAT_VOLTAGE?14:signal%16,valid(signal)?number(signal):0,valid(signal),transitionNowMs),min,max,"",status),style,widgetBridge.paint());
@@ -181,7 +181,7 @@ public final class PerformanceRenderer {
             if(WidgetEngineFlags.isEnabled(WidgetEngineFlags.PERFORMANCE)) {
                 float left=x(x+10), top=y(446), width=w(114), height=h(6);
                 float gw=width/.76f, gh=Math.max(height/.12f,2);
-                GaugeStyle style=GaugeStyle.of(ThemePalette.stroke(theme,0xff29424e),ThemePalette.accent(theme,0xffa4d9ec),theme.textPrimary,theme.textSecondary,height,GaugeStyle.LINEAR).withShowText(false);
+                GaugeStyle style=widgetBridge.gaugeStyle(theme,ThemePalette.stroke(theme,0xff29424e),ThemePalette.accent(theme,0xffa4d9ec),theme.textPrimary,theme.textSecondary,height,GaugeStyle.LINEAR).withShowText(false);
                 widgetBridge.engineFor(theme,ThemeSpec.SurfaceRole.DATA_CARD).drawGauge(c,
                         new GaugeWidget(left-gw*.12f,top-gh*.78f,gw,gh,transitions==null?(valid(ids[n])?number(ids[n]):0):transitions.dampGauge(ids[n]%16,valid(ids[n])?number(ids[n]):0,valid(ids[n]),transitionNowMs),0,100,"",valid(ids[n])?"normal":"missing"),style,widgetBridge.paint());
             } else {

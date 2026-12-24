@@ -122,13 +122,20 @@ public final class MediaBar {
     }
     private void widgetMedia(Canvas c,ThemeSpec theme,DashboardPage.Bounds b,MediaState.Snapshot track,String title,String artist,boolean transparentBackground){
         if(b.width<=0||b.height<=0)return;
-        com.veloster.dashboard.engine.canvas.style.MediaStyle base=widgetBridge.mediaStyle(theme,0,2);
-        com.veloster.dashboard.engine.canvas.style.MediaStyle style=transparentBackground
-                ?com.veloster.dashboard.engine.canvas.style.MediaStyle.of(0,base.textColor,base.mutedColor,base.staleOverlayColor,base.cornerRadius,base.padding)
-                :base;
+        com.veloster.dashboard.engine.canvas.style.MediaStyle style=widgetBridge.mediaStyle(theme,0,2,transparentBackground);
         widgetBridge.engineFor(theme,SurfaceRole.MEDIA_CONTAINER).drawMedia(c,
                 new MediaWidget(b.x,b.y,b.width,b.height,title,artist,WidgetThemeBridge.mediaPlaybackState(track,Telemetry.STALE_MS-1)),
                 style,widgetBridge.paint());
+    }
+
+    private void widgetMediaLine(Canvas c,ThemeSpec theme,ThemeResources resources,String element,String value,
+                                 float x,float y,float width,float height,float baseline,float size,int color,
+                                 boolean marquee,long now,long phase){
+        boolean bold=theme.textElementBold(element,"shell");
+        Typeface font=resources==null?(bold?Typeface.DEFAULT_BOLD:Typeface.DEFAULT):resources.fontForElement(element,"shell");
+        float resolvedSize=theme.textElementSize(element,size,"shell");
+        com.veloster.dashboard.theme.ThemeTextMetrics.record(element,resolvedSize);
+        com.veloster.dashboard.engine.canvas.renderer.MediaWidgetRenderer.drawLine(c,widgetBridge.paint(),value,x,y,width,height,baseline,resolvedSize,size,color,font,marquee,now,phase);
     }
 
     /** Widget-backed track-change notice; the caller retains the legacy visibility contract. */
@@ -139,7 +146,7 @@ public final class MediaBar {
         widgetBridge.engineFor(theme,SurfaceRole.MEDIA_CONTAINER).drawBox(c,new BoxWidget(b.x,b.y,b.width,b.height),widgetBridge.boxStyle(theme,SurfaceRole.MEDIA_CONTAINER,theme.panelRaised,theme.accent,-1,1),widgetBridge.paint());
         float art=Math.min(b.height,b.width);
         WidgetAssetLoader.LoadedImage image=WidgetAssetLoader.fromBitmap(artwork,false,0);
-        widgetBridge.engineFor(theme,SurfaceRole.MEDIA_CONTAINER).drawImage(c,new ImageWidget(image.bitmap,b.x,b.y,art,b.height,image.status),ImageStyle.of(theme.panelRaised,0x5510151c,theme.material.radius,ImageStyle.Fit.CONTAIN),widgetBridge.paint());
+        widgetBridge.engineFor(theme,SurfaceRole.MEDIA_CONTAINER).drawImage(c,new ImageWidget(image.bitmap,b.x,b.y,art,b.height,image.status),widgetBridge.imageStyle(theme,theme.material.radius,ImageStyle.Fit.CONTAIN),widgetBridge.paint());
         widgetMedia(c,theme,new DashboardPage.Bounds(b.x+art,b.y,Math.max(0,b.width-art),b.height),track,track==null?"—":track.title,track==null?"—":track.artist);
     }
 
@@ -221,7 +228,7 @@ public final class MediaBar {
         surface.roundRect(c,theme,new RectF(art.x,art.y,art.right(),art.bottom()),artRadius,artRadius,paint);
         if(WidgetEngineFlags.isEnabled(WidgetEngineFlags.MEDIA)&&art.width>0&&art.height>0){
             WidgetAssetLoader.LoadedImage image=WidgetAssetLoader.fromBitmap(artwork,false,0);
-            widgetBridge.engineFor(theme,SurfaceRole.MEDIA_CONTAINER).drawImage(c,new ImageWidget(image.bitmap,art.x,art.y,art.width,art.height,image.status),ImageStyle.of(theme.panelRaised,0x5510151c,artRadius,ImageStyle.Fit.CONTAIN),widgetBridge.paint());
+            widgetBridge.engineFor(theme,SurfaceRole.MEDIA_CONTAINER).drawImage(c,new ImageWidget(image.bitmap,art.x,art.y,art.width,art.height,image.status),widgetBridge.artworkStyle(theme,theme.panelRaised,squareArtwork(artwork)?artRadius:0),widgetBridge.paint());
             if(artwork==null)centeredRegionGlyph(c,theme,resources,"♪",art,v.emptyIconSize,theme.textSecondary);
         }else if(artwork!=null&&art.width>0){
             drawArtwork(c,artwork,art.x,art.y,art.width,artRadius,theme,surface);
@@ -234,7 +241,9 @@ public final class MediaBar {
         String artist=track==null?"":track.artist;
         String title=track==null||track.title.length()==0?UiText.t("미디어 데이터 없음"):track.title;
         if(WidgetEngineFlags.isEnabled(WidgetEngineFlags.MEDIA)){
-            widgetMedia(c,theme,new DashboardPage.Bounds(l.title.x,l.title.y,l.title.width,l.details.bottom()-l.title.y),track,title,artist,true);
+            long now=System.currentTimeMillis();
+            widgetMediaLine(c,theme,resources,"shell.media.title",title,l.title.x,l.title.y,l.title.width,l.title.height,0,v.titleSize,theme.textPrimary,true,now,0);
+            if(!artist.isEmpty())widgetMediaLine(c,theme,resources,"shell.media.artist",artist,l.details.x,l.details.y,l.details.width,l.details.height,0,v.artistSize,theme.textSecondary,true,now,1800);
             if(!source.isEmpty())regionText(c,theme,resources,"shell.media.source",source,l.source,v.sourceSize,theme.textSecondary,false,false);
         }else{
             if(!source.isEmpty())regionText(c,theme,resources,"shell.media.source",source,l.source,v.sourceSize,theme.textSecondary,false,false);
@@ -263,6 +272,7 @@ public final class MediaBar {
             }
         }
     }
+    private static boolean squareArtwork(Bitmap artwork){return artwork==null||artwork.getWidth()==artwork.getHeight();}
     /** Fit the full image inside a themed square; round only its visible outer corners. */
     public static void drawArtwork(Canvas c,Bitmap artwork,float x,float y,float size,float radius){
         drawArtwork(c,artwork,x,y,size,radius,null,null);
@@ -454,7 +464,9 @@ public final class MediaBar {
         if(WidgetEngineFlags.isEnabled(WidgetEngineFlags.MEDIA)&&art.width>0&&art.height>0){
             WidgetAssetLoader.LoadedImage image=WidgetAssetLoader.fromBitmap(artwork,false,0);
             int artBg=(artwork!=null||expanded)?theme.panelRaised:0;
-            widgetBridge.engineFor(theme,SurfaceRole.MEDIA_CONTAINER).drawImage(c,new ImageWidget(image.bitmap,art.x,art.y,art.width,art.height,image.status),ImageStyle.of(artBg,0x5510151c,theme.material.radius,ImageStyle.Fit.CONTAIN),widgetBridge.paint());
+            // Same 36px thumbnail as the legacy footer; the placeholder still fills the zone.
+            DashboardPage.Bounds thumb=artwork==null?art:new DashboardPage.Bounds(art.atX(.5f)-18,art.atY(.5f)-18,36,36);
+            widgetBridge.engineFor(theme,SurfaceRole.MEDIA_CONTAINER).drawImage(c,new ImageWidget(image.bitmap,thumb.x,thumb.y,thumb.width,thumb.height,image.status),widgetBridge.artworkStyle(theme,artBg,squareArtwork(artwork)?theme.material.radius:0),widgetBridge.paint());
             if(artwork==null)centeredText(c,theme,resources,"shell.media.compact.art.icon","♪",art.x,art.y,art.width,art.height,24,theme.accent);
         }else if(artwork==null)centeredText(c,theme,resources,"shell.media.compact.art.icon","♪",art.x,art.y,art.width,art.height,24,theme.accent);
         else drawArtwork(c,artwork,art.atX(.5f)-18,art.atY(.5f)-18,36,theme.material.radius,theme,surface);
@@ -462,7 +474,8 @@ public final class MediaBar {
         String source=track==null||track.source.length()==0?UiText.t("음악"):track.source;
         String artist=track==null?"":track.artist;
         if(WidgetEngineFlags.isEnabled(WidgetEngineFlags.MEDIA)){
-            widgetMedia(c,theme,new DashboardPage.Bounds(x,strip.y,Math.max(0,width),strip.height),track,track==null||track.title.length()==0?UiText.t("미디어 데이터 없음"):track.title,source+(artist.length()==0?"":" · "+artist),theme.footerContainerVisible());
+            widgetMediaLine(c,theme,resources,"shell.media.compact.source_artist",source+(artist.length()==0?"":" · "+artist),x,strip.y,width,strip.height,strip.y+15,11,theme.textSecondary,false,0,0);
+            widgetMediaLine(c,theme,resources,"shell.media.compact.title",track==null||track.title.length()==0?UiText.t("미디어 데이터 없음"):track.title,x,strip.y,width,strip.height,strip.y+36,14,theme.textPrimary,false,0,0);
         }else{
             text(c,theme,resources,"shell.media.compact.source_artist",source+(artist.length()==0?"":" · "+artist),x,strip.y+15,11,width,theme.textSecondary);
             text(c,theme,resources,"shell.media.compact.title",track==null||track.title.length()==0?UiText.t("미디어 데이터 없음"):track.title,x,strip.y+36,14,width,theme.textPrimary);

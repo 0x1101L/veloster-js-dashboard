@@ -11,6 +11,7 @@ import com.veloster.dashboard.engine.canvas.style.ImageStyle;
 import com.veloster.dashboard.engine.canvas.style.MediaStyle;
 import com.veloster.dashboard.engine.canvas.style.ShiftIndicatorStyle;
 import com.veloster.dashboard.engine.canvas.widget.ShiftIndicatorWidget;
+import com.veloster.dashboard.engine.canvas.widget.BoxWidget;
 
 import com.veloster.dashboard.engine.canvas.style.WidgetStyle;
 
@@ -34,8 +35,15 @@ public final class WidgetNode {
     public static WidgetNode of(String role, Object widget, WidgetStyle style, WidgetNode... children) {
         if (!"box".equals(role) && !"text".equals(role)) throw new IllegalArgumentException("role requires semantic style");
         if(widget==null||style==null) throw new IllegalArgumentException("widget and style required");
+        if ("text".equals(role) && style.hasPadding()) throw new IllegalArgumentException("padding is only supported on box nodes");
         return new WidgetNode(role,widget,style,null,null,null,null,null,null,childList(children));
     }
+    public boolean isBox() { return "box".equals(role) && widget instanceof BoxWidget && style != null; }
+    public BoxWidget boxWidget() { return isBox() ? (BoxWidget) widget : null; }
+    public float paddingLeft() { return style == null ? 0f : style.paddingLeft; }
+    public float paddingTop() { return style == null ? 0f : style.paddingTop; }
+    public float paddingRight() { return style == null ? 0f : style.paddingRight; }
+    public float paddingBottom() { return style == null ? 0f : style.paddingBottom; }
     public static WidgetNode gauge(Object widget, GaugeStyle style, WidgetNode... children) {
         if(widget==null||style==null) throw new IllegalArgumentException("gauge and style required");
         return new WidgetNode("gauge",widget,null,style,null,null,null,null,null,childList(children));

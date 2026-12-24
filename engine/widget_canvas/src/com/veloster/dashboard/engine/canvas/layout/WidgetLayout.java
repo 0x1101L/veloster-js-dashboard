@@ -1,6 +1,10 @@
 package com.veloster.dashboard.engine.canvas.layout;
 
 
+import com.veloster.dashboard.engine.canvas.style.WidgetStyle;
+import com.veloster.dashboard.engine.canvas.tree.WidgetNode;
+import com.veloster.dashboard.engine.canvas.widget.BoxWidget;
+
 /** Deterministic bounds for horizontal, vertical, and grid widget composition. */
 public final class WidgetLayout {
     private WidgetLayout() { }
@@ -10,6 +14,40 @@ public final class WidgetLayout {
         private Rect(float x, float y, float width, float height) {
             this.x = x; this.y = y; this.width = width; this.height = height;
         }
+    }
+
+    public static Rect inset(float x, float y, float width, float height,
+                             float left, float top, float right, float bottom) {
+        validatePosition(x, "x"); validatePosition(y, "y");
+        validateExtent(width, "width"); validateExtent(height, "height");
+        validateExtent(left, "padding left"); validateExtent(top, "padding top");
+        validateExtent(right, "padding right"); validateExtent(bottom, "padding bottom");
+        float sumH = left + right, sumV = top + bottom;
+        validatePosition(sumH, "horizontal padding sum");
+        validatePosition(sumV, "vertical padding sum");
+        float innerX = x + (sumH <= width ? left : (width == 0f ? 0f : width * (left / sumH)));
+        float innerY = y + (sumV <= height ? top : (height == 0f ? 0f : height * (top / sumV)));
+        float innerWidth = sumH <= width ? width - left - right : 0f;
+        float innerHeight = sumV <= height ? height - top - bottom : 0f;
+        Rect result = new Rect(innerX, innerY, innerWidth, innerHeight);
+        validateRect(result);
+        return result;
+    }
+
+    public static Rect inset(Rect outer, float left, float top, float right, float bottom) {
+        if (outer == null) throw new IllegalArgumentException("outer bounds required");
+        return inset(outer.x, outer.y, outer.width, outer.height, left, top, right, bottom);
+    }
+
+    public static Rect contentBounds(BoxWidget box, WidgetStyle style) {
+        if (box == null || style == null) throw new IllegalArgumentException("box and style required");
+        return inset(box.x, box.y, box.width, box.height, style.paddingLeft, style.paddingTop,
+                style.paddingRight, style.paddingBottom);
+    }
+
+    public static Rect contentBounds(WidgetNode boxNode) {
+        if (boxNode == null || !boxNode.isBox()) throw new IllegalArgumentException("box node required");
+        return contentBounds(boxNode.boxWidget(), boxNode.style);
     }
 
     public static Rect[] row(float x, float y, float width, float height,
