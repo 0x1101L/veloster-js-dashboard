@@ -25,6 +25,7 @@ public final class UiText {
         EN.put("3 × 2 보기","3 x 2 grid");
         EN.put("4 × 3 보기","4 x 3 grid");
         EN.put("5분","5 min");
+        EN.put("5분 전","5 min ago");
         EN.put("ABS 경고등","ABS warning");
         EN.put("AP 상태 13 확인. IP 주소와 iPhone의 SSID 검색을 다음으로 확인하세요.","AP state 13 confirmed. Next check the IP address and whether the iPhone sees the SSID.");
         EN.put("AUTO 모드와 실제 점등은 별도 신호입니다.","AUTO mode and actual lamp state are separate signals.");
@@ -43,6 +44,7 @@ public final class UiText {
         EN.put("DCT 관측","DCT observations");
         EN.put("DCT 서비스","DCT service");
         EN.put("DCT 온도","DCT temperature");
+        EN.put("DCT 클러치","DCT clutch");
         EN.put("DiPO 값은 안내 상태 후보이며 방향·거리 payload가 아닙니다.","DiPO is a guidance-state candidate, not direction or distance payload.");
         EN.put("DiPO 서비스","DiPO service");
         EN.put("DiPO 안내 원값","DiPO raw guidance state");
@@ -50,6 +52,7 @@ public final class UiText {
         EN.put("DiPlay 연결을 먼저 종료하세요. 시험 AP를 끄고 백업한 AP 설정과 Wi-Fi 켜짐 상태를 복원합니다.","Disconnect DiPlay first. The test AP will be turned off and the backed-up AP settings and Wi-Fi state restored.");
         EN.put("DiPlay와 iPhone에 입력","Enter in DiPlay and iPhone");
         EN.put("EMS 기어","EMS gear");
+        EN.put("ESC 꺼짐","ESC off");
         EN.put("ESC 사용 상태","ESC enabled");
         EN.put("F1 목표 RPM","F1 target RPM");
         EN.put("F1 설정","F1 settings");
@@ -70,6 +73,8 @@ public final class UiText {
         EN.put("TBT 메서드","TBT method");
         EN.put("TBT 수신","TBT input");
         EN.put("TCS · ESC · ABS 상태","TCS · ESC · ABS state");
+        EN.put("TCS · ESC 꺼짐","TCS · ESC off");
+        EN.put("TCS 꺼짐","TCS off");
         EN.put("TCS 사용 상태","TCS enabled");
         EN.put("UI 설정","UI settings");
         EN.put("USB 디버깅","USB debugging");
@@ -173,6 +178,8 @@ public final class UiText {
         EN.put("내 앱 / My Apps","My Apps");
         EN.put("내 앱 열기 · 길게 끌어서 위치 변경 / My Apps","Open My Apps; drag to move");
         EN.put("내 앱에 표시할 앱","Apps to show in My Apps");
+        EN.put("내 앱에서 ‘%s’을(를) 누르세요","In My Apps, tap \"%s\"");
+        EN.put("내 앱을 열 수 없습니다. 설치되어 있는지 확인하세요.","Cannot open My Apps. Check that it is installed.");
         EN.put("내비 관찰","Nav observer");
         EN.put("내비 상태값","Nav state code");
         EN.put("내비 수신","Navigation reception");
@@ -183,13 +190,16 @@ public final class UiText {
         EN.put("내비게이션 시스템을 재시작합니다. 화면·음악·PC 연결이 잠시 끊깁니다. 정차 중에 사용하세요.","Restart the head unit. The display, music and PC connection will be interrupted briefly. Use while parked.");
         EN.put("내비게이션 재시작","Restart head unit");
         EN.put("내비게이션 재시작 요청을 전달했습니다.","Head-unit restart requested.");
+        EN.put("냉각수","Coolant");
         EN.put("냉각수 온도","Coolant temperature");
+        EN.put("냉각수 최고","coolant high");
         EN.put("높음","High");
         EN.put("눌러서 N 계기판과 앱 목록 열기","Tap to open N Dashboard and your app list");
         EN.put("다른 칸과 위치 바꾸기","Swap with another slot");
         EN.put("다음","Next");
         EN.put("닫기","Close");
         EN.put("대기 중","Waiting");
+        EN.put("대시보드","Dashboard");
         EN.put("더 투명하게","More transparent");
         EN.put("덜 투명하게","Less transparent");
         EN.put("돌아가기","Back");
@@ -261,6 +271,7 @@ public final class UiText {
         EN.put("버튼형","Buttons");
         EN.put("번 · "," - ");
         EN.put("변경 알림 횟수","Change notifications");
+        EN.put("변속기","Gearbox");
         EN.put("변속기 · 길게 누름","Transmission · hold");
         EN.put("변속기 선택","Select transmission");
         EN.put("변속기 설정","Transmission settings");
@@ -273,6 +284,7 @@ public final class UiText {
         EN.put("복구 후 AP 꺼짐 상태 재확인 실패. 백업 보존.","Could not reconfirm AP off after restoration. Backup retained.");
         EN.put("복구할 시험 백업이 없습니다. 변경하지 않았습니다.","No test backup to restore. No changes were made.");
         EN.put("복원","Reset");
+        EN.put("부스트","Boost");
         EN.put("부스트 (계산)","Boost (calc.)");
         EN.put("분할 막대","Segmented bar");
         EN.put("브레이크","Brake");
@@ -280,6 +292,7 @@ public final class UiText {
         EN.put("브레이크 압력","Brake pressure");
         EN.put("브레이크 압력 bar","Brake pressure bar");
         EN.put("블러 강도","Background blur");
+        EN.put("블루투스","Bluetooth");
         EN.put("블루투스 기기 검색·페어링","Bluetooth discovery and pairing");
         EN.put("블루투스 꺼짐 · 차량 설정에서 먼저 켜주세요.","Bluetooth is off. Turn it on in the vehicle settings first.");
         EN.put("블루투스 연결 설정","Bluetooth settings");
@@ -319,6 +332,7 @@ public final class UiText {
         EN.put("설정: ON","Setting: ON");
         EN.put("설정으로 / Back","Back");
         EN.put("설치된 기본 앱 중 외부 실행이 허용된 앱만 표시합니다.","Only installed system apps that allow external launch are shown.");
+        EN.put("설치된 앱","Installed apps");
         EN.put("세그먼트형","Segmented");
         EN.put("속도","Speed");
         EN.put("속도 km/h","Speed km/h");
@@ -328,6 +342,7 @@ public final class UiText {
         EN.put("수신 payload와 CGW1 DBC를 차량에서 대조하세요.","Compare the received payload with the CGW1 DBC on the vehicle.");
         EN.put("수신 횟수","Receptions");
         EN.put("수신됨","Received");
+        EN.put("순정 화면","Car screen");
         EN.put("숫자","Number");
         EN.put("스로틀","Throttle");
         EN.put("스로틀 %","Throttle %");
@@ -366,6 +381,7 @@ public final class UiText {
         EN.put("앞 왼쪽 공기압","Front-left pressure");
         EN.put("앞 왼쪽 휠","Front-left wheel");
         EN.put("애니메이션 줄이기","Reduce motion");
+        EN.put("액셀","Throttle");
         EN.put("앱","Apps");
         EN.put("앱 관리","Manage apps");
         EN.put("앱 화면을 열지 못했습니다. 알림에서 다시 시도하세요.","Could not open My Apps. Try the notification.");
@@ -396,6 +412,7 @@ public final class UiText {
         EN.put("온도","Temp");
         EN.put("온도는 기존 DCT 진단 응답과 HSCAN 수신만 표시합니다.","Temperature values come from existing DCT diagnostic replies and HSCAN reception.");
         EN.put("온도는 기존 진단 응답만 표시합니다.","Temperature comes only from existing diagnostic replies.");
+        EN.put("외기","Outside");
         EN.put("외기 온도","Ambient temperature");
         EN.put("왼쪽","Left");
         EN.put("왼쪽 → 오른쪽","Left → right");
@@ -431,6 +448,7 @@ public final class UiText {
         EN.put("잘못된 방송 횟수","Invalid broadcasts");
         EN.put("장미색","Rose");
         EN.put("재생 시간","Playback time");
+        EN.put("재생 중인 음악 없음","Nothing playing");
         EN.put("재시작","Restart");
         EN.put("재시작 요청 실패: ","Restart request failed: ");
         EN.put("재시작 요청이 취소되었습니다.","Restart request cancelled.");
@@ -454,6 +472,7 @@ public final class UiText {
         EN.put("조회 / 알림 경과","Read / notice age");
         EN.put("조회 대기 중","Waiting for check");
         EN.put("조회 실패","Check failed");
+        EN.put("종 G","long G");
         EN.put("종가속","Longitudinal G");
         EN.put("좌우로 밀어 페이지 이동","Swipe left or right to change pages");
         EN.put("주변 기기 검색","Find nearby devices");
@@ -490,8 +509,11 @@ public final class UiText {
         EN.put("초기화 기록 불완전","Incomplete initialization record");
         EN.put("초기화 상태","Init state");
         EN.put("초록","Green");
+        EN.put("최고","High");
         EN.put("최근 HAL 초기화 기록입니다. Bluetooth 재시작 이후 현재 장착/활성 칩 상태를 보증하지 않습니다.","This is the latest HAL initialization record; it does not confirm the chip currently present or active after Bluetooth restarted.");
         EN.put("최근 bt_vendor 초기화 기록입니다. 현재 활성 칩을 보증하지 않습니다.","Recent bt_vendor initialization record; the currently active chip is unconfirmed.");
+        EN.put("최대","Peak");
+        EN.put("최저","Low");
         EN.put("출력 (계산)","Power (calc.)");
         EN.put("취소","Cancel");
         EN.put("취소 / Cancel","Cancel");
@@ -518,6 +540,7 @@ public final class UiText {
         EN.put("테마 미리보기","Theme preview");
         EN.put("테마 설정","Theme settings");
         EN.put("텍스트","Text");
+        EN.put("토크","Torque");
         EN.put("토크 (계산)","Torque (calc.)");
         EN.put("투명도","Transparency");
         EN.put("투명도 감소","Reduce transparency");
@@ -571,11 +594,16 @@ public final class UiText {
         EN.put("확인됨","Available");
         EN.put("활성 시험 백업이 없습니다. 기존 핫스팟 접속정보는 차량 설정에서 확인하세요.","No active test backup. Check existing hotspot credentials in the vehicle settings.");
         EN.put("횟수 · 경과","Count · age");
+        EN.put("횡 G","lat G");
         EN.put("횡가속","Lateral G");
         EN.put("효과 설정","Effects");
         EN.put("후방 카메라","Rear camera");
         EN.put("후보","Candidate");
+        EN.put("휴대폰 연결","Phone");
+        EN.put("휴대폰 연결 화면을 여는 방법은 아직 차량에서 확인되지 않았습니다","Opening the phone screen has not been verified on the car yet");
+        EN.put("흡기","Intake");
         EN.put("흡기 온도","Intake temperature");
+        EN.put("흡기 최고","intake high");
         KO.put("ABS 경고등","ABS 경고등");
         KO.put("Android 상태","Android 상태");
         KO.put("Bluetooth","Bluetooth");

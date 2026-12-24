@@ -8,14 +8,14 @@
     "shadow": "#40000820"
   },
   "assets": {
-    "background": "backgrounds/panes.png"
+    "background": "backgrounds/glow.png"
   },
   "wallpapers": [
     {
-      "id": "glass_dock_dark_panes",
-      "name": "Glass Panes Dark",
-      "asset": "backgrounds/panes.png",
-      "thumbnail": "backgrounds/thumbnails/panes.png",
+      "id": "glass_dock_dark_glow",
+      "name": "Blue Glow Dark",
+      "asset": "backgrounds/glow.png",
+      "thumbnail": "backgrounds/thumbnails/glow.png",
       "default": true
     }
   ],

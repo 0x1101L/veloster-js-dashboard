@@ -125,6 +125,7 @@ class Renderer:
         view_widget_dir = ROOT / 'app/src/main/java/com/veloster/dashboard/view/widget'
         if view_widget_dir.is_dir():
             sources.extend(sorted(view_widget_dir.rglob('*.java')))
+            sources.extend(sorted((ROOT / 'app/src/main/java/com/veloster/dashboard/view/glass').rglob('*.java')))
         sources.extend(sorted((ROOT / 'engine/widget_canvas/src').rglob('*.java')))
         sources.append(ROOT / 'studio/F1WidgetScreen.java')
         result = subprocess.run([javac, '-encoding', 'UTF-8', '-d', str(self.classes), *map(str,sources)], capture_output=True, text=True)

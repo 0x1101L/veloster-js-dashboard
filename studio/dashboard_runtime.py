@@ -1135,6 +1135,7 @@ public class AssetManager {
 }''',
     'android/content/Intent.java': '''package android.content;
 public class Intent {public static final String ACTION_GET_CONTENT="get-content";public Intent(){}public Intent(String a){}
+ public Intent setClassName(String packageName,String className){return this;}
  public boolean getBooleanExtra(String n,boolean d){return d;}public void removeExtra(String n){}
  public Intent setType(String t){return this;}public static Intent createChooser(Intent i,String s){return i;}
 }''',

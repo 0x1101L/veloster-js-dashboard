@@ -21,6 +21,7 @@ import com.veloster.dashboard.view.graph.GraphRenderer;
 import com.veloster.dashboard.view.f1.JsClusterRenderer;
 import com.veloster.dashboard.debugger.view.JsDiagnosticsRenderer;
 import com.veloster.dashboard.view.performance.JsPerformanceRenderer;
+import com.veloster.dashboard.view.glass.GlassScreen;
 
 import com.veloster.i18n.UiText;
 import com.veloster.dashboard.engine.canvas.core.WidgetInteractionController;
@@ -40,7 +41,7 @@ public final class JsPitRenderer {
     private WidgetInteractionController interactionController;
     private long animationTime=-1L;
     private long activeUiNow;
-    public void setReduceMotion(boolean value){transitions.setReduceMotion(value);}
+    public void setReduceMotion(boolean value){transitions.setReduceMotion(value);glass.setReduceMotion(value);}
     public void setInteractionController(WidgetInteractionController controller){interactionController=controller;}
     public void setAnimationTime(long now){animationTime=now;}
     public boolean hasActiveAnimations(long now){return transitions.hasActive(now);}
@@ -120,7 +121,7 @@ public final class JsPitRenderer {
     public void setGraphLayout(GraphLayout value){graphLayout=value;}
     public void setOverviewLayout(OverviewLayout value){if(value!=null)overviewLayout=value;}
     public void setTheme(ThemeSpec value){setTheme(value,null);}
-    public void setTheme(ThemeSpec value,ThemeResources assets){theme=value==null?ThemeSpec.original():value;resources=assets;overviewRenderer.setTheme(theme,assets);clusterRenderer.setTheme(theme,assets);gaugeRenderer.setTheme(theme,assets);graphRenderer.setTheme(theme,assets);performanceRenderer.setTheme(theme,assets);diagnosticsRenderer.setTheme(theme,assets);}
+    public void setTheme(ThemeSpec value,ThemeResources assets){theme=value==null?ThemeSpec.original():value;resources=assets;overviewRenderer.setTheme(theme,assets);clusterRenderer.setTheme(theme,assets);gaugeRenderer.setTheme(theme,assets);graphRenderer.setTheme(theme,assets);performanceRenderer.setTheme(theme,assets);diagnosticsRenderer.setTheme(theme,assets);glass.setTheme(theme,assets);}
     public void draw(Canvas c,int width,int height,boolean cluster,Telemetry model,long now){
         draw(c,width,height,cluster,model,now,ShiftGuide.DEFAULT);
     }
@@ -149,6 +150,7 @@ public final class JsPitRenderer {
         boolean pdProfile=model.pdProfile(),jsProfile=model.jsProfile();
         overviewLayout.pdProfile(pdProfile||jsProfile);overviewLayout.jsProfile(jsProfile);performanceRenderer.profile(pdProfile,jsProfile,model.jsnProfile(),model.supportedProfile());
         Telemetry.Sample[] samples=model.snapshot(now);
+        if(jsProfile&&GlassScreen.supports(theme,regions)){drawGlass(c,width,height,cluster,model,samples,now,uiNow,target,track,regions);return;}
         clusterRenderer.prepare(model,samples,now,ShiftGuide.clamp(target,model.pdLayoutProfile()),false,track,artwork);
         surface.backdrop(c,theme,resources,width,height);
         if(WidgetEngineFlags.isEnabled(WidgetEngineFlags.PIT)){
@@ -258,6 +260,31 @@ public final class JsPitRenderer {
             try { mediaBar.drawRegion(c,theme,resources,track,artwork,regions.media,regions.mediaEnabled); }
             finally { WidgetThemeBridge.popViewport(); c.restore(); }
         }
+        surface.maskScreenCorners(c,theme,width,height,regions.scale);
+    }
+    private final GlassScreen glass=new GlassScreen();
+    /** Page state and touch handling of the Glass Dock design. */
+    public GlassScreen glass(){return glass;}
+    /** The Glass Dock themes bring their own shell; settings, diagnostics, gauges and graphs stay inside it as they are. */
+    private void drawGlass(Canvas c,final int width,final int height,boolean cluster,final Telemetry model,final Telemetry.Sample[] samples,final long now,long uiNow,int target,
+                           final MediaState.Snapshot track,final DashboardPage.Regions regions){
+        int page=diagnosticPage?GlassScreen.DIAGNOSTICS:settingsPage?GlassScreen.SETTINGS:graphLayout!=null?GlassScreen.GRAPHS:gaugeLayout!=null?GlassScreen.GAUGES:cluster?GlassScreen.F1:GlassScreen.DASH;
+        c.save();c.scale(regions.scale,regions.scale);
+        WidgetThemeBridge.pushViewport(0,0,regions.scale,width,height);
+        try{
+            glass.draw(c,page,model,samples,now,uiNow,target,track,artwork,mediaBar.controlsVisible(),pageMenu,clock(),new GlassScreen.Backdrop(){public void draw(Canvas canvas){
+                surface.backdrop(canvas,theme,resources,800,480);
+                int veil=widgetBridge.wallpaperVeil(resources,theme);
+                if(veil!=0)canvas.drawColor(veil);
+            }},new GlassScreen.Content(){public void draw(Canvas canvas,int id){
+                surface.coordinates(0,0,regions.scale);
+                DashboardPage.Content content=new DashboardPage.Content(theme,id==GlassScreen.SETTINGS?"settings":id==GlassScreen.DIAGNOSTICS?"diagnostics":id==GlassScreen.GRAPHS?"graphs":"gauges",regions,false);
+                if(id==GlassScreen.DIAGNOSTICS){diagnosticsRenderer.viewport(content);diagnosticsRenderer.draw(canvas,samples,diagnostic,model.dctTemperatures(now),track,carPlayLibraryStatus,carPlayProcessStatus,bluetoothStatus);}
+                else if(id==GlassScreen.SETTINGS){if(settingsEditor!=null)settingsRenderer.draw(canvas,theme,resources,settingsEditor,content);else settingsRenderer.draw(canvas,theme,resources,settingsLanguage,model.jsProfile(),content);}
+                else if(id==GlassScreen.GRAPHS&&graphLayout!=null){graphLayout.viewport(theme,content);graphRenderer.draw(canvas,model,now,graphLayout);}
+                else if(id==GlassScreen.GAUGES&&gaugeLayout!=null){gaugeLayout.viewport(theme,content);gaugeRenderer.draw(canvas,model,now,gaugeLayout);}
+            }});
+        }finally{WidgetThemeBridge.popViewport();c.restore();}
         surface.maskScreenCorners(c,theme,width,height,regions.scale);
     }
     private void box(Canvas c,float l,float t,float r,float b,int color){

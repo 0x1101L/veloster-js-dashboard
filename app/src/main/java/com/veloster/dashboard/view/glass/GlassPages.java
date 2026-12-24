@@ -1,0 +1,351 @@
+package com.veloster.dashboard.view.glass;
+
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.LinearGradient;
+import android.graphics.RadialGradient;
+import android.graphics.Shader;
+import com.veloster.dashboard.theme.ThemeResources;
+import com.veloster.dashboard.vehicle.MediaState;
+import com.veloster.dashboard.vehicle.Telemetry;
+import com.veloster.i18n.UiText;
+import static com.veloster.dashboard.view.glass.GlassInk.*;
+
+/** The pages of the Glass Dock design in its 800 by 480 frame. Geometry follows the approved v3 mock-up. */
+final class GlassPages {
+    static final float HERO_X=88,HERO_W=432,CARD_X=529,CARD_W=264,CARD_H=143,TOP=7;
+    static final float[] ROW={7,158,309};
+    /** Centre of the transport row in the media card and on the music page. */
+    static final float CARD_CONTROL_X=661,CARD_CONTROL_Y=418,CARD_CONTROL_GAP=78,MUSIC_CONTROL_X=292,MUSIC_CONTROL_Y=292,MUSIC_CONTROL_GAP=116;
+    static final int[][] APPS={
+        {GlassIcons.DASH,GlassIcons.F1,GlassIcons.MUSIC,GlassIcons.GAUGE,GlassIcons.GRAPH,GlassIcons.SETTINGS,GlassIcons.PHONE,GlassIcons.CAR},
+        {GlassIcons.APPS,GlassIcons.BLUETOOTH,GlassIcons.WIFI,GlassIcons.USB,GlassIcons.DIAGNOSTICS,GlassIcons.RESTART}};
+    static final float[] APP_X={178,353,528,703},APP_Y={122,308};
+
+    private final GlassInk g;
+    private final GlassIcons icons;
+    private final GlassData d;
+    ThemeResources resources;
+    MediaState.Snapshot track;
+    Bitmap artwork;
+    boolean controls=true;
+    int pressedControl=NO_CONTROL;
+    long uiNow;
+    boolean still;
+    static final int NO_CONTROL=9;
+    private final float[] x=new float[GlassData.POINTS],y=new float[GlassData.POINTS];
+    GlassPages(GlassInk ink,GlassIcons icons,GlassData data){g=ink;this.icons=icons;d=data;}
+
+    // Bars, dots and arcs glide to a new value; numbers always show the received one.
+    static final int S_BOOST=0,S_PEDAL=1,S_BRAKE=2,S_TORQUE=3,S_LAT=4,S_LONG=5,S_WARN=6;
+    private final float[] shown=new float[7];
+    private final long[] shownAt=new long[7];
+    private boolean moving;
+    boolean moving(){return moving;}
+    void beginFrame(){moving=false;}
+    private float glide(int slot,float target){
+        long gap=uiNow-shownAt[slot];shownAt[slot]=uiNow;
+        if(still||gap<0||gap>500||Float.isNaN(shown[slot])){shown[slot]=target;return target;}
+        float v=target+(shown[slot]-target)*(float)Math.exp(-gap/90.0);
+        if(Math.abs(v-target)<.002f)v=target;else moving=true;
+        return shown[slot]=v;
+    }
+    private float level(int signal,float max){return Math.max(0,Math.min(1,d.value(signal,0)/max));}
+
+    // ---- dashboard
+    private void hero(){
+        g.hero(HERO_X,TOP,HERO_W,445);
+        if(resources!=null)g.bitmap(resources.art("glow"),HERO_X,TOP,1);
+    }
+    private void pill(String a,String au,String b,String bu,String e,String eu){
+        g.round(102,394,404,46,23,g.fill(WHITE,g.t.pillAlpha));
+        String[] v={a,b,e},u={au,bu,eu};float[] w=new float[3];float total=0;int n=0;
+        for(int i=0;i<3;i++)if(v[i]!=null){w[i]=g.width(v[i],17,SEMIBOLD)+4+g.width(u[i],14,MEDIUM);total+=w[i];n++;}
+        float gap=n>1?Math.min(26,(388-total)/(n-1)):0,left=304-(total+gap*(n-1))/2;
+        for(int i=0;i<3;i++)if(v[i]!=null){g.unit(v[i],u[i],left,423.5f,17,14,4,LEFT);left+=w[i]+gap;}
+    }
+    void dots(int count,float at){
+        for(int i=0;i<count;i++){
+            float on=Math.max(0,1-Math.abs(i-at));
+            g.c.drawCircle(440+(i-(count-1)/2f)*17,465,3.7f,g.fill(g.t.ink,.32f+.68f*on));
+        }
+    }
+    private void head(int row,int symbol,String label,String value,String unit){
+        float top=ROW[row];g.card(CARD_X,top,CARD_W,CARD_H);icons.symbol(symbol,545,top+15);
+        g.fit(label,614,top+39,15,g.t.sub,MEDIUM,LEFT,165);g.unit(value,unit,614,top+66,28,17,5,LEFT);
+    }
+    private void feet(int row,String a,String av,String b,String bv){
+        float top=ROW[row];g.line(545,top+87,232);
+        g.pair(a,av,545,top+119,LEFT);g.pair(b,bv,777,top+119,RIGHT);
+    }
+    private void two(int row,String a,String av,String b,String bv){
+        float top=ROW[row];g.card(CARD_X,top,CARD_W,CARD_H);
+        g.text(av,595,top+82,40,g.t.ink,SEMIBOLD,CENTER);g.fit(a,595,top+108,15,g.t.sub,MEDIUM,CENTER,116);
+        g.text(bv,727,top+82,40,g.t.ink,SEMIBOLD,CENTER);g.fit(b,727,top+108,15,g.t.sub,MEDIUM,CENTER,116);
+        g.c.drawRect(660.5f,top+38,661.5f,top+106,g.fill(g.t.ink,.13f));
+    }
+    private static final int[] TYRES={Telemetry.TPMS_FL,Telemetry.TPMS_FR,Telemetry.TPMS_RL,Telemetry.TPMS_RR};
+    private final Shader boost=new LinearGradient(557,0,765,0,new int[]{0xff5ac8fa,0xff2f7bff},null,Shader.TileMode.CLAMP);
+    /** Car with tyre pressures; coolant and boost beside it. */
+    void overview(){
+        hero();
+        String warning=d.warning();
+        float shift=27*glide(S_WARN,warning==null?0:1);
+        g.c.save();g.c.translate(0,shift);
+        if(resources!=null)g.bitmap(resources.art("car"),184,-4,1);
+        for(int i=0;i<4;i++){
+            float tx=i%2==0?200:408,ty=i<2?112:294;int side=i%2==0?RIGHT:LEFT;
+            g.text(d.number(TYRES[i]),tx,ty,42,g.t.ink,SEMIBOLD,side);g.text(Telemetry.UNITS[TYRES[i]],tx,ty+21,15,g.t.sub,MEDIUM,side);
+        }
+        g.c.restore();
+        if(warning!=null)badge(warning,d.critical());
+        float fuel=d.model.jsFuelTrial(d.now);
+        pill(d.number(Telemetry.CLUSTER_RANGE),"km",Float.isNaN(fuel)?null:GlassData.tenth(fuel),"km/L "+UiText.t("시험"),d.number(Telemetry.BAT_VOLTAGE),"V");
+        head(0,GlassIcons.COOLANT,UiText.t("냉각수"),d.degrees(2),"");
+        feet(0,UiText.t("흡기"),d.degrees(Telemetry.INTAKE),UiText.t("외기"),d.degrees(Telemetry.AMBIENT));
+        g.card(CARD_X,ROW[1],CARD_W,CARD_H);
+        g.arc(661,336,130,216.87f,106.26f,g.stroke(g.t.well,g.t.wellAlpha+.06f,9));
+        float f=glide(S_BOOST,level(Telemetry.BOOST,1.5f));
+        if(f>.004f)g.arc(661,336,130,216.87f,106.26f*f,g.shadeStroke(boost,1,9));
+        g.unit(d.number(Telemetry.BOOST),"bar",661,256,34,16,4,CENTER);g.text(UiText.t("부스트"),661,284,15,g.t.sub,MEDIUM,CENTER);
+    }
+    private void badge(String label,boolean critical){
+        float w=66+g.width(label,18,BOLD),left=304-w/2;int back=critical?0xe5372c:0xffb020,ink=critical?WHITE:0x1a1200;
+        g.round(left,19,w,40,20,g.fill(back,1));
+        float m=left+27;
+        g.poly(true,g.fill(ink,1),m,28.5f,m+11.5f,48.5f,m-11.5f,48.5f);
+        g.c.drawLine(m,35.5f,m,41,g.stroke(back,1,2.6f));g.c.drawCircle(m,45.1f,1.4f,g.fill(back,1));
+        g.text(label,left+48,45.5f,18,ink,BOLD,LEFT);
+    }
+
+    private final Shader glow=new RadialGradient(0,0,38,new int[]{0x99ff9f0a,0x44ff9f0a,0x00ff9f0a},new float[]{0,.55f,1},Shader.TileMode.CLAMP);
+    /** Friction circle with a three second trail; pedals and torque beside it. */
+    void forces(){
+        hero();
+        final float cx=304,cy=212,full=103;int ink=g.t.ink;
+        float[] rings={154,103,52},soft={.10f,.09f,.10f};
+        for(int i=0;i<3;i++){g.c.drawCircle(cx,cy,rings[i],g.fill(ink,soft[i]*.35f));g.c.drawCircle(cx,cy,rings[i],g.stroke(ink,soft[i]*1.8f,1.5f));}
+        g.c.drawRect(cx-154,cy-.5f,cx+154,cy+.5f,g.fill(ink,.10f));g.c.drawRect(cx-.5f,cy-154,cx+.5f,cy+154,g.fill(ink,.10f));
+        g.text("0.5",cx+7,cy+45,13,g.t.sub,MEDIUM,LEFT);g.text("1.0",cx+7,cy+96,13,g.t.sub,MEDIUM,LEFT);
+        boolean known=d.has(11)&&d.has(12);
+        if(known){
+            float lat=glide(S_LAT,d.value(11,0)),lon=glide(S_LONG,d.value(12,0));
+            GlassData.Track a=d.track(11,GlassData.TEN_SECONDS),b=d.track(12,GlassData.TEN_SECONDS);
+            int n=18,from=GlassData.POINTS-n;
+            float px=Float.NaN,py=Float.NaN;
+            for(int i=0;i<n;i++){
+                float vx=i==n-1?lat:a.value[from+i],vy=i==n-1?lon:b.value[from+i];
+                if(Float.isNaN(vx)||Float.isNaN(vy)){px=Float.NaN;continue;}
+                float k=reach(vx,vy),qx=cx+vx*full*k,qy=cy-vy*full*k;
+                if(!Float.isNaN(px))g.c.drawLine(px,py,qx,qy,g.stroke(AMBER,.9f*i/(n-1f),7*(.35f+.65f*i/(n-1f))));
+                px=qx;py=qy;
+            }
+            float k=reach(lat,lon),bx=cx+lat*full*k,by=cy-lon*full*k;
+            g.c.save();g.c.translate(bx,by);g.c.drawCircle(0,0,38,g.shade(glow,1));g.c.restore();
+            g.c.drawCircle(bx,by,13,g.fill(AMBER,1));g.c.drawCircle(bx,by,13,g.stroke(WHITE,1,4));
+        }
+        float now=known?(float)Math.hypot(d.value(11,0),d.value(12,0)):Float.NaN;
+        g.unit(gText(now),"G",114,58,38,18,6,LEFT);
+        g.text(UiText.t("최대"),496,41,15,g.t.sub,MEDIUM,RIGHT);g.text(gText(d.maxG()),496,65,22,ink,SEMIBOLD,RIGHT);
+        pill(size(11),UiText.t("횡 G"),size(12),UiText.t("종 G"),d.has(13)?GlassData.degrees(d.value(13,0)):"--",UiText.t("조향"));
+        g.card(CARD_X,TOP,CARD_W,294);
+        int pedal=g.t.dark?WHITE:0x30b957;
+        meter(545,S_PEDAL,Telemetry.ACCEL_PEDAL,100,UiText.t("액셀"),"%",pedal,pedal,g.t.dark?0x0b0d12:WHITE);
+        meter(625,S_BRAKE,10,100,UiText.t("브레이크"),"bar",RED,RED,WHITE);
+        meter(705,S_TORQUE,Telemetry.TORQUE,500,UiText.t("토크"),"N·m",0x5ac8fa,0x2f7bff,WHITE);
+    }
+    private static float reach(float a,float b){float v=(float)Math.hypot(a,b);return v>1.48f?1.48f/v:1;}
+    private static String gText(float v){return Float.isNaN(v)?"--":Telemetry.jsTenth(v,false);}
+    private String size(int signal){return d.has(signal)?gText(Math.abs(d.value(signal,0))):"--";}
+    private void meter(float left,int slot,int signal,float max,String label,String unit,int top,int bottom,int on){
+        float f=glide(slot,level(signal,max));g.bar(left,23,72,224,20,f,top,bottom);
+        // The number sits near the bottom: it needs the bar behind it before it may use the colour made for the bar.
+        int ink=f>.22f?on:g.t.ink;
+        g.text(d.number(signal),left+36,219,25,ink,SEMIBOLD,CENTER);g.text(unit,left+36,236,13,ink,.75f,MEDIUM,CENTER);
+        g.fit(label,left+36,280,15,g.t.sub,MEDIUM,CENTER,76);
+    }
+
+    private final Shader area=vertical(140,345,0x57ff9f0a,0x00ff9f0a);
+    /** Coolant and intake over five minutes. */
+    void temperatures(){
+        hero();
+        GlassData.Track coolant=d.track(2,GlassData.FIVE_MINUTES),intake=d.track(Telemetry.INTAKE,GlassData.FIVE_MINUTES);
+        legend(118,AMBER,UiText.t("냉각수"),d.degrees(2));legend(272,BLUE,UiText.t("흡기"),d.degrees(Telemetry.INTAKE));
+        float low=Math.min(0,floor20(Math.min(or(coolant.min,0),or(intake.min,0)))),high=Math.max(120,low+120);
+        for(int i=0;i<4;i++){
+            float v=low+(high-low)*i/3,line=345-205*i/3f;
+            g.c.drawRect(112,line-.5f,464,line+.5f,g.fill(g.t.ink,.11f));g.text(GlassData.whole(v),506,line+4.5f,13,g.t.sub,MEDIUM,RIGHT);
+        }
+        plot(coolant,112,464,140,345,low,high);g.curve(x,y,GlassData.POINTS,345,g.shade(area,1));
+        plot(intake,112,464,140,345,low,high);line(BLUE,4.5f,7);
+        plot(coolant,112,464,140,345,low,high);line(AMBER,4.5f,7);
+        g.text(UiText.t("5분 전"),112,368,13,g.t.sub,MEDIUM,LEFT);g.text(UiText.t("지금"),464,368,13,g.t.sub,MEDIUM,RIGHT);
+        pill(GlassData.degrees(coolant.max),UiText.t("냉각수 최고"),null,null,GlassData.degrees(intake.max),UiText.t("흡기 최고"));
+        if(d.dctReceived()){
+            head(0,GlassIcons.CLUTCH,d.dctLabel(),GlassData.degrees(d.dctHottest()),"");
+            if(!d.dct.single)feet(0,UiText.t("홀수단"),GlassData.degrees(d.dct.oddC),UiText.t("짝수단"),GlassData.degrees(d.dct.evenC));
+            two(1,UiText.t("흡기"),d.degrees(Telemetry.INTAKE),UiText.t("외기"),d.degrees(Telemetry.AMBIENT));
+        }else{
+            GlassData.Track out=d.track(Telemetry.AMBIENT,GlassData.FIVE_MINUTES),battery=d.track(Telemetry.BAT_VOLTAGE,GlassData.FIVE_MINUTES);
+            head(0,GlassIcons.OUTSIDE,UiText.t("외기"),d.degrees(Telemetry.AMBIENT),"");
+            feet(0,UiText.t("최저"),GlassData.degrees(out.min),UiText.t("최고"),GlassData.degrees(out.max));
+            head(1,GlassIcons.BATTERY,UiText.t("배터리"),d.number(Telemetry.BAT_VOLTAGE),"V");
+            feet(1,UiText.t("최저"),GlassData.tenth(battery.min),UiText.t("최고"),GlassData.tenth(battery.max));
+        }
+    }
+    private static float or(float v,float other){return Float.isNaN(v)?other:v;}
+    private static float floor20(float v){return (float)Math.floor(v/20)*20;}
+    private void legend(float at,int rgb,String label,String value){
+        g.c.drawCircle(at,40,5,g.fill(rgb,1));g.fit(label,at+12,45.5f,16,g.t.sub,MEDIUM,LEFT,130);g.text(value,at-6,98,52,g.t.ink,SEMIBOLD,LEFT);
+    }
+    private void plot(GlassData.Track t,float left,float right,float top,float bottom,float low,float high){
+        for(int i=0;i<GlassData.POINTS;i++){
+            x[i]=left+(right-left)*i/(GlassData.POINTS-1);float v=t.value[i];
+            y[i]=Float.isNaN(v)?Float.NaN:bottom-(bottom-top)*Math.max(0,Math.min(1,(v-low)/(high-low)));
+        }
+    }
+    private void line(int rgb,float width,float dot){
+        g.curve(x,y,GlassData.POINTS,Float.NaN,g.stroke(rgb,1,width));
+        int last=GlassData.POINTS-1;
+        if(dot>0&&!Float.isNaN(y[last])){g.c.drawCircle(x[last],y[last],dot,g.fill(rgb,1));g.c.drawCircle(x[last],y[last],dot,g.stroke(WHITE,1,3));}
+    }
+
+    // ---- media
+    private String title(){return track==null||track.title.length()==0?UiText.t("재생 중인 음악 없음"):track.title;}
+    private String artist(){return track==null?"":track.artist;}
+    private boolean playing(){return track!=null&&track.playState==1;}
+    private void cover(float left,float top,float size,float radius){
+        if(artwork!=null&&artwork.getWidth()>0&&artwork.getHeight()>0){g.cover(artwork,left,top,size,radius);return;}
+        g.round(left,top,size,size,radius,g.fill(0x2b2f3a,1));
+        g.c.save();g.c.translate(left+size/2,top+size/2);g.c.scale(size/62,size/62);icons.note(0x9297a3);g.c.restore();
+    }
+    void mediaCard(boolean pressed){
+        g.card(CARD_X,ROW[2],CARD_W,CARD_H);
+        if(pressed)g.round(535,315,252,controls?74:131,21,g.fill(g.t.ink,.14f));
+        cover(545,325,60,13);
+        String artist=artist();
+        g.marquee(title(),618,artist.length()==0?361:351,164,18,g.t.ink,1,SEMIBOLD,uiNow,0,false);
+        if(artist.length()>0)g.marquee(artist,618,373,164,15,g.t.sub,1,MEDIUM,uiNow,1800,false);
+        if(controls)icons.transport(CARD_CONTROL_X,CARD_CONTROL_Y,.95f,CARD_CONTROL_GAP,g.t.ink,playing(),pressedControl);
+    }
+    private Bitmap tintSource,tint;
+    private static final int TW=40,TH=24;
+    /** The cover blown up to a soft colour field, small enough to be made once per track. */
+    private Bitmap tint(){
+        if(artwork==tintSource&&tint!=null)return tint;
+        tintSource=artwork;
+        int[] out=new int[TW*TH];
+        if(artwork!=null&&artwork.getWidth()>0&&artwork.getHeight()>0){
+            int w=artwork.getWidth(),h=artwork.getHeight();int[] row=new int[w];
+            for(int j=0;j<TH;j++){
+                artwork.getPixels(row,0,w,0,Math.min(h-1,(2*j+1)*h/(2*TH)),w,1);
+                for(int i=0;i<TW;i++)out[j*TW+i]=row[Math.min(w-1,(2*i+1)*w/(2*TW))];
+            }
+        }else for(int j=0;j<TH;j++)for(int i=0;i<TW;i++)out[j*TW+i]=j*2<TH?0xff3a4668:0xff232a44;
+        for(int pass=0;pass<4;pass++){blur(out,TW,TH,true);blur(out,TW,TH,false);}
+        for(int i=0;i<out.length;i++){
+            int c=out[i],r=c>>16&255,gr=c>>8&255,b=c&255;float grey=.3f*r+.59f*gr+.11f*b,k=.62f;
+            // White text sits on it: hold the brightest covers down as well.
+            if(grey*k>105)k=105/grey;
+            out[i]=0xff000000|part(r,grey,k)<<16|part(gr,grey,k)<<8|part(b,grey,k);
+        }
+        tint=Bitmap.createBitmap(TW,TH,Bitmap.Config.ARGB_8888);tint.setPixels(out,0,TW,0,0,TW,TH);
+        return tint;
+    }
+    private static int part(int v,float grey,float k){return Math.max(0,Math.min(255,Math.round((grey+(v-grey)*1.25f)*k)));}
+    private static void blur(int[] v,int w,int h,boolean across){
+        int n=across?w:h,lines=across?h:w,step=across?1:w,next=across?w:1,reach=3;int[] copy=new int[n];
+        for(int line=0;line<lines;line++){
+            for(int i=0;i<n;i++)copy[i]=v[line*next+i*step];
+            for(int i=0;i<n;i++){
+                int r=0,gr=0,b=0;
+                for(int k=-reach;k<=reach;k++){int c=copy[Math.max(0,Math.min(n-1,i+k))];r+=c>>16&255;gr+=c>>8&255;b+=c&255;}
+                int m=2*reach+1;v[line*next+i*step]=0xff000000|r/m<<16|gr/m<<8|b/m;
+            }
+        }
+    }
+    void musicBackdrop(){
+        Canvas c=g.c;c.save();c.scale(800f/TW,480f/TH);g.bitmap(tint(),0,0,1);c.restore();
+    }
+    void music(){
+        cover(507,74,262,20);
+        final float cx=MUSIC_CONTROL_X;boolean progress=track!=null&&track.hasProgress();
+        String source=track==null?"":track.source,artist=artist();
+        if(source.length()>0){float w=Math.max(92,g.width(source,15,SEMIBOLD)+34);g.round(cx-w/2,92,w,30,15,g.fill(WHITE,.16f));g.text(source,cx,112.5f,15,WHITE,SEMIBOLD,CENTER);}
+        g.marquee(title(),112,174,360,35,WHITE,1,BOLD,uiNow,0,true);
+        if(artist.length()>0)g.marquee(artist,112,208,360,21,WHITE,.78f,MEDIUM,uiNow,1800,true);
+        if(controls)icons.transport(cx,MUSIC_CONTROL_Y,1.6f,MUSIC_CONTROL_GAP,WHITE,playing(),pressedControl);
+        if(!progress)return;
+        g.round(112,392,657,8,4,g.fill(WHITE,.25f));
+        float w=657*track.progress();if(w>=1)g.round(112,392,Math.max(8,w),8,4,g.fill(WHITE,1));
+        long at=Math.min(track.positionMs,track.durationMs);
+        g.text(MediaState.time(at),112,427,17,WHITE,.85f,MEDIUM,LEFT);
+        g.text("\u2212"+MediaState.time(track.durationMs-at),769,427,17,WHITE,.85f,MEDIUM,RIGHT);
+    }
+
+    // ---- home
+    static String name(int app){
+        switch(app){
+        case GlassIcons.DASH:return UiText.t("대시보드");case GlassIcons.F1:return "F1";case GlassIcons.MUSIC:return UiText.t("음악");
+        case GlassIcons.GAUGE:return UiText.t("게이지");case GlassIcons.GRAPH:return UiText.t("그래프");case GlassIcons.SETTINGS:return UiText.t("설정");
+        case GlassIcons.PHONE:return UiText.t("휴대폰 연결");case GlassIcons.CAR:return UiText.t("순정 화면");case GlassIcons.APPS:return UiText.t("설치된 앱");
+        case GlassIcons.BLUETOOTH:return UiText.t("블루투스");case GlassIcons.WIFI:return UiText.t("엔지니어 Wi-Fi");case GlassIcons.USB:return UiText.t("USB 디버깅");
+        case GlassIcons.DIAGNOSTICS:return UiText.t("진단");default:return UiText.t("재시작");}
+    }
+    void home(int page,int pressed){
+        for(int i=0;i<APPS[page].length;i++){
+            float ax=APP_X[i%4],ay=APP_Y[i/4];int app=APPS[page][i];
+            if(resources!=null&&app!=GlassIcons.PHONE)g.bitmap(resources.art("shadow"),ax-75,ay-75,1);
+            // Opening the phone screen is not known on the vehicle yet, so it must not look ready.
+            float keep=g.alpha;if(app==GlassIcons.PHONE)g.alpha*=.45f;
+            icons.app(app,ax,ay,1.96f,app==pressed?1:0);
+            g.fit(name(app),ax,ay+78,18,g.t.ink,SEMIBOLD,CENTER,164);g.alpha=keep;
+        }
+    }
+
+    // ---- F1
+    private static final int[] LED={0x2fe066,0xff3b30,0x4d8dff};
+    private static final int PALE=0xaeb6c8;
+    private final Shader pedalArea=vertical(384,458,0x662fe066,0x002fe066),brakeArea=vertical(384,458,0x66ff453a,0x00ff453a);
+    /** Broadcast style: shift lights around the gear, pedals on the lower ring, ten seconds of pedal trace. */
+    void f1(long entered){
+        final float cx=440,cy=186;Canvas c=g.c;
+        float lit=d.cue.leds,sweep=sweep(entered);
+        if(sweep>=0)lit=Math.max(lit,15*sweep);
+        boolean dark=sweep<0&&d.cue.shift&&uiNow%140<70;
+        for(int i=0;i<15;i++){
+            boolean on=i<lit&&!dark;
+            g.arc(cx,cy,160,172+i*196/15f+4.2f,196/15f-8.4f,g.stroke(on?LED[i/5]:WHITE,on?1:.13f,15));
+        }
+        g.arc(cx,cy,160,103,59,g.stroke(WHITE,.13f,15));g.arc(cx,cy,160,18,59,g.stroke(WHITE,.13f,15));
+        float pedal=glide(S_PEDAL,level(Telemetry.ACCEL_PEDAL,100)),brake=glide(S_BRAKE,level(10,100));
+        if(pedal>.004f)g.arc(cx,cy,160,103,59*pedal,g.stroke(LED[0],1,15));
+        if(brake>.004f)g.arc(cx,cy,160,77,-59*brake,g.stroke(RED,1,15));
+        String gear=d.number(8);
+        if(gear.length()==2&&Character.isDigit(gear.charAt(1)))gear=gear.substring(1);else if(gear.charAt(0)=='\u2014')gear="--";
+        g.text(gear,cx,cy+64,gear.length()>1?120:212,WHITE,BOLD,CENTER);
+        g.unit(d.number(7),Telemetry.UNITS[7],cx,cy+112,27,15,5,CENTER,WHITE,PALE);
+        side(0,UiText.t("부스트"),d.number(Telemetry.BOOST),"bar",false);side(1,UiText.t("토크"),d.number(Telemetry.TORQUE),"N·m",false);side(2,UiText.t("횡가속"),size(11),"G",false);
+        side(0,UiText.t("냉각수"),d.degrees(2),"",true);side(1,UiText.t("흡기"),d.degrees(Telemetry.INTAKE),"",true);
+        if(d.dctReceived())side(2,d.dctLabel(),GlassData.degrees(d.dctHottest()),"",true);else side(2,UiText.t("외기"),d.degrees(Telemetry.AMBIENT),"",true);
+        g.pane(88,368,705,105,24,WHITE,.07f,.32f);
+        trace(0,Telemetry.ACCEL_PEDAL,UiText.t("액셀"),LED[0],pedalArea);trace(1,10,UiText.t("브레이크"),RED,brakeArea);
+    }
+    private float sweep(long entered){
+        float at=uiNow-entered-300;
+        if(still||at<0||at>1350)return -1;
+        return ease(at<650?at/650:1-(at-650)/700);
+    }
+    static float ease(float v){return v<.5f?2*v*v:1-2*(1-v)*(1-v);}
+    private void side(int row,String label,String value,String unit,boolean right){
+        float top=84+row*100,at=right?777:104;int align=right?RIGHT:LEFT;
+        g.fit(label,at,top-34,15,PALE,MEDIUM,align,130);g.unit(value,unit,at,top+2,38,16,5,align,WHITE,PALE);
+    }
+    private void trace(int row,int signal,String label,int rgb,Shader area){
+        float line=404+row*36;
+        g.c.drawCircle(110,line,5,g.fill(rgb,1));g.fit(label,122,line+5.5f,15,PALE,MEDIUM,LEFT,58);
+        g.text(d.number(signal),214,line+5.5f,18,WHITE,SEMIBOLD,RIGHT);
+        plot(d.track(signal,GlassData.TEN_SECONDS),230,777,384,456,0,100);
+        g.curve(x,y,GlassData.POINTS,458,g.shade(area,1));g.curve(x,y,GlassData.POINTS,Float.NaN,g.stroke(rgb,1,3));
+    }
+}

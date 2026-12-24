@@ -13,6 +13,7 @@ import com.veloster.dashboard.debugger.JsLogger;
 import com.veloster.dashboard.debugger.JsSessionLog;
 import com.veloster.dashboard.debugger.BluetoothRuntimeProbe;
 
+import com.veloster.dashboard.view.glass.GlassScreen;
 import com.veloster.dashboard.view.overview.OverviewLayout;
 import com.veloster.dashboard.view.gauge.GaugeEditor;
 import com.veloster.dashboard.view.gauge.GaugeLayout;
@@ -274,7 +275,7 @@ public final class DashboardView extends View implements Runnable {
     /** True while UI interaction ripple, navigation slide, gauge damping, or media animation requires 60fps redraws. */
     public boolean hasActiveUiMotion(){
         long now=SystemClock.elapsedRealtime(),uiNow=SystemClock.uptimeMillis();
-        return (!media&&MediaBar.noticeVisible(displayRegions(),mediaBarPolicy,mediaNotices,mediaState.snapshot(now)))
+        return (!media&&!glassActive(displayRegions())&&MediaBar.noticeVisible(displayRegions(),mediaBarPolicy,mediaNotices,mediaState.snapshot(now)))
                 ||interactionController.hasActive(uiNow)
                 ||renderer.hasActiveAnimations(uiNow)
                 ||jsRenderer.hasActiveAnimations(uiNow);
@@ -287,7 +288,8 @@ public final class DashboardView extends View implements Runnable {
         if(DATA.jsProfile())JsSessionLog.tick(tick,DATA,DIAG);
         if(getVisibility()==VISIBLE) {
             invalidate();long now=SystemClock.elapsedRealtime();
-            if(hasActiveUiMotion())delay=16;
+            if(glassActive(displayRegions()))delay=hasActiveUiMotion()?16:jsRenderer.glass().frameDelay(SystemClock.uptimeMillis());
+            else if(hasActiveUiMotion())delay=16;
             else if(!settingsVisible&&pageState.is(DashboardPage.GRAPHS))delay=250;
             if(now-lastDiagnostic>=5000) { lastDiagnostic=now;android.util.Log.i("VehicleDash",DATA.diagnostics(now));if(DATA.jsProfile())JsLogger.emit(now,DATA,DIAG.snapshot(now)); }
         }
@@ -344,6 +346,47 @@ public final class DashboardView extends View implements Runnable {
         }},"NMode-track-control").start();
     }
     private DashboardPage.Regions displayRegions(){return DashboardPage.regions(getWidth(),getHeight(),activeTheme,media);}
+    /** The Glass Dock design draws its own dock, media card and music page in place of the shared shell and footer. */
+    private boolean glassActive(DashboardPage.Regions display){return DATA.jsProfile()&&GlassScreen.supports(activeTheme,display);}
+    private boolean footerVisible(DashboardPage.Regions display,MediaState.Snapshot track){
+        return !media&&!glassActive(display)&&MediaBar.footerVisible(display,mediaBarPolicy,track);
+    }
+    private void glassAction(int action){
+        GlassScreen glass=jsRenderer.glass();
+        switch(action){
+        case GlassScreen.HANDLED:break;
+        case GlassScreen.GO_HOME:glass.toggleHome(settingsVisible);closeSettings();break;
+        case GlassScreen.MEDIA_PREVIOUS:requestMedia(-1);break;
+        case GlassScreen.MEDIA_PLAY:requestMedia(0);break;
+        case GlassScreen.MEDIA_NEXT:requestMedia(1);break;
+        case GlassScreen.APP_DASH:selectMenuTarget(DashboardPage.OVERVIEW);break;
+        case GlassScreen.APP_F1:selectMenuTarget(DashboardPage.F1);break;
+        case GlassScreen.APP_GAUGES:selectMenuTarget(DashboardPage.GAUGES);break;
+        case GlassScreen.APP_GRAPHS:selectMenuTarget(DashboardPage.GRAPHS);break;
+        case GlassScreen.APP_MUSIC:closeSettings();glass.clear();glass.show(GlassScreen.MUSIC);break;
+        case GlassScreen.APP_SETTINGS:closeSettings();selectMenuTarget(DashboardPage.SETTINGS);break;
+        case GlassScreen.APP_DIAGNOSTICS:
+            if(!diagnosticsEnabled)break;
+            closeSettings();glass.clear();settingsVisible=true;openSettingsPage(SettingsPageRenderer.DIAGNOSTICS);break;
+        case GlassScreen.APP_CAR:selectMenuTarget(DashboardPage.BACK);break;
+        case GlassScreen.APP_PHONE:toast(UiText.t("휴대폰 연결 화면을 여는 방법은 아직 차량에서 확인되지 않았습니다"));break;
+        case GlassScreen.APP_LIST:openHub(null);break;
+        case GlassScreen.APP_BLUETOOTH:openHub(UiText.t("블루투스 연결 설정"));break;
+        case GlassScreen.APP_WIFI:openHub(UiText.t("엔지니어 Wi-Fi"));break;
+        case GlassScreen.APP_USB:openHub(UiText.t("USB 디버깅"));break;
+        case GlassScreen.APP_RESTART:openHub(UiText.t("강제 재시작"));break;
+        }
+        invalidate();
+    }
+    private void closeSettings(){settingsVisible=false;selectionEditor=false;gaugeEditor.dismiss();graphEditor.dismiss();}
+    private void toast(String message){Toast.makeText(activity,message,Toast.LENGTH_SHORT).show();}
+    /** These functions belong to the separate My Apps application, which only opens on its first page. */
+    private void openHub(String item){
+        try{
+            activity.startActivity(new Intent().setClassName("com.veloster.carplayhub","com.veloster.carplayhub.HubActivity"));
+            if(item!=null)toast(String.format(UiText.t("내 앱에서 ‘%s’을(를) 누르세요"),item));
+        }catch(RuntimeException e){toast(UiText.t("내 앱을 열 수 없습니다. 설치되어 있는지 확인하세요."));}
+    }
     private DashboardPage.Content pageContent(DashboardPage.Regions display,boolean footer){
         return new DashboardPage.Content(activeTheme,viewportPage(),display,footer);
     }
@@ -354,7 +397,7 @@ public final class DashboardView extends View implements Runnable {
             +(com.veloster.dashboard.theme.ThemePalette.supportsAccentSelection(activeTheme)?1:0)
             +(activeTheme.usesLiquidGlass()?1:0);}
     private void syncUiSettings(DashboardPage.Regions display){
-        if(display.mediaEnabled)media=false;
+        if(display.mediaEnabled||glassActive(display))media=false;
         if(!settingsVisible)return;
         int screen=settingsEditor.screen;
         boolean unavailableMediaEditor=screen==SettingsPageRenderer.MEDIA_BAR||screen==SettingsPageRenderer.MEDIA_NOTICES;
@@ -735,7 +778,7 @@ public final class DashboardView extends View implements Runnable {
         openSelectionPage(settingsEditor.parent);invalidate();
     }
     private void loadWallpaperThumbnails(DashboardPage.Regions display,MediaState.Snapshot track){
-        DashboardPage.Content content=pageContent(display,!media&&MediaBar.footerVisible(display,mediaBarPolicy,track));
+        DashboardPage.Content content=pageContent(display,footerVisible(display,track));
         SettingsPageRenderer.Layout layout=new SettingsPageRenderer.Layout(activeTheme,content,settingsEditor);
         ThemeSpec.Wallpaper[] items=settingsEditor.wallpapers;
         int first=layout.offset,end=first+layout.count;
@@ -751,7 +794,7 @@ public final class DashboardView extends View implements Runnable {
         }
     }
     private void settingsTap(int item,float x,float y,SettingsPageRenderer.Layout layout){
-        if(item==-2){if(selectionEditor)cancelSelectionEditor();else if(settingsEditor.screen<0)settingsVisible=false;else settingsBack();invalidate();return;}
+        if(item==-2){if(selectionEditor)cancelSelectionEditor();else if(settingsEditor.screen<0){settingsVisible=false;if(glassActive(displayRegions()))jsRenderer.glass().show(GlassScreen.HOME);}else settingsBack();invalidate();return;}
         if(item==-7){layout.tapPreview(settingsEditor,x,y);invalidate();return;}
         if(settingsEditor.screen==SettingsPageRenderer.WALLPAPER){
             if(item==-8){
@@ -907,6 +950,7 @@ public final class DashboardView extends View implements Runnable {
     private String viewportPage(){return diagnosticsOpen()?"diagnostics":settingsVisible?"settings":pageState.is(DashboardPage.PERFORMANCE)?"performance":pageState.is(DashboardPage.GRAPHS)?"graphs":pageState.is(DashboardPage.GAUGES)?"gauges":pageState.is(DashboardPage.F1)?"f1":"overview";}
     private void selectMenuTarget(int target){
         media=false;
+        jsRenderer.glass().clear();
         gaugeEditor.dismiss();graphEditor.dismiss();
         if(target==DashboardPage.BACK){if(standalone)activity.finish();else close();}
         else if(target==DashboardPage.SETTINGS){
@@ -934,7 +978,7 @@ public final class DashboardView extends View implements Runnable {
             if(dy>=16&&dy>=dx)settingsPageDragging=true;
         }
         MediaState.Snapshot track=mediaState.snapshot(SystemClock.elapsedRealtime());
-        DashboardPage.Content content=pageContent(display,!media&&MediaBar.footerVisible(display,mediaBarPolicy,track));
+        DashboardPage.Content content=pageContent(display,footerVisible(display,track));
         SettingsPageRenderer.Layout layout=new SettingsPageRenderer.Layout(activeTheme,content,settingsEditor);
         if(settingsPageDragging){
             if(layout.scrollPageBy(settingsEditor,settingsPageLastY-y))invalidate();
@@ -951,7 +995,7 @@ public final class DashboardView extends View implements Runnable {
             syncUiSettings(display);
             if(media)return true;
             MediaState.Snapshot track=mediaState.snapshot(SystemClock.elapsedRealtime());
-            DashboardPage.Content content=pageContent(display,!media&&MediaBar.footerVisible(display,mediaBarPolicy,track));
+            DashboardPage.Content content=pageContent(display,footerVisible(display,track));
             SettingsPageRenderer.Layout layout=new SettingsPageRenderer.Layout(activeTheme,content,settingsEditor);
             float x=(event.getX()-display.left)/display.scale,y=(event.getY()-display.top)/display.scale;
             if(layout.maxPageScroll>0&&layout.viewport.contains(x,y)){
@@ -970,7 +1014,7 @@ public final class DashboardView extends View implements Runnable {
         float x=(px-display.left)/display.scale,y=(py-display.top)/display.scale;
         float topX=px/display.scale,topY=py/display.scale;
         MediaState.Snapshot track=mediaState.snapshot(SystemClock.elapsedRealtime());
-        boolean footer=!media&&MediaBar.footerVisible(display,mediaBarPolicy,track);
+        boolean footer=footerVisible(display,track);
         DashboardPage.Content content=pageContent(display,footer);
         if(footer&&content.footer(MediaBar.NONE).contains(x,y)){
             int hit=MediaBar.hit(content,x,y,mediaButtons);
@@ -1028,8 +1072,13 @@ public final class DashboardView extends View implements Runnable {
     public boolean onTouchEvent(MotionEvent event) {
         DashboardPage.Regions display=displayRegions();
         syncUiSettings(display);
-        interactionTouch(event,display);
         int action=event.getAction();
+        if(!blocked&&glassActive(display)){
+            media=false;
+            int result=jsRenderer.glass().touch(action,event.getX()/display.scale,event.getY()/display.scale,SystemClock.uptimeMillis());
+            if(result!=GlassScreen.PASS){touching=settingsPageTouch=false;shellDown=-1;removeCallbacks(editHold);glassAction(result);return true;}
+        }
+        interactionTouch(event,display);
         if(action==MotionEvent.ACTION_DOWN)settingsPageTouch=false;
         else if(settingsPageTouch){handleSettingsPageTouch(event,display);return true;}
         float px=event.getX(),py=event.getY();
@@ -1059,10 +1108,10 @@ public final class DashboardView extends View implements Runnable {
         }
         float x=(event.getX()-display.left)/display.scale,y=(event.getY()-display.top)/display.scale;
         MediaState.Snapshot track=mediaState.snapshot(SystemClock.elapsedRealtime());
-        boolean footer=!media&&MediaBar.footerVisible(display,mediaBarPolicy,track);
+        boolean footer=footerVisible(display,track);
         DashboardPage.Content content=pageContent(display,footer);
         boolean inFooter=footer&&content.footer(MediaBar.NONE).contains(x,y);
-        boolean inNotice=!media&&MediaBar.noticeVisible(display,mediaBarPolicy,mediaNotices,track)&&content.contains(x,y)
+        boolean inNotice=!media&&!glassActive(display)&&MediaBar.noticeVisible(display,mediaBarPolicy,mediaNotices,track)&&content.contains(x,y)
                 &&MediaBar.noticeBounds(content.notice(activeTheme),track.noticeAgeMs).contains(x,y);
         int mediaAction=inFooter?MediaBar.hit(content,x,y,mediaButtons):MediaBar.NONE;
         if(action==MotionEvent.ACTION_DOWN){

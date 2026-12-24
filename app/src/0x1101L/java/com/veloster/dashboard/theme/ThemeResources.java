@@ -18,6 +18,7 @@ public final class ThemeResources {
     private final Typeface defaultFont;
     private final Map<String,Typeface> weightedFaces;
     private final Map<String,String> weightedPaths;
+    private Map<String,Bitmap> art=new HashMap<String,Bitmap>();
 
     private ThemeResources(ThemeSpec spec,Bitmap background,int backdropColor,ThemeSpec.Backdrop backdrop,Typeface defaultFont,Map<String,Typeface> weightedFaces,Map<String,String> weightedPaths){
         this.spec=spec;this.background=background;
@@ -54,8 +55,10 @@ public final class ThemeResources {
                 }
             }
         }
-        return new ThemeResources(spec,background,color?selectedWallpaper.color.intValue():spec.background,
+        ThemeResources result=new ThemeResources(spec,background,color?selectedWallpaper.color.intValue():spec.background,
                 color?selectedWallpaper.backdrop:spec.backdrop,defaultFont,loadedWeights,loadedPaths);
+        result.art=art(assets,spec);
+        return result;
     }
 
     public static Bitmap loadThumbnail(Context context,ThemeSpec.Wallpaper wallpaper){
@@ -82,6 +85,16 @@ public final class ThemeResources {
         if(path==null||path.length()==0)return null;
         InputStream input=null;try{input=assets.open(assetPath(themeId,path));return BitmapFactory.decodeStream(input,null,options);}
         catch(Exception ignored){return null;}finally{if(input!=null)try{input.close();}catch(Exception ignored){}}
+    }
+
+    /** Drawings that belong to one theme's own screen; null when that theme has none of that name. */
+    public Bitmap art(String name){return art.get(name);}
+    public Typeface face(String fontId,int weight){return resolveFontFile(fontId,weight).face;}
+    private static final String[] ART={"car","glow","shadow"};
+    private static Map<String,Bitmap> art(AssetManager assets,ThemeSpec spec){
+        Map<String,Bitmap> result=new HashMap<String,Bitmap>();
+        if(spec.id.startsWith("glass_dock"))for(String name:ART)result.put(name,bitmap(assets,spec.id,"art/"+name+".png"));
+        return result;
     }
 
     private static Typeface font(AssetManager assets,String themeId,String path){

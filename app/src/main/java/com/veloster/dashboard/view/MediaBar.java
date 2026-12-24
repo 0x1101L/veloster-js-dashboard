@@ -41,6 +41,7 @@ public final class MediaBar {
     public MediaBar(){this(new ThemeSurface());}
     public MediaBar(ThemeSurface surface){this.surface=surface;}
     public void setControlsVisible(boolean visible){controlsVisible=visible;}
+    boolean controlsVisible(){return controlsVisible;}
     public void setButtonIcons(boolean icons){buttonIcons=icons;}
 
     public static int normalize(int value){return value>=ALWAYS&&value<=PLAYING?value:DEFAULT;}

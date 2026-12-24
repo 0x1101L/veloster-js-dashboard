@@ -154,7 +154,7 @@ CHECK=r'''
   check(settingsScreen(view)==14,"settings opens the wallpaper grid");
   Object editor=field(view,"settingsEditor");
   String[] labels=(String[])field(editor,"labels");
-  check(labels.length==10&&java.util.Arrays.asList(labels).containsAll(java.util.Arrays.asList("Original","Aurora Focus","Material Auto","Blue","Red","Green","Mono","Glass Panes","Glass Panes Dark","Auto Rail")),
+  check(labels.length==10&&java.util.Arrays.asList(labels).containsAll(java.util.Arrays.asList("Original","Aurora Focus","Material Auto","Blue","Red","Green","Mono","Blue Glow","Blue Glow Dark","Auto Rail")),
     "the gallery includes color and image wallpapers from the remaining themes");
   int auroraIndex=java.util.Arrays.asList(labels).indexOf("Aurora Focus");
   android.graphics.Bitmap thumb=((android.graphics.Bitmap[])field(editor,"wallpaperThumbnails"))[auroraIndex];
@@ -291,7 +291,7 @@ CHECK=r'''
    if(themeId.equals("f1_2")){v=menuCheck(v,a,true);LanguageSettings.save(a,"en");v=menuCheck(v,a,false);}
    if(themeId.equals("f1_2")){
     openPage(v,14);
-    check(java.util.Arrays.asList((String[])field(field(v,"settingsEditor"),"labels")).containsAll(java.util.Arrays.asList("Blue","Red","Green","Mono","Glass Panes","Glass Panes Dark","Auto Rail")),
+    check(java.util.Arrays.asList((String[])field(field(v,"settingsEditor"),"labels")).containsAll(java.util.Arrays.asList("Blue","Red","Green","Mono","Blue Glow","Blue Glow Dark","Auto Rail")),
           "wallpaper gallery lists options from every theme bundle");
     tapEditorLabel(v,"Red");
     check("f1_2_red".equals(a.getSharedPreferences("dashboard_theme",0).getString("wallpaper_id","")),
