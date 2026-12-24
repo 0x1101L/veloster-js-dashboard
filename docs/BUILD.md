@@ -96,3 +96,13 @@ Implementation, native transport, private trial builds and validation details ar
 연동 규격과 함께 받은 `js-api-plugin-api17.jar`를 준비합니다. `scripts/build.py dashboard`에 `--js-api-jar /path/to/js-api-plugin-api17.jar`를 추가하면 SHA-256을 확인하고 Java 컴파일과 DEX에 포함합니다. `scripts/build_js_apk.py`도 같은 옵션을 전달합니다. JAR 없이 빌드하면 기존 수신 경로를 사용할 수 있습니다.
 
 호스트 회귀 검사는 `python3 scripts/test.py --js-api-jar /path/to/js-api-plugin-api17.jar`로 실행합니다. 합성 입력으로 슬롯 대응, 기어 합성, 조향 방향, 점화 전환, 공기압 초기화와 수신 경로의 시작·중지 순서를 확인합니다. API 17 빌드는 서명 전 APK 생성까지 확인합니다. Android에서의 실행과 실차 동작은 미확인입니다. JAR 포함 빌드는 라이선스가 정해질 때까지 개인 시험용입니다.
+
+## Emulator build
+
+`scripts/build_emulator_apk.py` makes an APK for a normal Android emulator. It fills the dashboard with made-up driving and music values, has its own package name (`com.veloster.dashboard.emulator`) and is signed with the local Android debug key. Do not install it on a vehicle: none of its values are real. The output goes to `build/emulator-<time>/`.
+
+```sh
+python3 scripts/build_emulator_apk.py --java "$JAVA_HOME/bin/java" --android-jar "$ANDROID_JAR" --build-tools "$BUILD_TOOLS"
+```
+
+Use an 800×480, 160 dpi landscape virtual device to match the head unit.
