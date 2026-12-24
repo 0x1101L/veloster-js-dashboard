@@ -297,6 +297,26 @@ public final class WidgetThemeBridge {
         return bold ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT;
     }
 
+    /** Keeps the preferred ink unless it falls below 3:1 on this fill and the other one reads better. */
+    public static int readableInk(int fill, int preferred, int other) {
+        double kept = contrast(fill, preferred);
+        return kept < 3.0 && contrast(fill, other) > kept ? other : preferred;
+    }
+
+    private static double contrast(int first, int second) {
+        double a = luminance(first), b = luminance(second);
+        return (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
+    }
+
+    private static double luminance(int color) {
+        return .2126 * linear((color >> 16) & 255) + .7152 * linear((color >> 8) & 255) + .0722 * linear(color & 255);
+    }
+
+    private static double linear(int channel) {
+        double value = channel / 255.0;
+        return value <= .04045 ? value / 12.92 : Math.pow((value + .055) / 1.055, 2.4);
+    }
+
     public ControlStyle controlStyle(ThemeSpec theme, boolean selected, float radius, float textSize) {
         int fill = theme == null ? (selected ? 0xff233b46 : 0xff111415)
                 : (selected ? theme.panelRaised : theme.panel);

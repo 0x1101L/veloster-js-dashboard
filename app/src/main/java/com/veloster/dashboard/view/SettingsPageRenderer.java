@@ -303,9 +303,10 @@ public final class SettingsPageRenderer {
             boolean showChevron=arrowSlot&&(editor.screen!=VEHICLE_SETTINGS||editor.actions.length<=index||editor.actions[index]!=0);
             String rowId=page+".row."+editor.rowIds[index];
             if(WidgetEngineFlags.isEnabled(WidgetEngineFlags.SETTINGS)){
-                boolean multiple=choicePage(editor.screen)&&editor.checked!=null;
-                if(multiple&&editor.checked[index])selectedRun(c,rb,index>start&&editor.checked[index-1],index+1<end&&editor.checked[index+1]);
-                else widgetControl(c,rb,"",rowId,!multiple&&choicePage(editor.screen)&&editor.selected==index);
+                boolean multiple=editor.checked!=null;
+                boolean chosen=choicePage(editor.screen)&&(multiple?editor.checked[index]:editor.selected==index);
+                if(chosen)selectedRow(c,rb,index==start,index==end-1,multiple&&index>start&&editor.checked[index-1],multiple&&index+1<end&&editor.checked[index+1]);
+                else widgetControl(c,rb,"",rowId,false);
             }
             if(WidgetEngineFlags.isEnabled(WidgetEngineFlags.SETTINGS)&&rowFeedback.active&&rowFeedback.press>0){
                 int pressTint=com.veloster.dashboard.engine.canvas.material.MaterialSurfaceTokens.scaleAlpha(theme.accent,0.14f*rowFeedback.press);
@@ -352,14 +353,18 @@ public final class SettingsPageRenderer {
         if(b.width<=0||b.height<=0)return;
         widgetBridge.engineFor(theme,ThemeSpec.SurfaceRole.SETTINGS_GROUP).drawControl(c,new ControlWidget(b.x,b.y,b.width,b.height,label,id,true,false,selected),widgetBridge.settingsRowControlStyle(theme,selected,Math.min(10f,theme.materialFor(ThemeSpec.SurfaceRole.SETTINGS_GROUP).radius),14),widgetBridge.paint());
     }
-    /** Neighbouring checked rows read as one block, so only the outer corners are rounded. */
-    private void selectedRun(Canvas c,Bounds b,boolean joinsAbove,boolean joinsBelow){
+    /** Neighbouring checked rows read as one block, and the group's cut corners stay cut. */
+    private void selectedRow(Canvas c,Bounds b,boolean first,boolean last,boolean joinsAbove,boolean joinsBelow){
         if(b.width<=0||b.height<=0)return;
-        float radius=Math.min(10f,theme.materialFor(ThemeSpec.SurfaceRole.SETTINGS_GROUP).radius);
-        float top=joinsAbove?radius:0,bottom=joinsBelow?radius:0;
+        com.veloster.dashboard.engine.canvas.style.WidgetStyle group=widgetBridge.boxStyle(theme,ThemeSpec.SurfaceRole.SETTINGS_GROUP,theme.panel,theme.stroke,-1,1);
+        com.veloster.dashboard.engine.canvas.style.CornerShape shape=group.cornerShape;
+        boolean cut=shape==com.veloster.dashboard.engine.canvas.style.CornerShape.CHAMFER_4||shape==com.veloster.dashboard.engine.canvas.style.CornerShape.CHAMFER_DIAG;
+        float radius=cut?group.cornerRadius:Math.min(10f,theme.materialFor(ThemeSpec.SurfaceRole.SETTINGS_GROUP).radius);
+        float top=!cut&&joinsAbove?radius:0,bottom=!cut&&joinsBelow?radius:0;
+        com.veloster.dashboard.engine.canvas.style.WidgetStyle fill=com.veloster.dashboard.engine.canvas.style.WidgetStyle.of(theme.settingsRowFill(true),0,0,radius,0);
+        if(cut)fill=fill.withCornerShape(shape).withCornerMask(group.effectiveCornerMask()&((first?3:0)|(last?12:0)));
         int save=c.save();c.clipRect(b.x,b.y,b.right(),b.bottom());
-        widgetBridge.engineForMaterialName("flat").drawBox(c,new BoxWidget(b.x,b.y-top,b.width,b.height+top+bottom),
-                com.veloster.dashboard.engine.canvas.style.WidgetStyle.of(theme.settingsRowFill(true),0,0,radius,0),widgetBridge.paint());
+        widgetBridge.engineForMaterialName("flat").drawBox(c,new BoxWidget(b.x,b.y-top,b.width,b.height+top+bottom),fill,widgetBridge.paint());
         c.restoreToCount(save);
     }
     private void drawWallpapers(Canvas c,ThemeResources resources,Editor editor,Layout layout){
@@ -399,7 +404,7 @@ public final class SettingsPageRenderer {
             if(index==editor.selected){
                 float x=tile.right()-22,y=tile.y+(WidgetEngineFlags.isEnabled(WidgetEngineFlags.SETTINGS)?20:6);
                 paint.setColor(theme.accent);c.drawCircle(x,y,11,paint);
-                wallpaperElement(c,resources,wallpaperId+".selected","✓",x-6,y+6,14,Float.MAX_VALUE,0xffffffff);
+                wallpaperElement(c,resources,wallpaperId+".selected","✓",x-6,y+6,14,Float.MAX_VALUE,WidgetEngineFlags.isEnabled(WidgetEngineFlags.SETTINGS)?MediaBar.onAccent(theme.accent):0xffffffff);
             }
         }
     }

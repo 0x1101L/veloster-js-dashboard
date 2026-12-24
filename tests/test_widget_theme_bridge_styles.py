@@ -52,6 +52,9 @@ public class WidgetBridgeStylesHost {
   ok(b.mediaStyle(t,3f,4f,false).backgroundColor==(t==null?0xff111415:t.panel),"opaque media");
  }
  public static void main(String[] args) {
+  ok(WidgetThemeBridge.readableInk(0xff70d991,0xffffffff,0xff000000)==0xff000000,"white on eco green switches");
+  ok(WidgetThemeBridge.readableInk(0xff2060ff,0xffffffff,0xff000000)==0xffffffff,"white on blue stays");
+  ok(WidgetThemeBridge.readableInk(0xffa4d9ef,0xff040506,0xffffffff)==0xff040506,"dark on accent stays");
   WidgetThemeBridge b=new WidgetThemeBridge(); check(b,null); check(b,ThemeSpec.original());
   ThemeCatalog catalog=ThemeCatalog.load(new android.content.Context());
   String[] ids={"aurora_focus","f1_2","material_auto_cowork"};

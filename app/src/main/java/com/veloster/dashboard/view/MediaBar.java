@@ -373,7 +373,7 @@ public final class MediaBar {
         transportIcon.lineTo(base,y+halfHeight);transportIcon.close();
         c.drawPath(transportIcon,paint);
     }
-    private static int onAccent(int color){
+    static int onAccent(int color){
         double luminance=.2126*linearChannel((color>>16)&255)+.7152*linearChannel((color>>8)&255)+.0722*linearChannel(color&255);
         return luminance>.179?0xff000000:0xffffffff;
     }

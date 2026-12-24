@@ -221,8 +221,21 @@ public final class JsDiagnosticsRenderer {
         return UiText.t(!sample.seen?"미수신":sample.stale?"만료":sample.held?"보관값":sample.valid?"유효":"무효 수신");
     }
     private void diagNote(Canvas c,String id,String key,float y){
-        boolean inCard=WidgetEngineFlags.isEnabled(WidgetEngineFlags.DIAGNOSTICS);
-        fittedItem(c,id,UiText.t(key),32,inCard?y-13:y,13,inCard?345:736,ThemePalette.secondary(theme,0xff91a5ae));
+        int color=ThemePalette.secondary(theme,0xff91a5ae);
+        if(!WidgetEngineFlags.isEnabled(WidgetEngineFlags.DIAGNOSTICS)){fittedItem(c,id,UiText.t(key),32,y,13,736,color);return;}
+        // The new engine wraps a note at the bottom of the card it belongs to.
+        float left=id.endsWith(".dipo")?423:32,size=theme.textElementSize(id,12,"diagnostics"),width=area.width*345/764f;
+        boolean bold=theme.textElementBold(id,"diagnostics");
+        paint.setTypeface(resources==null?(bold?Typeface.DEFAULT_BOLD:Typeface.DEFAULT):resources.fontForElement(id,"diagnostics"));
+        paint.setTextSize(size);
+        java.util.ArrayList<String> lines=new java.util.ArrayList<String>();String line="";
+        for(String word:UiText.t(key).split(" ")){
+            String next=line.length()==0?word:line+" "+word;
+            if(line.length()>0&&paint.measureText(next)>width){lines.add(line);line=word;}else line=next;
+        }
+        lines.add(line);
+        float baseline=bodyBottom-8-(lines.size()-1)*size*1.25f;
+        for(String each:lines){fittedItem(c,id,each,left,yAnchor(baseline),12,345,color);baseline+=size*1.25f;}
     }
     /** The usual green is too pale on light cards. */
     private int okColor(){

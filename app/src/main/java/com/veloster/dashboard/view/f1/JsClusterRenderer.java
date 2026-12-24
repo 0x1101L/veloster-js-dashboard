@@ -298,6 +298,7 @@ public final class JsClusterRenderer {
                 }
             }else if("gear".equals(id)){
                 int ink=theme.background;
+                if(WidgetEngineFlags.isEnabled(WidgetEngineFlags.CLUSTER))ink=WidgetThemeBridge.readableInk(adaptiveGearColor(),ink,theme.textPrimary);
                 adaptiveElementText(c,"f1.gear.title",pdProfile||jsProfile?"GEAR":"EMS GEAR",b,grid?0.13f:0.10f,14,ink,true,true,1);
                 if(middle)adaptiveElementText(c,"f1.gear.value",mainReading(id),b,grid?0.72f:0.74f,Math.min(theme.typography.gearSize,b.height*0.64f),ink,true,true,1);
                 else drawAdaptiveElement(c,"f1.gear.value",mainReading(id),b,grid?0.78f:0.84f,sideSize,ink,true,1);
