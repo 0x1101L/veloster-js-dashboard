@@ -370,7 +370,7 @@ public final class ClusterRenderer {
         if(WidgetEngineFlags.isEnabled(WidgetEngineFlags.CLUSTER))
             widgetBridge.engineFor(theme,SurfaceRole.DATA_CARD).drawText(c,
                     new TextWidget(x,y,id,value,paint.getTextSize()).withLayout(Paint.Align.LEFT,false,0,paint.getTypeface()),
-                    widgetBridge.textStyle(color),widgetBridge.paint());
+                    widgetBridge.textStyle(theme,color),widgetBridge.paint());
         else c.drawText(value,x,y,paint);
     }
     private void adaptiveElementText(Canvas c,String element,String value,
@@ -389,7 +389,7 @@ public final class ClusterRenderer {
         if(WidgetEngineFlags.isEnabled(WidgetEngineFlags.CLUSTER)) {
             widgetBridge.engineFor(theme,SurfaceRole.DATA_CARD).drawText(c,
                     new TextWidget(x,b.y+b.height*baseline,element,value,size).withLayout(Paint.Align.LEFT,false,0,paint.getTypeface()),
-                    widgetBridge.textStyle(nodeColor(color)),widgetBridge.paint());
+                    widgetBridge.textStyle(theme,nodeColor(color)),widgetBridge.paint());
         } else c.drawText(value,x,b.y+b.height*baseline,paint);
     }
     private float adaptiveElementSize(String element,String value,com.veloster.dashboard.view.DashboardPage.Bounds b,

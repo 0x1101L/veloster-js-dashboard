@@ -32,6 +32,7 @@ import com.veloster.dashboard.vehicle.MediaState;
  * snapshots into explicit shared-engine styles without leaking theme classes into engine/widget_canvas.
  */
 public final class WidgetThemeBridge {
+    private int inkAccent, inkPrimary, inkResult;
     private WidgetInteractionController interactionController;
     private long interactionNowMs;
     public void setInteractionContext(WidgetInteractionController controller, long nowMs) { interactionController=controller; interactionNowMs=nowMs; }
@@ -279,6 +280,26 @@ public final class WidgetThemeBridge {
             stroke=alpha(stroke,highlight);
         }
         return WidgetStyle.of(fill, stroke, textColor, radius, strokeWidth).withCornerShape(shape).withCornerMask(mask);
+    }
+
+    /** Text style whose accent stays legible: see {@link #accentInk}. */
+    public WidgetStyle textStyle(ThemeSpec theme, int textColor) {
+        if (theme == null || textColor != theme.accent) return textStyle(textColor);
+        if (inkAccent != textColor || inkPrimary != theme.textPrimary) {
+            inkAccent = textColor; inkPrimary = theme.textPrimary;
+            inkResult = accentInk(textColor, theme.textPrimary);
+        }
+        return textStyle(inkResult);
+    }
+
+    /** Darkens an accent used for text on light themes to 4:1 on white; fills and icons keep the chosen colour. */
+    public static int accentInk(int accent, int textPrimary) {
+        if (luminance(textPrimary) > .18) return accent;
+        int ink = accent;
+        for (int keep = 98; keep >= 40 && contrast(0xffffffff, ink) < 4.0; keep -= 2)
+            ink = (accent & 0xff000000) | (((accent >> 16) & 255) * keep / 100) << 16
+                    | (((accent >> 8) & 255) * keep / 100) << 8 | (accent & 255) * keep / 100;
+        return ink;
     }
 
     public WidgetStyle textStyle(int textColor) {

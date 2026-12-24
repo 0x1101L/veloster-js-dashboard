@@ -47,7 +47,7 @@ public final class GraphRenderer {
             TextWidget w=new TextWidget(x,y,id,value,size).withLayout(Paint.Align.LEFT,bold,0,widgetBridge.fontFor(theme,resources,id,bold,scope));
             Paint wp=widgetBridge.paint();wp.setTextSize(size);wp.setTypeface(w.typeface);float width=wp.measureText(value);
             com.veloster.dashboard.theme.ThemeTextMetrics.record(id,size);
-            widgetBridge.engineFor(theme,SurfaceRole.DATA_CARD).drawText(c,w,widgetBridge.textStyle(color),wp);
+            widgetBridge.engineFor(theme,SurfaceRole.DATA_CARD).drawText(c,w,widgetBridge.textStyle(theme,color),wp);
             return width;
         }
         p.setStyle(Paint.Style.FILL);p.setTypeface(resources==null?(bold?Typeface.DEFAULT_BOLD:Typeface.DEFAULT):resources.fontForElement(id,scope));

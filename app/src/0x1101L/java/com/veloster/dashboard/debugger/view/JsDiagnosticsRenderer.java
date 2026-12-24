@@ -180,7 +180,7 @@ public final class JsDiagnosticsRenderer {
         if(WidgetEngineFlags.isEnabled(WidgetEngineFlags.DIAGNOSTICS)){
             widgetBridge.engineFor(theme,SurfaceRole.PANEL).drawText(c,
                 new TextWidget(x(x),y(y),id,value,paint.getTextSize()).withLayout(Paint.Align.LEFT,bold,Math.max(0,width),paint.getTypeface()),
-                widgetBridge.textStyle(color),widgetBridge.paint());
+                widgetBridge.textStyle(theme,color),widgetBridge.paint());
         }else c.drawText(value,x(x),y(y),paint);
     }
     private void fittedPair(Canvas c,String valueId,String value,String unitId,String unit,float x,float y,float size,float width,int color){
@@ -497,7 +497,7 @@ public final class JsDiagnosticsRenderer {
         com.veloster.dashboard.theme.ThemeTextMetrics.record(id,paint.getTextSize());
         widgetBridge.engineFor(theme,SurfaceRole.CONTROL_BUTTON).drawText(c,
                 new TextWidget(b.atX(.5f),b.atY(.5f)-(metrics.ascent+metrics.descent)/2,id,label,paint.getTextSize())
-                        .withLayout(Paint.Align.CENTER,bold,b.width,paint.getTypeface()),widgetBridge.textStyle(color),widgetBridge.paint());
+                        .withLayout(Paint.Align.CENTER,bold,b.width,paint.getTypeface()),widgetBridge.textStyle(theme,color),widgetBridge.paint());
     }
     private void button(Canvas c,String id,String s,Bounds b,boolean on,int accent){
         float x=b.x,y=b.y,w=b.width,h=b.height;

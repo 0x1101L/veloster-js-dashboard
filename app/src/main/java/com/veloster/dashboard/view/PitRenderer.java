@@ -257,7 +257,7 @@ public final class PitRenderer {
                     int textColor=on?theme.accent:theme.color(ThemeSpec.ColorRole.ON_SURFACE_VARIANT);
                     widgetBridge.engineFor(theme,role).drawText(c,
                         new com.veloster.dashboard.engine.canvas.widget.TextWidget(contentX,y+h/2+5,el,label,size).withLayout(Paint.Align.CENTER,false,Math.max(1,w-4),face),
-                        widgetBridge.textStyle(textColor),widgetBridge.paint());
+                        widgetBridge.textStyle(theme,textColor),widgetBridge.paint());
                 }
             }
         }else surface.navigationButton(c,theme,resources,paint,icons?null:label,x,y,w,h,on,theme.accent,theme.shell().left()?"center":theme.shell().topMenuContentAlignment,

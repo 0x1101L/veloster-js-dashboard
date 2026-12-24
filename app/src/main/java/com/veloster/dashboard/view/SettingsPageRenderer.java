@@ -456,7 +456,7 @@ public final class SettingsPageRenderer {
         if(WidgetEngineFlags.isEnabled(WidgetEngineFlags.SETTINGS)){
             widgetBridge.engineFor(theme,ThemeSpec.SurfaceRole.SETTINGS_GROUP).drawText(c,
                 new TextWidget(x,y,id,value,paint.getTextSize()).withLayout(Paint.Align.LEFT,bold,Math.max(0,width),paint.getTypeface()),
-                widgetBridge.textStyle(color),widgetBridge.paint());
+                widgetBridge.textStyle(theme,color),widgetBridge.paint());
         }else c.drawText(value,x,y,paint);
     }
     private float elementBaseline(Bounds bounds,ThemeResources resources,String id,int size){

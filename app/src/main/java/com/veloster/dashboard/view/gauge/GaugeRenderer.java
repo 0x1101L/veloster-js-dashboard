@@ -38,7 +38,7 @@ public final class GaugeRenderer {
             float actual=theme.textElementSize(id,size,scopes);
             com.veloster.dashboard.theme.ThemeTextMetrics.record(id,actual);
             TextWidget w=new TextWidget(x,y,id,s,actual).withLayout(Paint.Align.CENTER,bold,0,widgetBridge.fontFor(theme,resources,id,bold,scopes));
-            widgetBridge.engineFor(theme,SurfaceRole.DATA_CARD).drawText(c,w,widgetBridge.textStyle(color),widgetBridge.paint());
+            widgetBridge.engineFor(theme,SurfaceRole.DATA_CARD).drawText(c,w,widgetBridge.textStyle(theme,color),widgetBridge.paint());
             return;
         }
         p.setStyle(Paint.Style.FILL);p.setColor(color);

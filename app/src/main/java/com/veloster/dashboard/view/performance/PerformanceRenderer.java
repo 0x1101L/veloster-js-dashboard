@@ -60,7 +60,7 @@ public final class PerformanceRenderer {
         if(WidgetEngineFlags.isEnabled(WidgetEngineFlags.PERFORMANCE)) {
             widgetBridge.engineFor(theme,ThemeSpec.SurfaceRole.DATA_CARD).drawText(c,
                     new TextWidget(x(x),y(y),id,value,p.getTextSize()).withLayout(align,false,0,p.getTypeface()),
-                    widgetBridge.textStyle(color),widgetBridge.paint());
+                    widgetBridge.textStyle(theme,color),widgetBridge.paint());
         } else c.drawText(value,x(x),y(y),p);
     }
     private void fitItem(Canvas c,String id,String value,float x,float y,float size,float width,int color,Paint.Align align){
@@ -76,7 +76,7 @@ public final class PerformanceRenderer {
         if(WidgetEngineFlags.isEnabled(WidgetEngineFlags.PERFORMANCE))
             widgetBridge.engineFor(theme,ThemeSpec.SurfaceRole.DATA_CARD).drawText(c,
                     new TextWidget(px,py,id,value,p.getTextSize()).withLayout(align,false,0,p.getTypeface()),
-                    widgetBridge.textStyle(color),widgetBridge.paint());
+                    widgetBridge.textStyle(theme,color),widgetBridge.paint());
         else c.drawText(value,px,py,p);
     }
     private void pairItem(Canvas c,String firstId,String first,String secondId,String second,float ax,float ay,float base,float available,int color,Paint.Align align){

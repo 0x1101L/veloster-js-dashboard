@@ -371,7 +371,7 @@ final class OverviewCardRenderer {
             float textX=x+(right?slotWidth-width*scale:0),baseline=y+(height-height()*scale)/2+ascent*scale;
             if(WidgetEngineFlags.isOverviewFullEnabled()){
                 TextWidget widget=new TextWidget(textX,baseline,element,text,size*scale).withLayout(Paint.Align.LEFT,false,0,face);
-                widgetBridge.engineFor(theme,ThemeSpec.SurfaceRole.DATA_CARD).drawText(c,widget,widgetBridge.textStyle(color),widgetBridge.paint());
+                widgetBridge.engineFor(theme,ThemeSpec.SurfaceRole.DATA_CARD).drawText(c,widget,widgetBridge.textStyle(theme,color),widgetBridge.paint());
             }else c.drawText(text,textX,baseline,paint);
         }
     }

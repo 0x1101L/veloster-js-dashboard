@@ -55,6 +55,10 @@ public class WidgetBridgeStylesHost {
   ok(WidgetThemeBridge.readableInk(0xff70d991,0xffffffff,0xff000000)==0xff000000,"white on eco green switches");
   ok(WidgetThemeBridge.readableInk(0xff2060ff,0xffffffff,0xff000000)==0xffffffff,"white on blue stays");
   ok(WidgetThemeBridge.readableInk(0xffa4d9ef,0xff040506,0xffffffff)==0xff040506,"dark on accent stays");
+  ok(WidgetThemeBridge.accentInk(0xff0040ff,0xff000000)==0xff0040ff,"legible accent keeps its colour");
+  ok(WidgetThemeBridge.accentInk(0xffff9020,0xffffffff)==0xffff9020,"dark themes keep their accent");
+  int orange=WidgetThemeBridge.accentInk(0xffff9020,0xff000000);
+  ok(orange!=0xffff9020&&((orange>>16)&255)>((orange>>8)&255)&&((orange>>8)&255)>(orange&255),"orange text darkens but stays orange");
   ok(WidgetThemeBridge.centerFraction(-540f,540f)==.5f,"steering fills from centre");
   ok(Float.isNaN(WidgetThemeBridge.centerFraction(-40f,160f))&&Float.isNaN(WidgetThemeBridge.centerFraction(0f,100f)),"one-sided ranges fill from minimum");
   WidgetThemeBridge b=new WidgetThemeBridge(); check(b,null); check(b,ThemeSpec.original());
