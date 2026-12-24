@@ -33,7 +33,7 @@ HARNESS = (ROOT / "studio/JsDiagnosticsPreview.java.inc").read_text(encoding="ut
      if(state.equals("invalid"))check(c.texts.contains(UiText.t("형식 오류"))&&c.texts.contains(UiText.t("권한 오류")),"failure reason retained");
      if(state.equals("unknown"))check(c.texts.contains(UiText.t("미확인"))&&!c.texts.contains("future-source")&&!c.texts.contains("not-an-integer"),"unknown enum and malformed raw observation remain safe and localized");
     }else if(tab==1){
-     check(c.texts.contains(UiText.t("CarPlay 미디어"))&&c.texts.contains(UiText.t("iAP2 연결 진단"))&&c.texts.contains(UiText.t("프로세스 로드"))&&c.texts.contains(UiText.t("Frida 후킹"))&&c.texts.contains(UiText.t("미확인")),"CarPlay media and native iAP2 evidence separated");
+     check(c.texts.contains(UiText.t("CarPlay 미디어"))&&c.texts.contains(UiText.t("iAP2 연결 진단"))&&c.texts.contains(UiText.t("프로세스 로드"))&&c.texts.contains(UiText.t("미확인")),"CarPlay media and native iAP2 evidence separated");
      if(state.equals("waiting"))check(!c.texts.contains("Example Track"),"no invented media");
      else check(c.texts.contains("Example Track")&&c.texts.contains("Example Artist"),"actual CarPlay media snapshot rendered");
     }else if(tab==2){

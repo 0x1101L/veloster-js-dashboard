@@ -20,7 +20,7 @@ Settings → UI settings → Top menu display lets you choose Theme default, Tex
 
 All three Liquid Glass themes use squircle corners across the display frame, cards, buttons, tiles, and artwork. The CarPlay-inspired layout uses an 8-unit F1 gutter and separate corner radii for the left dock (24), data and gear cards (38), and media container (18). The renderer caps each radius at half the shorter side. Pretendard is the default typeface throughout the Liquid Glass UI, including navigation, clocks, page text, settings, diagnostics, and media. Themes can also choose circular corners without changing touch bounds.
 
-Swipe vertically in the settings page content to move its separate list sections or wallpaper grid together; there is no visible scrollbar. Settings uses smaller text and a little more space around each group. In F1 settings, the target RPM list opens at the saved value; tap Apply to save a new value. On standard displays, the bottom media bar and its controls are available on every page. Tap its artwork or music note to hide the bottom bar and open the common media panel on the current page. Tapping the large cover in the open panel closes it and restores the bottom bar. UI settings offers Always show (default), Always hide and Only while playing, plus media notifications, media controls visibility, and icon (default) or text labels. Track change notifications appear only with Always hide and notifications enabled. Wide displays keep the right player on every page; media controls settings remain configurable. [Behavior and verification limits](docs/f1_media_bar.md).
+Swipe vertically in the settings page content to move its separate list sections or wallpaper grid together; there is no visible scrollbar. Settings uses smaller text and a little more space around each group. In F1 settings, the target RPM list opens at the saved value; tap Apply to save a new value. On standard displays, the bottom media bar and its controls are available on every page. Tap its artwork or music note to hide the bottom bar and open the common media panel on the current page. Tapping the large cover in the open panel closes it and restores the bottom bar. UI settings offers Always show (default), Always hide and Only while playing, plus media notifications, media controls visibility, and icon (default) or text labels. Track change notifications appear only with Always hide and notifications enabled. Wide displays keep the right player on every page; media controls settings remain configurable. [Behavior and verification limits](docs/media_bar.md).
 
 Dashboard keeps listening for media updates from all supported sources. The most recently received actual media metadata or progress update selects the displayed source; mode broadcasts only select a source until an actual media update has been observed in that receiver session.
 
@@ -38,6 +38,8 @@ Themes using Glass offer five transparency and five blur levels in Settings → 
 
 F1 keeps the center slot's emphasis. Width-fitted telemetry readouts in F1, Overview, Performance, and the current-value graph headers reserve room for their display format, so ordinary changes of digits do not resize the text. F1 display options are shared across themes. Settings → F1 settings offers independent continuous/segmented pedal and brake bars, plus all six left-to-right speed/RPM/gear orders. Settings editors use the same page layout. [Behavior and CarPlay background research](docs/common_display_settings.md).
 
+
+For a private JS trial build, supply the bridge JAR and use **Settings → Diagnostics → Bindings → Vehicle data** to select js-api. The app starts with the legacy receiver by default and switches one receiver at a time. The js-api path requests DCT temperatures only when DCT is saved. Android runtime and vehicle operation remain unverified. [Build and test steps](docs/BUILD.md#js-api-private-trial)
 
 ## Features
 
@@ -164,7 +166,7 @@ Dashboard Java sources use `app/src/main/java`. The Activity is in `com.veloster
 
 For the JS HUD observation event log, retrieval, and limitations, see [HUD research](docs/JS_HUD_RESEARCH.md). This log does not establish camera data reception or HUD output.
 
-The JS diagnostics CarPlay tab displays existing media status and provides a CPRAW1 import action that validates and stores the unchanged capture in a dedicated app-private directory, separate from DCT/HSCAN and HUD event summaries. The candidate native iAP2 hook, API17 file picker, and actual vehicle capture remain unverified. See [HUD research](docs/JS_HUD_RESEARCH.md).
+The JS diagnostics CarPlay tab displays existing media status plus read-only `libiap2.so` file and process-load checks. The CPRAW1 capture import and the Frida-based iAP2 capture tools were removed on 2026-12-10; CarPlay turn-by-turn work moves to a separate app. See [HUD research](docs/JS_HUD_RESEARCH.md).
 
 CarPlay media diagnostic events are recorded without track or artist text. On JS, media observation remains active during Activity pause and stops on destruction; actual CarPlay background behavior remains unverified.
 

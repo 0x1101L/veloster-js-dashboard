@@ -78,7 +78,6 @@ public final class JsPitRenderer {
     private final SettingsPageRenderer settingsRenderer=new SettingsPageRenderer(surface);
     private boolean diagnosticPage;
     private JsDiagState.Snapshot diagnostic=new JsDiagState().snapshot();
-    private String carPlayRawStatus="내부 저장 캡처 없음";
     private String carPlayLibraryStatus="미확인";
     private String carPlayProcessStatus="미확인";
     private BluetoothRuntimeProbe.Snapshot bluetoothStatus=BluetoothRuntimeProbe.parse("");
@@ -103,11 +102,10 @@ public final class JsPitRenderer {
     public void setDiagnosticPage(boolean value,JsDiagState.Snapshot status){diagnosticPage=value;if(status!=null)diagnostic=status;}
     private final JsDiagnosticsRenderer diagnosticsRenderer=new JsDiagnosticsRenderer();
     public void diagnosticsViewport(DashboardPage.Content content){diagnosticsRenderer.viewport(content);}
+    public boolean vehicleSourceHit(float x,float y){return diagnosticsRenderer.vehicleSourceHit(x,y);}
     public boolean wifiSettingsHit(float x,float y){return diagnosticsRenderer.wifiSettingsHit(x,y);}
     public boolean selectDiagnosticTab(float downX,float downY,float x,float y){return diagnosticsRenderer.select(downX,downY,x,y);}
     public boolean swipeDiagnosticVehiclePage(float downX,float downY,float x,float y){return diagnosticsRenderer.swipeVehiclePage(downX,downY,x,y);}
-    public boolean carPlayImportHit(float x,float y){return diagnosticsRenderer.carPlayImportHit(x,y);}
-    public void setCarPlayRawStatus(String value){carPlayRawStatus=value==null?"내부 저장 캡처 없음":value;}
     public void setCarPlayRuntimeStatus(String library,String process){carPlayLibraryStatus=library==null?"미확인":library;carPlayProcessStatus=process==null?"미확인":process;}
     public void setBluetoothStatus(BluetoothRuntimeProbe.Snapshot status){if(status!=null)bluetoothStatus=status;}
     public void setArtwork(Bitmap value){artwork=value;}
@@ -209,7 +207,7 @@ public final class JsPitRenderer {
             content.bodyViewportHeight+regions.logicalOuterPaddingY,regions.mediaPanelVisible);
         c.save();c.clipRect(content.x,content.y,content.x+content.width,content.y+content.height);
         if(settingsPage){if(settingsEditor!=null)settingsRenderer.draw(c,theme,resources,settingsEditor,content);else settingsRenderer.draw(c,theme,resources,settingsLanguage,model.jsProfile(),content);}
-        else if(diagnosticPage){diagnosticsRenderer.viewport(content);diagnosticsRenderer.draw(c,samples,diagnostic,model.dctTemperatures(now),track,carPlayRawStatus,carPlayLibraryStatus,carPlayProcessStatus,bluetoothStatus);}
+        else if(diagnosticPage){diagnosticsRenderer.viewport(content);diagnosticsRenderer.draw(c,samples,diagnostic,model.dctTemperatures(now),track,carPlayLibraryStatus,carPlayProcessStatus,bluetoothStatus);}
         else if(performancePage)performanceRenderer.draw(c,model,now,content);
         else if(graphLayout!=null){graphLayout.viewport(theme,content);graphRenderer.draw(c,model,now,graphLayout);}
         else if(gaugeLayout!=null){gaugeLayout.viewport(theme,content);gaugeRenderer.draw(c,model,now,gaugeLayout);}

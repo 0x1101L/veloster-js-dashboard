@@ -37,7 +37,6 @@ public final class UiText {
         EN.put("Bluetooth HAL 기록 없음","No Bluetooth HAL record");
         EN.put("CGW1 DBC 비트 대응","CGW1 DBC bit mapping");
         EN.put("CarPlay 미디어","CarPlay media");
-        EN.put("CarPlay 캡처 선택","Choose CarPlay capture");
         EN.put("DBC 배율 78.125 / count · 단위 미확인","DBC scale 78.125 / count · unit unverified");
         EN.put("DCT","DCT");
         EN.put("DCT · 수신 경로","DCT · Input path");
@@ -54,7 +53,6 @@ public final class UiText {
         EN.put("ESC 사용 상태","ESC enabled");
         EN.put("F1 목표 RPM","F1 target RPM");
         EN.put("F1 설정","F1 settings");
-        EN.put("Frida 후킹","Frida hook");
         EN.put("GPS·오디오 등 실제 연결은 해당 앱에서 진행합니다. 기기를 선택해 확인할 때만 페어링을 요청합니다.","Use the relevant app for GPS or audio connections. Pairing is requested only after you select and confirm a device.");
         EN.put("Green","Green");
         EN.put("HAL 펌웨어 초기화 완료","HAL firmware initialization completed");
@@ -116,7 +114,6 @@ public final class UiText {
         EN.put("가장자리 버튼 + 알림","Floating + notification");
         EN.put("가장자리 버튼 + 알림 / Floating + notification","Floating + notification");
         EN.put("가장자리 버튼을 표시할 수 없어 알림 바로가기를 유지합니다. 시스템의 다른 앱 위 표시 권한을 확인하세요.","The floating button could not be shown. The notification remains. Check permission to display over other apps.");
-        EN.put("가져온 원본","Imported raw capture");
         EN.put("값","Value");
         EN.put("값·상태·수신 횟수와 경과를 표시합니다. 보관값은 현재 실측값이 아닙니다.","Values, status, receive counts and ages are shown. Held values are not current measurements.");
         EN.put("강제 재시작","Restart head unit");
@@ -154,6 +151,7 @@ public final class UiText {
         EN.put("기본 배치로 복원","Reset layout");
         EN.put("기본값 복원","Restore defaults");
         EN.put("기어","Gear");
+        EN.put("기존","Legacy");
         EN.put("기존 AP 설정 복원 요청 실패. 백업 보존.","Could not request restoration of the original AP settings. Backup retained.");
         EN.put("기존 AP 설정 읽기 검증 실패. 백업 보존.","Could not verify the restored AP settings. Backup retained.");
         EN.put("기존 AP 설정과 Wi-Fi 꺼짐 상태는 복구했습니다. AP 드라이버 실패 상태14가 남아 백업을 유지합니다. 다음 정상 시작 후 복구를 다시 확인하세요.","Original AP settings and Wi-Fi off state restored. AP driver failure state 14 remains, so the backup is retained. Check restoration after the next normal startup.");
@@ -175,7 +173,6 @@ public final class UiText {
         EN.put("내 앱 / My Apps","My Apps");
         EN.put("내 앱 열기 · 길게 끌어서 위치 변경 / My Apps","Open My Apps; drag to move");
         EN.put("내 앱에 표시할 앱","Apps to show in My Apps");
-        EN.put("내부 저장 캡처 없음","No capture imported");
         EN.put("내비 관찰","Nav observer");
         EN.put("내비 상태값","Nav state code");
         EN.put("내비 수신","Navigation reception");
@@ -203,7 +200,6 @@ public final class UiText {
         EN.put("뒤 왼쪽 공기압","Rear-left pressure");
         EN.put("뒤 왼쪽 휠","Rear-left wheel");
         EN.put("등록됨","Registered");
-        EN.put("라이브러리 로드 확인과 Frida 후킹·원본 수신은 별개입니다.","Library mapping, Frida hooking, and raw reception are separate checks.");
         EN.put("라이트","Lights");
         EN.put("라이트 스위치","Light switch");
         EN.put("램프 상태 비트","Lamp state bits");
@@ -338,6 +334,7 @@ public final class UiText {
         EN.put("시각 미확인","Timestamp unknown");
         EN.put("시스템 logcat 권한 없음","System logcat permission unavailable");
         EN.put("시스템 설정 따름","System default");
+        EN.put("시험","Trial");
         EN.put("시험 접속정보 보기","Show test credentials");
         EN.put("시험 추정·서비스 연결은 변속기 실물 확인이 아닙니다.","Trial estimates and service connections do not identify the installed transmission.");
         EN.put("시험 추정은 실물 확인이 아닙니다.","Trial estimates do not confirm installed hardware.");
@@ -370,7 +367,6 @@ public final class UiText {
         EN.put("애니메이션 줄이기","Reduce motion");
         EN.put("앱","Apps");
         EN.put("앱 관리","Manage apps");
-        EN.put("앱 연동 없음 · 미확인","No app bridge · Unknown");
         EN.put("앱 화면을 열지 못했습니다. 알림에서 다시 시도하세요.","Could not open My Apps. Try the notification.");
         EN.put("언어","Language");
         EN.put("언어 설정을 저장하지 못했습니다.","Could not save the language setting.");
@@ -446,9 +442,11 @@ public final class UiText {
         EN.put("전체 조망","Overview");
         EN.put("전체 조망 · 진단","Overview · Diagnostics");
         EN.put("전체 조망 설정","Overview settings");
+        EN.put("전환 중","Switching");
         EN.put("정수 수신 횟수","Integer receptions");
         EN.put("정수 조회 횟수","Integer reads");
         EN.put("정차 상태에서 확인하세요. 이 화면을 여는 것만으로 무선 설정은 바뀌지 않습니다.","Check while parked. Opening this screen alone does not change wireless settings.");
+        EN.put("제공 안 함","Unavailable");
         EN.put("조향","Steering");
         EN.put("조향 속도","Steering rate");
         EN.put("조향각","Steering angle");
@@ -471,6 +469,7 @@ public final class UiText {
         EN.put("진단 화면의 탭 전환은 차량 요청이나 송신을 실행하지 않습니다.","Switching diagnostic tabs does not send vehicle requests or messages.");
         EN.put("짝수단","Even");
         EN.put("차량","Vehicle");
+        EN.put("차량 데이터","Vehicle data");
         EN.put("차량 설정","Vehicle settings");
         EN.put("차량 속도","Vehicle speed");
         EN.put("차량 수신 경로","Vehicle data path");
@@ -502,7 +501,6 @@ public final class UiText {
         EN.put("카드를 누르면 한 칸 위로 이동","Tap a card to move it up one place");
         EN.put("카드를 선택하거나 건너뛰세요","Select a card or skip");
         EN.put("카메라 정보","Camera information");
-        EN.put("캡처 파일 가져오기","Import capture file");
         EN.put("컨트롤러","Controller");
         EN.put("컨트롤러·HCD·fwcfg 결과만 추리며 원문 로그는 표시하지 않습니다.","Only controller, HCD and fwcfg results are summarized; raw log lines are not shown.");
         EN.put("켜기","Enable");
@@ -523,7 +521,6 @@ public final class UiText {
         EN.put("투명도","Transparency");
         EN.put("투명도 감소","Reduce transparency");
         EN.put("파랑","Blue");
-        EN.put("파일 선택기를 열 수 없습니다","Could not open the file picker");
         EN.put("파일 없음","File not found");
         EN.put("파일 읽기 불가","File unreadable");
         EN.put("파일 있음 · 기준본과 해시 다름","File found · hash differs");

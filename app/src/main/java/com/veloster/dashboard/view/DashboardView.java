@@ -10,7 +10,7 @@ import com.veloster.dashboard.theme.ThemePreviewController;
 import com.veloster.dashboard.vehicle.js.JsTransmissionSetting;
 import com.veloster.dashboard.debugger.JsDiagState;
 import com.veloster.dashboard.debugger.JsLogger;
-import com.veloster.dashboard.debugger.CarPlayRawLog;
+import com.veloster.dashboard.debugger.JsSessionLog;
 import com.veloster.dashboard.debugger.BluetoothRuntimeProbe;
 
 import com.veloster.dashboard.view.overview.OverviewLayout;
@@ -36,9 +36,16 @@ import java.lang.ref.WeakReference;
 /** Opt-in in-activity panel; keeps the original content and all OEM controls alive. */
 public final class DashboardView extends View implements Runnable {
     private static final Telemetry DATA=new Telemetry();
+    public static Telemetry vehicleTelemetry(){return DATA;}
+    public interface TransmissionListener { void changed(int value); }
+    private Runnable vehicleSourceToggle;
+    private TransmissionListener transmissionListener;
+    public void setVehicleCallbacks(Runnable toggle,TransmissionListener listener){
+        vehicleSourceToggle=toggle;
+        transmissionListener=listener;
+    }
     private static final JsDiagState DIAG=new JsDiagState();
     private static WeakReference<DashboardView> current=new WeakReference<DashboardView>(null);
-    public static void carPlayRawStatus(String status){DashboardView view=current.get();if(view!=null){view.jsRenderer.setCarPlayRawStatus(status);view.invalidate();}}
     public static void carPlayRuntimeStatus(final String library,final String process){final DashboardView view=current.get();if(view!=null)view.post(new Runnable(){public void run(){if(current.get()!=view)return;view.jsRenderer.setCarPlayRuntimeStatus(library,process);view.invalidate();}});}
     public static void bluetoothStatus(BluetoothRuntimeProbe.Snapshot status){DashboardView view=current.get();if(view!=null){view.jsRenderer.setBluetoothStatus(status);view.invalidate();}}
     private final Activity activity;
@@ -220,14 +227,14 @@ public final class DashboardView extends View implements Runnable {
     public static void regulation(boolean blocked){
         DashboardView d=current.get();if(d!=null)regulation(d.activity,blocked);
     }
-    public static void ignition(boolean on) { DATA.clear(); }
+    public static void ignition(boolean on) { DATA.clear();JsSessionLog.event(SystemClock.elapsedRealtime(),"ignition",on?"on":"off"); }
     public static void clearJsTirePressure() { DATA.clearJsTirePressure(); }
     public static void profile(boolean pd,boolean js,boolean jsn){DATA.profile(pd,js,jsn);}
     public interface DiagnosticEventSink { void event(String name,String detail); }
     private static volatile DiagnosticEventSink diagnosticEventSink;
     public static void setDiagnosticEventSink(DiagnosticEventSink sink){diagnosticEventSink=sink;}
     public static void diagReset(){DIAG.reset();}
-    public static void diagEvent(String name,String detail){DIAG.event(name,detail,SystemClock.elapsedRealtime());DiagnosticEventSink sink=diagnosticEventSink;if(sink!=null&&("binding.media.3".equals(name)||name.startsWith("carplay.media.")))sink.event(name,detail);}
+    public static void diagEvent(String name,String detail){long now=SystemClock.elapsedRealtime();DIAG.event(name,detail,now);JsSessionLog.event(now,name,detail);DiagnosticEventSink sink=diagnosticEventSink;if(sink!=null&&("binding.media.3".equals(name)||name.startsWith("carplay.media.")))sink.event(name,detail);}
     public static void diagWifi(int feature,int service,int state,int watch,int connection){DIAG.wifi(feature,service,state,watch,connection);}
     public static void diagHscan(int state){DIAG.hscan(state);}
     public static void diagLighting(int cid,int function,byte[] data,long receivedAt){
@@ -245,7 +252,7 @@ public final class DashboardView extends View implements Runnable {
     public static void temperatures(byte[] data) { DATA.temperatures(data,SystemClock.elapsedRealtime()); }
     public static void gforce(byte[] data) { DATA.gforce(data,SystemClock.elapsedRealtime()); }
     public static void wheels(byte[] data) { DATA.wheels(data,SystemClock.elapsedRealtime()); }
-    public static void rearView(int data) { DATA.rearView(data); }
+    public static void rearView(int data) { DATA.rearView(data);JsSessionLog.event(SystemClock.elapsedRealtime(),"rear_view",Integer.toString(data)); }
     public static void units(byte[] data) { DATA.units(data,SystemClock.elapsedRealtime()); }
     public static void speed(int data) { DATA.speed(data,SystemClock.elapsedRealtime()); }
     public static void additional(byte[] data) { DATA.additional(data,SystemClock.elapsedRealtime()); }
@@ -270,6 +277,7 @@ public final class DashboardView extends View implements Runnable {
         long tick=SystemClock.elapsedRealtime();
         if(resumed&&!standalone&&tick-lastPolicyCheck>=1000){lastPolicyCheck=tick;int status=RegulationState.read(activity);if(status>=0)policy(status==1,"service");}
         tryRequestedEntry();
+        if(DATA.jsProfile())JsSessionLog.tick(tick,DATA,DIAG);
         if(getVisibility()==VISIBLE) {
             invalidate();long now=SystemClock.elapsedRealtime();
             if(hasActiveUiMotion())delay=16;
@@ -711,7 +719,7 @@ public final class DashboardView extends View implements Runnable {
         else if(screen==SettingsPageRenderer.GAUGE_SWAP){int n=gaugeDraftSignals[editingGaugeSlot];gaugeDraftSignals[editingGaugeSlot]=gaugeDraftSignals[selected];gaugeDraftSignals[selected]=n;n=gaugeDraftStyles[editingGaugeSlot];gaugeDraftStyles[editingGaugeSlot]=gaugeDraftStyles[selected];gaugeDraftStyles[selected]=n;String id=gaugeDraftCardIds[editingGaugeSlot];gaugeDraftCardIds[editingGaugeSlot]=gaugeDraftCardIds[selected];gaugeDraftCardIds[selected]=id;}
         else if(screen==SettingsPageRenderer.GAUGE_RESET){gaugeLayout.reset();gaugeEditor.save();cancelSelectionEditor();return;}
         else if(screen==SettingsPageRenderer.GRAPH_SIGNAL){graphLayout.signal(editingGraphSlot,selected);graphEditor.save();cancelSelectionEditor();return;}
-        else if(screen==SettingsPageRenderer.TRANSMISSION){transmissionDraft=selected+1;transmissionSetting.save(transmissionDraft);DATA.jsTransmissionSetting(transmissionDraft);cancelSelectionEditor();return;}
+        else if(screen==SettingsPageRenderer.TRANSMISSION){transmissionDraft=selected+1;transmissionSetting.save(transmissionDraft);if(transmissionListener!=null)transmissionListener.changed(transmissionDraft);DATA.jsTransmissionSetting(transmissionDraft);cancelSelectionEditor();return;}
         else if(screen==SettingsPageRenderer.GAUGE_MENU){for(int i=0;i<GaugeLayout.SLOTS;i++)gaugeLayout.set(i,gaugeDraftSignals[i],gaugeDraftStyles[i]);gaugeLayout.cardIds(gaugeDraftCardIds);gaugeEditor.save();cancelSelectionEditor();return;}
         if(screen==SettingsPageRenderer.GAUGE_SIGNAL||screen==SettingsPageRenderer.GAUGE_STYLE||screen==SettingsPageRenderer.GAUGE_SWAP){
             for(int i=0;i<GaugeLayout.SLOTS;i++)gaugeLayout.set(i,gaugeDraftSignals[i],gaugeDraftStyles[i]);
@@ -1120,10 +1128,10 @@ public final class DashboardView extends View implements Runnable {
             if(activeTheme.shell().left()||event.getY()>=display.headerHeight)return true;
         }
         if(tap&&!blocked&&diagnostics&&inPage&&jsRenderer.selectDiagnosticTab(downX,downY,x,y)){invalidate();return true;}
-        if(tap&&!blocked&&diagnostics&&inPage&&jsRenderer.carPlayImportHit(downX,downY)&&jsRenderer.carPlayImportHit(x,y)){
-            try{Intent intent=new Intent(Intent.ACTION_GET_CONTENT);intent.setType("application/octet-stream");activity.startActivityForResult(Intent.createChooser(intent,UiText.t("CarPlay 캡처 선택")),DashboardActivity.REQUEST_CARPLAY_CAPTURE);}
-            catch(RuntimeException e){Toast.makeText(activity,UiText.t("파일 선택기를 열 수 없습니다"),Toast.LENGTH_SHORT).show();}
-            return true;
+        if(tap&&!blocked&&diagnostics&&inPage&&vehicleSourceToggle!=null
+                &&jsRenderer.vehicleSourceHit(downX,downY)&&jsRenderer.vehicleSourceHit(x,y)){
+            vehicleSourceToggle.run();
+            invalidate();return true;
         }
         if(tap&&!blocked&&diagnostics&&inPage&&jsRenderer.wifiSettingsHit(downX,downY)&&jsRenderer.wifiSettingsHit(x,y)){
             try{activity.startActivity(new Intent("android.settings.WIFI_SETTINGS"));}

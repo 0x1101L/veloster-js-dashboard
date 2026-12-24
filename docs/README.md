@@ -24,7 +24,7 @@ For the existing JSN app, this guide covers compatibility, ADB, installation, an
 | Document | Purpose / 용도 |
 | --- | --- |
 | [Build and test](BUILD.md) | Public build prerequisites and commands / 공개 빌드의 준비와 명령 |
-| [Common display settings](common_display_settings.md) · [Media bar](f1_media_bar.md) | Shared display, media controls and verification limits / 공통 화면·미디어 제어·검증 한계 |
+| [Common display settings](common_display_settings.md) · [Media bar](media_bar.md) | Shared display, media controls and verification limits / 공통 화면·미디어 제어·검증 한계 |
 | [Performance page](PERFORMANCE.md) | Optional page behavior and host previews / 선택형 화면과 호스트 미리보기 |
 | [JS lighting signal plan](JS_LIGHTING_SIGNAL_PLAN_20261121.md) | Switch-state and lamp-flag decoding, implementation scope, and verification limits / 조명 스위치·램프 비트 디코딩과 검증 범위 |
 | [Theme engine v3](theme_engine_v3.md) | Current theme file, inheritance, layout and input contract / 현재 테마 파일·상속·배치·입력 규격 |

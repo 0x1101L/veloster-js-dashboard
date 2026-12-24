@@ -17,7 +17,7 @@ F1 설정에는 다음 항목이 있다.
 - 속도 · RPM · 기어 위치: 왼쪽에서 오른쪽 순서 6가지. 선택 시 해당 테마의 세 슬롯에 콘텐츠를 교환하며 다른 온도·부스트·페달 슬롯은 유지한다.
 - 목표 RPM.
 
-하단 미디어 바와 미디어 알림은 UI 설정에서 관리하며 일반 화면의 모든 페이지에 적용한다. 와이드 화면에서는 두 설정을 숨긴다. [공통 미디어 동작](f1_media_bar.md).
+하단 미디어 바와 미디어 알림은 UI 설정에서 관리하며 일반 화면의 모든 페이지에 적용한다. 와이드 화면에서는 두 설정을 숨긴다. [공통 미디어 동작](media_bar.md).
 
 기본값은 두 바 모두 연속, 순서는 속도·기어·RPM이다. `pit_vehicle_ui/pedal_bar_style`, `brake_bar_style`, `f1_order`에 저장하며 테마 ID를 키로 사용하지 않는다. 잘못된 범위·타입은 기본값으로 복구한다. 테마 변경 후에도 선택은 유지된다. `ThemeSettingsStore`가 공통 저장값을 읽고 `DashboardView`가 `ThemeSpec.withDisplayOptions`로 런타임 사본에 전달한다. manifest나 catalog 원본은 바꾸지 않는다. `ThemeSurface.levelBar`는 JS·비 JS, 기본·음악 결합·그리드 렌더에서 같은 막대를 그린다. `DashboardPage.Content.f1`이 순서와 실제 사각형을 계산하고 Original의 순서 변경도 적응형 렌더를 사용한다.
 

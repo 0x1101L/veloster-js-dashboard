@@ -72,4 +72,4 @@ receiver를 떼면 곡·소스·재생 snapshot을 초기화한다. 다시 붙�
 
 와이드 플레이어는 Original(상단 메뉴)과 F1-2(좌측 메뉴)에서 실제 렌더링, 곡 정보 정렬과 marquee 텍스트, 진행 정보의 유무, 세 버튼의 명령과 여백 터치 무시를 호스트에서 확인한다. 데스크톱 프리뷰의 CN7 **수신됨**은 예시 곡·시간·커버를 사용한다.
 
-실행 결과와 이미지 경로, 기존 검사 및 Android·실차 미검증 목록은 연결된 `@memory/11_plan/plan_2026-11-18_f1_media_bar_settings.md`에 기록한다. PC 이미지는 실제 Java 렌더러를 Java2D 대역으로 실행한 결과다. APK 빌드·서명·설치·실기기·실차 검사는 수행하지 않았다.
+실행 결과와 이미지 경로, 기존 검사 및 Android·실차 미검증 목록은 연결된 `@memory/00_archive/histories/2026_12_10_completed_plans/11_plan/plan_2026-11-18_f1_media_bar_settings.md`에 기록한다. PC 이미지는 실제 Java 렌더러를 Java2D 대역으로 실행한 결과다. APK 빌드·서명·설치·실기기·실차 검사는 수행하지 않았다.

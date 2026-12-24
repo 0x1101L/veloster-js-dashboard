@@ -38,3 +38,5 @@ logs/
 
 # Built locally by studio/build_layout_editor_app.sh.
 /dist/Dashboard Layout Studio.app/
+
+js-api-plugin-api17.jar

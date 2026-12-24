@@ -188,13 +188,39 @@ class DashboardRuntimeTests(unittest.TestCase):
                 return 0
 
         process = FakeProcess()
-        spotify_query = type('Result', (), {'returncode': 0, 'stdout': 'STOPPED'})()
+        spotify_query = type('Result', (), {'returncode': 0, 'stdout': 'STOPPED', 'stderr': ''})()
         with tempfile.TemporaryDirectory(prefix='dashboard-runtime-studio-') as folder:
             with patch.object(dashboard_runtime, 'compile_runtime', return_value=('java', Path(folder))):
                 with patch.object(dashboard_runtime.subprocess, 'Popen', return_value=process):
                     with patch.object(dashboard_runtime.subprocess, 'run', return_value=spotify_query) as run_command:
                         with patch.object(dashboard_runtime, 'preference_directory', return_value=Path(folder) / 'prefs'):
                             dashboard_runtime.run(editor=True, editor_handler=lambda *_: None)
+
+        self.assertTrue(any(call.args[0][0] == 'osascript' for call in run_command.call_args_list))
+
+    def test_spotify_bridge_starts_when_inspection_reads_the_ready_line(self):
+        class FakeProcess:
+            def __init__(self):
+                self.stdout = StringIO('LAYOUT_EDITOR\tload\n'
+                                       'READY Dashboard Java touch runtime: showing=true\n'
+                                       'LAYOUT_EDITOR_INSPECT_RESULT\t1\t{}\n')
+                self.stdin = type('Input', (), {'write': lambda *_: None, 'flush': lambda *_: None,
+                                                'close': lambda *_: None})()
+
+            def poll(self):
+                return None
+
+            def wait(self, timeout=None):
+                return 0
+
+        spotify_query = type('Result', (), {'returncode': 0, 'stdout': 'STOPPED', 'stderr': ''})()
+        with tempfile.TemporaryDirectory(prefix='dashboard-runtime-studio-') as folder:
+            with patch.object(dashboard_runtime, 'compile_runtime', return_value=('java', Path(folder))):
+                with patch.object(dashboard_runtime.subprocess, 'Popen', return_value=FakeProcess()):
+                    with patch.object(dashboard_runtime.subprocess, 'run', return_value=spotify_query) as run_command:
+                        with patch.object(dashboard_runtime, 'preference_directory', return_value=Path(folder) / 'prefs'):
+                            dashboard_runtime.run(editor=True,
+                                                  editor_handler=lambda _, inspect: inspect('f1_2') and None)
 
         self.assertTrue(any(call.args[0][0] == 'osascript' for call in run_command.call_args_list))
 

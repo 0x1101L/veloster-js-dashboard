@@ -41,7 +41,6 @@ public final class JsDiagnosticsRenderer {
     private JsDiagState.Snapshot diagnostic;
     private Telemetry.Sample[] samples;
     private MediaState.Snapshot media;
-    private String carPlayRawStatus="내부 저장 캡처 없음";
     private String carPlayLibraryStatus="미확인";
     private String carPlayProcessStatus="미확인";
     private BluetoothRuntimeProbe.Snapshot bluetoothStatus=BluetoothRuntimeProbe.parse("");
@@ -103,14 +102,13 @@ public final class JsDiagnosticsRenderer {
         float inset=4,width=(area.width-2*inset)/5;
         return new Bounds(area.x+inset+i*width,tabsTop,width,tabsHeight);
     }
+    private Bounds vehicleSource(){return bounds(409,292,365,36);}
+    public boolean vehicleSourceHit(float x,float y){return diagnosticTab==4&&vehicleSource().contains(x,y);}
     private Bounds wifi(){return bounds(244,118,135,36);}
-    private Bounds carPlayImport(){return bounds(423,310,344,42);}
     public boolean wifiSettingsHit(float x,float y){return diagnosticTab==3&&wifi().contains(x,y);}
-    public boolean carPlayImportHit(float x,float y){return diagnosticTab==1&&carPlayImport().contains(x,y);}
     public boolean dispatchAction(float x,float y,ControlActionRouter.Listener listener){
         Bounds b;String id;
         if(diagnosticTab==3){b=wifi();id="diagnostics.connectivity.wifi.button";}
-        else if(diagnosticTab==1){b=carPlayImport();id="diagnostics.carplay.import";}
         else return false;
         return ControlActionRouter.activate(new ControlWidget(b.x,b.y,b.width,b.height,"",id,true,false),x,y,listener);
     }
@@ -126,7 +124,7 @@ public final class JsDiagnosticsRenderer {
         vehicleDiagnosticPage=dx<0?1:0;
         return true;
     }
-    public void draw(Canvas c,Telemetry.Sample[] samples,JsDiagState.Snapshot diagnostic,Telemetry.DctTemperatures dct,MediaState.Snapshot media,String rawStatus,String libraryStatus,String processStatus,BluetoothRuntimeProbe.Snapshot bluetoothStatus){this.samples=samples;this.diagnostic=diagnostic;this.media=media;this.carPlayRawStatus=rawStatus;this.carPlayLibraryStatus=libraryStatus;this.carPlayProcessStatus=processStatus;if(bluetoothStatus!=null)this.bluetoothStatus=bluetoothStatus;captureClip(c);drawDiagnostics(c,dct);}
+    public void draw(Canvas c,Telemetry.Sample[] samples,JsDiagState.Snapshot diagnostic,Telemetry.DctTemperatures dct,MediaState.Snapshot media,String libraryStatus,String processStatus,BluetoothRuntimeProbe.Snapshot bluetoothStatus){this.samples=samples;this.diagnostic=diagnostic;this.media=media;this.carPlayLibraryStatus=libraryStatus;this.carPlayProcessStatus=processStatus;if(bluetoothStatus!=null)this.bluetoothStatus=bluetoothStatus;captureClip(c);drawDiagnostics(c,dct);}
     private void box(Canvas c,float l,float t,float r,float b,int color){paint.setColor(color);c.drawRect(l,t,r,b,paint);}
     private void panel(Canvas c,float x,float y,float w,float h,int fill,int edge){panel(c,bounds(x,y,w,h),fill,edge);}
     private void panel(Canvas c,Bounds b,int fill,int edge){
@@ -289,11 +287,7 @@ public final class JsDiagnosticsRenderer {
         diagRowItem(c,"diagnostics.carplay.media.duration",18,362,"전체 시간",active&&media.durationMs>=0?diagAge(media.durationMs):"—");
         diagRowItem(c,"diagnostics.carplay.link.library",409,170,"libiap2.so 파일",UiText.t(carPlayLibraryStatus));
         diagRowItem(c,"diagnostics.carplay.link.process",409,202,"프로세스 로드",UiText.t(carPlayProcessStatus));
-        diagRowItem(c,"diagnostics.carplay.link.hook",409,234,"Frida 후킹",UiText.t("앱 연동 없음 · 미확인"));
-        diagRowItem(c,"diagnostics.carplay.link.capture",409,266,"가져온 원본",UiText.t(carPlayRawStatus));
-        button(c,"diagnostics.carplay.import",UiText.t("캡처 파일 가져오기"),carPlayImport(),true,ThemePalette.accent(theme,0xffa4d9ef));
         diagNote(c,"diagnostics.carplay.note.media","미디어 방송은 CarPlay 링크나 TBT 원본의 증거가 아닙니다.",448);
-        diagNote(c,"diagnostics.carplay.note.hook","라이브러리 로드 확인과 Frida 후킹·원본 수신은 별개입니다.",468);
     }
     private void drawVehicleDiagnostics(Canvas c,Telemetry.DctTemperatures dct){
         bodyPanel(c,18,112,500);bodyPanel(c,530,112,252);
@@ -323,6 +317,10 @@ public final class JsDiagnosticsRenderer {
     }
     private void drawLightingDiagnostics(Canvas c){
         bodyPanel(c,18,112,373);bodyPanel(c,409,112,373);
+        if("js-api".equals(diagnostic.source("vehicle_source").status)){
+            textItem(c,"diagnostics.lighting.unsupported",UiText.t("라이트 스위치")+" · "+UiText.t("제공 안 함"),32,138,16,ThemePalette.primary(theme,0xffe1edf2),true);
+            return;
+        }
         boolean seen=diagnostic.lightingByte3>=0&&diagnostic.lightingByte4>=0;
         int b3=diagnostic.lightingByte3,b4=diagnostic.lightingByte4;
         textItem(c,"diagnostics.lighting.switch.title",UiText.t("라이트 스위치"),32,138,16,ThemePalette.primary(theme,0xffe1edf2),true);
@@ -403,11 +401,20 @@ public final class JsDiagnosticsRenderer {
         textItem(c,"diagnostics.bindings.service.title",UiText.t("서비스"),423,138,16,ThemePalette.primary(theme,0xffe1edf2),true);
         String[] keys={"bcm","nmode","speed","pgs","hscan","media"};
         String[] names={"BCM","N Mode","속도","후방 카메라","HSCAN","미디어"};
-        for(int i=0;i<keys.length;i++)diagRowItem(c,"diagnostics.bindings.source."+keys[i],18,170+i*36,names[i],connectionState(diagnostic.source(keys[i]).status));
+        String source=diagnostic.source("vehicle_source").status;
+        for(int i=0;i<keys.length;i++){
+            String status=diagnostic.source(keys[i]).status;
+            String value="js-api".equals(source)&&status.matches("[A-Z][A-Z_]+")?status:connectionState(status);
+            diagRowItem(c,"diagnostics.bindings.source."+keys[i],18,170+i*36,names[i],value);
+        }
         diagRowItem(c,"diagnostics.bindings.service.dct",409,170,"DCT 서비스",connectionState(diagnostic.dctService));
         diagRowItem(c,"diagnostics.bindings.service.wifi",409,206,"Wi-Fi 서비스",serviceAvailability(diagnostic.wifiService));
         diagRowItem(c,"diagnostics.bindings.service.cluster",409,242,"클러스터 서비스",serviceAvailability(diagnostic.clusterService));
         diagRowItem(c,"diagnostics.bindings.service.micom",409,278,"MICOM 서비스",serviceAvailability(diagnostic.micom));
+        if(source!=null&&(source.startsWith("legacy")||"js-api".equals(source)||"switching".equals(source))){
+            String label="switching".equals(source)?UiText.t("전환 중"):"js-api".equals(source)?"js-api ("+UiText.t("시험")+")":UiText.t("기존")+source.substring("legacy".length());
+            button(c,"diagnostics.bindings.vehicle_source",UiText.t("차량 데이터")+" · "+label,vehicleSource(),false,ThemePalette.accent(theme,0xffa4d9ef));
+        }
     }
     private void drawConnectivityDiagnostics(Canvas c){
         bodyPanel(c,18,112,373);bodyPanel(c,409,112,373);

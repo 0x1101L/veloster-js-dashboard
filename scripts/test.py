@@ -7,13 +7,17 @@ import shutil
 import subprocess
 import tempfile
 
+from build import checked_js_api_jar
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--java", default="java")
+    parser.add_argument("--js-api-jar", type=Path)
     args = parser.parse_args()
+    js_api = checked_js_api_jar(args.js_api_jar)
     found = shutil.which(args.java)
     if not found:
         raise SystemExit("A compatible JDK java is required")
@@ -42,22 +46,30 @@ def main():
                ROOT / "app/src/main/java/com/veloster/dashboard/vehicle/HscanProfile.java"]
     sources += [hub / (name + ".java") for name in ("RadioTrial", "BluetoothSession", "RebootRequest", "QuickEntryPolicy", "EngineerWifiControl")]
     tests = sorted((ROOT / "tests").glob("*Test.java"))
-    sources += [ROOT / "app/src/0x1101L/java/com/veloster/dashboard/debugger/HudEventLog.java", ROOT / "shared/src/com/veloster/diagnostics/ErrorLog.java", ROOT / "app/src/main/java/com/veloster/dashboard/view/DashboardPage.java", ROOT / "app/src/0x1101L/java/com/veloster/dashboard/debugger/JsDiagState.java"]
+    sources += [ROOT / "app/src/0x1101L/java/com/veloster/dashboard/debugger/HudEventLog.java", ROOT / "app/src/0x1101L/java/com/veloster/dashboard/debugger/JsSessionLog.java", ROOT / "shared/src/com/veloster/diagnostics/ErrorLog.java", ROOT / "app/src/main/java/com/veloster/dashboard/view/DashboardPage.java", ROOT / "app/src/0x1101L/java/com/veloster/dashboard/debugger/JsDiagState.java"]
     sources += [ROOT / "app/src/0x1101L/java/com/veloster/dashboard/debugger/JsLogger.java",
-                ROOT / "app/src/0x1101L/java/com/veloster/dashboard/debugger/CarPlayRawLog.java",
                 ROOT / "tests/java_stubs/android/util/Log.java", ROOT / "studio/java_stubs/android/content/Context.java",
                 ROOT / "studio/java_stubs/android/content/res/AssetManager.java", ROOT / "tests/java_stubs/android/graphics/Bitmap.java",
                 ROOT / "tests/java_stubs/android/graphics/BitmapFactory.java", ROOT / "tests/java_stubs/android/graphics/Typeface.java",
                 ROOT / "tests/JsLoggerTest.java"]
     sources += tests
-    with tempfile.TemporaryDirectory(prefix="vn-public-tests-") as temporary:
-        subprocess.run([str(javac), "-encoding", "UTF-8", "-d", temporary,
+    (ROOT / "build").mkdir(exist_ok=True)
+    if js_api:
+        vehicle = ROOT / "app/src/main/java/com/veloster/dashboard/vehicle"
+        sources += [vehicle / "VehicleSource.java",
+                    ROOT / "integration/js-api/src/com/veloster/dashboard/vehicle/JsApiTelemetryBridge.java"]
+        bridge_test = ROOT / "integration/js-api/test/JsApiBridgeTest.java"
+        sources.append(bridge_test)
+        tests.append(bridge_test)
+    with tempfile.TemporaryDirectory(prefix="vn-public-tests-", dir=ROOT / "build") as temporary:
+        classpath = os.pathsep.join((temporary, str(js_api))) if js_api else temporary
+        subprocess.run([str(javac), "-encoding", "UTF-8", "-d", temporary, "-classpath", classpath,
                         *map(str, sources)], check=True)
         for test in tests:
-            cls = ("com.veloster.dashboard.vehicle." if test.stem == "HscanFrameDecoderTest" else
+            cls = ("com.veloster.dashboard.vehicle." if test.stem in ("HscanFrameDecoderTest", "JsApiBridgeTest") else
                    "com.veloster.carplayhub." if test.stem == "EngineerWifiControlTest" else
                    "com.veloster.dashboard.theme." if test.stem in ("ThemeResourcesTest", "TextStyleInheritanceTest") else "") + test.stem
-            command=[str(java), "-ea", "-cp", temporary, cls]
+            command=[str(java), "-ea", "-cp", classpath, cls]
             if test.stem=="ThemeManifestTest":
                 command += [str(ROOT/"themes/assets/themes")]
             subprocess.run(command, check=True)

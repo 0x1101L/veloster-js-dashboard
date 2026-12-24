@@ -79,6 +79,7 @@ public final class Telemetry {
         trialAt=now;trialSpeed=speed.value;trialFuelRate=rate;trialBatchSamples=1;
     }
     public synchronized float jsFuelTrial(long now){
+        if(external)return js?externalFuel:Float.NaN;
         if(!js||trialAt<0||now<trialAt||now-trialAt>=JS_FAST_STALE_MS||!sample(7,now).valid||trialFuelLitres<=0)return Float.NaN;
         return (float)(trialDistanceKm/trialFuelLitres);
     }
@@ -100,7 +101,7 @@ public final class Telemetry {
     // Application policy, not an OEM timeout; fast readings disappear promptly.
     public static final long JS_FAST_STALE_MS=2000;
     public enum JsDriveMode { UNKNOWN, NORMAL, SPORT, ECO, SMART }
-    public synchronized JsDriveMode jsDriveMode(long now){return js?jsDecoder.driveMode(now):JsDriveMode.UNKNOWN;}
+    public synchronized JsDriveMode jsDriveMode(long now){if(external)return js?externalMode:JsDriveMode.UNKNOWN;return js?jsDecoder.driveMode(now):JsDriveMode.UNKNOWN;}
     private static final long JS_DCT_STALE_MS=5000;
     private DctTemperatures dctTemperatures=DctTemperatures.UNKNOWN;
     private boolean jsDualTemperatureObserved;
@@ -185,6 +186,22 @@ public final class Telemetry {
             this.source=source;
         }
     }
+    // js-api bridge input. Values are already decoded; expiry, hold and history below stay the same as before.
+    private boolean external;
+    private JsDriveMode externalMode=JsDriveMode.UNKNOWN;
+    private float externalFuel=Float.NaN;
+    /** Selects which path supplies the values outside the slots. Set once per start, before the first value. */
+    public synchronized void externalInput(boolean on){external=on;externalMode=JsDriveMode.UNKNOWN;externalFuel=Float.NaN;}
+    public synchronized void externalValue(int signal,float value,boolean ok,long at,String source){writeSource=source;put(signal,value,ok,at);}
+    /** Current state at every poll; js-api has already applied expiry. */
+    public synchronized void externalJs(JsDriveMode mode,float fuel){externalMode=mode;externalFuel=fuel;}
+    /** NaN is an unknown clutch temperature. */
+    public synchronized void externalDct(float odd,float even,long at){
+        if(!js||at<dctTemperatures.at)return;
+        dctTemperatures=new DctTemperatures(odd,even,at,false);
+    }
+    /** js-api concluded DCT while the user has chosen nothing. */
+    public synchronized void externalDctObserved(boolean observed){jsDualTemperatureObserved=observed;}
     private void put(int i, float v, boolean ok, long now) {
         if(js){
             ok=ok&&!Float.isNaN(v)&&!Float.isInfinite(v);
@@ -203,6 +220,7 @@ public final class Telemetry {
     public synchronized String source(int i){return i<0||i>=sources.length||sources[i]==null?"unknown":sources[i];}
     public synchronized void clear() {
         speedUnit=-1; rearView=0; rawSpeed=0;
+        externalMode=JsDriveMode.UNKNOWN;externalFuel=Float.NaN;
         dctTemperatures=DctTemperatures.UNKNOWN;
         jsDualTemperatureObserved=false;
         clearFuelTrial();

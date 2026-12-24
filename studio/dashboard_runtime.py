@@ -209,11 +209,16 @@ tell application "Spotify"
 end tell
 '''
                 previous = None
+                reported_error = None
                 while not spotify_stop.is_set():
                     try:
                         result = subprocess.run(['osascript', '-e', script], capture_output=True,
                                                 text=True, timeout=3)
                         value = result.stdout.rstrip('\r\n') if result.returncode == 0 else 'STOPPED'
+                        error = result.stderr.strip() if result.returncode else None
+                        if error and error != reported_error:
+                            print('Spotify bridge failed: ' + error, flush=True)
+                        reported_error = error
                         if value == 'STOPPED':
                             message = 'SPOTIFY_STOP'
                         else:
@@ -241,6 +246,14 @@ end tell
                         pass
                     spotify_stop.wait(1)
 
+            # The ready line can arrive while an inspection is reading stdout,
+            # so every reader must pass lines through here.
+            def start_spotify_when_ready(message):
+                nonlocal spotify_thread
+                if message.startswith('READY Dashboard') and spotify_thread is None:
+                    spotify_thread = threading.Thread(target=spotify_loop, name='spotify-preview-bridge', daemon=True)
+                    spotify_thread.start()
+
             def inspect_theme(theme_id):
                 nonlocal inspection_id
                 inspection_id += 1
@@ -262,6 +275,7 @@ end tell
                         return json.loads(result)
                     if not line.startswith(('LAYOUT_EDITOR_INSPECT_RESULT\t', 'LAYOUT_EDITOR\t')):
                         print(line, end='', flush=True)
+                        start_spotify_when_ready(line)
 
             inspection_id = 0
             editor_output = queue.Queue()
@@ -293,9 +307,7 @@ end tell
                         detail = str(error).replace('\n', ' ')[:1800]
                         send_to_runtime('LAYOUT_EDITOR_STATUS\t0\t' + __import__('base64').b64encode(detail.encode('utf-8')).decode('ascii'))
                     continue
-                if message.startswith('READY Dashboard') and spotify_thread is None:
-                    spotify_thread = threading.Thread(target=spotify_loop, name='spotify-preview-bridge', daemon=True)
-                    spotify_thread.start()
+                start_spotify_when_ready(message)
                 if message != 'DASHBOARD_PREVIEW_RELOAD':
                     print(line, end='', flush=True)
                     continue
@@ -1253,7 +1265,7 @@ public class MediaControl {
     'com/veloster/dashboard/vehicle/RegulationState.java': '''package com.veloster.dashboard.vehicle;
 public class RegulationState {public static int read(android.content.Context c){return 0;}}
 ''',
-    'com/veloster/dashboard/DashboardActivity.java': '''package com.veloster.dashboard;public class DashboardActivity {public static final int REQUEST_CARPLAY_CAPTURE=1;}''',
+    'com/veloster/dashboard/DashboardActivity.java': '''package com.veloster.dashboard;public class DashboardActivity {}''',
+    'com/veloster/dashboard/debugger/JsSessionLog.java': '''package com.veloster.dashboard.debugger;public class JsSessionLog {public static void event(long now,String name,String value){}public static void tick(long now,com.veloster.dashboard.vehicle.Telemetry t,JsDiagState d){}}''',
     'com/veloster/dashboard/debugger/JsLogger.java': '''package com.veloster.dashboard.debugger;public class JsLogger {public static void emit(long now,com.veloster.dashboard.vehicle.Telemetry t,JsDiagState.Snapshot s){}}''',
-    'com/veloster/dashboard/debugger/CarPlayRawLog.java': '''package com.veloster.dashboard.debugger;public class CarPlayRawLog {}''',
 }
