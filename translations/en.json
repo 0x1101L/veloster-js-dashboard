@@ -592,5 +592,13 @@
   "휴대폰 연결 화면을 여는 방법은 아직 차량에서 확인되지 않았습니다": "Opening the phone screen has not been verified on the car yet",
   "내 앱을 열 수 없습니다. 설치되어 있는지 확인하세요.": "Cannot open My Apps. Check that it is installed.",
   "내 앱에서 ‘%s’을(를) 누르세요": "In My Apps, tap \"%s\"",
-  "1분 전": "1 min ago"
+  "1분 전": "1 min ago",
+  "페이지": "Pages",
+  "화면": "Display",
+  "다크 테마": "Dark",
+  "라이트 테마": "Light",
+  "다른 테마": "More themes",
+  "자동": "Auto",
+  "독에 표시할 페이지": "Pages in the dock",
+  "미설정": "Not set"
 }

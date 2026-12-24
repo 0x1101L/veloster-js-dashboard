@@ -7,9 +7,11 @@ import android.graphics.Shader;
 /** App icons and small symbols of the Glass Dock screens; all of them are drawn for this app. */
 final class GlassIcons {
     static final int DASH=0,F1=1,MUSIC=2,GAUGE=3,GRAPH=4,SETTINGS=5,PHONE=6,CAR=7,APPS=8,BLUETOOTH=9,WIFI=10,USB=11,DIAGNOSTICS=12,RESTART=13;
-    static final int COUNT=14;
-    private static final int[] TOP={0x4aa8ff,0x45464c,0xfc5d72,0x5be077,0xffffff,0xb5b7be,0x5fe07a,0x59617a,0xffc24a,0x5b9dff,0x4fd6e8,0x8f9bff,0x5d6470,0xff8a7a};
-    private static final int[] BOTTOM={0x0a66f2,0x151517,0xf4203a,0x22b14a,0xe6e9f0,0x74767e,0x1fae45,0x262b3a,0xf08a00,0x1f57e0,0x0c93b5,0x4b45e0,0x262a31,0xd93a2b};
+    /** Groups of the settings list. */
+    static final int SCREEN=14,PAGES=15,VEHICLE=16,LANGUAGE=17;
+    static final int COUNT=18;
+    private static final int[] TOP={0x4aa8ff,0x45464c,0xfc5d72,0x5be077,0xffffff,0xb5b7be,0x5fe07a,0x59617a,0xffc24a,0x5b9dff,0x4fd6e8,0x8f9bff,0x5d6470,0xff8a7a,0x45aaff,0xffa640,0x5fe07a,0x7d8cff};
+    private static final int[] BOTTOM={0x0a66f2,0x151517,0xf4203a,0x22b14a,0xe6e9f0,0x74767e,0x1fae45,0x262b3a,0xf08a00,0x1f57e0,0x0c93b5,0x4b45e0,0x262a31,0xd93a2b,0x0a63f0,0xf26a05,0x1fae45,0x4b45e0};
     private final Shader[] tiles=new Shader[COUNT],symbols=new Shader[6];
     private final GlassInk g;
     GlassIcons(GlassInk ink){g=ink;}
@@ -77,6 +79,12 @@ final class GlassIcons {
             g.stroke(w,1,2.3f);c.drawLine(0,11,0,-11,g.p);g.poly(false,g.p,-3.5f,-7.5f,0,-12,3.5f,-7.5f);g.poly(false,g.p,0,7,-6.5f,2,-6.5f,-2);g.poly(false,g.p,0,3,6.5f,-1,6.5f,-4);
             g.fill(w,1);c.drawCircle(0,11,2.7f,g.p);c.drawCircle(-6.5f,-3,2.2f,g.p);c.drawRect(4.5f,-7,8.5f,-3,g.p);break;
         case DIAGNOSTICS:g.poly(false,g.stroke(w,1,2.7f),-13,1,-7,1,-3,-9,3,9,6.5f,1,13,1);break;
+        case SCREEN:g.round(-11.5f,-10,23,16.5f,3.2f,g.stroke(w,1,3));c.drawLine(-6,12,6,12,g.p);break;
+        case PAGES:g.round(-11.5f,-7.5f,14,18,3.2f,g.fill(w,1));g.stroke(w,1,3);c.drawLine(-3,-11.5f,7,-11.5f,g.p);g.arc(7,-7.5f,4,270,90,g.p);c.drawLine(11,-7.5f,11,5,g.p);break;
+        case VEHICLE:
+            g.poly(true,g.fill(w,1),-12.5f,7.5f,-12.5f,0,-8.8f,-8.2f,8.8f,-8.2f,12.5f,0,12.5f,7.5f);g.poly(true,g.fill(BOTTOM[VEHICLE],1),-8,-1.2f,-6.2f,-5.2f,6.2f,-5.2f,8,-1.2f);
+            g.round(-11.4f,6,5,5.2f,1.3f,g.fill(w,1));g.round(6.4f,6,5,5.2f,1.3f,g.p);break;
+        case LANGUAGE:g.stroke(w,1,2.5f);c.drawCircle(0,0,11.4f,g.p);c.drawLine(-11.4f,0,11.4f,0,g.p);g.r.set(-5.2f,-11.4f,5.2f,11.4f);c.drawRoundRect(g.r,5.2f,11.4f,g.p);break;
         default:g.arc(0,0,11,5,306,g.stroke(w,1,2.7f));g.poly(false,g.p,9.5f,-13,9.5f,-7,3.5f,-7);
         }
     }

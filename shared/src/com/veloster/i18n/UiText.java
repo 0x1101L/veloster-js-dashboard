@@ -197,12 +197,15 @@ public final class UiText {
         EN.put("높음","High");
         EN.put("눌러서 N 계기판과 앱 목록 열기","Tap to open N Dashboard and your app list");
         EN.put("다른 칸과 위치 바꾸기","Swap with another slot");
+        EN.put("다른 테마","More themes");
         EN.put("다음","Next");
+        EN.put("다크 테마","Dark");
         EN.put("닫기","Close");
         EN.put("대기 중","Waiting");
         EN.put("대시보드","Dashboard");
         EN.put("더 투명하게","More transparent");
         EN.put("덜 투명하게","Less transparent");
+        EN.put("독에 표시할 페이지","Pages in the dock");
         EN.put("돌아가기","Back");
         EN.put("뒤 오른쪽","Rear right");
         EN.put("뒤 오른쪽 공기압","Rear-right pressure");
@@ -213,6 +216,7 @@ public final class UiText {
         EN.put("등록됨","Registered");
         EN.put("라이트","Lights");
         EN.put("라이트 스위치","Light switch");
+        EN.put("라이트 테마","Light");
         EN.put("램프 상태 비트","Lamp state bits");
         EN.put("로그 기록만으로는 미확정","Not confirmed by logs alone");
         EN.put("로그 시각","Log time");
@@ -249,6 +253,7 @@ public final class UiText {
         EN.put("미디어 알림","Media notifications");
         EN.put("미디어 재생 중에만","Only while playing");
         EN.put("미리보기","Preview");
+        EN.put("미설정","Not set");
         EN.put("미수신","Not received");
         EN.put("미실시","Not tested");
         EN.put("미연결","Not connected");
@@ -445,6 +450,7 @@ public final class UiText {
         EN.put("일반 설정","General");
         EN.put("일반 설치 앱은 자동 표시됩니다. 목록에서 숨겨도 앱은 삭제되지 않습니다.","Ordinary installed apps appear automatically. Hiding an app does not uninstall it.");
         EN.put("일부 maps 접근 제한 · 미확인","Some maps restricted · Unknown");
+        EN.put("자동","Auto");
         EN.put("작동","Active");
         EN.put("잘못된 방송 횟수","Invalid broadcasts");
         EN.put("장미색","Rose");
@@ -560,6 +566,7 @@ public final class UiText {
         EN.put("페어링된 기기가 없습니다.","No paired devices.");
         EN.put("페어링됨","Paired");
         EN.put("페어링을 요청했습니다. PIN 확인 창이 나타나면 차량 화면에서 확인하세요.","Pairing requested. Confirm the PIN on the head-unit screen if prompted.");
+        EN.put("페이지","Pages");
         EN.put("페이지 설정","Page settings");
         EN.put("포인트 컬러","Accent color");
         EN.put("표시 항목","Visible cards");
@@ -589,6 +596,7 @@ public final class UiText {
         EN.put("형식 오류","Invalid format");
         EN.put("호박색","Amber");
         EN.put("홀수단","Odd");
+        EN.put("화면","Display");
         EN.put("화면 엔진","Render engine");
         EN.put("화면 잠금 상태를 추적할 수 없어 알림만 표시합니다.","Screen lock state cannot be tracked. Only the notification is shown.");
         EN.put("확인","OK");

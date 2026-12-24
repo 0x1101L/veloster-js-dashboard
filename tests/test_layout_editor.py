@@ -63,7 +63,7 @@ class LayoutEditorModelTests(unittest.TestCase):
                 for identity in identities:
                     if identity == "overview.card.standard":
                         continue  # Scope name, resolved through the scope editor.
-                    if identity in ("settings.row.", "settings.back", "settings.apply", "settings.preview"):
+                    if identity in ("settings.row.", "settings.side.", "settings.tile.", "settings.back", "settings.apply", "settings.preview"):
                         continue  # Interaction ID prefix, not a text ID.
                     if identity in registered or any(item.startswith(identity + ".") for item in registered):
                         continue

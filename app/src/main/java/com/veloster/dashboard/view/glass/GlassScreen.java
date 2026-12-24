@@ -33,6 +33,8 @@ public final class GlassScreen {
     private final GlassIcons icons=new GlassIcons(ink);
     private final GlassData data=new GlassData();
     private final GlassPages pages=new GlassPages(ink,icons,data);
+    private final GlassSettings settings=new GlassSettings(ink,icons);
+    public GlassSettings settings(){return settings;}
     private GlassInk.Tone tone=GlassInk.DARK;
     private boolean reduceMotion;
     private DashboardPage.Menu menu=new DashboardPage.Menu();
@@ -152,7 +154,7 @@ public final class GlassScreen {
         Canvas c=ink.c;c.save();c.translate(440,150);c.scale(390,260);c.drawRect(-1,-1,1,1,ink.shade(red,opacity));c.restore();
     }
     private void page(Canvas c,int page,float alpha,float scale,Content content){
-        boolean own=page<=HOME;
+        boolean own=page<=SETTINGS;
         // The shared renderers cannot fade, so they only appear once the page before them is gone.
         if(!own&&(page!=current||alpha<.3f))return;
         ink.alpha=alpha;ink.t=page==F1||page==MUSIC?GlassInk.DARK:tone;
@@ -173,6 +175,7 @@ public final class GlassScreen {
         }else if(page==F1)pages.f1(changedAt);
         else if(page==MUSIC)pages.music();
         else if(page==GRAPHS){if(graphs!=null)pages.graphs(graphs,graphAt,pressed-SLOT);}
+        else if(page==SETTINGS)settings.draw();
         else if(!own)content.draw(c,page);
         c.restore();ink.alpha=1;
     }

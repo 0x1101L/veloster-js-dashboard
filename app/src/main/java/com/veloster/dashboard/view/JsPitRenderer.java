@@ -263,6 +263,9 @@ public final class JsPitRenderer {
         surface.maskScreenCorners(c,theme,width,height,regions.scale);
     }
     private final GlassScreen glass=new GlassScreen();
+    private boolean screenCorners=true;
+    /** A picture of the screen inside another page has no black display corners. */
+    public void setScreenCorners(boolean value){screenCorners=value;}
     /** Page state and touch handling of the Glass Dock design. */
     public GlassScreen glass(){return glass;}
     /** The Glass Dock themes bring their own shell; settings and diagnostics stay inside it as they are. */
@@ -273,18 +276,19 @@ public final class JsPitRenderer {
         WidgetThemeBridge.pushViewport(0,0,regions.scale,width,height);
         try{
             glass.layouts(gaugeLayout,graphLayout);
+            if(settingsPage&&settingsEditor!=null)glass.settings().show(settingsEditor,new SettingsPageRenderer.Layout(theme,new DashboardPage.Content(theme,"settings",regions,false),settingsEditor),
+                theme,interactionController,uiNow);
             glass.draw(c,page,model,samples,now,uiNow,target,track,artwork,mediaBar.controlsVisible(),pageMenu,clock(),new GlassScreen.Backdrop(){public void draw(Canvas canvas){
                 surface.backdrop(canvas,theme,resources,800,480);
                 int veil=widgetBridge.wallpaperVeil(resources,theme);
                 if(veil!=0)canvas.drawColor(veil);
             }},new GlassScreen.Content(){public void draw(Canvas canvas,int id){
                 surface.coordinates(0,0,regions.scale);
-                DashboardPage.Content content=new DashboardPage.Content(theme,id==GlassScreen.SETTINGS?"settings":"diagnostics",regions,false);
-                if(id==GlassScreen.DIAGNOSTICS){diagnosticsRenderer.viewport(content);diagnosticsRenderer.draw(canvas,samples,diagnostic,model.dctTemperatures(now),track,carPlayLibraryStatus,carPlayProcessStatus,bluetoothStatus);}
-                else{if(settingsEditor!=null)settingsRenderer.draw(canvas,theme,resources,settingsEditor,content);else settingsRenderer.draw(canvas,theme,resources,settingsLanguage,model.jsProfile(),content);}
+                DashboardPage.Content content=new DashboardPage.Content(theme,"diagnostics",regions,false);
+                diagnosticsRenderer.viewport(content);diagnosticsRenderer.draw(canvas,samples,diagnostic,model.dctTemperatures(now),track,carPlayLibraryStatus,carPlayProcessStatus,bluetoothStatus);
             }});
         }finally{WidgetThemeBridge.popViewport();c.restore();}
-        surface.maskScreenCorners(c,theme,width,height,regions.scale);
+        if(screenCorners)surface.maskScreenCorners(c,theme,width,height,regions.scale);
     }
     private void box(Canvas c,float l,float t,float r,float b,int color){
         // A 1 px divider is not a surface: glass would replace the alpha of its colour.

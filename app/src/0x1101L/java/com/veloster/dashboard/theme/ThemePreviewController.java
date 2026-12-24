@@ -5,6 +5,7 @@ import android.content.Context;
 import com.veloster.dashboard.view.DashboardPage;
 import com.veloster.dashboard.view.JsPitRenderer;
 import com.veloster.dashboard.view.PitRenderer;
+import com.veloster.dashboard.view.glass.GlassScreen;
 import com.veloster.dashboard.view.overview.OverviewLayout;
 import com.veloster.dashboard.vehicle.ShiftGuide;
 import com.veloster.dashboard.vehicle.Telemetry;
@@ -66,6 +67,12 @@ public final class ThemePreviewController {
     public OverviewLayout layout(){return layout;}
     public void draw(Canvas canvas,int width,int height){
         long now=2000;
+        // The Glass Dock design exists for one screen size: show that screen, scaled to fit.
+        if(js&&GlassScreen.supports(draft,DashboardPage.regions(800,480,draft,false))&&(width!=800||height!=480)){
+            float scale=Math.min(width/800f,height/480f);
+            canvas.save();canvas.translate((width-800*scale)/2,(height-480*scale)/2);canvas.scale(scale,scale);
+            jsPit.setScreenCorners(false);draw(canvas,800,480);jsPit.setScreenCorners(true);canvas.restore();return;
+        }
         if(js){jsPit.setOverviewLayout(layout);jsPit.draw(canvas,width,height,false,fixture,now,ShiftGuide.DEFAULT,false,null);}
         else {pit.setOverviewLayout(layout);pit.draw(canvas,width,height,false,fixture,now,ShiftGuide.DEFAULT,false,null);}
     }

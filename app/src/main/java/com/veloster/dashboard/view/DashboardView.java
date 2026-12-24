@@ -14,6 +14,7 @@ import com.veloster.dashboard.debugger.JsSessionLog;
 import com.veloster.dashboard.debugger.BluetoothRuntimeProbe;
 
 import com.veloster.dashboard.view.glass.GlassScreen;
+import com.veloster.dashboard.view.glass.GlassSettings;
 import com.veloster.dashboard.view.overview.OverviewLayout;
 import com.veloster.dashboard.view.gauge.GaugeEditor;
 import com.veloster.dashboard.view.gauge.GaugeLayout;
@@ -407,7 +408,14 @@ public final class DashboardView extends View implements Runnable {
             +(activeTheme.usesLiquidGlass()?1:0);}
     private void syncUiSettings(DashboardPage.Regions display){
         if(display.mediaEnabled||glassActive(display))media=false;
-        if(!settingsVisible)return;
+        boolean glass=glassActive(display);
+        settingsEditor.diagnostics=diagnosticsEnabled;settingsEditor.language=glassLanguage();
+        if(glass!=settingsEditor.glass){
+            settingsEditor.glass=glass;
+            // The two designs have different pages: start again at the first one.
+            if(!selectionEditor&&!diagnosticsOpen())settingsRoot();
+        }
+        if(!settingsVisible||glass)return;
         int screen=settingsEditor.screen;
         boolean unavailableMediaEditor=screen==SettingsPageRenderer.MEDIA_BAR||screen==SettingsPageRenderer.MEDIA_NOTICES;
         boolean changedGroup=screen==SettingsPageRenderer.UI_GROUP&&settingsEditor.actions.length!=uiSettingsRowCount(display);
@@ -474,7 +482,11 @@ public final class DashboardView extends View implements Runnable {
     private String orderLabel(int value){
         String label="";for(int i=0;i<3;i++){String id=DashboardPage.f1OrderNode(value,i);if(i>0)label+=" · ";label+=UiText.t("speed".equals(id)?"속도":"gear".equals(id)?"기어":"RPM");}return label;
     }
-    private void settingsRoot(){settingsEditor.root(languageLabel(),DATA.jsProfile(),diagnosticsEnabled);}
+    private String glassLanguage(){String selected=LanguageSettings.selection(activity);return "auto".equals(selected)?UiText.t("자동"):"ko".equals(selected)?"한국어":"English";}
+    private void settingsRoot(){
+        if(settingsEditor.glass){openSettingsPage(SettingsPageRenderer.UI_GROUP);return;}
+        settingsEditor.root(languageLabel(),DATA.jsProfile(),diagnosticsEnabled);
+    }
     private String overviewPreferenceKey(){return "overview_signals_v1_"+(DATA.jsProfile()?"js":DATA.jsnProfile()?"jsn":DATA.pdProfile()?"pd":"default");}
     private String overviewCardPreferenceKey(){return overviewPreferenceKey()+"_cards_"+activeTheme.id;}
     private String overviewHiddenCardPreferenceKey(){return overviewCardPreferenceKey()+"_hidden";}
@@ -530,6 +542,7 @@ public final class DashboardView extends View implements Runnable {
         String title="";String[] labels=new String[0],values=new String[0];int[] actions=new int[0];int selected=0,parent=ui;
         String[] rowIds=new String[0];
         int[] sectionStarts=null;String[] sectionTitles=null;
+        if(settingsEditor.glass&&(screen==ui||screen==SettingsPageRenderer.PAGE_GROUP)){glassSettingsPage(screen);return;}
         switch(screen){
         case SettingsPageRenderer.DIAGNOSTICS:
             if(!diagnosticsEnabled||!DATA.jsProfile())return;
@@ -722,6 +735,38 @@ public final class DashboardView extends View implements Runnable {
         }
         invalidate();
     }
+    /** The two groups of the Glass Dock settings that differ from the shared design; settings without effect on it are left out. */
+    private void glassSettingsPage(int screen){
+        if(screen==SettingsPageRenderer.UI_GROUP){
+            settingsEditor.page(screen,-1,UiText.t("화면"),tr("배경화면","투명도","메뉴 배치","미디어 버튼","애니메이션 줄이기"),
+                new String[]{UiText.t(themeStore.selectedWallpaperId().length()==0?"테마 기본값":"사용자 선택"),glassTransparencyLabels()[glassChoiceIndex(GLASS_TRANSPARENCY_CHOICES,themeStore.liquidGlassTransparency())],menuPositionLabel(),"",""},
+                new int[]{SettingsPageRenderer.WALLPAPER,SettingsPageRenderer.LIQUID_GLASS_TRANSPARENCY,SettingsPageRenderer.MENU_POSITION,SettingsPageRenderer.MEDIA_BUTTONS,SettingsPageRenderer.REDUCE_MOTION});
+            settingsEditor.rowIds=new String[]{"wallpaper","transparency","menu_position","media_buttons","reduce_motion"};
+            settingsEditor.switches=new Boolean[]{null,null,null,Boolean.valueOf(mediaButtons),Boolean.valueOf(reduceMotion)};
+        }else{
+            settingsEditor.page(screen,-1,UiText.t("페이지"),new String[]{"F1",UiText.t("게이지"),UiText.t("그래프"),UiText.t("F1 목표 RPM")},
+                new String[]{"","","",shiftTarget+" rpm"},new int[]{SettingsPageRenderer.PAGE_MENU,SettingsPageRenderer.PAGE_MENU,SettingsPageRenderer.PAGE_MENU,SettingsPageRenderer.SHIFT_TARGET});
+            settingsEditor.rowIds=new String[]{"f1","gauges","graphs","shift_target"};settingsEditor.switches=new Boolean[4];
+            for(int i=0;i<3;i++)settingsEditor.switches[i]=Boolean.valueOf(pageMenu.visible(GLASS_PAGES[i]));
+            settingsEditor.sections(new int[]{0,3},tr("독에 표시할 페이지","F1"),new String[]{"dock","f1"});
+        }
+        settingsEditor.selected=-1;invalidate();
+    }
+    private static final int[] GLASS_PAGES={DashboardPage.F1,DashboardPage.GAUGES,DashboardPage.GRAPHS};
+    private void glassSwitch(int item){
+        boolean value=!settingsEditor.switches[item].booleanValue();float scroll=settingsEditor.pageScrollY;
+        android.content.SharedPreferences.Editor prefs=activity.getSharedPreferences("pit_vehicle_ui",0).edit();
+        switch(settingsEditor.actions[item]){
+        case SettingsPageRenderer.PAGE_MENU:pageMenu.visible(GLASS_PAGES[item],value);prefs.putInt("page_menu_visible_mask",pageMenu.mask()).apply();break;
+        case SettingsPageRenderer.MEDIA_BUTTONS:mediaButtons=value;prefs.putInt(MEDIA_BUTTONS,value?1:0).apply();break;
+        case SettingsPageRenderer.REDUCE_MOTION:saveReduceMotion(value);break;
+        }
+        glassSettingsPage(settingsEditor.screen);settingsEditor.pageScrollY=scroll;
+    }
+    private void saveReduceMotion(boolean value){
+        reduceMotion=value;themeStore.saveReduceMotion(value);
+        interactionController.setReduceMotion(value);renderer.setReduceMotion(value);jsRenderer.setReduceMotion(value);
+    }
     private void settingsBack(){
         if(settingsEditor.screen==SettingsPageRenderer.OVERVIEW_MIGRATE)overviewMigrationSignals=null;
         if(selectionEditor){
@@ -729,7 +774,9 @@ public final class DashboardView extends View implements Runnable {
             if(settingsEditor.screen==SettingsPageRenderer.GAUGE_MENU||settingsEditor.screen==SettingsPageRenderer.GRAPH_SIGNAL||settingsEditor.screen==SettingsPageRenderer.TRANSMISSION){cancelSelectionEditor();return;}
             if(parent>=SettingsPageRenderer.GAUGE_MENU&&parent<=SettingsPageRenderer.TRANSMISSION){openSelectionPage(parent);return;}
         }
-        int screen=settingsEditor.screen,parent=settingsEditor.parent;if(parent<0)settingsRoot();else openSettingsPage(parent);if(screen==11)settingsEditor.selected=previewThemeIndex;invalidate();
+        int screen=settingsEditor.screen,parent=settingsEditor.parent;
+        if(settingsEditor.glass&&screen!=SettingsPageRenderer.THEME_PREVIEW)parent=SettingsPageRenderer.glassRoot(screen);
+        if(parent<0)settingsRoot();else openSettingsPage(parent);if(screen==11)settingsEditor.selected=previewThemeIndex;invalidate();
     }
     private void beginSelectionEditor(int screen,int slot){
         selectionOriginSettings=settingsVisible;selectionEditor=true;settingsVisible=true;editingGaugeSlot=screen==SettingsPageRenderer.GAUGE_MENU?slot:-1;editingGraphSlot=screen==SettingsPageRenderer.GRAPH_SIGNAL?slot:-1;
@@ -738,6 +785,15 @@ public final class DashboardView extends View implements Runnable {
         if(screen==SettingsPageRenderer.TRANSMISSION)transmissionDraft=transmissionSetting.get();
         openSelectionPage(screen);invalidate();
     }
+    /** Signals offered for a card. This car never sends an oil temperature, so the Glass Dock design does not offer it. */
+    private int[] signalChoices=new int[0];
+    private int[] signalChoices(){
+        int skip=settingsEditor.glass?1:-1,count=Telemetry.LABELS.length-(skip<0?0:1);int[] result=new int[count];
+        for(int i=0,n=0;i<Telemetry.LABELS.length;i++)if(i!=skip)result[n++]=i;
+        return result;
+    }
+    private String[] signalLabels(){String[] result=new String[signalChoices.length];for(int i=0;i<result.length;i++)result[i]=UiText.t(Telemetry.LABELS[signalChoices[i]]);return result;}
+    private int signalRow(int signal){for(int i=0;i<signalChoices.length;i++)if(signalChoices[i]==signal)return i;return 0;}
     private void openSelectionPage(int screen){
         String title="";String[] labels=new String[0],values=new String[0];int[] actions=new int[0];int selected=0,parent=-1;
         String[] rowIds=new String[0];
@@ -748,7 +804,7 @@ public final class DashboardView extends View implements Runnable {
             rowIds=new String[]{"signal","style","swap","reset"};
             actions=new int[]{SettingsPageRenderer.GAUGE_SIGNAL,SettingsPageRenderer.GAUGE_STYLE,SettingsPageRenderer.GAUGE_SWAP,SettingsPageRenderer.GAUGE_RESET};break;
         case SettingsPageRenderer.GAUGE_SIGNAL:
-            title=UiText.t("표시 항목");labels=UiText.list(Telemetry.LABELS);rowIds=new String[labels.length];for(int i=0;i<labels.length;i++)rowIds[i]="signal_"+i;selected=gaugeDraftSignals[editingGaugeSlot];parent=SettingsPageRenderer.GAUGE_MENU;break;
+            title=UiText.t("표시 항목");signalChoices=signalChoices();labels=signalLabels();rowIds=new String[labels.length];for(int i=0;i<labels.length;i++)rowIds[i]="signal_"+signalChoices[i];selected=signalRow(gaugeDraftSignals[editingGaugeSlot]);parent=SettingsPageRenderer.GAUGE_MENU;break;
         case SettingsPageRenderer.GAUGE_STYLE:
             title=UiText.t("게이지 모양");labels=tr("원형","막대","숫자");rowIds=new String[]{"round","bar","digital"};selected=gaugeDraftStyles[editingGaugeSlot];parent=SettingsPageRenderer.GAUGE_MENU;break;
         case SettingsPageRenderer.GAUGE_SWAP:
@@ -756,7 +812,7 @@ public final class DashboardView extends View implements Runnable {
         case SettingsPageRenderer.GAUGE_RESET:
             title=UiText.t("기본 배치로 복원");labels=new String[]{UiText.t("모든 게이지의 항목과 모양을 초기화합니다.")};rowIds=new String[]{"description"};parent=SettingsPageRenderer.GAUGE_MENU;break;
         case SettingsPageRenderer.GRAPH_SIGNAL:
-            title=UiText.t("그래프 ")+(editingGraphSlot+1)+UiText.t(" · 표시 항목");labels=UiText.list(Telemetry.LABELS);rowIds=new String[labels.length];for(int i=0;i<labels.length;i++)rowIds[i]="signal_"+i;selected=graphDraftSignal;break;
+            title=UiText.t("그래프 ")+(editingGraphSlot+1)+UiText.t(" · 표시 항목");signalChoices=signalChoices();labels=signalLabels();rowIds=new String[labels.length];for(int i=0;i<labels.length;i++)rowIds[i]="signal_"+signalChoices[i];selected=signalRow(graphDraftSignal);break;
         case SettingsPageRenderer.TRANSMISSION:
             title=UiText.t("변속기 선택");labels=tr("DCT","수동");rowIds=new String[]{"dct","manual"};selected=transmissionDraft-1;break;
         }
@@ -773,11 +829,11 @@ public final class DashboardView extends View implements Runnable {
     }
     private void commitSelectionEditor(){
         int screen=settingsEditor.screen,selected=settingsEditor.selected;
-        if(screen==SettingsPageRenderer.GAUGE_SIGNAL)gaugeDraftSignals[editingGaugeSlot]=selected;
+        if(screen==SettingsPageRenderer.GAUGE_SIGNAL)gaugeDraftSignals[editingGaugeSlot]=signalChoices[selected];
         else if(screen==SettingsPageRenderer.GAUGE_STYLE)gaugeDraftStyles[editingGaugeSlot]=selected;
         else if(screen==SettingsPageRenderer.GAUGE_SWAP){int n=gaugeDraftSignals[editingGaugeSlot];gaugeDraftSignals[editingGaugeSlot]=gaugeDraftSignals[selected];gaugeDraftSignals[selected]=n;n=gaugeDraftStyles[editingGaugeSlot];gaugeDraftStyles[editingGaugeSlot]=gaugeDraftStyles[selected];gaugeDraftStyles[selected]=n;String id=gaugeDraftCardIds[editingGaugeSlot];gaugeDraftCardIds[editingGaugeSlot]=gaugeDraftCardIds[selected];gaugeDraftCardIds[selected]=id;}
         else if(screen==SettingsPageRenderer.GAUGE_RESET){gaugeLayout.reset();gaugeEditor.save();cancelSelectionEditor();return;}
-        else if(screen==SettingsPageRenderer.GRAPH_SIGNAL){graphLayout.signal(editingGraphSlot,selected);graphEditor.save();cancelSelectionEditor();return;}
+        else if(screen==SettingsPageRenderer.GRAPH_SIGNAL){graphLayout.signal(editingGraphSlot,signalChoices[selected]);graphEditor.save();cancelSelectionEditor();return;}
         else if(screen==SettingsPageRenderer.TRANSMISSION){transmissionDraft=selected+1;transmissionSetting.save(transmissionDraft);if(transmissionListener!=null)transmissionListener.changed(transmissionDraft);DATA.jsTransmissionSetting(transmissionDraft);cancelSelectionEditor();return;}
         else if(screen==SettingsPageRenderer.GAUGE_MENU){for(int i=0;i<GaugeLayout.SLOTS;i++)gaugeLayout.set(i,gaugeDraftSignals[i],gaugeDraftStyles[i]);gaugeLayout.cardIds(gaugeDraftCardIds);gaugeEditor.save();cancelSelectionEditor();return;}
         if(screen==SettingsPageRenderer.GAUGE_SIGNAL||screen==SettingsPageRenderer.GAUGE_STYLE||screen==SettingsPageRenderer.GAUGE_SWAP){
@@ -804,6 +860,16 @@ public final class DashboardView extends View implements Runnable {
     }
     private void settingsTap(int item,float x,float y,SettingsPageRenderer.Layout layout){
         if(item==-2){if(selectionEditor)cancelSelectionEditor();else if(settingsEditor.screen<0){settingsVisible=false;if(glassActive(displayRegions()))jsRenderer.glass().show(GlassScreen.HOME);}else settingsBack();invalidate();return;}
+        if(settingsEditor.glass&&item<=SettingsPageRenderer.TILE_HIT){
+            int tile=SettingsPageRenderer.TILE_HIT-item;ThemeSpec choice=tile<GlassSettings.THEMES.length?themeCatalog.all().get(GlassSettings.THEMES[tile]):null;
+            if(choice==null)openSettingsPage(SettingsPageRenderer.THEME);
+            else{themeStore.save(choice.id);applyTheme(choice);openSettingsPage(SettingsPageRenderer.UI_GROUP);}
+            return;
+        }
+        if(settingsEditor.glass&&item<=SettingsPageRenderer.SIDE_HIT){
+            if(selectionEditor)selectionEditor=false;
+            openSettingsPage(SettingsPageRenderer.GLASS_GROUPS[SettingsPageRenderer.SIDE_HIT-item]);return;
+        }
         if(item==-7){layout.tapPreview(settingsEditor,x,y);invalidate();return;}
         if(settingsEditor.screen==SettingsPageRenderer.WALLPAPER){
             if(item==-8){
@@ -842,6 +908,7 @@ public final class DashboardView extends View implements Runnable {
             overviewLayout.moveUp(item);saveOverviewSignalPreference();openSettingsPage(SettingsPageRenderer.OVERVIEW_ORDER);
             settingsEditor.selected=Math.max(0,item-1);invalidate();return;
         }
+        if(settingsEditor.switches!=null&&settingsEditor.switches[item]!=null){glassSwitch(item);return;}
         if(settingsEditor.actions.length>item){
             int action=settingsEditor.actions[item];
             if(action==0&&settingsEditor.screen!=-1){invalidate();return;}
@@ -933,8 +1000,7 @@ public final class DashboardView extends View implements Runnable {
         case SettingsPageRenderer.MEDIA_BUTTON_STYLE:
             mediaButtonStyle=selected==0?0:1;activity.getSharedPreferences("pit_vehicle_ui",0).edit().putInt(MEDIA_BUTTON_STYLE,mediaButtonStyle).apply();break;
         case SettingsPageRenderer.REDUCE_MOTION:
-            reduceMotion=selected==1;themeStore.saveReduceMotion(reduceMotion);
-            interactionController.setReduceMotion(reduceMotion);renderer.setReduceMotion(reduceMotion);jsRenderer.setReduceMotion(reduceMotion);
+            saveReduceMotion(selected==1);
             syncUiSettings(displayRegions());invalidate();break;
         case SettingsPageRenderer.SHIFT_TARGET:
             shiftTarget=ShiftGuide.clamp(0,DATA.pdLayoutProfile())+selected*100;
@@ -1037,6 +1103,8 @@ public final class DashboardView extends View implements Runnable {
             if(hit==-2)return "settings.back";
             if(hit==-3||hit==-8)return "settings.apply";
             if(hit==-6)return "settings.preview";
+            if(hit<=SettingsPageRenderer.TILE_HIT)return "settings.tile."+(SettingsPageRenderer.TILE_HIT-hit);
+            if(hit<=SettingsPageRenderer.SIDE_HIT)return "settings.side."+(SettingsPageRenderer.SIDE_HIT-hit);
             return hit>=0?"settings.row."+hit:null;
         }
         if(pageState.is(DashboardPage.OVERVIEW)){

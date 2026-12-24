@@ -2,6 +2,7 @@ package com.veloster.dashboard.view;
 
 import com.veloster.dashboard.theme.ThemeResources;
 import com.veloster.dashboard.view.DashboardPage.Bounds;
+import com.veloster.dashboard.view.glass.GlassSettings;
 import com.veloster.dashboard.theme.ThemeSpec;
 import android.graphics.Canvas;
 import android.graphics.Bitmap;
@@ -28,15 +29,15 @@ public final class SettingsPageRenderer {
     SettingsPageRenderer(com.veloster.dashboard.theme.ThemeSurface surface){this.surface=surface;}
     private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);
 
-    static final int LANGUAGE=0,THEME=1,SHIFT_TARGET=2,MEDIA_BAR=3,PAGE_MENU=4,MENU_POSITION=5,VEHICLE_SETTINGS=40;
-    static final int PEDAL_BAR=6,BRAKE_BAR=7,F1_ORDER=8,UI_GROUP=9,F1_GROUP=10,THEME_PREVIEW=11,MENU_STYLE=12,MEDIA_NOTICES=13,MEDIA_BUTTONS=29,MEDIA_BUTTON_STYLE=30,PAGE_GROUP=31,THEME_SETTINGS=32,MENU_SHAPE=33;
-    static final int OVERVIEW_GROUP=36,OVERVIEW_SIGNALS=37,OVERVIEW_ORDER=38,OVERVIEW_RESET=39;
-    static final int OVERVIEW_MIGRATE=41;
+    public static final int LANGUAGE=0,THEME=1,SHIFT_TARGET=2,MEDIA_BAR=3,PAGE_MENU=4,MENU_POSITION=5,VEHICLE_SETTINGS=40;
+    public static final int PEDAL_BAR=6,BRAKE_BAR=7,F1_ORDER=8,UI_GROUP=9,F1_GROUP=10,THEME_PREVIEW=11,MENU_STYLE=12,MEDIA_NOTICES=13,MEDIA_BUTTONS=29,MEDIA_BUTTON_STYLE=30,PAGE_GROUP=31,THEME_SETTINGS=32,MENU_SHAPE=33;
+    public static final int OVERVIEW_GROUP=36,OVERVIEW_SIGNALS=37,OVERVIEW_ORDER=38,OVERVIEW_RESET=39;
+    public static final int OVERVIEW_MIGRATE=41;
     public static final int REDUCE_MOTION=42;
     private com.veloster.dashboard.engine.canvas.core.WidgetInteractionController interactionController;
     private long interactionNowMs;
     public void setInteractionContext(com.veloster.dashboard.engine.canvas.core.WidgetInteractionController controller,long nowMs){interactionController=controller;interactionNowMs=nowMs;widgetBridge.setInteractionContext(controller,nowMs);}
-    static final int WALLPAPER=14,DIAGNOSTICS=15,MENU_DOCK=16;
+    public static final int WALLPAPER=14,DIAGNOSTICS=15,MENU_DOCK=16;
     static final int LIQUID_GLASS=17,LIQUID_GLASS_TRANSPARENCY=18,LIQUID_GLASS_BLUR=19,LIQUID_GLASS_HIGHLIGHT=27;
     static final int ACCENT_PALETTE=28;
     static final int WALLPAPER_COLUMNS=3;
@@ -46,7 +47,17 @@ public final class SettingsPageRenderer {
     private static final int ITEM_HORIZONTAL_INSET=12;
     private static final int HEADER_ACTION_INSET=12;
     private static final int GROUP_INSET=0;
-    private static boolean choicePage(int screen){return screen==REDUCE_MOTION||screen>=0&&screen<=8||screen==MENU_STYLE||screen==MENU_SHAPE||screen==MEDIA_NOTICES||screen==MEDIA_BUTTONS||screen==MEDIA_BUTTON_STYLE||screen==OVERVIEW_SIGNALS||screen==OVERVIEW_MIGRATE||screen==MENU_DOCK||screen==LIQUID_GLASS_TRANSPARENCY||screen==LIQUID_GLASS_BLUR||screen==LIQUID_GLASS_HIGHLIGHT||screen==ACCENT_PALETTE||screen>=GAUGE_SIGNAL&&screen<=GAUGE_SWAP||screen==GRAPH_SIGNAL||screen==TRANSMISSION;}
+    /** Group page of the Glass Dock settings that a page belongs to. */
+    public static int glassRoot(int screen){
+        switch(screen){
+        case PAGE_GROUP:case PAGE_MENU:case F1_GROUP:case SHIFT_TARGET:case PEDAL_BAR:case BRAKE_BAR:case F1_ORDER:
+        case OVERVIEW_GROUP:case OVERVIEW_SIGNALS:case OVERVIEW_ORDER:case OVERVIEW_MIGRATE:return PAGE_GROUP;
+        case VEHICLE_SETTINGS:case TRANSMISSION:return VEHICLE_SETTINGS;case LANGUAGE:case DIAGNOSTICS:return screen;default:return UI_GROUP;}
+    }
+    static final int[] GLASS_GROUPS={UI_GROUP,PAGE_GROUP,VEHICLE_SETTINGS,LANGUAGE,DIAGNOSTICS};
+    /** Hits beside the rows: a group of the list and a theme picture. */
+    static final int SIDE_HIT=-20,TILE_HIT=-30;
+    public static boolean choicePage(int screen){return screen==REDUCE_MOTION||screen>=0&&screen<=8||screen==MENU_STYLE||screen==MENU_SHAPE||screen==MEDIA_NOTICES||screen==MEDIA_BUTTONS||screen==MEDIA_BUTTON_STYLE||screen==OVERVIEW_SIGNALS||screen==OVERVIEW_MIGRATE||screen==MENU_DOCK||screen==LIQUID_GLASS_TRANSPARENCY||screen==LIQUID_GLASS_BLUR||screen==LIQUID_GLASS_HIGHLIGHT||screen==ACCENT_PALETTE||screen>=GAUGE_SIGNAL&&screen<=GAUGE_SWAP||screen==GRAPH_SIGNAL||screen==TRANSMISSION;}
     private static boolean applyPage(int screen){return choicePage(screen)||screen==GAUGE_RESET;}
     /** Stable page identifiers are independent of translated titles and positions. */
     private static String pageId(int screen){
@@ -70,18 +81,20 @@ public final class SettingsPageRenderer {
     }
     public static final class Editor {
         public interface Preview {void draw(Canvas canvas,int width,int height);void tap(float x,float y,int width,int height);}
-        int screen=-1,parent=-1,selected;boolean[] checked;
+        public int screen=-1,parent=-1,selected;public boolean[] checked;
+        /** The Glass Dock design: two panes, and switches that act at once. A null entry is an ordinary row. */
+        public boolean glass,diagnostics;public String language="";public Boolean[] switches;
         float pageScrollY=Float.NaN;
-        Preview preview;
-        ThemeSpec.Wallpaper[] wallpapers=new ThemeSpec.Wallpaper[0];
-        Bitmap[] wallpaperThumbnails=new Bitmap[0];
+        public Preview preview;
+        public ThemeSpec.Wallpaper[] wallpapers=new ThemeSpec.Wallpaper[0];
+        public Bitmap[] wallpaperThumbnails=new Bitmap[0];
         boolean[] wallpaperThumbnailTried=new boolean[0];
-        int[] swatches;
-        String title="",message="";String[] labels=new String[0],values=new String[0];int[] actions=new int[0];
+        public int[] swatches;
+        public String title="",message="";public String[] labels=new String[0],values=new String[0];public int[] actions=new int[0];
         String[] rowIds=new String[0];
-        int[] sectionStarts={0};String[] sectionTitles={""},sectionIds={""};
+        public int[] sectionStarts={0};public String[] sectionTitles={""},sectionIds={""};
         public void page(int id,int parent,String title,String[] labels,String[] values,int[] actions){
-            this.screen=id;this.parent=parent;this.title=title;this.labels=labels;this.values=values;this.actions=actions;pageScrollY=Float.NaN;checked=null;message="";preview=null;
+            this.screen=id;this.parent=parent;this.title=title;this.labels=labels;this.values=values;this.actions=actions;pageScrollY=Float.NaN;checked=null;switches=null;message="";preview=null;
             rowIds=new String[0];
             sectionStarts=new int[]{0};sectionTitles=new String[]{""};sectionIds=new String[]{""};
             wallpapers=new ThemeSpec.Wallpaper[0];wallpaperThumbnails=new Bitmap[0];wallpaperThumbnailTried=new boolean[0];swatches=null;
@@ -112,22 +125,37 @@ public final class SettingsPageRenderer {
     }
     /** One page-level scroll viewport containing one or more independent list groups. */
     public static final class Layout {
-        final Bounds area,back,apply,previewButton,preview,viewport;
-        final int gap,offset,count,rowPad,sectionCount,columns;
+        public final Bounds area,back,apply,previewButton,preview,viewport;
+        /** Pane of the Glass Dock design; null in the shared design. */
+        public final Bounds pane;public final boolean tiles;
+        public final int gap,offset,count,rowPad,sectionCount,columns;
         final float tileGap,tileWidth,tileHeight;
-        final float rowHeight,firstRowY,pageScrollY,maxPageScroll,contentHeight;
-        final float[] rowTops,sectionHeaderTops,sectionBodyTops,sectionBottoms;
-        final boolean wallpaperGrid;
+        public final float rowHeight,firstRowY,pageScrollY,maxPageScroll,contentHeight;
+        public final float[] rowTops,sectionHeaderTops,sectionBodyTops,sectionBottoms;
+        public final boolean wallpaperGrid;
         public Layout(ThemeSpec theme,DashboardPage.Content content,Editor editor){
-            area=content.padded(theme).inset(GROUP_INSET);
-            gap=theme.layoutSpacing().gap;
+            boolean glass=editor.glass;int screen=editor.screen;
+            // Editors of a gauge or graph card and the theme preview use the whole width.
+            boolean wide=glass&&(editor.preview!=null||screen>=GAUGE_MENU&&screen<=GRAPH_SIGNAL);
+            pane=!glass?null:wide?new Bounds(88,7,705,466):new Bounds(333,7,460,466);
+            tiles=glass&&screen==UI_GROUP;
+            area=glass?new Bounds(pane.x+12,pane.y+7,pane.width-24,pane.height-19):content.padded(theme).inset(GROUP_INSET);
+            gap=glass?12:theme.layoutSpacing().gap;
             rowPad=ITEM_HORIZONTAL_INSET;
             float header=40;
             float button=Math.min(area.width*.23f,96+2*HEADER_ACTION_INSET);
+            if(glass){
+                boolean root=screen==UI_GROUP||screen==PAGE_GROUP||screen==VEHICLE_SETTINGS||screen==LANGUAGE;
+                boolean act=applyPage(screen)||screen==WALLPAPER;float w=screen==WALLPAPER?118:88;
+                back=new Bounds(area.x+2,area.y,root?0:88,header);
+                apply=new Bounds(area.right()-(act?w:0),area.y+1,act?w:0,38);
+                previewButton=new Bounds(apply.x-(screen==THEME?106:0),area.y+1,screen==THEME?96:0,38);
+            }else{
             back=new Bounds(area.x,area.y,button,header);
             apply=new Bounds(area.right()-button,area.y,button,header);
             previewButton=new Bounds(apply.x-button-theme.layoutSpacing().gap,area.y,button,header);
-            float top=back.bottom()+gap+(editor.screen==F1_ORDER||editor.screen==OVERVIEW_ORDER||editor.preview!=null?24:0);
+            }
+            float top=tiles?180:back.bottom()+gap+(editor.screen==F1_ORDER||editor.screen==OVERVIEW_ORDER||editor.preview!=null&&!glass?24:0);
             float message=editor.message.length()>0?24:0;
             viewport=new Bounds(area.x,top,area.width,Math.max(0,area.bottom()-top-message));
             preview=new Bounds(area.x,top,(int)area.width,(int)Math.max(0,area.bottom()-top));
@@ -148,7 +176,7 @@ public final class SettingsPageRenderer {
                 contentHeight=sectionBottoms[0];
             }else{
                 tileGap=tileWidth=tileHeight=0;
-                rowHeight=44;
+                rowHeight=glass?56.2f:44;
                 float cursor=0;
                 for(int s=0;s<sectionCount;s++){
                     int start=editor.sectionStarts.length==0?0:editor.sectionStarts[s];
@@ -178,6 +206,10 @@ public final class SettingsPageRenderer {
         }
         public int hit(Editor editor,float x,float y){
             if(back.contains(x,y))return -2;
+            if(pane!=null){
+                if(pane.x>300)for(int i=0;i<(editor.diagnostics?5:4);i++)if(GlassSettings.side(i).contains(x,y))return SIDE_HIT-i;
+                if(tiles)for(int i=0;i<3;i++)if(GlassSettings.tile(i).contains(x,y))return TILE_HIT-i;
+            }
             if(editor.screen==WALLPAPER&&apply.contains(x,y))return -8;
             if(applyPage(editor.screen)&&apply.contains(x,y))return -3;
             if(editor.screen==THEME&&previewButton.contains(x,y))return -6;
@@ -192,11 +224,11 @@ public final class SettingsPageRenderer {
             for(int i=0;i<rowTops.length;i++)if(pageY>=rowTops[i]&&pageY<rowTops[i]+rowHeight)return i;
             return -1;
         }
-        Bounds wallpaperTile(int index){
+        public Bounds wallpaperTile(int index){
             int column=index%WALLPAPER_COLUMNS,row=index/WALLPAPER_COLUMNS;
             return new Bounds(viewport.x+column*(tileWidth+tileGap),viewport.y+row*rowHeight-pageScrollY,tileWidth,tileHeight);
         }
-        Bounds rowBounds(int index){return new Bounds(viewport.x,viewport.y+rowTops[index]-pageScrollY,viewport.width,rowHeight);}
+        public Bounds rowBounds(int index){return new Bounds(viewport.x,viewport.y+rowTops[index]-pageScrollY,viewport.width,rowHeight);}
         private float clampScroll(float position){return Math.max(0,Math.min(maxPageScroll,position));}
         boolean scrollPageBy(Editor editor,float delta){
             float next=clampScroll(pageScrollY+delta);

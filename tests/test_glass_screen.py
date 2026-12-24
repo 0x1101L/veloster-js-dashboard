@@ -31,6 +31,28 @@ public class GlassScreenHostTest {
   v.removeCallbacks(hold);hold.run();v.onTouchEvent(new MotionEvent(1,x+3,y+2));
   ok((Boolean)get(v,"selectionEditor")&&(Boolean)get(v,"settingsVisible"),"the editor is open");return (Integer)get(v,page0==GlassScreen.GRAPHS?"editingGraphSlot":"editingGaugeSlot");
  }
+ static int screen()throws Exception{return DashboardDesktop.settingsScreen(v);}
+ static int number(String name)throws Exception{Field f=SettingsPageRenderer.class.getDeclaredField(name);f.setAccessible(true);return f.getInt(null);}
+ static void settings(String theme)throws Exception{
+  java.util.List<String> t;String other=theme.equals("glass_dock")?"glass_dock_dark":"glass_dock";
+  ok(screen()==number("UI_GROUP"),"opens on the display group");
+  tap(700,377);ok(!(Boolean)get(v,"mediaButtons")&&saved("pit_vehicle_ui","media_buttons")==0,"the switch acts at once");tap(700,377);ok((Boolean)get(v,"mediaButtons"),"and back");
+  tap(700,433);ok((Boolean)get(v,"reduceMotion"),"less motion");tap(700,433);ok(!(Boolean)get(v,"reduceMotion"),"motion again");
+  float x=theme.equals("glass_dock")?420:560;tap(x,95);ok(((ThemeSpec)get(v,"activeTheme")).id.equals(other)&&screen()==number("UI_GROUP"),"the other theme picture");
+  tap(980-x,95);ok(((ThemeSpec)get(v,"activeTheme")).id.equals(theme),"and this one again");
+  t=tap(700,95);ok(screen()==number("THEME")&&t.contains("적용")&&t.contains("미리보기"),"all themes "+t);tap(365,33);ok(screen()==number("UI_GROUP"),"back to the group");
+  t=tap(500,208);ok(screen()==number("WALLPAPER"),"wallpapers");tap(365,33);ok(screen()==number("UI_GROUP"),"back from wallpapers");
+  tap(500,265);ok(screen()==number("LIQUID_GLASS_TRANSPARENCY"),"transparency");tap(500,262);tap(740,33);ok(screen()==number("UI_GROUP")&&((ThemeSpec)get(v,"activeTheme")).liquidGlassTransparencyLevel()==3,"applied and back");
+  tap(500,265);tap(500,208);tap(740,33);ok(((ThemeSpec)get(v,"activeTheme")).liquidGlassTransparencyLevel()==0,"standard again");
+  t=tap(200,160);ok(screen()==number("PAGE_GROUP")&&!t.contains("카드 순서"),"pages "+t);
+  tap(700,178);ok(((DashboardPage.Menu)get(v,"pageMenu")).visible(DashboardPage.GAUGES)==false,"gauges leave the dock");tap(700,178);ok(((DashboardPage.Menu)get(v,"pageMenu")).visible(DashboardPage.GAUGES),"and return");
+  tap(500,330);ok(screen()==number("SHIFT_TARGET"),"target rpm");tap(365,33);ok(screen()==number("PAGE_GROUP"),"back to pages");
+  tap(200,222);ok(screen()==number("VEHICLE_SETTINGS"),"vehicle");tap(500,206);ok(screen()==number("TRANSMISSION"),"gearbox "+screen());tap(365,33);ok(screen()==number("VEHICLE_SETTINGS")&&(Boolean)get(v,"settingsVisible"),"back to vehicle");
+  tap(500,206);tap(200,160);ok(screen()==number("PAGE_GROUP")&&!(Boolean)get(v,"selectionEditor"),"leaving an unfinished choice");
+  tap(200,284);ok(screen()==number("LANGUAGE"),"language");t=tap(740,33);ok(screen()==number("LANGUAGE")&&t.contains("한국어"),"applying stays in the group "+t);
+  tap(200,346);ok(screen()==number("DIAGNOSTICS")&&page()==GlassScreen.DIAGNOSTICS,"diagnostics");
+  tap(43,440);tap(353,308);ok(screen()==number("UI_GROUP"),"settings start at the first group again");
+ }
  static int page0;static Field callbacks;
  static void call(String name)throws Exception{Method m=DashboardView.class.getDeclaredMethod(name);m.setAccessible(true);m.invoke(v);}
  static int saved(String file,String key){return act.getSharedPreferences(file,0).getInt(key,-1);}
@@ -52,7 +74,7 @@ public class GlassScreenHostTest {
   String name=com.veloster.i18n.UiText.t(Telemetry.LABELS[r.signal(3)]);int n=java.util.Collections.frequency(t,name);
   t=tap(650,280);ok(java.util.Collections.frequency(t,name)==n+1,"the touched signal is the large graph "+t);
   page0=GlassScreen.GRAPHS;ok(held(650,430)==5,"the last signal opens its own editor");
-  Field pick=SettingsPageRenderer.Editor.class.getDeclaredField("selected");pick.setAccessible(true);pick.setInt(get(v,"settingsEditor"),7);call("commitSelectionEditor");settle();
+  Field pick=SettingsPageRenderer.Editor.class.getDeclaredField("selected");pick.setAccessible(true);ok(!DashboardDesktop.draw(v).texts.contains("오일 온도"),"no oil temperature to choose");pick.setInt(get(v,"settingsEditor"),6);call("commitSelectionEditor");settle();
   ok(r.signal(5)==7&&saved("nmode_vehicle_graphs_glass","signal_5")==7,"kept for this design");
   int[] mine={g.signal(6),r.signal(5)};
   WidgetEngineFlags.setEngineMode("legacy");settle();ok(r.count()==3&&r.signal(0)==1&&r.window()==60000&&g.signal(6)==11&&!g.dense(),"the shared design is untouched");
@@ -90,8 +112,9 @@ public class GlassScreenHostTest {
    t=tap(43,440);ok(page()==GlassScreen.GRAPHS,"home again returns");
    tap(43,440);drag(500,250,-200);t=settle();ok(t.contains("재시작"),"second home page");
    drag(178,122,2);t=settle();ok(page()==GlassScreen.HOME,"an app of the other program does not change the page");
-   drag(300,250,200);settle();t=tap(353,308);ok(page()==GlassScreen.SETTINGS&&t.contains("UI 설정"),"settings from home "+t);
-   t=tap(118,25);ok(page()==GlassScreen.HOME,"back from settings returns home "+t);
+   drag(300,250,200);settle();t=tap(353,308);ok(page()==GlassScreen.SETTINGS&&t.contains("화면")&&t.contains("배경화면")&&!t.contains("하단 미디어 바"),"settings from home "+t);
+   settings(theme);
+   t=tap(43,440);ok(page()==GlassScreen.HOME,"the home button leaves settings "+t);
    t=tap(353,122);ok(page()==GlassScreen.F1,"F1 from home");
    ((DashboardPage.Menu)get(v,"pageMenu")).visible(DashboardPage.F1,false);
    t=tap(43,178);ok(page()==GlassScreen.MUSIC,"a hidden page leaves the dock");
