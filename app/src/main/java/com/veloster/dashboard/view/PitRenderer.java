@@ -220,7 +220,8 @@ public final class PitRenderer {
         surface.maskScreenCorners(c,theme,width,height,regions.scale);
     }
     private void box(Canvas c,float l,float t,float r,float b,int color){
-        if(WidgetEngineFlags.isEnabled(WidgetEngineFlags.PIT)&&r>=l&&b>=t){
+        // A 1 px divider is not a surface: glass would replace the alpha of its colour.
+        if(WidgetEngineFlags.isEnabled(WidgetEngineFlags.PIT)&&r>=l&&b-t>1.5f){
             widgetBridge.updateBackdrop(resources,theme,ThemeSpec.SurfaceRole.PANEL,0,0,1);
             widgetBridge.engineFor(theme,ThemeSpec.SurfaceRole.PANEL).drawBox(c,new BoxWidget(l,t,r-l,b-t),widgetBridge.boxStyle(theme,ThemeSpec.SurfaceRole.PANEL,color,theme.stroke,0,0),widgetBridge.paint());
         }else{paint.setColor(color);c.drawRect(l,t,r,b,paint);}
