@@ -276,7 +276,7 @@ final class GlassPages {
         plot(t,112,454,150,410,scaleLow,scaleLow+3*scaleStep);
         g.curve(x,y,GlassData.POINTS,410,g.shade(areas[selected],1));line(rgb,5,8);
         g.text(UiText.t(window==GlassData.MINUTE?"1분 전":"5분 전"),112,440,14,g.t.sub,MEDIUM,LEFT);g.text(UiText.t("지금"),454,440,14,g.t.sub,MEDIUM,RIGHT);
-        if(!flag(signal)&&signal!=8)g.fit(UiText.t("최저")+" "+GlassData.format(signal,t.min)+" · "+UiText.t("최고")+" "+GlassData.format(signal,t.max),283,440,14,g.t.sub,MEDIUM,CENTER,220);
+        if(!t.empty()&&!flag(signal)&&signal!=8)g.fit(UiText.t("최저")+" "+GlassData.format(signal,t.min)+" · "+UiText.t("최고")+" "+GlassData.format(signal,t.max),283,440,14,g.t.sub,MEDIUM,CENTER,220);
         g.card(CARD_X,TOP,CARD_W,466);
         for(int i=0;i<layout.count();i++){
             int one=layout.signal(i);float top=14+i*75.6f;
@@ -295,6 +295,8 @@ final class GlassPages {
     private void scale(GlassData.Track t,int signal){
         String unit=Telemetry.UNITS[signal];
         float low=t.empty()?GaugeRenderer.min(signal,unit):t.min,high=t.empty()?GaugeRenderer.max(signal,unit):t.max;
+        // Without values the full range of a temperature says nothing: show the everyday part.
+        if(t.empty()&&unit.contains("°C")){low=0;high=120;}
         float span=Math.max(high-low,least(signal)),mid=(high+low)/2;low=Math.min(low,mid-span/2);high=Math.max(high,mid+span/2);
         double unitStep=Math.pow(10,Math.floor(Math.log10(span/3)));
         double[] steps={1,2,2.5,5,10,20,25,50};
