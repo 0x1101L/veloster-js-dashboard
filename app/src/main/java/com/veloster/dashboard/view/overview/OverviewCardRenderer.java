@@ -266,22 +266,19 @@ final class OverviewCardRenderer {
     }
     private boolean glassValues(){return theme!=null&&theme.id.startsWith("f1_2");}
     private void drawDctGauge(Canvas c,float x,float y,float w,float h,Telemetry.DctTemperatures dct){
-        if(WidgetEngineFlags.isOverviewFullEnabled()){
-            float lo=Telemetry.DctTemperatures.MIN_C,hi=Telemetry.DctTemperatures.MAX_C;
-            float odd=(dct.oddC-lo)/(hi-lo),even=(dct.evenC-lo)/(hi-lo);
-            float part=dct.single?h:h/2;
-            widgetGauge(c,x,y,w,part,!Float.isNaN(dct.oddC),odd,0,GaugeStyle.LINEAR,null,0,1,"","");
-            if(!dct.single){gaugeSlot=16;widgetGauge(c,x,y+part,w,h-part,!Float.isNaN(dct.evenC),even,0,GaugeStyle.LINEAR,null,0,1,"","");}
-            return;
+        float oddC=dct.oddC,evenC=dct.evenC;
+        if(WidgetEngineFlags.isOverviewFullEnabled()&&transitions!=null){
+            oddC=transitions.dampGauge(Math.min(31,Math.max(0,gaugeSlot)),oddC,!Float.isNaN(oddC),interactionNowMs);
+            if(!dct.single)evenC=transitions.dampGauge(16,evenC,!Float.isNaN(evenC),interactionNowMs);
         }
         float half=w/2,top=y,bottom=y+h;
         box(c,x,top,x+w,bottom,theme.stroke);
         float inset=Math.min(1,Math.min(w,h)*.1f);
         box(c,x+inset,top+inset,x+w-inset,bottom-inset,theme.panel);
-        if(dct.single)dctFill(c,dct.oddC,x+inset,x+w-inset,top+inset,bottom-inset);
+        if(dct.single)dctFill(c,oddC,x+inset,x+w-inset,top+inset,bottom-inset);
         else{
-            dctFill(c,dct.oddC,x+inset,x+half-inset,top+inset,bottom-inset);
-            dctFill(c,dct.evenC,x+half+inset,x+w-inset,top+inset,bottom-inset);
+            dctFill(c,oddC,x+inset,x+half-inset,top+inset,bottom-inset);
+            dctFill(c,evenC,x+half+inset,x+w-inset,top+inset,bottom-inset);
         }
     }
     private void dctFill(Canvas c,float temp,float l,float r,float t,float b){

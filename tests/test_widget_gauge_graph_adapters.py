@@ -55,7 +55,7 @@ public class GaugeGraphAdapterHostTest {
   Telemetry gap=new Telemetry();put(gap,0,1000,true,38750);put(gap,0,2000,true,41000);
   Telemetry invalid=new Telemetry();put(invalid,0,1000,true,39000);put(invalid,0,0,false,40000);put(invalid,0,2000,true,41000);
   Canvas a=graph(cross,l,100000),b=graph(gap,l,100000),d=graph(invalid,l,100000);
-  int left=(int)(l.card(0).x+54),top=(int)(l.card(0).y+21),bottom=(int)(l.card(0).bottom()-12);boolean found=false;
+  int left=(int)(l.card(0).x+64),top=(int)(l.card(0).y+25),bottom=(int)(l.card(0).bottom()-16);boolean found=false;
   for(int y=top+1;y<bottom;y++)for(int x=left;x<left+8;x++)if(a.image().getRGB(x,y)!=b.image().getRGB(x,y)){found=true;}
   check(found,"2000ms boundary predecessor must draw inside plot");
   for(int y=top+1;y<bottom;y++)for(int x=left-5;x<left;x++)check(a.image().getRGB(x,y)==b.image().getRGB(x,y),"plot crossing leaks left");

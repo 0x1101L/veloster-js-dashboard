@@ -76,6 +76,9 @@ public final class AdapterSmoke {
    System.clearProperty(flag);Canvas legacy=draw(js,f1,1000);
    System.setProperty(flag,"false");same(legacy,draw(js,f1,1000));
    System.setProperty(flag,"true");Canvas enabled=draw(js,f1,1000);
+   java.util.List<String> before=new java.util.ArrayList<String>(legacy.texts),after=new java.util.ArrayList<String>(enabled.texts);
+   java.util.Collections.sort(before);java.util.Collections.sort(after);
+   if(!before.equals(after))throw new AssertionError("engines must show the same text: "+before+" / "+after);
    if(!enabled.texts.contains(f1?"GEAR":"PERFORMANCE"))throw new AssertionError("missing page content: "+enabled.texts);
    Canvas stale=draw(js,f1,62000);
    if(!stale.texts.contains("—") && !stale.texts.contains("SHIFT / LED —"))throw new AssertionError("missing stale state");

@@ -88,13 +88,21 @@ public final class GraphRenderer {
                 widgetBridge.updateBackdrop(resources,theme,SurfaceRole.CONTROL_BUTTON,0,0,1);
                 widgetBridge.drawBoxInteractive(c,theme,SurfaceRole.CONTROL_BUTTON,new BoxWidget(b.x,b.y,b.width,b.height),widgetBridge.boxStyle(theme,SurfaceRole.CONTROL_BUTTON,selected?theme.panelRaised:theme.panel,selected?theme.accent:theme.stroke,-1,1),"graph.time."+i);
             }else surface.drawWithLegacy(c,theme,SurfaceRole.CONTROL_BUTTON,p,b.x,b.y,b.width,b.height,selected?theme.panelRaised:theme.panel,theme.stroke);
-            textElement(c,i==0?"graphs.period.one_minute":"graphs.period.five_minutes",i==0?UiText.t("1분"):UiText.t("5분"),b.x+0,b.atY(.68f),14,selected?theme.accent:theme.textSecondary);
+            String period=i==0?"graphs.period.one_minute":"graphs.period.five_minutes",label=i==0?UiText.t("1분"):UiText.t("5분");
+            float labelX=b.x;
+            if(WidgetEngineFlags.isEnabled(WidgetEngineFlags.GRAPH)){
+                p.setTypeface(widgetBridge.fontFor(theme,resources,period,theme.textElementBold(period,"graphs"),"graphs"));
+                p.setTextSize(theme.textElementSize(period,14,"graphs"));
+                labelX=b.x+Math.max(0,(b.width-p.measureText(label))/2);
+            }
+            textElement(c,period,label,labelX,b.atY(.68f),14,selected?theme.accent:theme.textSecondary);
         }
         for(int slot=0;slot<GraphLayout.SLOTS;slot++)drawSeries(c,model,now,layout,slot);
     }
     private void drawSeries(Canvas c,Telemetry model,long now,GraphLayout layout,int slot){
         int signal=layout.signal(slot);
-        Bounds card=layout.card(slot),b=card.inset(0);
+        Bounds card=layout.card(slot),b=WidgetEngineFlags.isEnabled(WidgetEngineFlags.GRAPH)
+            ?new Bounds(card.x+10,card.y+4,Math.max(1,card.width-20),Math.max(1,card.height-8)):card.inset(0);
         if(WidgetEngineFlags.isEnabled(WidgetEngineFlags.GRAPH)){
             widgetBridge.updateBackdrop(resources,theme,SurfaceRole.DATA_CARD,0,0,1);
             widgetBridge.drawBoxInteractive(c,theme,SurfaceRole.DATA_CARD,new BoxWidget(card.x,card.y,card.width,card.height),widgetBridge.boxStyle(theme,SurfaceRole.DATA_CARD,theme.panel,theme.stroke,-1,1),"graph.card."+slot);

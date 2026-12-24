@@ -101,7 +101,7 @@ public final class PerformanceRenderer {
             widgetBridge.updateBackdrop(resources,theme,role,0,0,1);
             widgetBridge.engineFor(theme,role).drawBox(c,new BoxWidget(l,t,r-l,b-t),
                     widgetBridge.boxStyle(theme,role,ThemePalette.panel(theme,0xff10212b),
-                            ThemePalette.stroke(theme,0xff29424e),theme.cutPanels?7:0,1),widgetBridge.paint());
+                            ThemePalette.stroke(theme,0xff29424e),theme.materialFor(role).legacy()?(theme.cutPanels?7:0):-1,1),widgetBridge.paint());
             return;
         }
         if(surface.panel(c,theme,l,t,r-l,b-t,ThemePalette.panel(theme,0xff10212b),ThemePalette.stroke(theme,0xff29424e)))return;
@@ -124,20 +124,24 @@ public final class PerformanceRenderer {
         area=content.padded(theme);
         samples=model.snapshot(now);
         textItem(c,"performance.header.badge",pd?"PD":js?"JS":jsn?"N":"—",16,82,25,ThemePalette.accent(theme,0xffa4d9ec),Paint.Align.LEFT,true);
-        textItem(c,"performance.header.title","PERFORMANCE",42,80,19,ThemePalette.primary(theme,0xffe4f1f6),Paint.Align.LEFT,true);
+        float titleAnchor=42;
+        // Themed badge fonts can be wider than the fixed title anchor.
+        if(WidgetEngineFlags.isEnabled(WidgetEngineFlags.PERFORMANCE))titleAnchor=Math.max(42,16+(p.measureText(pd?"PD":js?"JS":jsn?"N":"—")+6)*772f/area.width);
+        textItem(c,"performance.header.title","PERFORMANCE",titleAnchor,80,19,ThemePalette.primary(theme,0xffe4f1f6),Paint.Align.LEFT,true);
         textItem(c,"performance.header.vehicle",vehicleName(),233,79,13,ThemePalette.secondary(theme,0xff91aebb),Paint.Align.LEFT,false);
         box(c,426,60,580,87);
         textItem(c,"performance.battery.title",UiText.t("배터리"),438,78,13,ThemePalette.secondary(theme,0xff91aebb),Paint.Align.LEFT,false);
         pairItem(c,"performance.battery.value",value(Telemetry.BAT_VOLTAGE,"%.2f"),"performance.battery.unit"," V",569,80,17,90,ThemePalette.primary(theme,0xffe4f1f6),Paint.Align.RIGHT);
-        if(WidgetEngineFlags.isEnabled(WidgetEngineFlags.PERFORMANCE))widgetBar(c,438,84,130,2,Telemetry.BAT_VOLTAGE,0,16);
         engine(c);headline(c);temperatures(c);pedals(c);forces(c);tires(c);
     }
     private void engine(Canvas c){
         textItem(c,"performance.engine.title","ENGINE",20,114,14,ThemePalette.secondary(theme,0xff91aebb),Paint.Align.LEFT,false);
         textItem(c,"performance.engine.unit","rpm",275,114,12,ThemePalette.secondary(theme,0xff91aebb),Paint.Align.RIGHT,false);
-        if(!WidgetEngineFlags.isEnabled(WidgetEngineFlags.PERFORMANCE)) {
+        {
+            float rpm=valid(0)?number(0):0;
+            if(WidgetEngineFlags.isEnabled(WidgetEngineFlags.PERFORMANCE)&&transitions!=null)rpm=transitions.dampGauge(0,rpm,valid(0),transitionNowMs);
             float radius=uniform(118),cx=x(156),cy=y(246);RectF gauge=new RectF(cx-radius,cy-radius,cx+radius,cy+radius);arc(c,gauge,180,180,ThemePalette.stroke(theme,0xff29424e),6);
-            if(valid(0))arc(c,gauge,180,180*clamp(number(0)/8000f,0,1),ThemePalette.accent(theme,0xffa4d9ec),6);
+            if(valid(0))arc(c,gauge,180,180*clamp(rpm/8000f,0,1),ThemePalette.accent(theme,0xffa4d9ec),6);
         }
         fitItem(c,"performance.engine.value",value(0,"%,.0f"),156,231,51,202,ThemePalette.primary(theme,0xffe4f1f6),Paint.Align.CENTER);
         textItem(c,"performance.engine.axis.min","0",38,269,12,ThemePalette.secondary(theme,0xff91aebb),Paint.Align.LEFT,false);
@@ -158,7 +162,6 @@ public final class PerformanceRenderer {
         textItem(c,"performance.speed.title","SPEED",406,115,14,ThemePalette.secondary(theme,0xff91aebb),Paint.Align.LEFT,false);
         fitItem(c,"performance.speed.value",value(7,"%.0f"),488,227,79,171,ThemePalette.primary(theme,0xffe4f1f6),Paint.Align.CENTER);
         textItem(c,"performance.speed.unit","km/h",488,259,15,ThemePalette.secondary(theme,0xff91aebb),Paint.Align.CENTER,false);
-        if(WidgetEngineFlags.isEnabled(WidgetEngineFlags.PERFORMANCE))widgetBar(c,410,278,156,3,7,0,240);
     }
     private void temperatures(Canvas c){
         int[] ids={Telemetry.AMBIENT,Telemetry.INTAKE,2,1};
@@ -176,7 +179,8 @@ public final class PerformanceRenderer {
         for(int n=0;n<2;n++){
             float x=14+n*144;box(c,x,365,x+134,466);
             textItem(c,"performance.pedal."+textIds[n]+".title",labels[n],x+10,386,14,ThemePalette.secondary(theme,0xff91aebb),Paint.Align.LEFT,false);
-            textItem(c,"performance.pedal."+textIds[n]+".value",value(ids[n],"%.1f"),x+92,423,29,ThemePalette.primary(theme,0xffe4f1f6),Paint.Align.RIGHT,false);
+            if(WidgetEngineFlags.isEnabled(WidgetEngineFlags.PERFORMANCE))fitItem(c,"performance.pedal."+textIds[n]+".value",value(ids[n],"%.1f"),x+92,423,29,82,ThemePalette.primary(theme,0xffe4f1f6),Paint.Align.RIGHT);
+            else textItem(c,"performance.pedal."+textIds[n]+".value",value(ids[n],"%.1f"),x+92,423,29,ThemePalette.primary(theme,0xffe4f1f6),Paint.Align.RIGHT,false);
             textItem(c,"performance.pedal."+textIds[n]+".unit",n==0?"%":"bar",x+124,423,13,ThemePalette.secondary(theme,0xff91aebb),Paint.Align.RIGHT,false);
             if(WidgetEngineFlags.isEnabled(WidgetEngineFlags.PERFORMANCE)) {
                 float left=x(x+10), top=y(446), width=w(114), height=h(6);
@@ -206,10 +210,6 @@ public final class PerformanceRenderer {
         textItem(c,"performance.force.lateral.title",UiText.t("횡가속"),526,402,13,ThemePalette.secondary(theme,0xff91aebb),Paint.Align.CENTER,false);
         fitItem(c,"performance.force.longitudinal.value",value(12,"%+.2f"),423,432,25,84,ThemePalette.primary(theme,0xffe4f1f6),Paint.Align.CENTER);
         fitItem(c,"performance.force.lateral.value",value(11,"%+.2f"),526,432,25,84,ThemePalette.primary(theme,0xffe4f1f6),Paint.Align.CENTER);
-        if(WidgetEngineFlags.isEnabled(WidgetEngineFlags.PERFORMANCE)) {
-            widgetBar(c,387,459,72,3,12,-1,1);
-            widgetBar(c,490,459,72,3,11,-1,1);
-        }
         textItem(c,"performance.force.longitudinal.unit","G",423,451,12,ThemePalette.secondary(theme,0xff91aebb),Paint.Align.CENTER,false);textItem(c,"performance.force.lateral.unit","G",526,451,12,ThemePalette.secondary(theme,0xff91aebb),Paint.Align.CENTER,false);
     }
     private void tires(Canvas c){
@@ -217,7 +217,6 @@ public final class PerformanceRenderer {
         pairItem(c,"performance.tire.title",UiText.t("타이어 공기압"),"performance.tire.unit"," · psi",689,118,14,170,ThemePalette.secondary(theme,0xff91aebb),Paint.Align.CENTER);
         textItem(c,"performance.steering.title",UiText.t("조향각"),689,140,12,ThemePalette.secondary(theme,0xff91aebb),Paint.Align.CENTER,false);
         pairItem(c,"performance.steering.value",value(Telemetry.STEERING,"%+.1f"),"performance.steering.unit"," °",689,165,23,170,ThemePalette.primary(theme,0xffe4f1f6),Paint.Align.CENTER);
-        if(WidgetEngineFlags.isEnabled(WidgetEngineFlags.PERFORMANCE))widgetBar(c,620,204,138,3,Telemetry.STEERING,-540,540);
         float cx=689,cy=191;
         p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(2);p.setColor(valid(Telemetry.STEERING)?ThemePalette.accent(theme,0xffa4d9ec):ThemePalette.stroke(theme,0xff29424e));circle(c,cx,cy,12);
         if(valid(Telemetry.STEERING)){

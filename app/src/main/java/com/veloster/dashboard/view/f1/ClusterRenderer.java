@@ -256,7 +256,7 @@ public final class ClusterRenderer {
                 if(WidgetEngineFlags.isEnabled(WidgetEngineFlags.CLUSTER)) {
                     widgetBridge.updateBackdrop(resources,theme,role,0,0,1);
                     widgetBridge.engineFor(theme,role).drawBox(c,new BoxWidget(outer.x,outer.y,outer.width,outer.height),
-                            widgetBridge.boxStyle(theme,role,fill,theme.stroke,grid?content.f1Grid.radius:-1,1),widgetBridge.paint());
+                            widgetBridge.boxStyle(theme,role,fill,theme.stroke,grid&&theme.materialFor(role).legacy()?content.f1Grid.radius:-1,1),widgetBridge.paint());
                 } else if(grid)surface.card(c,theme,role,outer.x,outer.y,outer.width,outer.height,content.f1Grid.radius,fill);
                 else surface.drawWithLegacy(c,theme,role,paint,
                         outer.x,outer.y,outer.width,outer.height,fill,theme.stroke);
@@ -266,16 +266,16 @@ public final class ClusterRenderer {
             boolean middle=id.equals(com.veloster.dashboard.view.DashboardPage.f1OrderNode(theme.f1Order(),1));
             int primary=theme.textPrimary,secondary=theme.textSecondary;
             if("shift".equals(id)){
+                adaptiveElementText(c,"f1.shift.title",cue.shift?"SHIFT ↑":"SHIFT / LED",b,0.36f,11,secondary,true,false,0.4f);
+                com.veloster.dashboard.view.DashboardPage.Bounds right=new com.veloster.dashboard.view.DashboardPage.Bounds(b.x+b.width*0.72f,b.y,b.width*0.28f,b.height);
+                adaptiveValueUnit(c,"f1.shift",String.valueOf(shiftTarget)," rpm",right,0.36f,11,secondary,grid);
                 if(WidgetEngineFlags.isEnabled(WidgetEngineFlags.CLUSTER)) {
                     boolean fresh=samples[0].valid&&samples[0].ageMs<=500;
                     widgetBridge.engineFor(theme,SurfaceRole.DATA_CARD).drawShiftIndicator(c,
                             new ShiftIndicatorWidget(b.x,b.y,b.width,b.height,cue.leds,cue.shift,
                                     (frameTime/250)%2==0,Math.max(0,shiftTarget),fresh).withLedAlphas(transitions==null?null:transitions.updateShiftLeds(cue.leds,cue.shift,(frameTime/250)%2==0,fresh,transitionNowMs)),
-                            widgetBridge.shiftIndicatorStyle(theme),widgetBridge.paint());
+                            widgetBridge.shiftIndicatorStyle(theme).withLedsOnly(true),widgetBridge.paint());
                 } else {
-                adaptiveElementText(c,"f1.shift.title",cue.shift?"SHIFT ↑":"SHIFT / LED",b,0.36f,11,secondary,true,false,0.4f);
-                com.veloster.dashboard.view.DashboardPage.Bounds right=new com.veloster.dashboard.view.DashboardPage.Bounds(b.x+b.width*0.72f,b.y,b.width*0.28f,b.height);
-                adaptiveValueUnit(c,"f1.shift",String.valueOf(shiftTarget)," rpm",right,0.36f,11,secondary,grid);
                 float radius=Math.min(7,b.width/42);
                 for(int i=0;i<15;i++){
                     boolean lit=cue.shift?(frameTime/250)%2==0:i<cue.leds;
@@ -308,8 +308,6 @@ public final class ClusterRenderer {
                 String reading=value(jsPresentation?"부스트 (계산)":"오일 온도");
                 com.veloster.dashboard.view.DashboardPage.Bounds readingBox=grid?new com.veloster.dashboard.view.DashboardPage.Bounds(b.x+b.width*0.51f,b.y,b.width*0.49f,b.height):b;
                 adaptiveValueUnit(c,element,reading,jsPresentation?" bar":" °C",readingBox,grid?0.37f:0.87f,grid?19:24,primary,grid);
-                if(jsPresentation && WidgetEngineFlags.isEnabled(WidgetEngineFlags.CLUSTER))
-                    widgetBar(c,b.x,b.y+b.height-4,b.width,4,"부스트 (계산)",-1,1,theme.accent);
             }else if("temperatures".equals(id)){
                 adaptiveRow(c,b,"f1.temperatures.coolant","COOLANT",value("냉각수 온도"),grid?0.37f:0.35f,grid);
                 if(jsPresentation)adaptiveRow(c,b,"f1.temperatures.intake","INTAKE",value("흡기 온도"),0.88f,grid);
@@ -334,6 +332,8 @@ public final class ClusterRenderer {
         if(grid&&"shift".equals(id)){px=0;py=0;}
         int left=node==null?0:node.left,top=node==null?0:node.top;
         int right=node==null?0:node.right,bottom=node==null?0:node.bottom;
+        // Keep readings off the card outline when neither the grid nor the theme supplies side padding.
+        if(!grid&&!"shift".equals(id)&&left==0&&right==0&&WidgetEngineFlags.isEnabled(WidgetEngineFlags.CLUSTER))px=Math.min(10,outer.width*0.08f);
         return new com.veloster.dashboard.view.DashboardPage.Bounds(outer.x+left+px,outer.y+top+py,
                 Math.max(1,outer.width-left-right-2*px),Math.max(1,outer.height-top-bottom-2*py));
     }

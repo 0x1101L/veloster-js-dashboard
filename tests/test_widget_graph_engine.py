@@ -83,9 +83,9 @@ public final class GraphSeriesContractTest {
   boolean badNow=false;try{GraphWidget.fromWindowSeries(0,0,10,10,-1,60000,new GraphSeries(new GraphSample[0]));}catch(IllegalArgumentException expected){badNow=true;}
   if(!badNow)throw new AssertionError("negative now must reject");
   GraphWidget earlyWindow=GraphWidget.fromWindowSeries(0,0,100,50,10000,60000,new GraphSeries(new GraphSample[]{new GraphSample(6000,0,"normal"),new GraphSample(8000,5,"normal"),new GraphSample(10000,10,"normal")}));
-  if(earlyWindow.xAt(0)!=6000||earlyWindow.xAt(2)!=10000||earlyWindow.timestampWindowDuration()!=10000)throw new AssertionError("clamped early-epoch window must use effective duration so now remains at the right edge");
+  if(earlyWindow.xAt(0)!=56000||earlyWindow.xAt(2)!=60000||earlyWindow.timestampWindowDuration()!=60000)throw new AssertionError("early-epoch window must keep its full labelled duration");
   Canvas earlyWindowCanvas=new Canvas(120,80);engine.drawTree(earlyWindowCanvas,WidgetNode.graph(earlyWindow,GraphStyle.of(0xff111111,0xff00ff00,0xff555555,0,10,2)),new Paint(3));
-  if(earlyWindowCanvas.lines.size()!=5||!earlyWindowCanvas.lines.get(4).startsWith("80.0,25.0,100.0,0.0,"))throw new AssertionError("early-epoch now sample must map to the right edge: "+earlyWindowCanvas.lines);
+  if(earlyWindowCanvas.lines.size()!=5||!earlyWindowCanvas.lines.get(4).startsWith("96.666664,25.0,100.0,0.0,"))throw new AssertionError("early-epoch now sample must map to the right edge: "+earlyWindowCanvas.lines);
   GraphWidget exactWindow=GraphWidget.fromWindowSeries(0,0,10,10,1L<<24,1L<<24,new GraphSeries(new GraphSample[]{new GraphSample(0,0,"normal"),new GraphSample(1L<<24,1,"normal")}));
   if(exactWindow.xAt(0)!=0||exactWindow.xAt(1)!=(1<<24)||exactWindow.timestampWindowDuration()!=(1<<24))throw new AssertionError("maximum exact fixed window must preserve its time axis");
   boolean oversizedWindowRejected=false;try{GraphWidget.fromWindowSeries(0,0,10,10,Long.MAX_VALUE,Long.MAX_VALUE,new GraphSeries(new GraphSample[]{new GraphSample(0,0,"normal"),new GraphSample(Long.MAX_VALUE,1,"normal")}));}catch(IllegalArgumentException expected){oversizedWindowRejected=true;}
@@ -104,7 +104,7 @@ public final class GraphSeriesContractTest {
   if(singleWindow.sampleCount()!=1||singleWindowCanvas.lines.size()!=3)throw new AssertionError("single-sample fixed window draws grid only: "+singleWindowCanvas.lines);
   GraphWidget zeroNow=GraphWidget.fromWindowSeries(10,10,100,50,0,60000,new GraphSeries(new GraphSample[]{new GraphSample(0,5,"normal")}));
   Canvas zeroNowCanvas=new Canvas(120,80);engine.drawTree(zeroNowCanvas,WidgetNode.graph(zeroNow,GraphStyle.of(0xff111111,0xff00ff00,0xff555555,0,10,2)),new Paint(3));
-  if(zeroNow.sampleCount()!=1||zeroNow.timestampWindowDuration()!=0||zeroNowCanvas.lines.size()!=3)throw new AssertionError("now=0 fixed window must be empty-span-safe and draw no data segment: "+zeroNowCanvas.lines);
+  if(zeroNow.sampleCount()!=1||zeroNow.timestampWindowDuration()!=60000||zeroNowCanvas.lines.size()!=3)throw new AssertionError("now=0 fixed window must be empty-span-safe and draw no data segment: "+zeroNowCanvas.lines);
   GraphWidget outsideOnly=GraphWidget.fromWindowSeries(10,10,100,50,60000,60000,new GraphSeries(new GraphSample[]{new GraphSample(0,0,"normal"),new GraphSample(59998,10,"normal"),new GraphSample(60001,5,"normal")}));
   Canvas outsideCanvas=new Canvas(120,80);engine.drawTree(outsideCanvas,WidgetNode.graph(outsideOnly,GraphStyle.of(0xff111111,0xff00ff00,0xff555555,0,10,2)),new Paint(3));
   if(outsideOnly.sampleCount()!=2||outsideOnly.xAt(0)!=0||outsideOnly.xAt(1)!=59998||outsideCanvas.lines.size()!=3)throw new AssertionError("out-of-window sample is filtered and remaining 59998ms gap does not connect: "+outsideCanvas.lines);

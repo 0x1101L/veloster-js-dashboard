@@ -33,7 +33,13 @@ public final class ControlWidgetRenderer {
         paint.setColor(enabled?style.textColor:style.disabledTextColor);
         paint.setTextSize(style.textSize);
         paint.setTextAlign(Paint.Align.CENTER);
-        canvas.drawText(widget.label,widget.x+widget.width/2,widget.y+widget.height/2,paint);
+        if (widget.label.length()>0) {
+            float available=Math.max(1f,widget.width-8f), measured=paint.measureText(widget.label);
+            if (measured>available) paint.setTextSize(style.textSize*available/measured);
+            Paint.FontMetrics metrics=paint.getFontMetrics();
+            canvas.drawText(widget.label,widget.x+widget.width/2,
+                    widget.y+widget.height/2-(metrics.ascent+metrics.descent)/2,paint);
+        }
         if (originalAlign != null) paint.setTextAlign(originalAlign);
         paint.setColor(originalColor);
         paint.setStrokeWidth(originalStrokeWidth);

@@ -54,11 +54,17 @@ public final class ShiftIndicatorWidgetPlugin implements WidgetPlugin {
         float labelY = widget.y + widget.height * 0.42f;
         float ledsLeft = widget.x + widget.width * 0.18f;
         float ledsRight = widget.x + widget.width * 0.82f;
+        if (style.ledsOnly) {
+            circleRadius = Math.max(1, Math.min(7, widget.width / 42.0f));
+            centerY = widget.y + widget.height * 0.60f;
+            ledsLeft = widget.x + circleRadius;
+            ledsRight = widget.x + widget.width - circleRadius;
+        }
         paint.setStyle(Paint.Style.FILL);
         paint.setTextAlign(Paint.Align.LEFT);
         paint.setTextSize(labelSize);
         paint.setColor(widget.shift && widget.cueFresh ? style.shiftColor : style.mutedColor);
-        canvas.drawText(!widget.cueFresh ? "SHIFT / LED —" : widget.shift ? "SHIFT ↑" : "SHIFT / LED",
+        if (!style.ledsOnly) canvas.drawText(!widget.cueFresh ? "SHIFT / LED —" : widget.shift ? "SHIFT ↑" : "SHIFT / LED",
                 widget.x + widget.width * 0.015f, labelY, paint);
         for (int i = 0; i < 15; i++) {
             float x = ledsLeft + (ledsRight - ledsLeft) * i / 14.0f;
@@ -77,7 +83,7 @@ public final class ShiftIndicatorWidgetPlugin implements WidgetPlugin {
         paint.setTextAlign(Paint.Align.RIGHT);
         paint.setTextSize(labelSize);
         paint.setColor(style.mutedColor);
-        canvas.drawText(Integer.toString(widget.targetRpm) + " rpm",
+        if (!style.ledsOnly) canvas.drawText(Integer.toString(widget.targetRpm) + " rpm",
                 widget.x + widget.width * 0.985f, labelY, paint);
         paint.setTextAlign(originalAlign);
         paint.setTextSize(originalTextSize);

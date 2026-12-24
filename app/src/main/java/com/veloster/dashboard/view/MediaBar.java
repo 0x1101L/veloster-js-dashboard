@@ -112,7 +112,7 @@ public final class MediaBar {
     private static String actionId(int action){return action==TOGGLE?"toggle":buttonId(action);}
     private void widgetControl(Canvas c,ThemeSpec theme,DashboardPage.Bounds b,int action,boolean playing,boolean selected,float size){
         if(b.width<=0||b.height<=0)return;
-        String label=action==TOGGLE?"♪":buttonIcons?"":buttonLabel(action,playing);
+        String label=action==TOGGLE||buttonIcons?"":buttonLabel(action,playing);
         widgetBridge.engineFor(theme,SurfaceRole.MEDIA_CONTAINER).drawControl(c,
                 new ControlWidget(b.x,b.y,b.width,b.height,label,actionId(action),true,false,selected),
                 widgetBridge.controlStyle(theme,selected,theme.material.radius,size),widgetBridge.paint());
@@ -428,7 +428,7 @@ public final class MediaBar {
         int stripColor=theme.panel;
         if(theme.footerContainerVisible()&&WidgetEngineFlags.isEnabled(WidgetEngineFlags.MEDIA)){
             widgetBridge.updateBackdrop(resources,theme,SurfaceRole.MEDIA_CONTAINER,0,0,1);
-            widgetBridge.engineFor(theme,SurfaceRole.MEDIA_CONTAINER).drawBox(c,new BoxWidget(strip.x,strip.y,strip.width,strip.height),widgetBridge.boxStyle(theme,SurfaceRole.MEDIA_CONTAINER,stripColor,theme.stroke,-1,1),widgetBridge.paint());
+            widgetBridge.engineFor(theme,SurfaceRole.MEDIA_CONTAINER).drawBox(c,new BoxWidget(strip.x,strip.y,strip.width,strip.height),widgetBridge.boxStyle(theme,SurfaceRole.MEDIA_CONTAINER,stripColor,theme.stroke,-1,theme.materialFor(SurfaceRole.MEDIA_CONTAINER).legacy()?0:1),widgetBridge.paint());
         }else if(theme.footerContainerVisible()&&!surface.draw(c,theme,SurfaceRole.MEDIA_CONTAINER,SurfaceRole.PANEL,strip.x,strip.y,strip.width,strip.height,stripColor,theme.stroke)){
             rect(c,strip,theme.panel);
         }

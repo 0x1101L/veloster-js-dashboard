@@ -92,8 +92,8 @@ public final class GraphWidget {
         if (nowMillis < 0 || durationMillis <= 0) {
             throw new IllegalArgumentException("graph window requires non-negative now and positive duration");
         }
-        long left = nowMillis < durationMillis ? 0 : nowMillis - durationMillis;
-        long effectiveDuration = nowMillis - left;
+        // Negative while uptime is shorter than the window; the axis must keep its labelled span.
+        long left = nowMillis - durationMillis;
         int low = 0;
         int high = series.size();
         while (low < high) {
@@ -118,7 +118,7 @@ public final class GraphWidget {
                 && series.sample(boundaryPredecessor).isValid() && !series.sample(boundaryPredecessor).breakBefore
                 && series.sample(boundaryPredecessor).timestampMillis - series.sample(lastBefore).timestampMillis <= 2000;
         if (includePrevious) kept++;
-        if (nowMillis - left > MAX_EXACT_FLOAT_MILLIS) {
+        if (durationMillis > MAX_EXACT_FLOAT_MILLIS) {
             throw new IllegalArgumentException("timestamp range exceeds supported graph span");
         }
         float[] times = new float[kept];
@@ -147,7 +147,7 @@ public final class GraphWidget {
             index++;
         }
         return new GraphWidget(x, y, width, height, times, values, valid, breaks, true,
-                (float) effectiveDuration);
+                (float) durationMillis);
     }
 
     private static boolean finite(float value) {

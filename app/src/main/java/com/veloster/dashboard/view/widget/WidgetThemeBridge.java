@@ -301,7 +301,7 @@ public final class WidgetThemeBridge {
         int fill = theme == null ? (selected ? 0xff233b46 : 0xff111415)
                 : (selected ? theme.panelRaised : theme.panel);
         int pressed = theme == null ? 0xff2f4f5e : theme.accent;
-        int focused = theme == null ? 0xff3f6c80 : theme.accent;
+        int focused = theme == null ? 0xff3f6c80 : theme.navigationFill(true);
         int text = theme == null ? 0xffeef4f6 : theme.textPrimary;
         int disabledFill = theme == null ? 0xff14181a : theme.panel;
         int disabledText = theme == null ? 0xff5a6870 : theme.unavailable;
@@ -312,7 +312,7 @@ public final class WidgetThemeBridge {
     public ControlStyle settingsRowControlStyle(ThemeSpec theme, boolean selected, float radius, float textSize) {
         int fill = theme == null ? (selected ? 0x22a4d9ef : 0x00000000) : theme.settingsRowFill(selected);
         int pressed = theme == null ? 0xff2f4f5e : theme.accent;
-        int focused = theme == null ? 0xff3f6c80 : theme.accent;
+        int focused = theme == null ? 0xff3f6c80 : theme.settingsRowFill(true);
         int text = theme == null ? 0xffeef4f6 : theme.textPrimary;
         int disabledFill = 0x00000000;
         int disabledText = theme == null ? 0xff5a6870 : theme.unavailable;
