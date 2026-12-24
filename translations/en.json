@@ -591,5 +591,6 @@
   "대시보드": "Dashboard",
   "휴대폰 연결 화면을 여는 방법은 아직 차량에서 확인되지 않았습니다": "Opening the phone screen has not been verified on the car yet",
   "내 앱을 열 수 없습니다. 설치되어 있는지 확인하세요.": "Cannot open My Apps. Check that it is installed.",
-  "내 앱에서 ‘%s’을(를) 누르세요": "In My Apps, tap \"%s\""
+  "내 앱에서 ‘%s’을(를) 누르세요": "In My Apps, tap \"%s\"",
+  "1분 전": "1 min ago"
 }

@@ -8,6 +8,9 @@ import android.graphics.Shader;
 import com.veloster.dashboard.theme.ThemeResources;
 import com.veloster.dashboard.vehicle.MediaState;
 import com.veloster.dashboard.vehicle.Telemetry;
+import com.veloster.dashboard.view.gauge.GaugeLayout;
+import com.veloster.dashboard.view.gauge.GaugeRenderer;
+import com.veloster.dashboard.view.graph.GraphLayout;
 import com.veloster.i18n.UiText;
 import static com.veloster.dashboard.view.glass.GlassInk.*;
 
@@ -208,6 +211,98 @@ final class GlassPages {
         g.curve(x,y,GlassData.POINTS,Float.NaN,g.stroke(rgb,1,width));
         int last=GlassData.POINTS-1;
         if(dot>0&&!Float.isNaN(y[last])){g.c.drawCircle(x[last],y[last],dot,g.fill(rgb,1));g.c.drawCircle(x[last],y[last],dot,g.stroke(WHITE,1,3));}
+    }
+
+    // ---- gauges and graphs
+    private static int hue(int signal){
+        switch(signal){
+        case 0:case 1:case 2:return AMBER;case 9:case Telemetry.ACCEL_PEDAL:return GREEN;case 10:return RED;
+        case 11:case 12:case 13:case Telemetry.STEERING_SPEED:return 0xbf7bff;case Telemetry.POWER:case Telemetry.TORQUE:case Telemetry.BOOST:return 0x32c8f4;
+        case Telemetry.BAT_VOLTAGE:case Telemetry.BAT_SOC:case Telemetry.CLUSTER_FUEL:return 0xffc814;default:return BLUE;}
+    }
+    private static boolean flag(int signal){return signal>=Telemetry.TCS&&signal<=Telemetry.ABS||signal>=Telemetry.PD_TCS_ENABLED&&signal<=Telemetry.PD_ABS_WARNING;}
+    private String shownValue(int signal){
+        if(flag(signal))return d.has(signal)?UiText.t(d.value(signal,0)>=.5f?"켜짐":"꺼짐"):"--";
+        return d.number(signal);
+    }
+    private static final float GAUGE_W=229.6f,GAUGE_STEP_X=237.7f,GAUGE_H=218,GAUGE_STEP_Y=226;
+    static int gaugeAt(float x,float y){
+        int col=(int)((x-88)/GAUGE_STEP_X),row=(int)((y-TOP)/GAUGE_STEP_Y);
+        return x<88||y<TOP||col>2||row>1||x-88-col*GAUGE_STEP_X>GAUGE_W||y-TOP-row*GAUGE_STEP_Y>GAUGE_H?-1:row*3+col;
+    }
+    void gauges(GaugeLayout layout,int page,int pressed){
+        for(int i=0;i<6;i++){
+            int slot=page*6+i,signal=layout.signal(slot),style=layout.style(slot),rgb=hue(signal);
+            float left=88+i%3*GAUGE_STEP_X,top=TOP+i/3*GAUGE_STEP_Y,cx=left+GAUGE_W/2,cy=top+98;
+            g.card(left,top,GAUGE_W,GAUGE_H);
+            if(slot==pressed)g.round(left,top,GAUGE_W,GAUGE_H,27,g.fill(g.t.ink,.08f));
+            String value=shownValue(signal),unit=Telemetry.UNITS[signal];
+            float low=GaugeRenderer.min(signal,unit),high=GaugeRenderer.max(signal,unit);
+            boolean known=d.has(signal);
+            float at=known?Math.max(0,Math.min(1,(d.value(signal,0)-low)/(high-low))):0;
+            // G and steering grow from the middle, everything else from the low end.
+            float zero=low<0&&high==-low?.5f:0,start=Math.min(zero,at),sweep=Math.abs(at-zero);
+            if(style==0){
+                g.arc(cx,cy,74,135,270,g.stroke(g.t.well,g.t.wellAlpha+.06f,13));
+                if(sweep>.003f)g.arc(cx,cy,74,135+270*start,270*sweep,g.stroke(rgb,1,13));
+            }else if(style==1){
+                g.round(left+22,top+146,GAUGE_W-44,13,6.5f,g.fill(g.t.well,g.t.wellAlpha+.06f));
+                if(sweep>.003f){float w=Math.max(13,(GAUGE_W-44)*sweep);g.round(left+22+Math.min((GAUGE_W-44)*start,GAUGE_W-44-w),top+146,w,13,6.5f,g.fill(rgb,1));}
+            }
+            float room=style==0?116:GAUGE_W-36,base=style==0?cy+13:style==1?top+100:top+112,size=style==0?42:style==1?54:64;
+            g.fit(value,cx,base,size,g.t.ink,SEMIBOLD,CENTER,room);
+            if(unit.length()>0)g.text(unit,cx,base+(style==0?24:27),15,g.t.sub,MEDIUM,CENTER);
+            g.fit(UiText.t(Telemetry.LABELS[signal]),cx,top+199,17,g.t.ink,SEMIBOLD,CENTER,GAUGE_W-28);
+        }
+    }
+    private final Shader[] areas=new Shader[GraphLayout.GLASS_SLOTS];private final int[] areaHue=new int[GraphLayout.GLASS_SLOTS];
+    /** One large graph; the list beside it shows every chosen signal and selects. */
+    void graphs(GraphLayout layout,int selected,int pressed){
+        selected=Math.max(0,Math.min(layout.count()-1,selected));
+        int signal=layout.signal(selected),rgb=hue(signal),window=layout.window()==60000?GlassData.MINUTE:GlassData.FIVE_MINUTES;
+        g.hero(HERO_X,TOP,HERO_W,466);
+        GlassData.Track t=d.track(signal,window);
+        g.fit(UiText.t(Telemetry.LABELS[signal]),112,46,17,g.t.sub,MEDIUM,LEFT,250);
+        g.unit(shownValue(signal),Telemetry.UNITS[signal],112,98,52,20,7,LEFT);
+        g.round(376,26,128,40,20,g.fill(g.t.well,g.t.wellAlpha));
+        g.round(window==GlassData.MINUTE?379:440,29,61,34,17,g.fill(WHITE,g.t.dark?.24f:.95f));
+        g.text(UiText.t("1분"),409.5f,51.5f,16,window==GlassData.MINUTE?g.t.ink:g.t.sub,SEMIBOLD,CENTER);g.text(UiText.t("5분"),470.5f,51.5f,16,window==GlassData.MINUTE?g.t.sub:g.t.ink,SEMIBOLD,CENTER);
+        scale(t,signal);
+        for(int i=0;i<4;i++){
+            float line=410-260*i/3f;
+            g.c.drawRect(112,line-.5f,454,line+.5f,g.fill(g.t.ink,.11f));g.text(tick(scaleLow+scaleStep*i),505,line+4.5f,13,g.t.sub,MEDIUM,RIGHT);
+        }
+        if(areas[selected]==null||areaHue[selected]!=rgb){areas[selected]=vertical(150,410,0x6b000000|rgb,rgb);areaHue[selected]=rgb;}
+        plot(t,112,454,150,410,scaleLow,scaleLow+3*scaleStep);
+        g.curve(x,y,GlassData.POINTS,410,g.shade(areas[selected],1));line(rgb,5,8);
+        g.text(UiText.t(window==GlassData.MINUTE?"1분 전":"5분 전"),112,440,14,g.t.sub,MEDIUM,LEFT);g.text(UiText.t("지금"),454,440,14,g.t.sub,MEDIUM,RIGHT);
+        if(!flag(signal)&&signal!=8)g.fit(UiText.t("최저")+" "+GlassData.format(signal,t.min)+" · "+UiText.t("최고")+" "+GlassData.format(signal,t.max),283,440,14,g.t.sub,MEDIUM,CENTER,220);
+        g.card(CARD_X,TOP,CARD_W,466);
+        for(int i=0;i<layout.count();i++){
+            int one=layout.signal(i);float top=14+i*75.6f;
+            if(i==selected||i==pressed)g.round(539,top,244,74,17,g.fill(g.t.ink,i==selected?.12f:.06f));
+            else if(i>0&&i-1!=selected)g.line(551,top,220);
+            g.fit(UiText.t(Telemetry.LABELS[one]),553,top+30,15.5f,g.t.sub,MEDIUM,LEFT,120);
+            g.unit(shownValue(one),Telemetry.UNITS[one],553,top+57,24,14,4,LEFT);
+            GlassData.Track small=d.track(one,window);if(small.empty())continue;
+            float span=Math.max(small.max-small.min,least(one)),mid=(small.max+small.min)/2;
+            plot(small,690,770,top+22,top+52,mid-span/2,mid+span/2);g.curve(x,y,GlassData.POINTS,Float.NaN,g.stroke(hue(one),1,3));
+        }
+    }
+    private float scaleLow,scaleStep;
+    /** Smallest span worth drawing: a steady value must look steady. */
+    private static float least(int signal){return signal==0?300:signal==11||signal==12||signal==Telemetry.BOOST?.3f:signal==Telemetry.BAT_VOLTAGE?1.5f:signal==13?30:flag(signal)?1:6;}
+    private void scale(GlassData.Track t,int signal){
+        String unit=Telemetry.UNITS[signal];
+        float low=t.empty()?GaugeRenderer.min(signal,unit):t.min,high=t.empty()?GaugeRenderer.max(signal,unit):t.max;
+        float span=Math.max(high-low,least(signal)),mid=(high+low)/2;low=Math.min(low,mid-span/2);high=Math.max(high,mid+span/2);
+        double unitStep=Math.pow(10,Math.floor(Math.log10(span/3)));
+        double[] steps={1,2,2.5,5,10,20,25,50};
+        for(double k:steps){scaleStep=(float)(unitStep*k);scaleLow=(float)(Math.floor(low/scaleStep+1e-4)*scaleStep);if(scaleLow+3*scaleStep>=high-1e-4*span)break;}
+    }
+    private String tick(float v){
+        String s=scaleStep>=1&&scaleStep==Math.rint(scaleStep)?GlassData.whole(v):String.format(java.util.Locale.US,Math.abs(scaleStep*10-Math.rint(scaleStep*10))<1e-3?"%.1f":"%.2f",v==0?0:v).replace('-','\u2212');
+        return s;
     }
 
     // ---- media

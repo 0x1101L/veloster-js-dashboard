@@ -8,20 +8,24 @@ import com.veloster.dashboard.vehicle.MediaState;
 import com.veloster.dashboard.vehicle.ShiftGuide;
 import com.veloster.dashboard.vehicle.Telemetry;
 import com.veloster.dashboard.view.DashboardPage;
+import com.veloster.dashboard.view.gauge.GaugeLayout;
+import com.veloster.dashboard.view.graph.GraphLayout;
 import com.veloster.dashboard.view.widget.WidgetEngineFlags;
 import com.veloster.dashboard.view.widget.WidgetThemeBridge;
 
 /**
- * The Glass Dock design: dock, home screen, three dashboard slides, F1 and music. It replaces the shared shell of the
+ * The Glass Dock design: dock, home screen, three dashboard slides, F1, music, gauges and graphs. It replaces the shared shell of the
  * two Glass Dock themes on the 800 by 480 JS display with the new engine; everything else keeps the shared shell.
  */
 public final class GlassScreen {
     public static final int DASH=0,F1=1,MUSIC=2,GAUGES=3,GRAPHS=4,HOME=5,SETTINGS=6,DIAGNOSTICS=7;
     /** Touch results. Values from APP on name an app of the home screen. */
-    public static final int PASS=-1,HANDLED=0,GO_HOME=1,MEDIA_PREVIOUS=2,MEDIA_PLAY=3,MEDIA_NEXT=4,APP=10;
+    public static final int PASS=-1,HANDLED=0,GO_HOME=1,MEDIA_PREVIOUS=2,MEDIA_PLAY=3,MEDIA_NEXT=4,ONE_MINUTE=5,FIVE_MINUTES=6,APP=10;
     public static final int APP_DASH=APP+GlassIcons.DASH,APP_F1=APP+GlassIcons.F1,APP_MUSIC=APP+GlassIcons.MUSIC,APP_GAUGES=APP+GlassIcons.GAUGE,
             APP_GRAPHS=APP+GlassIcons.GRAPH,APP_SETTINGS=APP+GlassIcons.SETTINGS,APP_PHONE=APP+GlassIcons.PHONE,APP_CAR=APP+GlassIcons.CAR,APP_LIST=APP+GlassIcons.APPS,
             APP_BLUETOOTH=APP+GlassIcons.BLUETOOTH,APP_WIFI=APP+GlassIcons.WIFI,APP_USB=APP+GlassIcons.USB,APP_DIAGNOSTICS=APP+GlassIcons.DIAGNOSTICS,APP_RESTART=APP+GlassIcons.RESTART;
+    /** A gauge or graph card; reported only through heldSlot. */
+    private static final int SLOT=100;
     private static final int[] DOCK={GlassIcons.DASH,GlassIcons.F1,GlassIcons.MUSIC,GlassIcons.GAUGE,GlassIcons.GRAPH};
     private static final int[] DOCK_PAGE={DashboardPage.OVERVIEW,DashboardPage.F1,-1,DashboardPage.GAUGES,DashboardPage.GRAPHS};
 
@@ -55,7 +59,7 @@ public final class GlassScreen {
     /** The home button opens the home screen and, pressed there, returns to the page that was open. */
     public void toggleHome(boolean fromSettings){
         if(overlay==HOME){overlay=beneath;beneath=-1;}
-        else{beneath=fromSettings?-1:overlay;overlay=HOME;homeAt=0;settle(HOME,0);}
+        else{beneath=fromSettings?-1:overlay;overlay=HOME;at[HOME_SLIDES]=0;settle(HOME,0);}
     }
 
     private int current=-1,previous=-1;
@@ -74,28 +78,35 @@ public final class GlassScreen {
     }
     private static int appOf(int page){return page==SETTINGS||page==DIAGNOSTICS?GlassIcons.SETTINGS:page<=GRAPHS?page:-1;}
 
+    private GaugeLayout gauges;
+    private GraphLayout graphs;
+    /** A layout is only given while its page is open; the last one stays for the way out. */
+    public void layouts(GaugeLayout gauge,GraphLayout graph){if(gauge!=null)gauges=gauge;if(graph!=null)graphs=graph;}
+
     // ---- slides
-    private int dashAt,homeAt;
-    private final float[] shown=new float[2],from=new float[2];
-    private final long[] settledAt={Long.MIN_VALUE/2,Long.MIN_VALUE/2};
+    private static final int DASH_SLIDES=0,HOME_SLIDES=1,GAUGE_SLIDES=2;
+    private final int[] at=new int[3];
+    private final float[] from=new float[3];
+    private final long[] settledAt={Long.MIN_VALUE/2,Long.MIN_VALUE/2,Long.MIN_VALUE/2};
     private float drag;
     private static final long SETTLE=380;
-    private int slide(int page){return page==HOME?homeAt:dashAt;}
-    private static int slides(int page){return page==HOME?2:3;}
-    private void settle(int page,float start){int k=page==HOME?1:0;from[k]=start;settledAt[k]=uiNow;}
+    private static int row(int page){return page==HOME?HOME_SLIDES:page==GAUGES?GAUGE_SLIDES:DASH_SLIDES;}
+    private static boolean slidable(int page){return page==DASH||page==HOME||page==GAUGES;}
+    private static int slides(int page){return page==DASH?3:2;}
+    private void settle(int page,float start){from[row(page)]=start;settledAt[row(page)]=uiNow;}
     private float position(int page){
-        int k=page==HOME?1:0,at=slide(page);
-        if(drag!=0&&page==current){float o=at-drag/520;return shown[k]=o<0?o*.3f:o>slides(page)-1?slides(page)-1+(o-slides(page)+1)*.3f:o;}
+        int k=row(page),end=slides(page)-1;
+        if(drag!=0&&page==current){float o=at[k]-drag/520;return o<0?o*.3f:o>end?end+(o-end)*.3f:o;}
         float t=reduceMotion?1:Math.max(0,Math.min(1,(uiNow-settledAt[k])/(float)SETTLE));
-        return shown[k]=from[k]+(at-from[k])*out(t);
+        return from[k]+(at[k]-from[k])*out(t);
     }
     private static float out(float t){float v=1-t;return 1-v*v*v;}
     private static float clamp(float v){return Math.max(0,Math.min(1,v));}
 
     /** Milliseconds until the next useful frame: smooth while something moves, calmer on pages with live traces. */
     public long frameDelay(long now){
-        if(!reduceMotion&&(now-changedAt<1700&&now>=changedAt||now-settledAt[0]<SETTLE||now-settledAt[1]<SETTLE||pages.moving())||drag!=0)return 16;
-        return current==F1||current==DASH&&dashAt==1||current==MUSIC?33:100;
+        if(!reduceMotion&&(now-changedAt<1700&&now>=changedAt||now-settledAt[DASH_SLIDES]<SETTLE||now-settledAt[HOME_SLIDES]<SETTLE||now-settledAt[GAUGE_SLIDES]<SETTLE||pages.moving())||drag!=0)return 16;
+        return current==F1||current==DASH&&at[DASH_SLIDES]==1||current==MUSIC?33:100;
     }
 
     // ---- drawing
@@ -106,7 +117,7 @@ public final class GlassScreen {
     public void draw(Canvas c,int page,Telemetry model,Telemetry.Sample[] samples,long now,long uiTime,int shiftTarget,MediaState.Snapshot track,Bitmap artwork,
                      boolean controls,DashboardPage.Menu visible,String clock,Backdrop backdrop,Content content){
         uiNow=uiTime;menu=visible;sync(overlay>=0?overlay:page);
-        if(current!=HOME&&current!=DASH)drag=0;
+        if(!slidable(current))drag=0;
         ink.c=c;ink.t=tone;ink.alpha=1;
         data.read(model,samples,now,ShiftGuide.clamp(shiftTarget,model.pdLayoutProfile()));
         pages.track=track;pages.artwork=artwork;pages.controls=controls;pages.uiNow=uiNow;pages.still=reduceMotion;pages.beginFrame();
@@ -141,19 +152,19 @@ public final class GlassScreen {
         Canvas c=ink.c;c.save();c.translate(440,150);c.scale(390,260);c.drawRect(-1,-1,1,1,ink.shade(red,opacity));c.restore();
     }
     private void page(Canvas c,int page,float alpha,float scale,Content content){
-        boolean own=page<=MUSIC||page==HOME;
+        boolean own=page<=HOME;
         // The shared renderers cannot fade, so they only appear once the page before them is gone.
         if(!own&&(page!=current||alpha<.3f))return;
         ink.alpha=alpha;ink.t=page==F1||page==MUSIC?GlassInk.DARK:tone;
         c.save();
         if(Math.abs(scale-1)>.0005f){c.translate(originX,originY);c.scale(scale,scale);c.translate(-originX,-originY);}
-        if(page==DASH||page==HOME){
+        if(slidable(page)&&(page!=GAUGES||gauges!=null)){
             float at=position(page);
             for(int i=0;i<slides(page);i++){
                 float o=i-at;if(Math.abs(o)>=1)continue;
                 float fade=page==HOME?1:Math.max(0,1-Math.abs(o)*1.5f);if(fade<=0)continue;
                 c.save();c.translate(o*(page==HOME?720:150),0);ink.alpha=alpha*fade;
-                if(page==HOME)pages.home(i,pressed>=APP?pressed-APP:-1);else if(i==0)pages.overview();else if(i==1)pages.forces();else pages.temperatures();
+                if(page==HOME)pages.home(i,pressed>=APP&&pressed<SLOT?pressed-APP:-1);else if(page==GAUGES)pages.gauges(gauges,i,pressed-SLOT);else if(i==0)pages.overview();else if(i==1)pages.forces();else pages.temperatures();
                 c.restore();
             }
             ink.alpha=alpha;
@@ -161,7 +172,8 @@ public final class GlassScreen {
             pages.dots(slides(page),at);
         }else if(page==F1)pages.f1(changedAt);
         else if(page==MUSIC)pages.music();
-        else content.draw(c,page);
+        else if(page==GRAPHS){if(graphs!=null)pages.graphs(graphs,graphAt,pressed-SLOT);}
+        else if(!own)content.draw(c,page);
         c.restore();ink.alpha=1;
     }
     private void dock(String clock,float night){
@@ -188,7 +200,7 @@ public final class GlassScreen {
             return HANDLED;
         }
         if(current==HOME){
-            int[] apps=GlassPages.APPS[homeAt];
+            int[] apps=GlassPages.APPS[at[HOME_SLIDES]];
             for(int i=0;i<apps.length;i++)if(Math.abs(x-GlassPages.APP_X[i%4])<=80&&y>=GlassPages.APP_Y[i/4]-60&&y<=GlassPages.APP_Y[i/4]+90)return APP+apps[i];
             return HANDLED;
         }
@@ -196,6 +208,11 @@ public final class GlassScreen {
             if(x<GlassPages.CARD_X||y<GlassPages.ROW[2]||y>452)return HANDLED;
             if(!pages.controls||y<391)return APP_MUSIC;
             return control(x-GlassPages.CARD_CONTROL_X,GlassPages.CARD_CONTROL_GAP);
+        }
+        if(current==GAUGES){int i=GlassPages.gaugeAt(x,y);return i<0?HANDLED:SLOT+6*at[GAUGE_SLIDES]+i;}
+        if(current==GRAPHS){
+            if(y>=18&&y<=74&&x>=368&&x<=512)return x<440?ONE_MINUTE:FIVE_MINUTES;
+            return x>=GlassPages.CARD_X&&graphs!=null?SLOT+Math.max(0,Math.min(graphs.count()-1,(int)((y-14)/75.6f))):HANDLED;
         }
         if(current==MUSIC&&pages.controls&&Math.abs(y-GlassPages.MUSIC_CONTROL_Y)<=46&&x<492)return control(x-GlassPages.MUSIC_CONTROL_X,GlassPages.MUSIC_CONTROL_GAP);
         return HANDLED;
@@ -206,12 +223,12 @@ public final class GlassScreen {
     public int touch(int action,float x,float y,long now){
         uiNow=now;
         if(action==0){
-            tracking=x<88||current==HOME||current==DASH||current==F1||current==MUSIC;
+            tracking=x<88||current<=HOME;
             if(!tracking)return PASS;
             downX=x;downY=y;drag=0;sliding=false;pressed=hit(x,y);return HANDLED;
         }
         if(!tracking)return PASS;
-        boolean slides=downX>=88&&(current==HOME||current==DASH);
+        boolean slides=downX>=88&&slidable(current);
         if(action==2){
             float dx=x-downX;
             if(!sliding&&(Math.abs(dx)>12||Math.abs(y-downY)>12)){
@@ -225,14 +242,17 @@ public final class GlassScreen {
         int target=pressed;pressed=-1;
         if(sliding){
             sliding=false;float start=position(current),dx=action==1?x-downX:0;drag=0;
-            int at=slide(current);if(dx<-70)at++;if(dx>70)at--;at=Math.max(0,Math.min(slides(current)-1,at));
-            if(current==HOME)homeAt=at;else dashAt=at;
+            int k=row(current);at[k]=Math.max(0,Math.min(slides(current)-1,at[k]+(dx<-70?1:dx>70?-1:0)));
             settle(current,start);return HANDLED;
         }
         if(action!=1||target<=HANDLED||hit(x,y)!=target)return HANDLED;
-        if(target==APP_DASH&&current==DASH&&dashAt!=0){settle(DASH,position(DASH));dashAt=0;return HANDLED;}
+        if(x<88&&(target==APP_DASH&&current==DASH||target==APP_GAUGES&&current==GAUGES)&&at[row(current)]!=0){settle(current,position(current));at[row(current)]=0;return HANDLED;}
+        if(target>=SLOT){if(current==GRAPHS)graphAt=target-SLOT;return HANDLED;}
         if(target>=APP&&x>=88&&current==HOME&&target<=APP_SETTINGS)pendingApp=target-APP;
         return target;
     }
+    private int graphAt;
+    /** Card under a resting finger, for the long press that opens its editor. */
+    public int heldSlot(){return tracking&&!sliding&&pressed>=SLOT?pressed-SLOT:-1;}
     public void cancelTouch(){tracking=sliding=false;pressed=-1;drag=0;}
 }

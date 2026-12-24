@@ -10,16 +10,23 @@ import com.veloster.dashboard.vehicle.js.JsGearState;
 /** Three selectable time-series plots; preferences are independent of gauge cards. */
 public final class GraphLayout {
     public static final int SLOTS=3;
-    private final int[] signals={1,2,Telemetry.STEERING};
-    private final String[] cardIds={"graph_1","graph_2","graph_3"};
+    /** The Glass Dock design lists six signals beside one large graph. */
+    public static final int GLASS_SLOTS=6;
+    private static final int[] DEFAULT_SIGNALS={1,2,Telemetry.STEERING},GLASS_SIGNALS={2,Telemetry.INTAKE,Telemetry.BOOST,Telemetry.STEERING,9,Telemetry.BAT_VOLTAGE};
+    private int[] signals=DEFAULT_SIGNALS.clone();
+    private String[] cardIds=ids(SLOTS);
+    private static String[] ids(int count){String[] ids=new String[count];for(int i=0;i<count;i++)ids[i]="graph_"+(i+1);return ids;}
+    public int count(){return signals.length;}
+    /** Back to the starting layout of one of the two designs; saved choices are read afterwards. */
+    void design(boolean glass){signals=(glass?GLASS_SIGNALS:DEFAULT_SIGNALS).clone();cardIds=ids(signals.length);window=glass?300000:60000;}
     private long window=60000;
     public int signal(int slot){check(slot);return signals[slot];}
     public String cardId(int slot){check(slot);return cardIds[slot];}
     public void cardIds(String[] ids){
-        if(ids==null||ids.length!=SLOTS)throw new IllegalArgumentException("graph card ids");
+        if(ids==null||ids.length!=count())throw new IllegalArgumentException("graph card ids");
         java.util.HashSet<String> seen=new java.util.HashSet<String>();
-        for(String id:ids)if(id==null||!id.matches("graph_[1-3]")||!seen.add(id))throw new IllegalArgumentException("graph card id");
-        System.arraycopy(ids,0,cardIds,0,SLOTS);
+        for(String id:ids)if(id==null||!id.matches("graph_[1-"+count()+"]")||!seen.add(id))throw new IllegalArgumentException("graph card id");
+        System.arraycopy(ids,0,cardIds,0,count());
     }
     public void signal(int slot,int signal){check(slot);if(signal<0||signal>=Telemetry.LABELS.length)throw new IllegalArgumentException("graph signal");signals[slot]=signal;}
     public long window(){return window;}
@@ -37,6 +44,6 @@ public final class GraphLayout {
         float top=timeButton(0).bottom()+gap,h=(area.bottom()-top-(SLOTS-1)*gap)/SLOTS;
         return new Bounds(area.x,top+slot*(h+gap),area.width,h);
     }
-    private static void check(int slot){if(slot<0||slot>=SLOTS)throw new IllegalArgumentException("graph slot");}
+    private void check(int slot){if(slot<0||slot>=count())throw new IllegalArgumentException("graph slot");}
     public int hit(float x,float y){for(int i=0;i<SLOTS;i++)if(card(i).contains(x,y))return i;return -1;}
 }

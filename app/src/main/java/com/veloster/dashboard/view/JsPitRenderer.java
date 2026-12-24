@@ -265,24 +265,23 @@ public final class JsPitRenderer {
     private final GlassScreen glass=new GlassScreen();
     /** Page state and touch handling of the Glass Dock design. */
     public GlassScreen glass(){return glass;}
-    /** The Glass Dock themes bring their own shell; settings, diagnostics, gauges and graphs stay inside it as they are. */
+    /** The Glass Dock themes bring their own shell; settings and diagnostics stay inside it as they are. */
     private void drawGlass(Canvas c,final int width,final int height,boolean cluster,final Telemetry model,final Telemetry.Sample[] samples,final long now,long uiNow,int target,
                            final MediaState.Snapshot track,final DashboardPage.Regions regions){
         int page=diagnosticPage?GlassScreen.DIAGNOSTICS:settingsPage?GlassScreen.SETTINGS:graphLayout!=null?GlassScreen.GRAPHS:gaugeLayout!=null?GlassScreen.GAUGES:cluster?GlassScreen.F1:GlassScreen.DASH;
         c.save();c.scale(regions.scale,regions.scale);
         WidgetThemeBridge.pushViewport(0,0,regions.scale,width,height);
         try{
+            glass.layouts(gaugeLayout,graphLayout);
             glass.draw(c,page,model,samples,now,uiNow,target,track,artwork,mediaBar.controlsVisible(),pageMenu,clock(),new GlassScreen.Backdrop(){public void draw(Canvas canvas){
                 surface.backdrop(canvas,theme,resources,800,480);
                 int veil=widgetBridge.wallpaperVeil(resources,theme);
                 if(veil!=0)canvas.drawColor(veil);
             }},new GlassScreen.Content(){public void draw(Canvas canvas,int id){
                 surface.coordinates(0,0,regions.scale);
-                DashboardPage.Content content=new DashboardPage.Content(theme,id==GlassScreen.SETTINGS?"settings":id==GlassScreen.DIAGNOSTICS?"diagnostics":id==GlassScreen.GRAPHS?"graphs":"gauges",regions,false);
+                DashboardPage.Content content=new DashboardPage.Content(theme,id==GlassScreen.SETTINGS?"settings":"diagnostics",regions,false);
                 if(id==GlassScreen.DIAGNOSTICS){diagnosticsRenderer.viewport(content);diagnosticsRenderer.draw(canvas,samples,diagnostic,model.dctTemperatures(now),track,carPlayLibraryStatus,carPlayProcessStatus,bluetoothStatus);}
-                else if(id==GlassScreen.SETTINGS){if(settingsEditor!=null)settingsRenderer.draw(canvas,theme,resources,settingsEditor,content);else settingsRenderer.draw(canvas,theme,resources,settingsLanguage,model.jsProfile(),content);}
-                else if(id==GlassScreen.GRAPHS&&graphLayout!=null){graphLayout.viewport(theme,content);graphRenderer.draw(canvas,model,now,graphLayout);}
-                else if(id==GlassScreen.GAUGES&&gaugeLayout!=null){gaugeLayout.viewport(theme,content);gaugeRenderer.draw(canvas,model,now,gaugeLayout);}
+                else{if(settingsEditor!=null)settingsRenderer.draw(canvas,theme,resources,settingsEditor,content);else settingsRenderer.draw(canvas,theme,resources,settingsLanguage,model.jsProfile(),content);}
             }});
         }finally{WidgetThemeBridge.popViewport();c.restore();}
         surface.maskScreenCorners(c,theme,width,height,regions.scale);

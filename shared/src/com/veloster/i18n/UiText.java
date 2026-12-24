@@ -22,6 +22,7 @@ public final class UiText {
         EN.put(" 화면이 없거나 현재 앱에서 실행할 수 없습니다."," is unavailable or cannot be opened by this app.");
         EN.put(". 백업이 남아 있으면 원상복구하세요.",". Restore the original settings if a backup remains.");
         EN.put("1분","1 min");
+        EN.put("1분 전","1 min ago");
         EN.put("3 × 2 보기","3 x 2 grid");
         EN.put("4 × 3 보기","4 x 3 grid");
         EN.put("5분","5 min");

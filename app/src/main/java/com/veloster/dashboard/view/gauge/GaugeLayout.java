@@ -11,6 +11,11 @@ import com.veloster.dashboard.vehicle.js.JsGearState;
 public final class GaugeLayout {
     public static final int SLOTS=12;
     private static final int[] DEFAULT_SIGNALS={0,7,9,1,2,10,11,12,15,16,17,13};
+    /** The Glass Dock design has two pages of six dials and starts without signals this car never sends. */
+    private static final int[] GLASS_SIGNALS={0,7,9,2,Telemetry.INTAKE,10,Telemetry.BOOST,Telemetry.TORQUE,13,11,Telemetry.ACCEL_PEDAL,Telemetry.BAT_VOLTAGE};
+    private boolean glass;
+    /** Back to the starting layout of one of the two designs; saved choices are read afterwards. */
+    void design(boolean value){glass=value;dense=value;for(int i=0;i<SLOTS;i++)cardIds[i]="gauge_"+(i+1);reset();}
     private final int[] signals=new int[SLOTS], styles=new int[SLOTS];
     private final String[] cardIds=new String[SLOTS];
     private boolean dense;
@@ -51,7 +56,7 @@ public final class GaugeLayout {
         signals[i]=signal;styles[i]=style;
     }
     public void swap(int a,int b){slot(a);slot(b);int n=signals[a];signals[a]=signals[b];signals[b]=n;n=styles[a];styles[a]=styles[b];styles[b]=n;String id=cardIds[a];cardIds[a]=cardIds[b];cardIds[b]=id;}
-    public void reset(){for(int i=0;i<SLOTS;i++){signals[i]=DEFAULT_SIGNALS[i];styles[i]=i<3?0:2;}}
+    public void reset(){for(int i=0;i<SLOTS;i++){signals[i]=glass?GLASS_SIGNALS[i]:DEFAULT_SIGNALS[i];styles[i]=glass||i<3?0:2;}}
     /** Card bounds in the current viewport. Gaps are not touch targets. */
     public int hit(float x,float y){
         for(int i=0;i<count();i++)if(card(i).contains(x,y))return i;

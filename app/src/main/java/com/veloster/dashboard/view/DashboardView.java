@@ -271,7 +271,7 @@ public final class DashboardView extends View implements Runnable {
     public static void jsDctTemperatureReply(byte[] reply,long receivedAt){DATA.jsDctTemperatureReply(reply,receivedAt);}
     public static void jsTcu11Frame(int canId,byte[] frame,long receivedAt){DATA.jsTcu11Frame(canId,frame,receivedAt);}
     protected void onAttachedToWindow() { super.onAttachedToWindow(); artwork.open();mediaReceiver.start(activity); post(this); }
-    protected void onDetachedFromWindow() { removeCallbacks(this);removeCallbacks(editHold);touching=false;gaugeEditor.dismiss();graphEditor.dismiss();mediaReceiver.stop();artwork.close();super.onDetachedFromWindow(); }
+    protected void onDetachedFromWindow() { removeCallbacks(this);removeCallbacks(glassHold);removeCallbacks(editHold);touching=false;gaugeEditor.dismiss();graphEditor.dismiss();mediaReceiver.stop();artwork.close();super.onDetachedFromWindow(); }
     /** True while UI interaction ripple, navigation slide, gauge damping, or media animation requires 60fps redraws. */
     public boolean hasActiveUiMotion(){
         long now=SystemClock.elapsedRealtime(),uiNow=SystemClock.uptimeMillis();
@@ -301,6 +301,7 @@ public final class DashboardView extends View implements Runnable {
         MediaState.Snapshot track=mediaState.snapshot(now);artwork.request(track);
         DashboardPage.Regions display=displayRegions();
         syncUiSettings(display);
+        boolean glass=glassActive(display);gaugeEditor.use(glass);graphEditor.use(glass);
         if(settingsVisible&&settingsEditor.screen==SettingsPageRenderer.WALLPAPER)
             loadWallpaperThumbnails(display,track);
         if(DATA.jsProfile()){
@@ -351,11 +352,19 @@ public final class DashboardView extends View implements Runnable {
     private boolean footerVisible(DashboardPage.Regions display,MediaState.Snapshot track){
         return !media&&!glassActive(display)&&MediaBar.footerVisible(display,mediaBarPolicy,track);
     }
+    private final Runnable glassHold=new Runnable(){public void run(){
+        GlassScreen glass=jsRenderer.glass();int slot=glass.heldSlot();
+        if(slot<0||blocked||settingsVisible||getVisibility()!=VISIBLE)return;
+        glass.cancelTouch();
+        beginSelectionEditor(pageState.is(DashboardPage.GRAPHS)?SettingsPageRenderer.GRAPH_SIGNAL:SettingsPageRenderer.GAUGE_MENU,slot);
+    }};
     private void glassAction(int action){
         GlassScreen glass=jsRenderer.glass();
         switch(action){
         case GlassScreen.HANDLED:break;
         case GlassScreen.GO_HOME:glass.toggleHome(settingsVisible);closeSettings();break;
+        case GlassScreen.ONE_MINUTE:graphEditor.window(60000);break;
+        case GlassScreen.FIVE_MINUTES:graphEditor.window(300000);break;
         case GlassScreen.MEDIA_PREVIOUS:requestMedia(-1);break;
         case GlassScreen.MEDIA_PLAY:requestMedia(0);break;
         case GlassScreen.MEDIA_NEXT:requestMedia(1);break;
@@ -1076,7 +1085,13 @@ public final class DashboardView extends View implements Runnable {
         if(!blocked&&glassActive(display)){
             media=false;
             int result=jsRenderer.glass().touch(action,event.getX()/display.scale,event.getY()/display.scale,SystemClock.uptimeMillis());
-            if(result!=GlassScreen.PASS){touching=settingsPageTouch=false;shellDown=-1;removeCallbacks(editHold);glassAction(result);return true;}
+            if(result!=GlassScreen.PASS){
+                touching=settingsPageTouch=false;shellDown=-1;removeCallbacks(editHold);
+                // A resting finger still sends moves: they must not restart the wait.
+                if(jsRenderer.glass().heldSlot()<0)removeCallbacks(glassHold);
+                else if(action==MotionEvent.ACTION_DOWN){removeCallbacks(glassHold);postDelayed(glassHold,600);}
+                glassAction(result);return true;
+            }
         }
         interactionTouch(event,display);
         if(action==MotionEvent.ACTION_DOWN)settingsPageTouch=false;

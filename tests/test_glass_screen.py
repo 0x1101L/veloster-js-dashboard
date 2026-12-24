@@ -19,16 +19,52 @@ public class GlassScreenHostTest {
  static Object get(Object o,String n)throws Exception{Field f=o.getClass().getDeclaredField(n);f.setAccessible(true);return f.get(o);}
  static void set(Object o,String n,Object value)throws Exception{Field f=o.getClass().getDeclaredField(n);f.setAccessible(true);f.set(o,value);}
  static void put(int signal,float value){d.externalValue(signal,value,true,android.os.SystemClock.now,"t");}
- static java.util.List<String> settle()throws Exception{for(int i=0;i<30;i++){android.os.SystemClock.now+=60;DashboardDesktop.draw(v);}values();return DashboardDesktop.draw(v).texts;}
+ static java.util.List<String> settle()throws Exception{for(int i=0;i<8;i++){android.os.SystemClock.now+=230;DashboardDesktop.draw(v);}values();return DashboardDesktop.draw(v).texts;}
  static java.util.List<String> values()throws Exception{put(2,92);put(29,38);put(14,31);put(26,14.1f);put(35,420);put(18,34);put(19,35);put(20,33);put(21,32);put(7,132);put(8,104);put(17,.8f);put(16,245);put(11,.6f);put(12,-.8f);put(30,92);put(10,0);return null;}
  static void drag(float x,float y,float dx)throws Exception{v.onTouchEvent(new MotionEvent(0,x,y));if(dx!=0)for(int i=1;i<=4;i++)v.onTouchEvent(new MotionEvent(2,x+dx*i/4,y));v.onTouchEvent(new MotionEvent(1,x+dx,y));}
  static java.util.List<String> tap(float x,float y)throws Exception{drag(x,y,0);return settle();}
  static int page()throws Exception{return (Integer)get(((JsPitRenderer)get(v,"jsRenderer")).glass(),"current");}
+ static int held(float x,float y)throws Exception{ // rests a finger on a card until its editor opens
+  Runnable hold=(Runnable)get(v,"glassHold");v.onTouchEvent(new MotionEvent(0,x,y));
+  Object timer=((java.util.Map)callbacks.get(v)).get(hold);ok(timer!=null,"a card waits for a long press");
+  v.onTouchEvent(new MotionEvent(2,x+3,y+2));ok(((java.util.Map)callbacks.get(v)).get(hold)==timer,"a trembling finger does not restart the wait");
+  v.removeCallbacks(hold);hold.run();v.onTouchEvent(new MotionEvent(1,x+3,y+2));
+  ok((Boolean)get(v,"selectionEditor")&&(Boolean)get(v,"settingsVisible"),"the editor is open");return (Integer)get(v,page0==GlassScreen.GRAPHS?"editingGraphSlot":"editingGaugeSlot");
+ }
+ static int page0;static Field callbacks;
+ static void call(String name)throws Exception{Method m=DashboardView.class.getDeclaredMethod(name);m.setAccessible(true);m.invoke(v);}
+ static int saved(String file,String key){return act.getSharedPreferences(file,0).getInt(key,-1);}
+ /** Gauge pages, the graph list and the editors behind a long press. */
+ static void cards(String theme)throws Exception{
+  java.util.List<String> t=tap(43,306);com.veloster.dashboard.view.gauge.GaugeLayout g=(com.veloster.dashboard.view.gauge.GaugeLayout)get(v,"gaugeLayout");
+  ok(t.contains("RPM")||t.contains("엔진 회전수"),"first six dials "+t);ok(t.contains("냉각수 온도")&&!t.contains("토크 (계산)"),"first six only "+t);
+  page0=GlassScreen.GAUGES;ok(held(600,300)==5,"last dial of the first page");call("cancelSelectionEditor");ok(!(Boolean)get(v,"settingsVisible"),"closed again");settle();
+  drag(300,250,-200);t=settle();ok(!t.contains("냉각수 온도"),"second six "+t);
+  ok(held(200,100)==6,"first dial of the second page");
+  int before=saved("nmode_vehicle_gauges","signal_6");((int[])get(v,"gaugeDraftSignals"))[6]=14;call("commitSelectionEditor");t=settle();
+  ok(g.signal(6)==14&&saved("nmode_vehicle_gauges_glass","signal_6")==14,"the choice is kept");ok(saved("nmode_vehicle_gauges","signal_6")==before,"the shared design keeps its own");
+  v.onTouchEvent(new MotionEvent(0,300,250));v.onTouchEvent(new MotionEvent(2,250,250));ok(((java.util.Map)callbacks.get(v)).get(get(v,"glassHold"))==null,"a slide is no long press");v.onTouchEvent(new MotionEvent(1,300,250));settle();
+  tap(43,306);settle();ok(DashboardDesktop.draw(v).texts.contains("냉각수 온도"),"the dock icon returns to the first six");
+  t=tap(43,370);com.veloster.dashboard.view.graph.GraphLayout r=(com.veloster.dashboard.view.graph.GraphLayout)get(v,"graphLayout");
+  ok(r.count()==6&&r.window()==300000&&t.contains("5분 전"),"six signals over five minutes "+t);
+  t=tap(405,46);ok(r.window()==60000&&t.contains("1분 전")&&saved("nmode_vehicle_graphs_glass","window")==60000,"one minute");
+  t=tap(475,46);ok(r.window()==300000&&t.contains("5분 전"),"five minutes");
+  String name=com.veloster.i18n.UiText.t(Telemetry.LABELS[r.signal(3)]);int n=java.util.Collections.frequency(t,name);
+  t=tap(650,280);ok(java.util.Collections.frequency(t,name)==n+1,"the touched signal is the large graph "+t);
+  page0=GlassScreen.GRAPHS;ok(held(650,430)==5,"the last signal opens its own editor");
+  Field pick=SettingsPageRenderer.Editor.class.getDeclaredField("selected");pick.setAccessible(true);pick.setInt(get(v,"settingsEditor"),7);call("commitSelectionEditor");settle();
+  ok(r.signal(5)==7&&saved("nmode_vehicle_graphs_glass","signal_5")==7,"kept for this design");
+  int[] mine={g.signal(6),r.signal(5)};
+  WidgetEngineFlags.setEngineMode("legacy");settle();ok(r.count()==3&&r.signal(0)==1&&r.window()==60000&&g.signal(6)==11&&!g.dense(),"the shared design is untouched");
+  WidgetEngineFlags.setEngineMode("widget_canvas");settle();ok(r.count()==6&&r.signal(5)==mine[1]&&g.signal(6)==mine[0],"and comes back");
+  act.getSharedPreferences("nmode_vehicle_gauges_glass",0).edit().putInt("signal_6",Telemetry.BOOST).apply();act.getSharedPreferences("nmode_vehicle_graphs_glass",0).edit().putInt("signal_5",Telemetry.BAT_VOLTAGE).apply();
+  WidgetEngineFlags.setEngineMode("legacy");settle();WidgetEngineFlags.setEngineMode("widget_canvas");settle();
+ }
  static void open(String theme,String engine)throws Exception{
   WidgetEngineFlags.setEngineMode(engine);v=DashboardDesktop.create(act,p,true);DashboardDesktop.refreshEditorTheme(act,v,catalog,theme,true,"overview");d.externalInput(true);d.clear();d.externalInput(true);values();
  }
  public static void main(String[] a)throws Exception{
-  act=new Activity();LanguageSettings.save(act,"ko");LanguageSettings.init(act);catalog=ThemeCatalog.load(act);
+  act=new Activity();callbacks=android.view.View.class.getDeclaredField("callbacks");callbacks.setAccessible(true);LanguageSettings.save(act,"ko");LanguageSettings.init(act);catalog=ThemeCatalog.load(act);
   for(PreviewProfile x:PreviewProfile.ALL)if(x.id.equals("js"))p=x;
   DashboardDesktop.fixture("received",p.fixture);d=(Telemetry)DashboardDesktop.field(DashboardView.class,"DATA");
   for(String theme:new String[]{"glass_dock","glass_dock_dark"}){
@@ -63,6 +99,7 @@ public class GlassScreenHostTest {
    tap(43,114);set(v,"mediaButtons",Boolean.FALSE);settle();tap(661,418);ok(page()==GlassScreen.MUSIC,"without buttons the whole card opens music");
    tap(43,114);v.onTouchEvent(new MotionEvent(0,43,178));v.onTouchEvent(new MotionEvent(2,43,320));v.onTouchEvent(new MotionEvent(1,43,320));settle();
    ok(page()==GlassScreen.DASH,"sliding off a dock icon does nothing");
+   cards(theme);tap(43,114);
    d.clear();d.externalInput(true);for(int i=0;i<3;i++){android.os.SystemClock.now+=1000;t=DashboardDesktop.draw(v).texts;}
    ok(t.contains("--")&&!t.contains("0.0")&&!t.contains("34"),"nothing is invented without data "+t);
    for(String s:t)ok(!s.contains("오일"),"the JS dashboard has no oil temperature");
