@@ -112,7 +112,7 @@ public final class PerformanceRenderer {
         float px=x(left),py=y(top),pw=w(width),ph=h(height),gw=pw/.76f,gh=Math.max(ph/.12f,2);
         String status=valid(signal)?"normal":samples[signal].stale?"stale":"missing";
         GaugeStyle style=widgetBridge.gaugeStyle(theme,ThemePalette.stroke(theme,0xff29424e),ThemePalette.accent(theme,0xffa4d9ec),theme.textPrimary,theme.textSecondary,ph,GaugeStyle.LINEAR).withShowText(false);
-        if(min<0 && max>0)style=style.withZeroFraction(-min/(max-min));
+        style=style.withZeroFraction(WidgetThemeBridge.centerFraction(min,max));
         widgetBridge.engineFor(theme,ThemeSpec.SurfaceRole.DATA_CARD).drawGauge(c,
                 new GaugeWidget(px-gw*.12f,py-gh*.78f,gw,gh,transitions==null?(valid(signal)?number(signal):0):transitions.dampGauge(signal==Telemetry.BAT_VOLTAGE?14:signal%16,valid(signal)?number(signal):0,valid(signal),transitionNowMs),min,max,"",status),style,widgetBridge.paint());
     }
@@ -157,7 +157,9 @@ public final class PerformanceRenderer {
     private void headline(Canvas c){
         line(c,293,106,293,281,ThemePalette.stroke(theme,0xff29424e),1);line(c,389,106,389,281,ThemePalette.stroke(theme,0xff29424e),1);
         textItem(c,"performance.gear.title","GEAR",341,115,14,ThemePalette.secondary(theme,0xff91aebb),Paint.Align.CENTER,false);
-        textItem(c,"performance.gear.value",valid(8)?Telemetry.gearLabel((int)samples[8].value):"—",341,227,67,ThemePalette.accent(theme,0xffa4d9ec),Paint.Align.CENTER,false);
+        // Two-character gears are wider than the column; keep them off its divider lines.
+        if(WidgetEngineFlags.isEnabled(WidgetEngineFlags.PERFORMANCE))fitItem(c,"performance.gear.value",valid(8)?Telemetry.gearLabel((int)samples[8].value):"—",341,227,67,84,ThemePalette.accent(theme,0xffa4d9ec),Paint.Align.CENTER);
+        else textItem(c,"performance.gear.value",valid(8)?Telemetry.gearLabel((int)samples[8].value):"—",341,227,67,ThemePalette.accent(theme,0xffa4d9ec),Paint.Align.CENTER,false);
         textItem(c,"performance.gear.label",UiText.t("기어"),341,259,14,ThemePalette.secondary(theme,0xff91aebb),Paint.Align.CENTER,false);
         textItem(c,"performance.speed.title","SPEED",406,115,14,ThemePalette.secondary(theme,0xff91aebb),Paint.Align.LEFT,false);
         fitItem(c,"performance.speed.value",value(7,"%.0f"),488,227,79,171,ThemePalette.primary(theme,0xffe4f1f6),Paint.Align.CENTER);

@@ -159,6 +159,12 @@ public final class GaugePixelContractTest {
   if(commands(2000,"normal").length!=2||commands(6000,"normal").length!=2)throw new AssertionError("expected track and value arcs");
   if(commands(2000,"normal")[1][3]==commands(6000,"normal")[1][3])throw new AssertionError("normal values have equal sweep");
   if(min[1][3]==max[1][3])throw new AssertionError("minimum and maximum have equal sweep");
+  for(float v:new float[]{-270,0,270}){
+   ArcCalls.calls.clear();
+   new CanvasWidgetEngine(new FlatMaterial()).drawGauge(new Canvas(160,140),new GaugeWidget(16,12,128,104,v,-540,540,"","normal"),GaugeStyle.dashboard().withZeroFraction(.5f),new Paint(3));
+   float[] fill=ArcCalls.calls.get(1);
+   if(Math.abs(fill[2]-(v<0?210:270))>.01f||Math.abs(fill[3]-Math.abs(v)/540*120)>.01f)throw new AssertionError("centred dial must fill from the top: "+v);
+  }
   java.util.List<String[]> normal=text("normal"),missing=text("missing"),stale=text("stale");
   if(normal.size()!=2||!"123.4".equals(normal.get(0)[0])||!"rpm".equals(normal.get(1)[0]))throw new AssertionError("normal gauge did not render its exact value and unit");
   if(missing.size()!=2||!"—".equals(missing.get(0)[0])||!"rpm".equals(missing.get(1)[0]))throw new AssertionError("missing gauge output contract differs");

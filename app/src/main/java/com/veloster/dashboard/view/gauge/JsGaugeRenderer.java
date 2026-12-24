@@ -104,14 +104,15 @@ public final class JsGaugeRenderer {
                 if(style!=2){
                     String status=ok?"normal":s.seen?"stale":"missing";
                     GaugeStyle gs=widgetBridge.gaugeStyle(theme,ThemePalette.stroke(theme,0xff293943),ThemePalette.accent(theme,0xffa4d9ef),ThemePalette.primary(theme,0xffe1edf2),ThemePalette.secondary(theme,0xff8299a4),style==0?5:12,style==0?GaugeStyle.ARC:GaugeStyle.LINEAR).withDialDecorations(style==0,style==0).withShowText(false);
-                    if(lo<0&&hi>0)gs=gs.withZeroFraction(-lo/(hi-lo));
+                    gs=gs.withZeroFraction(WidgetThemeBridge.centerFraction(lo,hi));
                     float graphicValue=transitions==null?displayed:transitions.dampGauge(slot,displayed,ok,transitionNowMs);
                     GaugeWidget gauge=new GaugeWidget(style==0?45:0,style==0?30:0,style==0?162:252,style==0?162:190,graphicValue,lo,hi,"",status).withFormattedValue(value);
                     widgetBridge.engineFor(theme,SurfaceRole.DATA_CARD).drawGauge(c,gauge,gs,widgetBridge.paint());
                 }
                 text(c,instance+".value",kind,instance,value,cx,style==0?t+163:t+103,style==0?29:48,ThemePalette.primary(theme,0xffe1edf2));
                 text(c,instance+".unit",kind,instance,u,cx,style==0?t+181:t+129,style==0?12:17,ThemePalette.secondary(theme,0xff8299a4));
-                if(style!=2){text(c,instance+".axis.min",kind,instance,axis(lo),style==0?cx-69:l+25,style==0?t+155:t+178,10,ThemePalette.secondary(theme,0xff8299a4));text(c,instance+".axis.max",kind,instance,axis(hi),style==0?cx+69:l+226,style==0?t+155:t+178,10,ThemePalette.secondary(theme,0xff8299a4));}
+                float axisX=value.length()>5?80:69;
+                if(style!=2){text(c,instance+".axis.min",kind,instance,axis(lo),style==0?cx-axisX:l+25,style==0?t+155:t+178,10,ThemePalette.secondary(theme,0xff8299a4));text(c,instance+".axis.max",kind,instance,axis(hi),style==0?cx+axisX:l+226,style==0?t+155:t+178,10,ThemePalette.secondary(theme,0xff8299a4));}
             }else if(style==0){
                 float cy=t+107,r=63;
                 p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(5);p.setColor(ThemePalette.stroke(theme,0xff293943));RectF arc=new RectF(cx-r,cy-r,cx+r,cy+r);c.drawArc(arc,150,240,false,p);

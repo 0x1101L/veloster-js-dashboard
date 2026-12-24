@@ -48,6 +48,7 @@ public final class GaugeWidgetPlugin implements WidgetPlugin {
                 ? 0 : Math.max(0, Math.min(1, (gauge.value - gauge.min) / (gauge.max - gauge.min)));
         boolean normalValue = "normal".equals(gauge.status)
                 && !Float.isNaN(gauge.value) && !Float.isInfinite(gauge.value);
+        boolean hasZero = !Float.isNaN(style.zeroFraction) && style.zeroFraction > 0 && style.zeroFraction < 1;
         if (style.variant == GaugeStyle.LINEAR) {
             float left = gauge.x + gauge.width * 0.12f;
             float right = gauge.x + gauge.width * 0.88f;
@@ -58,7 +59,6 @@ public final class GaugeWidgetPlugin implements WidgetPlugin {
             bounds.set(left, barTop, right, barTop + barHeight);
             canvas.drawRoundRect(bounds,
                     barHeight / 2, barHeight / 2, paint);
-            boolean hasZero = !Float.isNaN(style.zeroFraction) && style.zeroFraction > 0 && style.zeroFraction < 1;
             if (normalValue) {
                 if (hasZero) {
                     float zeroX = left + (right - left) * style.zeroFraction;
@@ -88,7 +88,9 @@ public final class GaugeWidgetPlugin implements WidgetPlugin {
             canvas.drawArc(bounds, 150, 240, false, paint);
             if (normalValue) {
                 paint.setColor(style.valueColor);
-                canvas.drawArc(bounds, 150, 240 * fraction, false, paint);
+                float zero = hasZero ? style.zeroFraction : 0;
+                float from = Math.min(zero, fraction);
+                canvas.drawArc(bounds, 150 + 240 * from, 240 * (Math.max(zero, fraction) - from), false, paint);
             }
             if (style.showTicks) {
                 paint.setColor(style.mutedColor); paint.setStrokeWidth(1);

@@ -104,7 +104,7 @@ public final class ClusterRenderer {
         String status=valid?"normal":i>=0 && i<samples.length && samples[i].stale?"stale":"missing";
         float gw=width/.76f,gh=Math.max(height/.12f,2);
         GaugeStyle style=widgetBridge.gaugeStyle(theme,theme.stroke,color,theme.textPrimary,theme.textSecondary,height,GaugeStyle.LINEAR).withShowText(false);
-        if(min<0 && max>0)style=style.withZeroFraction(-min/(max-min));
+        style=style.withZeroFraction(WidgetThemeBridge.centerFraction(min,max));
         widgetBridge.engineFor(theme,SurfaceRole.DATA_CARD).drawGauge(c,
                 new GaugeWidget(left-gw*.12f,top-gh*.78f,gw,gh,transitions==null?(valid?numeric(signal):0):transitions.dampGauge(i<0?0:i%16,valid?numeric(signal):0,valid,transitionNowMs),min,max,"",status),style,widgetBridge.paint());
     }

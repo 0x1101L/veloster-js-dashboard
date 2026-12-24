@@ -304,7 +304,7 @@ final class OverviewCardRenderer {
     }
 
     private void widgetGauge(Canvas c,float x,float y,float w,float h,boolean valid,float fraction,float zero,int variant,Telemetry.Sample sample,float min,float max,String formatted,String unit){
-        GaugeStyle style=widgetBridge.gaugeStyle(theme,theme.stroke,theme.accent,0,0,Math.max(1,variant==GaugeStyle.ARC?w*.14f:h*.12f),variant).withZeroFraction(zero).withDialDecorations(false,variant==GaugeStyle.ARC).withShowText(false);
+        GaugeStyle style=widgetBridge.gaugeStyle(theme,theme.stroke,theme.accent,0,0,Math.max(1,variant==GaugeStyle.ARC?w*.14f:h*.12f),variant).withZeroFraction(sample==null?zero:WidgetThemeBridge.centerFraction(min,max)).withDialDecorations(false,variant==GaugeStyle.ARC).withShowText(false);
         String status=valid?"normal":sample!=null&&sample.seen?"stale":"missing";
         float smoothed=transitions==null?fraction:transitions.dampGauge(Math.min(31,Math.max(0,gaugeSlot)),fraction,valid,interactionNowMs);
         float gaugeValue=sample==null?smoothed:min+smoothed*(max-min);

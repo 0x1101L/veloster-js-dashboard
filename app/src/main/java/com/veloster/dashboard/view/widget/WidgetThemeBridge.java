@@ -297,6 +297,9 @@ public final class WidgetThemeBridge {
         return bold ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT;
     }
 
+    /** Fill origin for left/right quantities (steering, G). One-sided ranges such as -40..160 °C fill from their minimum. */
+    public static float centerFraction(float min,float max){return min<0&&max==-min?.5f:Float.NaN;}
+
     /** Keeps the preferred ink unless it falls below 3:1 on this fill and the other one reads better. */
     public static int readableInk(int fill, int preferred, int other) {
         double kept = contrast(fill, preferred);
