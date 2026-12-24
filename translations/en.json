@@ -4,6 +4,8 @@
   "시험": "Trial",
   "제공 안 함": "Unavailable",
   "전환 중": "Switching",
+  "화면 엔진": "Render engine",
+  "새 엔진": "New engine",
   "기존 설정 이전": "Migrate previous settings",
   "기존 설정을 읽을 수 없습니다": "Cannot read previous settings",
   "기존 설정이 변경되어 이전을 취소했습니다": "Migration cancelled because the previous settings changed",

@@ -44,6 +44,13 @@ public final class DashboardView extends View implements Runnable {
         vehicleSourceToggle=toggle;
         transmissionListener=listener;
     }
+    private Runnable renderEngineToggle;
+    /** Shows the renderer switch in diagnostics; failure is the error that restored legacy, if any. */
+    public void setRenderEngineSwitch(Runnable toggle,String failure){
+        renderEngineToggle=toggle;
+        jsRenderer.setRenderEngineSwitch(toggle!=null,failure);
+        invalidate();
+    }
     private static final JsDiagState DIAG=new JsDiagState();
     private static WeakReference<DashboardView> current=new WeakReference<DashboardView>(null);
     public static void carPlayRuntimeStatus(final String library,final String process){final DashboardView view=current.get();if(view!=null)view.post(new Runnable(){public void run(){if(current.get()!=view)return;view.jsRenderer.setCarPlayRuntimeStatus(library,process);view.invalidate();}});}
@@ -1131,6 +1138,11 @@ public final class DashboardView extends View implements Runnable {
         if(tap&&!blocked&&diagnostics&&inPage&&vehicleSourceToggle!=null
                 &&jsRenderer.vehicleSourceHit(downX,downY)&&jsRenderer.vehicleSourceHit(x,y)){
             vehicleSourceToggle.run();
+            invalidate();return true;
+        }
+        if(tap&&!blocked&&diagnostics&&inPage&&renderEngineToggle!=null
+                &&jsRenderer.renderEngineHit(downX,downY)&&jsRenderer.renderEngineHit(x,y)){
+            renderEngineToggle.run();
             invalidate();return true;
         }
         if(tap&&!blocked&&diagnostics&&inPage&&jsRenderer.wifiSettingsHit(downX,downY)&&jsRenderer.wifiSettingsHit(x,y)){

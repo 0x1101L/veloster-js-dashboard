@@ -102,8 +102,15 @@ public final class JsDiagnosticsRenderer {
         float inset=4,width=(area.width-2*inset)/5;
         return new Bounds(area.x+inset+i*width,tabsTop,width,tabsHeight);
     }
-    private Bounds vehicleSource(){return bounds(409,292,365,36);}
+    private Bounds serviceButton(float y){float inset=cardInset();return bounds(409+inset,y,inset>0?373-2*inset:365,36);}
+    private Bounds vehicleSource(){return serviceButton(292);}
     public boolean vehicleSourceHit(float x,float y){return diagnosticTab==4&&vehicleSource().contains(x,y);}
+    private boolean renderEngineSwitch;
+    private String renderEngineFailure="";
+    /** Hosts without their own switch leave this off, and the button is not drawn. */
+    public void setRenderEngineSwitch(boolean available,String failure){renderEngineSwitch=available;renderEngineFailure=failure==null?"":failure;}
+    private Bounds renderEngine(){return serviceButton(340);}
+    public boolean renderEngineHit(float x,float y){return renderEngineSwitch&&diagnosticTab==4&&renderEngine().contains(x,y);}
     private Bounds wifi(){return bounds(244,118,135,36);}
     public boolean wifiSettingsHit(float x,float y){return diagnosticTab==3&&wifi().contains(x,y);}
     public boolean dispatchAction(float x,float y,ControlActionRouter.Listener listener){
@@ -161,7 +168,8 @@ public final class JsDiagnosticsRenderer {
         String[] values=dct.single?new String[]{UiText.t("후보")+" ",left," °C"}:new String[]{UiText.t("후보")+" ",left," / ",right," °C"};
         fittedSequence(c,ids,values,643,194,12,130,ThemePalette.primary(theme,0xffe1edf2));
     }
-    private float cardInset(){return 0*764f/Math.max(1,area.width);}
+    /** The new engine keeps card content off the card edge; legacy rows start at the edge. */
+    private float cardInset(){return WidgetEngineFlags.isEnabled(WidgetEngineFlags.DIAGNOSTICS)?14:0;}
     private void fittedItem(Canvas c,String id,String value,float x,float y,float size,float width,int color){
         boolean bold=theme.textElementBold(id,"diagnostics");
         size=theme.textElementSize(id,size,"diagnostics");width*=area.width/764f;
@@ -199,7 +207,7 @@ public final class JsDiagnosticsRenderer {
         for(int i=0;i<ids.length;i++){paint.setTypeface(faces[i]);paint.setTextSize(sizes[i]*fit);com.veloster.dashboard.theme.ThemeTextMetrics.record(ids[i],paint.getTextSize());c.drawText(values[i],left,y(y),paint);left+=widths[i]*fit;}
     }
     private void diagRowItem(Canvas c,String id,float x,float y,String label,String value){
-        fittedItem(c,id+".title",UiText.t(label),x+cardInset(),y,14,150,ThemePalette.secondary(theme,0xff91a5ae));
+        fittedItem(c,id+".title",UiText.t(label),x+cardInset(),y,14,150-cardInset(),ThemePalette.secondary(theme,0xff91a5ae));
         fittedItem(c,id+".value",value,x+165,y,15,190,ThemePalette.primary(theme,0xffe1edf2));
     }
     private String diagAge(long age){
@@ -248,9 +256,12 @@ public final class JsDiagnosticsRenderer {
         String[] labels={UiText.t("HUD · 내비"),"CarPlay",UiText.t("차량"),UiText.t("연결"),"Bindings"};
         if(WidgetEngineFlags.isEnabled(WidgetEngineFlags.DIAGNOSTICS)&&segment>0&&stripH>0){
             panel(c,new Bounds(area.x,stripY,area.width,stripH),theme.panel,theme.stroke);
-            for(int i=0;i<labels.length;i++)widgetBridge.engineFor(theme,SurfaceRole.PANEL).drawControl(c,
-                new ControlWidget(area.x+inset+i*segment,stripY,segment,stripH,labels[i],TAB_IDS[i],true,false,i==diagnosticTab),
-                widgetBridge.controlStyle(theme,i==diagnosticTab,theme.material.radius,14),widgetBridge.paint());
+            float edge=Math.min(inset,stripH/4);
+            for(int i=0;i<labels.length;i++){
+                Bounds b=new Bounds(area.x+inset+i*segment,stripY+edge,segment,stripH-2*edge);
+                if(i==diagnosticTab)widgetButtonSurface(c,b,true);
+                widgetButtonLabel(c,TAB_IDS[i],labels[i],b,i==diagnosticTab?ThemePalette.primary(theme,0xffe1edf2):ThemePalette.secondary(theme,0xff91a5ae));
+            }
             return;
         }
         surface.tabs(c,theme,paint,area.x,stripY,area.width,stripH,5,diagnosticTab);
@@ -415,6 +426,11 @@ public final class JsDiagnosticsRenderer {
             String label="switching".equals(source)?UiText.t("전환 중"):"js-api".equals(source)?"js-api ("+UiText.t("시험")+")":UiText.t("기존")+source.substring("legacy".length());
             button(c,"diagnostics.bindings.vehicle_source",UiText.t("차량 데이터")+" · "+label,vehicleSource(),false,ThemePalette.accent(theme,0xffa4d9ef));
         }
+        if(renderEngineSwitch){
+            boolean useNew=WidgetEngineFlags.ENGINE_WIDGET_CANVAS.equals(WidgetEngineFlags.activeEngine());
+            String label=useNew?UiText.t("새 엔진")+" ("+UiText.t("시험")+")":UiText.t("기존")+(renderEngineFailure.length()==0?"":" ("+renderEngineFailure+")");
+            button(c,"diagnostics.bindings.render_engine",UiText.t("화면 엔진")+" · "+label,renderEngine(),false,ThemePalette.accent(theme,0xffa4d9ef));
+        }
     }
     private void drawConnectivityDiagnostics(Canvas c){
         bodyPanel(c,18,112,373);bodyPanel(c,409,112,373);
@@ -444,13 +460,31 @@ public final class JsDiagnosticsRenderer {
         paint.setTypeface(resources==null?(bold?Typeface.DEFAULT_BOLD:Typeface.DEFAULT):resources.fontForElement(id,"diagnostics"));
         com.veloster.dashboard.theme.ThemeTextMetrics.record(id,paint.getTextSize());c.drawText(value,x(x),y(y),paint);
     }
+    private void widgetButtonSurface(Canvas c,Bounds b,boolean on){
+        widgetBridge.updateBackdrop(resources,theme,SurfaceRole.CONTROL_BUTTON,0,0,1);
+        widgetBridge.engineFor(theme,SurfaceRole.CONTROL_BUTTON).drawBox(c,new BoxWidget(b.x,b.y,b.width,b.height),
+                widgetBridge.boxStyle(theme,SurfaceRole.CONTROL_BUTTON,theme.navigationFill(on),on?theme.accent:theme.stroke,-1,1),widgetBridge.paint());
+    }
+    private void widgetButtonLabel(Canvas c,String id,String label,Bounds b,int color){
+        boolean bold=theme.textElementBold(id,"diagnostics");
+        paint.setTypeface(resources==null?(bold?Typeface.DEFAULT_BOLD:Typeface.DEFAULT):resources.fontForElement(id,"diagnostics"));
+        paint.setTextSize(theme.textElementSize(id,14,"diagnostics"));
+        float width=Math.max(1f,b.width-12),measured=paint.measureText(label);
+        if(measured>width)paint.setTextSize(paint.getTextSize()*width/measured);
+        Paint.FontMetrics metrics=paint.getFontMetrics();
+        com.veloster.dashboard.theme.ThemeTextMetrics.record(id,paint.getTextSize());
+        widgetBridge.engineFor(theme,SurfaceRole.CONTROL_BUTTON).drawText(c,
+                new TextWidget(b.atX(.5f),b.atY(.5f)-(metrics.ascent+metrics.descent)/2,id,label,paint.getTextSize())
+                        .withLayout(Paint.Align.CENTER,bold,b.width,paint.getTypeface()),widgetBridge.textStyle(color),widgetBridge.paint());
+    }
     private void button(Canvas c,String id,String s,Bounds b,boolean on,int accent){
         float x=b.x,y=b.y,w=b.width,h=b.height;
         float padding=Math.min(0,Math.max(0,w/2-2));
         boolean legacy=theme.materialFor(SurfaceRole.CONTROL_BUTTON).legacy();
         int fill=on?(legacy?0xff233b46:theme.panelRaised):(legacy?0xff111415:theme.panel);
         if(WidgetEngineFlags.isEnabled(WidgetEngineFlags.DIAGNOSTICS)&&w>0&&h>0){
-            widgetBridge.engineFor(theme,SurfaceRole.PANEL).drawControl(c,new ControlWidget(x,y,w,h,s,id,true,false,on),widgetBridge.controlStyle(theme,on,theme.material.radius,14),widgetBridge.paint());
+            widgetButtonSurface(c,b,on);
+            widgetButtonLabel(c,id,s,b,on?accent:ThemePalette.primary(theme,0xffe1edf2));
             return;
         }
         surface.drawWithLegacy(c,theme,SurfaceRole.CONTROL_BUTTON,paint,x,y,w,h,fill,

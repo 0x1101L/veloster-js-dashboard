@@ -103,6 +103,8 @@ public final class JsPitRenderer {
     private final JsDiagnosticsRenderer diagnosticsRenderer=new JsDiagnosticsRenderer();
     public void diagnosticsViewport(DashboardPage.Content content){diagnosticsRenderer.viewport(content);}
     public boolean vehicleSourceHit(float x,float y){return diagnosticsRenderer.vehicleSourceHit(x,y);}
+    public boolean renderEngineHit(float x,float y){return diagnosticsRenderer.renderEngineHit(x,y);}
+    public void setRenderEngineSwitch(boolean available,String failure){diagnosticsRenderer.setRenderEngineSwitch(available,failure);}
     public boolean wifiSettingsHit(float x,float y){return diagnosticsRenderer.wifiSettingsHit(x,y);}
     public boolean selectDiagnosticTab(float downX,float downY,float x,float y){return diagnosticsRenderer.select(downX,downY,x,y);}
     public boolean swipeDiagnosticVehiclePage(float downX,float downY,float x,float y){return diagnosticsRenderer.swipeVehiclePage(downX,downY,x,y);}

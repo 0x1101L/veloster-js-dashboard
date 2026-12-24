@@ -89,7 +89,7 @@ SETTINGS_ROWS = {
 }
 SETTINGS += ["settings." + page + ".row." + row + "." + item for page, rows in SETTINGS_ROWS.items() for row in rows for item in ("title", "value")]
 DIAGNOSTICS = ["diagnostics.tab." + name for name in ("navigation", "carplay", "vehicle", "connectivity", "bindings")]
-DIAGNOSTICS += ["diagnostics." + item for item in ("navigation.note.dipo", "navigation.note.route", "carplay.note.media", "connectivity.wifi.button", "lighting.unsupported", "bindings.vehicle_source")]
+DIAGNOSTICS += ["diagnostics." + item for item in ("navigation.note.dipo", "navigation.note.route", "carplay.note.media", "connectivity.wifi.button", "lighting.unsupported", "bindings.vehicle_source", "bindings.render_engine")]
 DIAGNOSTICS += ["diagnostics.lighting.switch.state." + item for item in ("title", "value")]
 DIAGNOSTICS += ["diagnostics.lighting.switch.mode." + mode + "." + item for mode in ("off", "parking", "low_beam", "auto") for item in ("title", "code")]
 DIAGNOSTICS += ["diagnostics.lighting.receive." + item for item in ("count.title", "count.value", "separator", "age.title", "age.value")]
