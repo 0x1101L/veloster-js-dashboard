@@ -66,8 +66,10 @@ public final class GraphRenderer {
         p.setTypeface(unitFace);p.setTextSize(unitSize);float unitWidth=p.measureText(unit);
         float fit=Math.min(1,Math.max(0,width)/Math.max(1,reserved+unitWidth));
         if(WidgetEngineFlags.isEnabled(WidgetEngineFlags.GRAPH)){
-            textElement(c,valueId,value,x,y,valueSize*fit,color);
-            textElement(c,unitId,unit,x+valueWidth*fit,y,unitSize*fit,color);
+            // End at the plot's right edge; textElement applies the theme's size scale itself.
+            float unitX=x+width-unitWidth*fit;
+            textElement(c,valueId,value,unitX-valueWidth*fit,y,size*fit,color);
+            textElement(c,unitId,unit,unitX,y,size*fit,color);
             return;
         }
         p.setStyle(Paint.Style.FILL);p.setTextAlign(Paint.Align.LEFT);p.setColor(color);
