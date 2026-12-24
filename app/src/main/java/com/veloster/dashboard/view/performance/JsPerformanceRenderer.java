@@ -210,10 +210,16 @@ public final class JsPerformanceRenderer {
             p.setStyle(Paint.Style.FILL);p.setColor(ThemePalette.accent(theme,0xffa4d9ec));
             c.drawCircle(x(cx)+clamp(number(11),-1,1)*uniform(27),y(cy)-clamp(number(12),-1,1)*uniform(27),uniform(4),p);
         }
-        textItem(c,"performance.force.longitudinal.title",UiText.t("종가속"),423,402,13,ThemePalette.secondary(theme,0xff91aebb),Paint.Align.CENTER,false);
-        textItem(c,"performance.force.lateral.title",UiText.t("횡가속"),526,402,13,ThemePalette.secondary(theme,0xff91aebb),Paint.Align.CENTER,false);
-        fitItem(c,"performance.force.longitudinal.value",value(12,"%+.2f"),423,432,25,84,ThemePalette.primary(theme,0xffe4f1f6),Paint.Align.CENTER);
-        fitItem(c,"performance.force.lateral.value",value(11,"%+.2f"),526,432,25,84,ThemePalette.primary(theme,0xffe4f1f6),Paint.Align.CENTER);
+        if(WidgetEngineFlags.isEnabled(WidgetEngineFlags.PERFORMANCE)){
+            // Longer English names must clear the card title and each other.
+            fitItem(c,"performance.force.longitudinal.title",UiText.t("종가속"),423,405,13,84,ThemePalette.secondary(theme,0xff91aebb),Paint.Align.CENTER);
+            fitItem(c,"performance.force.lateral.title",UiText.t("횡가속"),526,405,13,84,ThemePalette.secondary(theme,0xff91aebb),Paint.Align.CENTER);
+        }else{
+            textItem(c,"performance.force.longitudinal.title",UiText.t("종가속"),423,402,13,ThemePalette.secondary(theme,0xff91aebb),Paint.Align.CENTER,false);
+            textItem(c,"performance.force.lateral.title",UiText.t("횡가속"),526,402,13,ThemePalette.secondary(theme,0xff91aebb),Paint.Align.CENTER,false);
+        }
+        fitItem(c,"performance.force.longitudinal.value",value(12,"%+.2f"),423,432,underLabel(25,27),84,ThemePalette.primary(theme,0xffe4f1f6),Paint.Align.CENTER);
+        fitItem(c,"performance.force.lateral.value",value(11,"%+.2f"),526,432,underLabel(25,27),84,ThemePalette.primary(theme,0xffe4f1f6),Paint.Align.CENTER);
         textItem(c,"performance.force.longitudinal.unit","G",423,451,12,ThemePalette.secondary(theme,0xff91aebb),Paint.Align.CENTER,false);textItem(c,"performance.force.lateral.unit","G",526,451,12,ThemePalette.secondary(theme,0xff91aebb),Paint.Align.CENTER,false);
     }
     /** Short pages squeeze the rows but not the text, so the new engine limits a reading to the space under its label. */
@@ -244,7 +250,7 @@ public final class JsPerformanceRenderer {
         String[] tireIds={"front_left","front_right","rear_left","rear_right"};
         for(int n=0;n<4;n++){
             float x=n%2==0?624:754,y=n<2?246:342;
-            fitItem(c,"performance.tire."+tireIds[n]+".title",labels[n],x,y,12,60,ThemePalette.secondary(theme,0xff91aebb),Paint.Align.CENTER);
+            fitItem(c,"performance.tire."+tireIds[n]+".title",labels[n],x,y,12,WidgetEngineFlags.isEnabled(WidgetEngineFlags.PERFORMANCE)?52:60,ThemePalette.secondary(theme,0xff91aebb),Paint.Align.CENTER);
             fitItem(c,"performance.tire."+tireIds[n]+".value",value(Telemetry.TPMS_FL+n,"%.0f"),x,y+28,underLabel(29,28),60,ThemePalette.primary(theme,0xffe4f1f6),Paint.Align.CENTER);
         }
         textItem(c,"performance.tire.vehicle",vehicleName(),689,427,14,ThemePalette.secondary(theme,0xff91aebb),Paint.Align.CENTER,false);
