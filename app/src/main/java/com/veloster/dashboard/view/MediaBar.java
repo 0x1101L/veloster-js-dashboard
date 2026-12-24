@@ -6,10 +6,8 @@ import com.veloster.dashboard.view.widget.WidgetThemeBridge;
 import com.veloster.dashboard.engine.canvas.widget.BoxWidget;
 import com.veloster.dashboard.engine.canvas.widget.ControlWidget;
 import com.veloster.dashboard.engine.canvas.renderer.ControlActionRouter;
-import com.veloster.dashboard.engine.canvas.widget.MediaWidget;
 import com.veloster.dashboard.view.widget.WidgetAssetLoader;
 import com.veloster.dashboard.engine.canvas.widget.ImageWidget;
-import com.veloster.dashboard.engine.canvas.style.ImageStyle;
 import android.graphics.BitmapShader;
 import android.graphics.Canvas;
 import android.graphics.Matrix;
@@ -24,7 +22,6 @@ import com.veloster.dashboard.theme.ThemeSpec;
 import com.veloster.dashboard.theme.ThemeSpec.SurfaceRole;
 import com.veloster.dashboard.theme.ThemeSurface;
 import com.veloster.dashboard.vehicle.MediaState;
-import com.veloster.dashboard.vehicle.Telemetry;
 import com.veloster.i18n.UiText;
 
 /** Shared dashboard footer and side media panel. */
@@ -117,17 +114,6 @@ public final class MediaBar {
                 new ControlWidget(b.x,b.y,b.width,b.height,label,actionId(action),true,false,selected),
                 widgetBridge.controlStyle(theme,selected,theme.material.radius,size),widgetBridge.paint());
     }
-    private void widgetMedia(Canvas c,ThemeSpec theme,DashboardPage.Bounds b,MediaState.Snapshot track,String title,String artist){
-        widgetMedia(c,theme,b,track,title,artist,false);
-    }
-    private void widgetMedia(Canvas c,ThemeSpec theme,DashboardPage.Bounds b,MediaState.Snapshot track,String title,String artist,boolean transparentBackground){
-        if(b.width<=0||b.height<=0)return;
-        com.veloster.dashboard.engine.canvas.style.MediaStyle style=widgetBridge.mediaStyle(theme,0,2,transparentBackground);
-        widgetBridge.engineFor(theme,SurfaceRole.MEDIA_CONTAINER).drawMedia(c,
-                new MediaWidget(b.x,b.y,b.width,b.height,title,artist,WidgetThemeBridge.mediaPlaybackState(track,Telemetry.STALE_MS-1)),
-                style,widgetBridge.paint());
-    }
-
     private void widgetMediaLine(Canvas c,ThemeSpec theme,ThemeResources resources,String element,String value,
                                  float x,float y,float width,float height,float baseline,float size,int color,
                                  boolean marquee,long now,long phase){
@@ -144,10 +130,30 @@ public final class MediaBar {
         if(b.width<=0||b.height<=0)return;
         widgetBridge.updateBackdrop(resources,theme,SurfaceRole.MEDIA_CONTAINER,0,0,1);
         widgetBridge.engineFor(theme,SurfaceRole.MEDIA_CONTAINER).drawBox(c,new BoxWidget(b.x,b.y,b.width,b.height),widgetBridge.boxStyle(theme,SurfaceRole.MEDIA_CONTAINER,theme.panelRaised,theme.accent,-1,1),widgetBridge.paint());
-        float art=Math.min(b.height,b.width);
-        WidgetAssetLoader.LoadedImage image=WidgetAssetLoader.fromBitmap(artwork,false,0);
-        widgetBridge.engineFor(theme,SurfaceRole.MEDIA_CONTAINER).drawImage(c,new ImageWidget(image.bitmap,b.x,b.y,art,b.height,image.status),widgetBridge.imageStyle(theme,theme.material.radius,ImageStyle.Fit.CONTAIN),widgetBridge.paint());
-        widgetMedia(c,theme,new DashboardPage.Bounds(b.x+art,b.y,Math.max(0,b.width-art),b.height),track,track==null?"—":track.title,track==null?"—":track.artist);
+        // Same content as the legacy notice, inset so the cover and text clear the panel edge.
+        float pad=Math.min(6,b.height*.1f),art=Math.max(1,Math.min(b.height,b.width)-2*pad),radius=Math.min(theme.material.radius,art*.22f);
+        paint.setColor(theme.panel);
+        surface.roundRect(c,theme,new RectF(b.x+pad,b.y+pad,b.x+pad+art,b.y+pad+art),radius,radius,paint);
+        if(artwork!=null)drawArtwork(c,artwork,b.x+pad,b.y+pad,art,radius,theme,surface);
+        else centeredText(c,theme,resources,"shell.notice.art.icon","♪",b.x+pad,b.y+pad,art,art,art*.45f,theme.accent);
+        float left=b.x+2*pad+art+4,right=b.right()-pad-6,width=Math.max(1,right-left);
+        String source=track==null||track.source.length()==0?"MEDIA":track.source;
+        String title=track==null||track.title.length()==0?"—":track.title;
+        String artist=track==null||track.artist.length()==0?"—":track.artist;
+        boolean progress=track!=null&&track.hasProgress();
+        text(c,theme,resources,"shell.notice.source",source,left,b.y+b.height*.24f,11,width,theme.accent);
+        text(c,theme,resources,"shell.notice.title",title,left,b.y+b.height*.50f,21,width,theme.textPrimary);
+        text(c,theme,resources,"shell.notice.artist",artist,left,b.y+b.height*.72f,13,progress?width*.72f:width,theme.textSecondary);
+        if(!progress)return;
+        String time=MediaState.time(track.positionMs)+" / "+MediaState.time(track.durationMs);
+        paint.setTypeface(resources==null?Typeface.DEFAULT:resources.fontForElement("shell.notice.position","shell"));
+        paint.setTextSize(theme.textElementSize("shell.notice.position",12,"shell"));
+        float timeWidth=Math.min(width*.26f,paint.measureText(time)+1);
+        text(c,theme,resources,"shell.notice.position",time,right-timeWidth,b.y+b.height*.72f,12,timeWidth,theme.textPrimary);
+        float barY=b.y+b.height*.82f,barHeight=Math.max(2,b.height*.04f);
+        paint.setColor(theme.stroke);surface.roundRect(c,theme,new RectF(left,barY,right,barY+barHeight),barHeight/2,barHeight/2,paint);
+        float elapsed=width*track.progress();
+        if(elapsed>0){paint.setColor(theme.accent);surface.roundRect(c,theme,new RectF(left,barY,left+elapsed,barY+barHeight),barHeight/2,barHeight/2,paint);}
     }
 
     private static final class Values {

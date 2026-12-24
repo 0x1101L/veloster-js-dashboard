@@ -145,7 +145,7 @@ public final class JsPerformanceRenderer {
             float radius=uniform(118),cx=x(156),cy=y(246);RectF gauge=new RectF(cx-radius,cy-radius,cx+radius,cy+radius);arc(c,gauge,180,180,ThemePalette.stroke(theme,0xff29424e),6);
             if(valid(0))arc(c,gauge,180,180*clamp(rpm/8000f,0,1),ThemePalette.accent(theme,0xffa4d9ec),6);
         }
-        fitItem(c,"performance.engine.value",value(0,"%,.0f"),156,231,51,202,ThemePalette.primary(theme,0xffe4f1f6),Paint.Align.CENTER);
+        fitItem(c,"performance.engine.value",value(0,"%,.0f"),156,231,51,WidgetEngineFlags.isEnabled(WidgetEngineFlags.PERFORMANCE)?172:202,ThemePalette.primary(theme,0xffe4f1f6),Paint.Align.CENTER);
         textItem(c,"performance.engine.axis.min","0",38,269,12,ThemePalette.secondary(theme,0xff91aebb),Paint.Align.LEFT,false);
         textItem(c,"performance.engine.axis.max","8,000",274,269,12,ThemePalette.secondary(theme,0xff91aebb),Paint.Align.RIGHT,false);
         if(WidgetEngineFlags.isEnabled(WidgetEngineFlags.PERFORMANCE))widgetBar(c,50,280,209,3,0,0,8000);
