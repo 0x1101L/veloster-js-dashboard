@@ -45,13 +45,13 @@ public class CoengineHost {
    type.getMethod("setTheme",ThemeSpec.class,ThemeResources.class).invoke(renderer,theme,ThemeResources.load(context,theme));
    Field bf=type.getDeclaredField("widgetBridge");bf.setAccessible(true);WidgetThemeBridge bridge=(WidgetThemeBridge)bf.get(renderer);
    Method button=type.getDeclaredMethod("menuButton",Canvas.class,String.class,int.class,boolean.class);button.setAccessible(true);
+   Field mf=type.getDeclaredField("pageMenu");mf.setAccessible(true);((DashboardPage.Menu)mf.get(renderer)).icons(true);
    RecordingCanvas off=new RecordingCanvas(bridge.paint()),on=new RecordingCanvas(bridge.paint());
    button.invoke(renderer,off,"Overview",DashboardPage.OVERVIEW,false);button.invoke(renderer,on,"Overview",DashboardPage.OVERVIEW,true);
    ok(off.bridgeShapes==0,id+" "+type.getSimpleName()+" unselected dock has no box");
-   Field mf=type.getDeclaredField("pageMenu");mf.setAccessible(true);
    DashboardPage.Bounds bounds=DashboardPage.navigationBounds(theme,(DashboardPage.Menu)mf.get(renderer),DashboardPage.OVERVIEW);
    int edgeX=Math.round(bounds.x+5),edgeY=Math.round(bounds.y+5);
-   ok((off.pixel(edgeX,edgeY)>>>24)==0,id+" "+type.getSimpleName()+" unselected icon has no opaque background");
+   ok((off.pixel(edgeX,edgeY)>>>24)==0,id+" "+type.getSimpleName()+" unselected button leaves its corners open");
    ok(on.bridgeShapes>0,id+" "+type.getSimpleName()+" selected dock highlight");
    int subtle=0;for(int y=0;y<480;y++)for(int x=0;x<800;x++){
     int pixel=on.pixel(x,y);if(pixel!=off.pixel(x,y)&&(pixel>>>24)>0&&(pixel>>>24)<255)subtle++;
@@ -60,7 +60,14 @@ public class CoengineHost {
    Telemetry telemetry=new Telemetry();telemetry.profile(!js,js,false);telemetry.speed(75,1000);
    RecordingCanvas full=new RecordingCanvas(bridge.paint());
    type.getMethod("draw",Canvas.class,int.class,int.class,boolean.class,Telemetry.class,long.class).invoke(renderer,full,800,480,false,telemetry,1000L);
-   ok(full.bridgeShapes>on.bridgeShapes,id+" "+type.getSimpleName()+" dock surface rendered through widgetBridge");
+   DashboardPage.Bounds dock=DashboardPage.leftMenuBounds(theme);int middle=Math.round(dock.y+dock.height/2);
+   boolean surfaced=full.pixel(Math.round(dock.x+3),middle)!=full.pixel(Math.round(dock.x/2),middle);
+   if("material_auto_cowork".equals(id))ok(!surfaced,type.getSimpleName()+" Android Auto rail has no surface of its own");
+   else {
+    ok(surfaced&&full.bridgeShapes>on.bridgeShapes,id+" "+type.getSimpleName()+" dock surface rendered through widgetBridge");
+    int tile=off.pixel(Math.round(bounds.x+bounds.width*.25f),Math.round(bounds.y+bounds.height*.5f));
+    ok((tile>>>24)==255&&(tile&255)>((tile>>16)&255)+80,id+" "+type.getSimpleName()+" CarPlay app tile colour "+Integer.toHexString(tile));
+   }
   }
   ThemeSpec original=catalog.find("original");ok(original.overviewCardTopLine(),"original stripe fixture");
   OverviewLayout layout=new OverviewLayout();layout.theme(original);layout.viewport(800,480);
@@ -181,11 +188,15 @@ public class CoengineHost {
    if(role==ThemeSpec.SurfaceRole.DATA_CARD){cardFill=center;cardBorder=rc.pixel(50,10);}
   }
   ok(MaterialSurfaceTokens.outlineVariantColor(cardFill,mat.stroke)!=mat.stroke,"outlineVariant softens explicit stroke");
-  ok(cardBorder!=cardFill&&cardBorder!=mat.stroke,"resting DATA_CARD draws softened outlineVariant border");
+  ok(cardBorder==cardFill,"resting DATA_CARD is separated by tone, without an outline");
+  Canvas selectedCard=new Canvas(100,100);
+  matBridge.engineFor(mat,ThemeSpec.SurfaceRole.DATA_CARD).drawBox(selectedCard,new BoxWidget(10,10,80,80),
+    matBridge.boxStyle(mat,ThemeSpec.SurfaceRole.DATA_CARD,mat.panel,mat.accent,12,1),matBridge.paint());
+  ok(selectedCard.pixel(50,10)==mat.accent,"an accent outline on a card is kept");
   Canvas activeCanvas=new Canvas(100,100);
   matBridge.engineFor(mat,ThemeSpec.SurfaceRole.NAVIGATION_BUTTON).drawBox(
     activeCanvas,new BoxWidget(10,10,80,80),matBridge.boxStyle(mat,ThemeSpec.SurfaceRole.NAVIGATION_BUTTON,mat.panel,mat.accent,12,1),matBridge.paint());
-  ok(activeCanvas.pixel(50,10)!=cardBorder,"emphasized outline differs from resting outlineVariant");
+  ok(activeCanvas.pixel(50,10)!=cardBorder,"emphasized outline differs from a resting card");
   Paint flatStrokePaint=new Paint(0);MaterialAutoMaterial outlineUnit=new MaterialAutoMaterial();
   Canvas restUnit=new Canvas(60,60),emphUnit=new Canvas(60,60);
   outlineUnit.setTonalProfile(0xff9ccbff,1,0,false);

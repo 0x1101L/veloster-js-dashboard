@@ -91,6 +91,7 @@ public final class WidgetThemeBridge {
     private Bitmap cachedBackdrop;
     private final FlatMaterial flatMaterial = new FlatMaterial();
     private final MaterialAutoMaterial autoMaterial = new MaterialAutoMaterial();
+    { autoMaterial.setTonalOutline(false); }
     private final LiquidGlassMaterial glassMaterial = new LiquidGlassMaterial(true);
     private final LiquidGlassMaterial blurredFlatMaterial = new LiquidGlassMaterial(false);
     private final CanvasWidgetEngine flatEngine = new CanvasWidgetEngine(flatMaterial);
@@ -290,6 +291,16 @@ public final class WidgetThemeBridge {
         blurredFlatMaterial.setOpticalProfile(0,0,0,0,!explicitShape&&squircle,reduced);
     }
 
+    private static final float ANDROID_AUTO_CARD_RADIUS=32f,CARPLAY_DOCK_RADIUS=38f,CARPLAY_MEDIA_RADIUS=30f;
+    /** The Liquid Glass family is an homage to CarPlay. */
+    public static boolean carPlay(ThemeSpec theme){return theme!=null&&("f1_2".equals(theme.id)||theme.id.startsWith("f1_2_"));}
+    /** Material Auto is an homage to Android Auto; the matching tweaks exist only in the new engine. */
+    public static boolean androidAuto(ThemeSpec theme){return theme!=null&&"material_auto_cowork".equals(theme.id);}
+    private static boolean card(ThemeSpec.SurfaceRole role){
+        return role==ThemeSpec.SurfaceRole.DATA_CARD||role==ThemeSpec.SurfaceRole.GEAR_CARD||role==ThemeSpec.SurfaceRole.PANEL
+            ||role==ThemeSpec.SurfaceRole.SETTINGS_GROUP||role==ThemeSpec.SurfaceRole.MEDIA_CONTAINER;
+    }
+
     public WidgetStyle boxStyle(ThemeSpec theme, ThemeSpec.SurfaceRole role,
                                 int fillOverride, int strokeOverride,
                                 float cornerRadiusOverride, float outlineWidth) {
@@ -328,6 +339,13 @@ public final class WidgetThemeBridge {
             float highlight=reduced?.72f:theme.liquidGlassHighlightLevel()==0?.6f:theme.liquidGlassHighlightLevel()==2?1.25f:1f;
             fill=reduced?(0xff000000|(fill&0xffffff)):alpha(fill,a);
             stroke=alpha(stroke,highlight);
+        }
+        if(carPlay(theme)&&cornerRadiusOverride!=0f&&(role==ThemeSpec.SurfaceRole.NAVIGATION_DOCK||role==ThemeSpec.SurfaceRole.MEDIA_CONTAINER))
+            radius=Math.max(radius,role==ThemeSpec.SurfaceRole.NAVIGATION_DOCK?CARPLAY_DOCK_RADIUS:CARPLAY_MEDIA_RADIUS);
+        if(androidAuto(theme)&&role!=null&&card(role)){
+            // Android Auto cards are separated by tone and large corners, not outlines.
+            if(stroke==theme.stroke)stroke=0;
+            if(cornerRadiusOverride!=0f)radius=Math.max(radius,ANDROID_AUTO_CARD_RADIUS);
         }
         return WidgetStyle.of(fill, stroke, textColor, radius, strokeWidth).withCornerShape(shape).withCornerMask(mask);
     }

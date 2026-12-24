@@ -44,6 +44,10 @@ public final class PitRenderer {
     private void drawNavTransition(Canvas c,int activePage,float navWidth,long now){
         DashboardPage.Bounds b=DashboardPage.navigationBounds(theme,pageMenu,activePage,navWidth);
         transitions.setActiveNav(activePage,b.x,b.y,b.width,b.height,now);
+        if(DockStyle.of(theme)!=DockStyle.PLAIN){
+            if(transitions.isNavSliding(now))dockStyle.marker(c,theme,widgetBridge,transitions.navX(now),transitions.navY(now),transitions.navW(now),transitions.navH(now));
+            return;
+        }
         float inset=theme.shell().dock()?2f:0f;
         if(transitions.isNavSliding(now)&&WidgetEngineFlags.isEnabled(WidgetEngineFlags.PIT))
             widgetBridge.engineForMaterialName("flat").drawBox(c,new BoxWidget(transitions.navX(now)+inset,transitions.navY(now)+inset,Math.max(0,transitions.navW(now)-2*inset),Math.max(0,transitions.navH(now)-2*inset)),
@@ -66,6 +70,7 @@ public final class PitRenderer {
     private boolean performancePage;
     private boolean settingsPage;
     private final MenuIcons menuIcons=new MenuIcons();
+    private final DockStyle dockStyle=new DockStyle(menuIcons,surface);
     private DashboardPage.Menu pageMenu=new DashboardPage.Menu();
     public void setPageMenu(DashboardPage.Menu value){pageMenu=value;}
     private int mediaBarPolicy=MediaBar.DEFAULT;
@@ -159,7 +164,8 @@ public final class PitRenderer {
         try {
         if(theme.shell().left()){
             DashboardPage.Bounds menuSurface=DashboardPage.leftMenuBounds(theme);
-            if(WidgetEngineFlags.isEnabled(WidgetEngineFlags.PIT)&&theme.shell().dock()) {
+            if(DockStyle.of(theme)==DockStyle.ANDROID_AUTO) { /* the rail is part of the background */ }
+            else if(WidgetEngineFlags.isEnabled(WidgetEngineFlags.PIT)&&theme.shell().dock()) {
                 ThemeSpec.SurfaceRole role=ThemeSpec.SurfaceRole.NAVIGATION_DOCK;
                 widgetBridge.updateBackdrop(resources,theme,role,0,0,1);
                 widgetBridge.engineFor(theme,role).drawBox(c,new BoxWidget(menuSurface.x,menuSurface.y,menuSurface.width,menuSurface.height),widgetBridge.boxStyle(theme,role,theme.panel,theme.stroke,-1,1),widgetBridge.paint());
@@ -238,6 +244,10 @@ public final class PitRenderer {
         DashboardPage.Bounds bounds=DashboardPage.navigationBounds(theme,pageMenu,id,layoutWidth);
         float x=bounds.x,y=bounds.y,w=bounds.width,h=bounds.height;
         boolean icons=pageMenu.icons();
+        if(icons&&DockStyle.of(theme)!=DockStyle.PLAIN){
+            dockStyle.button(c,theme,widgetBridge,id,bounds,on,transitions.isNavSliding(activeUiNow),widgetBridge.feedbackFor("nav."+id));
+            return;
+        }
         float contentX=theme.shell().left()?x+w/2:DashboardPage.topMenuContentX(theme,bounds);
         if(WidgetEngineFlags.isEnabled(WidgetEngineFlags.PIT)&&w>0&&h>0){
             ThemeSpec.SurfaceRole role=ThemeSpec.SurfaceRole.NAVIGATION_BUTTON;

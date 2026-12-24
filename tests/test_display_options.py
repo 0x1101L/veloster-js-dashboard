@@ -230,10 +230,10 @@ CHECK=r'''
         "Liquid Glass settings are hidden when the engine is inactive");
  }
  static void displayCheck()throws Exception{
-  layoutSpacingCheck();
-  wallpaperCheck();
-  liquidGlassSettingsCheck();
-  for(String vehicle:new String[]{"js","js_n","pd"})for(String themeId:new String[]{"original","aurora_focus","f1_2","f1_2_flat","f1_2_optics"}){
+  // Independent parts run in separate processes: "common" or one vehicle.
+  String part=System.getProperty("display.part");boolean common="common".equals(part);
+  if(common){layoutSpacingCheck();wallpaperCheck();liquidGlassSettingsCheck();}
+  for(String vehicle:common?new String[0]:new String[]{part})for(String themeId:new String[]{"original","aurora_focus","f1_2","f1_2_flat","f1_2_optics"}){
    fixture("received",vehicle);
    Telemetry telemetry=(Telemetry)field(DashboardView.class,"DATA");Method put=Telemetry.class.getDeclaredMethod("put",int.class,float.class,boolean.class,long.class);put.setAccessible(true);
    for(int[] pair:new int[][]{{0,4560},{7,124},{8,4},{Telemetry.ACCEL_PEDAL,38},{10,24}})put.invoke(telemetry,pair[0],(float)pair[1],true,1000L);
@@ -336,6 +336,7 @@ CHECK=r'''
           "Optics restores on recreation with the inherited Blue wallpaper");
    }
   }
+  if(!common){System.out.println("PASS display options "+part);return;}
   com.veloster.dashboard.theme.ThemeSurface surface=new com.veloster.dashboard.theme.ThemeSurface();
   android.graphics.Paint paint=new android.graphics.Paint(3);android.graphics.Canvas continuous=new android.graphics.Canvas(220,20),segmented=new android.graphics.Canvas(220,20);
   surface.levelBar(continuous,paint,0,0,200,10,.5f,0xffffffff,0xff222222,0);
@@ -381,7 +382,7 @@ class DisplayTests(unittest.TestCase):
   glass=create(glassActivity);glassActive=(com.veloster.dashboard.theme.ThemeSpec)field(glass,"activeTheme");
   check(glassActive.accent==0xff6155f5,"Liquid Glass restores its per-theme accent selection");
  }
- static void selfCheck()throws Exception{displayCheck();accentPaletteCheck();}
+ static void selfCheck()throws Exception{displayCheck();if("common".equals(System.getProperty("display.part")))accentPaletteCheck();}
 '''+source[end:])
    subprocess.run([javac,'-encoding','UTF-8','-cp',str(classes),'-d',str(classes),str(probe)],check=True)
    assets=tmp/'assets'
@@ -395,6 +396,14 @@ class DisplayTests(unittest.TestCase):
    art=assets/'themes/aurora_focus/backgrounds/test.png'
    art.parent.mkdir()
    shutil.copyfile(assets/'themes/f1_2/backgrounds/green.png',art)
-   result=subprocess.run([java,'-Djava.awt.headless=true','-Ddashboard.assets='+str(assets),'-cp',str(classes),'DashboardDesktop','--check'],capture_output=True,text=True,timeout=90)
-   self.assertEqual(result.returncode,0,result.stdout+result.stderr);print(result.stdout)
+   parts=('common','js','js_n','pd')
+   runs=[subprocess.Popen([java,'-Djava.awt.headless=true','-Ddisplay.part='+part,'-Ddashboard.assets='+str(assets),'-cp',str(classes),'DashboardDesktop','--check'],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True) for part in parts]
+   try:
+    outputs=[run.communicate(timeout=90)[0] for run in runs]
+   finally:
+    for run in runs:
+     if run.poll() is None:run.kill();run.wait()
+   for part,run,output in zip(parts,runs,outputs):
+    self.assertEqual(run.returncode,0,part+'\n'+output)
+    self.assertIn('PASS five bundled themes' if part=='common' else 'PASS display options '+part,output)
 if __name__=='__main__':unittest.main()

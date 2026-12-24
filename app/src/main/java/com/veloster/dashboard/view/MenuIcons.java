@@ -10,10 +10,11 @@ final class MenuIcons {
     private final Paint ink=new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF dial=new RectF(2,3,22,23);
 
-    void draw(Canvas c,int page,float centerX,float centerY,int color){
+    void draw(Canvas c,int page,float centerX,float centerY,int color){draw(c,page,centerX,centerY,color,SCALE);}
+    void draw(Canvas c,int page,float centerX,float centerY,int color,float scale){
         c.save();
         c.translate(centerX,centerY);
-        c.scale(SCALE,SCALE);
+        c.scale(scale,scale);
         c.translate(-12,-12);
         ink.setColor(color);
         ink.setStyle(Paint.Style.STROKE);

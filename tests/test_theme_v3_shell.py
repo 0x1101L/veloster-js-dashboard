@@ -4,6 +4,7 @@ import base64
 from pathlib import Path
 import shutil
 import subprocess
+from concurrent.futures import ThreadPoolExecutor
 import sys
 import tempfile
 import unittest
@@ -881,23 +882,31 @@ public class MediaControl {public static volatile int previous,next,toggles;
             finally:
                 runtime.STUBS['DashboardDesktop.java'] = original
                 runtime.STUBS['com/veloster/dashboard/vehicle/MediaControl.java'] = media_control
-            result = subprocess.run([java, '-Djava.awt.headless=true', '-Ddashboard.assets=' + str(assets), '-cp', str(classes), 'DashboardDesktop', '--stable-readout-check'], capture_output=True, text=True, timeout=30)
-            self.assertEqual(result.returncode, 0, result.stderr + '\n' + result.stdout[-4000:])
-            result = subprocess.run([java, '-Djava.awt.headless=true', '-Ddashboard.assets=' + str(assets), '-cp', str(classes), 'DashboardDesktop', '--shell-check'], capture_output=True, text=True, timeout=30)
-            self.assertEqual(result.returncode, 0, result.stderr + '\n' + result.stdout[-4000:])
-            self.assertIn('PASS production left shell', result.stdout)
-            result = subprocess.run([java, '-Djava.awt.headless=true', '-Ddashboard.assets=' + str(assets), '-cp', str(classes), 'DashboardDesktop', '--identity-contract-check'], capture_output=True, text=True, timeout=30)
-            self.assertEqual(result.returncode, 0, result.stderr + '\n' + result.stdout[-4000:])
-            self.assertIn('PASS overview, graph and gauge ID contracts', result.stdout)
-
-            result = subprocess.run([java, '-Djava.awt.headless=true', '-Ddashboard.assets=' + str(assets), '-cp', str(classes), 'DashboardDesktop', '--wrong-face-injection-check'], capture_output=True, text=True, timeout=30)
-            self.assertEqual(result.returncode, 0, result.stderr + '\n' + result.stdout[-4000:])
-            self.assertIn('PASS F1 speed/general wrong-face injection checks', result.stdout)
-
-            result = subprocess.run([java, '-Djava.awt.headless=true', '-Ddashboard.assets=' + str(assets), '-cp', str(classes), 'DashboardDesktop', '--text-id-check'], capture_output=True, text=True, timeout=90)
-            self.assertEqual(result.returncode, 0, result.stderr + '\n' + result.stdout[-4000:])
+            # The checks are independent, so each gets its own process and they run together.
+            checks = {
+                '--stable-readout-check': '',
+                '--shell-check': 'PASS production left shell',
+                '--identity-contract-check': 'PASS overview, graph and gauge ID contracts',
+                '--wrong-face-injection-check': 'PASS F1 speed/general wrong-face injection checks',
+                '--text-id-check': '',
+            }
+            runs = {check: subprocess.Popen([java, '-Djava.awt.headless=true', '-Ddashboard.assets=' + str(assets), '-cp', str(classes), 'DashboardDesktop', check],
+                                            stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True) for check in checks}
+            try:
+                with ThreadPoolExecutor(len(runs)) as pool:
+                    outputs = dict(zip(runs, pool.map(lambda run: run.communicate(timeout=90), runs.values())))
+            finally:
+                for run in runs.values():
+                    if run.poll() is None:
+                        run.kill()
+                        run.wait()
+            for check, expected in checks.items():
+                stdout, stderr = outputs[check]
+                self.assertEqual(runs[check].returncode, 0, check + '\n' + stderr + '\n' + stdout[-4000:])
+                self.assertIn(expected, stdout)
+            text_ids = outputs['--text-id-check'][0]
             model = LayoutEditorModel(assets, root / 'editor-assets')
-            inspection = {parts[1]: json.loads(parts[2]) for line in result.stdout.splitlines()
+            inspection = {parts[1]: json.loads(parts[2]) for line in text_ids.splitlines()
                           if line.startswith('INSPECT\t') for parts in [line.split('\t', 2)]}
             self.assertEqual(set(inspection), {'original', 'f1_2', 'duplicate_overview'})
             model.inspect = lambda theme: inspection[theme]
@@ -913,7 +922,7 @@ public class MediaControl {public static volatile int previous,next,toggles;
                     model.load(theme, role)
                     document = json.loads(base64.b64decode(_document(model).split('\t')[4]))
                     exposed[theme, role] = set(collect(document))
-            observed = [line.split('\t') for line in result.stdout.splitlines() if line.startswith('TEXT_ID\t')]
+            observed = [line.split('\t') for line in text_ids.splitlines() if line.startswith('TEXT_ID\t')]
             self.assertGreater(len(observed), 100)
             observed_ids = {(theme, role, identity) for _, theme, role, identity in observed if theme in inspection}
             for expected in (('original', 'f1', 'f1.speed.value'),

@@ -207,7 +207,7 @@ final class OverviewCardRenderer {
         for(int i=0;i<values.length;i++){
             names[i]=line(card+".label."+itemIds[i],labels[i],sharedHeaders?headerSize:s.labelSize,labelWidth,theme.textSecondary,kindScope,instanceScope,kindScope);
             int valueColor=colors==null?(glassValues()?theme.textPrimary:theme.accent):colors[i];
-            if(glassValues())valueColor=theme.textPrimary;
+            if(glassValues()&&!(WidgetEngineFlags.isOverviewFullEnabled()&&colors!=null&&colors[i]==theme.critical))valueColor=theme.textPrimary;
             String unitText=units==null?null:units[i];
             if(kind==OverviewCardKind.FUEL_ECONOMY)unitText=i==0?" km/L":" km";
             Line reservedUnit=unitText==null?null:line(card+".unit."+itemIds[i],unitText,s.unitSize,valueWidth,theme.textSecondary,kindScope,instanceScope,kindScope);
@@ -264,7 +264,8 @@ final class OverviewCardRenderer {
         }
         if(suffix!=null)suffix.draw(c,a.x,y+s.valueUnitGap*scale,suffix.height()*scale,scale,false,a.w);
     }
-    private boolean glassValues(){return theme!=null&&theme.id.startsWith("f1_2");}
+    /** Readings stay in the primary ink; Material Auto joins Liquid Glass in the new engine, as on Android Auto. */
+    private boolean glassValues(){return theme!=null&&(theme.id.startsWith("f1_2")||WidgetEngineFlags.isOverviewFullEnabled()&&WidgetThemeBridge.androidAuto(theme));}
     private void drawDctGauge(Canvas c,float x,float y,float w,float h,Telemetry.DctTemperatures dct){
         float oddC=dct.oddC,evenC=dct.evenC;
         if(WidgetEngineFlags.isOverviewFullEnabled()&&transitions!=null){

@@ -16,7 +16,7 @@ public final class MaterialAutoMaterial implements WidgetMaterial, InteractiveMa
     public void setInteractionFeedback(InteractionFeedback f) { feedback=f; }
     private final RectF bounds=new RectF(0,0,0,0), inner=new RectF(0,0,0,0);
     private int tintColor=0xff9ccbff, elevationLevel=1, shadowColor=0x40101b2a, stateOverlay=0;
-    private boolean outlineEmphasized=false;
+    private boolean outlineEmphasized=false, tonalOutline=true;
     public MaterialAutoMaterial() {}
     public void setTonalProfile(int tintColor,int elevationLevel,int shadowColor) {
         setTonalProfile(tintColor,elevationLevel,shadowColor,false);
@@ -25,6 +25,8 @@ public final class MaterialAutoMaterial implements WidgetMaterial, InteractiveMa
         this.tintColor=tintColor; this.elevationLevel=Math.max(0,Math.min(5,elevationLevel)); this.shadowColor=shadowColor; this.outlineEmphasized=outlineEmphasized;
     }
     public void setOutlineEmphasized(boolean emphasized) { this.outlineEmphasized=emphasized; }
+    /** Off: raised surfaces are told apart by tone alone unless the style asks for an outline. */
+    public void setTonalOutline(boolean visible) { tonalOutline=visible; }
     public void setStateOverlay(int overlayColor) { stateOverlay=overlayColor; }
     public void drawBox(Canvas canvas,BoxWidget box,WidgetStyle style,Paint paint) {
         if(box.width<=0||box.height<=0)return;
@@ -48,7 +50,7 @@ public final class MaterialAutoMaterial implements WidgetMaterial, InteractiveMa
                 ShapePathBuilder.drawShape(canvas,shapePath,bounds,radius,style.cornerShape,style.cornerMask,paint);
                 if(feedback.ripple>0) { int save=canvas.save();try { canvas.clipRect(bounds.left,bounds.top,bounds.right,bounds.bottom);paint.setColor(MaterialSurfaceTokens.scaleAlpha(tintColor,.16f*(1f-feedback.ripple)));canvas.drawCircle(feedback.touchX,feedback.touchY,(float)Math.sqrt(box.width*box.width+box.height*box.height)*feedback.ripple,paint); } finally {canvas.restoreToCount(save);} }
             }
-            if((style.outlineWidth>0&&(style.outlineColor>>>24)>0)||elevationLevel>0) {
+            if((style.outlineWidth>0&&(style.outlineColor>>>24)>0)||(elevationLevel>0&&tonalOutline)) {
                 boolean explicit=outlineEmphasized&&style.outlineWidth>0&&(style.outlineColor>>>24)>0;
                 paint.setStyle(Paint.Style.STROKE); paint.setStrokeWidth(style.outlineWidth>0?style.outlineWidth:1f);
                 paint.setColor(explicit?style.outlineColor:MaterialSurfaceTokens.outlineVariantColor(fill,style.outlineColor));

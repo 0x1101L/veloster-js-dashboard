@@ -94,12 +94,12 @@ class Renderer:
                   'OverviewRenderer':'view/overview', 'OverviewCardRenderer':'view/overview', 'OverviewLayout':'view/overview', 'JsGaugeRenderer':'view/gauge',
                   'GaugeLayout':'view/gauge', 'GaugeRenderer':'view/gauge',
                   'GraphLayout':'view/graph', 'GraphRenderer':'view/graph',
-                  'PerformanceRenderer':'view/performance', 'JsPerformanceRenderer':'view/performance', 'MediaBar':'view', 'MenuIcons':'view', 'SettingsPageRenderer':'view', 'JsPowertrain':'vehicle/js',
+                  'PerformanceRenderer':'view/performance', 'JsPerformanceRenderer':'view/performance', 'MediaBar':'view', 'MenuIcons':'view', 'DockStyle':'view', 'SettingsPageRenderer':'view', 'JsPowertrain':'vehicle/js',
                   'JsGearState':'vehicle/js', 'JsTelemetryDecoder':'vehicle/js',
                   'PdPowertrain':'vehicle/pd', 'PdGearState':'vehicle/pd'}
         names = ('Telemetry','PdPowertrain','PdGearState','JsPowertrain','JsGearState','BluetoothRuntimeProbe',
                  'JsTelemetryDecoder','JsPitRenderer','PitRenderer','ClusterRenderer','JsClusterRenderer','JsOverviewRenderer',
-                 'OverviewRenderer','OverviewCardRenderer','PerformanceRenderer','JsGaugeRenderer','JsPerformanceRenderer','SettingsPageRenderer','MediaBar','MenuIcons','DashboardPage','ShiftGuide','MediaState',
+                 'OverviewRenderer','OverviewCardRenderer','PerformanceRenderer','JsGaugeRenderer','JsPerformanceRenderer','SettingsPageRenderer','MediaBar','MenuIcons','DockStyle','DashboardPage','ShiftGuide','MediaState',
                  'GaugeLayout','GaugeRenderer','OverviewLayout','GraphLayout','GraphRenderer')
         for name in names:
             if name == 'BluetoothRuntimeProbe':

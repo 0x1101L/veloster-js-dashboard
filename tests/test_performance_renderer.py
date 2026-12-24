@@ -261,7 +261,7 @@ def render(folder):
             if name in ("PdPowertrain", "PdGearState"): return ROOT / "app/src/main/java/com/veloster/dashboard/vehicle/pd" / (name + ".java")
             return ROOT / "app/src/main/java/com/veloster/dashboard/vehicle" / (name + ".java")
         sources += [source_path(name) for name in ('Telemetry','ThemeSpec','ThemeTextMetrics','ThemePalette','ThemeSelectionDraft','ThemePreviewController','ThemeResources','ThemeLayout','PdPowertrain','PdGearState','JsPowertrain','JsGearState','JsTelemetryDecoder','JsDiagState','BluetoothRuntimeProbe','JsPitRenderer','ClusterRenderer','JsClusterRenderer','OverviewRenderer','OverviewCardRenderer','JsOverviewRenderer','JsDiagnosticsRenderer','JsGaugeRenderer','JsPerformanceRenderer','PitRenderer','PerformanceRenderer','DashboardPage','SettingsPageRenderer','ShiftGuide','MediaState','GaugeLayout','GaugeRenderer','OverviewLayout','GraphLayout','GraphRenderer')]
-        sources += [ROOT / 'app/src/main/java/com/veloster/dashboard/view' / (name + '.java') for name in ('MediaBar', 'MenuIcons')]
+        sources += [ROOT / 'app/src/main/java/com/veloster/dashboard/view' / (name + '.java') for name in ('MediaBar', 'MenuIcons', 'DockStyle')]
         sources.append(ROOT / "app/src/0x1101L/java/com/veloster/dashboard/theme/ThemeSurface.java")
         sources.append(ROOT / "app/src/0x1101L/java/com/veloster/dashboard/theme/LiquidGlassEngine.java")
         sources += [ROOT / "studio/java_stubs/android/content/Context.java",ROOT / "studio/java_stubs/android/content/res/AssetManager.java"]
