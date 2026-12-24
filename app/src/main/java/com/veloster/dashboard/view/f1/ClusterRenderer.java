@@ -268,7 +268,7 @@ public final class ClusterRenderer {
             if("shift".equals(id)){
                 adaptiveElementText(c,"f1.shift.title",cue.shift?"SHIFT ↑":"SHIFT / LED",b,0.36f,11,secondary,true,false,0.4f);
                 com.veloster.dashboard.view.DashboardPage.Bounds right=new com.veloster.dashboard.view.DashboardPage.Bounds(b.x+b.width*0.72f,b.y,b.width*0.28f,b.height);
-                adaptiveValueUnit(c,"f1.shift",String.valueOf(shiftTarget)," rpm",right,0.36f,11,secondary,grid);
+                adaptiveValueUnit(c,"f1.shift",String.valueOf(shiftTarget)," rpm",right,0.36f,11,secondary,grid||WidgetEngineFlags.isEnabled(WidgetEngineFlags.CLUSTER));
                 if(WidgetEngineFlags.isEnabled(WidgetEngineFlags.CLUSTER)) {
                     boolean fresh=samples[0].valid&&samples[0].ageMs<=500;
                     widgetBridge.engineFor(theme,SurfaceRole.DATA_CARD).drawShiftIndicator(c,

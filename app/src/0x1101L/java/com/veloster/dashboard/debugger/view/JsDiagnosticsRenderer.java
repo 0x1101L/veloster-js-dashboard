@@ -220,7 +220,15 @@ public final class JsDiagnosticsRenderer {
     private String sampleState(Telemetry.Sample sample){
         return UiText.t(!sample.seen?"미수신":sample.stale?"만료":sample.held?"보관값":sample.valid?"유효":"무효 수신");
     }
-    private void diagNote(Canvas c,String id,String key,float y){fittedItem(c,id,UiText.t(key),32,y,13,736,ThemePalette.secondary(theme,0xff91a5ae));}
+    private void diagNote(Canvas c,String id,String key,float y){
+        boolean inCard=WidgetEngineFlags.isEnabled(WidgetEngineFlags.DIAGNOSTICS);
+        fittedItem(c,id,UiText.t(key),32,inCard?y-13:y,13,inCard?345:736,ThemePalette.secondary(theme,0xff91a5ae));
+    }
+    /** The usual green is too pale on light cards. */
+    private int okColor(){
+        int text=theme.textPrimary,brightness=((text>>16&255)*3+(text>>8&255)*6+(text&255))/10;
+        return brightness<128&&WidgetEngineFlags.isEnabled(WidgetEngineFlags.DIAGNOSTICS)?0xff13773c:ECO_GREEN;
+    }
     private void drawDiagnostics(Canvas c,Telemetry.DctTemperatures dct){
         drawTabs(c);
         if(diagnosticTab==1){drawCarPlay(c);return;}
@@ -311,7 +319,7 @@ public final class JsDiagnosticsRenderer {
         for(int row=0;row<indices.length;row++){
             int i=indices[row];Telemetry.Sample s=samples[i];float y=184+row*21;
             fittedItem(c,"diagnostics.vehicle.signal."+signalIds[row]+".title",UiText.t(Telemetry.LABELS[i]),32,y,13,148,ThemePalette.primary(theme,0xffe1edf2));
-            fittedItem(c,"diagnostics.vehicle.signal."+signalIds[row]+".status",sampleState(s),190,y,13,96,!s.seen?ThemePalette.secondary(theme,0xff91a5ae):s.valid?ECO_GREEN:s.held?ThemePalette.accent(theme,0xffa4d9ef):ThemePalette.critical(theme,0xffff4059));
+            fittedItem(c,"diagnostics.vehicle.signal."+signalIds[row]+".status",sampleState(s),190,y,13,96,!s.seen?ThemePalette.secondary(theme,0xff91a5ae):s.valid?okColor():s.held?ThemePalette.accent(theme,0xffa4d9ef):ThemePalette.critical(theme,0xffff4059));
             String reading="—",unit="";
             if(s.hasDisplayValue()){reading=String.format(Locale.US,i==Telemetry.BAT_VOLTAGE?"%.2f":i==11||i==12?"%+.2f":"%.1f",s.value);unit=" "+Telemetry.UNITS[i];}
             String id="diagnostics.vehicle.signal."+signalIds[row];
@@ -335,7 +343,7 @@ public final class JsDiagnosticsRenderer {
         boolean seen=diagnostic.lightingByte3>=0&&diagnostic.lightingByte4>=0;
         int b3=diagnostic.lightingByte3,b4=diagnostic.lightingByte4;
         textItem(c,"diagnostics.lighting.switch.title",UiText.t("라이트 스위치"),32,138,16,ThemePalette.primary(theme,0xffe1edf2),true);
-        textItem(c,"diagnostics.lighting.switch.status",UiText.t(seen?"마지막 수신값":"미수신"),32,163,12,seen?ECO_GREEN:ThemePalette.secondary(theme,0xff91a5ae),true);
+        textItem(c,"diagnostics.lighting.switch.status",UiText.t(seen?"마지막 수신값":"미수신"),32,163,12,seen?okColor():ThemePalette.secondary(theme,0xff91a5ae),true);
         int selected=seen?(b4>>6)&3:-1;
         String[] modes={UiText.t("꺼짐"),UiText.t("미등"),UiText.t("하향등"),"AUTO"};
         fittedPair(c,"diagnostics.lighting.switch.state.title",UiText.t("스위치 상태")+": ","diagnostics.lighting.switch.state.value",seen?modes[selected]:"—",190,163,12,180,ThemePalette.primary(theme,0xffe1edf2));
@@ -366,11 +374,12 @@ public final class JsDiagnosticsRenderer {
         lightStateRow(c,"diagnostics.lighting.lamp.auto",252,"AUTO 상태","b4.5",seen?(b4>>5)&1:-1);
         box(c,x(423),y(275),x(768),y(276),ThemePalette.stroke(theme,0xff303638));
         textItem(c,"diagnostics.lighting.mapping.title",UiText.t("CGW1 DBC 비트 대응"),423,300,13,ThemePalette.primary(theme,0xffe1edf2),true);
+        boolean spread=WidgetEngineFlags.isEnabled(WidgetEngineFlags.DIAGNOSTICS);
         fittedItem(c,"diagnostics.lighting.mapping.headlamps","HeadLampLow · HeadLampHigh",423,324,11,340,ThemePalette.secondary(theme,0xff91a5ae));
         fittedItem(c,"diagnostics.lighting.mapping.switch_bits","ALightStat · LightSwState [b4.7:6]",423,345,11,340,ThemePalette.secondary(theme,0xff91a5ae));
-        fittedItem(c,"diagnostics.lighting.mapping.warning",UiText.t("실차 bit 정렬 미검증"),423,375,11,340,ThemePalette.accent(theme,0xffa4d9ef));
-        fittedItem(c,"diagnostics.lighting.mapping.explanation",UiText.t("AUTO 모드와 실제 점등은 별도 신호입니다."),423,388,11,340,ThemePalette.secondary(theme,0xff91a5ae));
-        fittedItem(c,"diagnostics.lighting.mapping.compare",UiText.t("수신 payload와 CGW1 DBC를 차량에서 대조하세요."),423,404,10,340,ThemePalette.secondary(theme,0xff91a5ae));
+        fittedItem(c,"diagnostics.lighting.mapping.warning",UiText.t("실차 bit 정렬 미검증"),423,spread?366:375,11,340,ThemePalette.accent(theme,0xffa4d9ef));
+        fittedItem(c,"diagnostics.lighting.mapping.explanation",UiText.t("AUTO 모드와 실제 점등은 별도 신호입니다."),423,spread?386:388,11,340,ThemePalette.secondary(theme,0xff91a5ae));
+        fittedItem(c,"diagnostics.lighting.mapping.compare",UiText.t("수신 payload와 CGW1 DBC를 차량에서 대조하세요."),423,spread?406:404,10,340,ThemePalette.secondary(theme,0xff91a5ae));
     }
     private void lightStateRow(Canvas c,String id,float top,String label,String bit,int state){
         float baseline=top;
@@ -381,7 +390,7 @@ public final class JsDiagnosticsRenderer {
         int edge=active?ThemePalette.accent(theme,0xffa4d9ef):ThemePalette.stroke(theme,0xff303638);
         panel(c,680,top-19,88,27,fill,edge);
         fittedItem(c,id+".status",UiText.t(state<0?"미수신":active?"켜짐":"꺼짐"),690,baseline,11,68,
-            state<0?ThemePalette.secondary(theme,0xff91a5ae):active?ECO_GREEN:ThemePalette.secondary(theme,0xff91a5ae));
+            state<0?ThemePalette.secondary(theme,0xff91a5ae):active?okColor():ThemePalette.secondary(theme,0xff91a5ae));
     }
     private void drawVehiclePager(Canvas c){
         box(c,x(32),pagerTop,x(377),pagerTop+1,ThemePalette.stroke(theme,0xff303638));

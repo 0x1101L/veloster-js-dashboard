@@ -86,9 +86,11 @@ public final class GaugeRenderer {
                 ThemePalette.panel(theme,0xff101920),ThemePalette.stroke(theme,0xff293943));
             Bounds inner=card.inset(0);
             int cardSave=c.save();c.clipRect(card.x,card.y,card.right(),card.bottom());
-            float scale=Math.min(inner.width/232,inner.height/170);
+            // A dial spans 11..184 with its title and unit; the legacy 170 clips both on short cards.
+            boolean fitted=WidgetEngineFlags.isEnabled(WidgetEngineFlags.GAUGE);
+            float scale=Math.min(inner.width/232,inner.height/(fitted?186:170));
             if(scale<=0){c.restoreToCount(cardSave);continue;}
-            c.translate(inner.atX(.5f)-126*scale,inner.atY(.5f)-95*scale);c.scale(scale,scale);
+            c.translate(inner.atX(.5f)-126*scale,inner.atY(.5f)-(fitted?98:95)*scale);c.scale(scale,scale);
             float l=0,t=0,cx=126;
             text(c,instance+".title",kind,instance,UiText.t(Telemetry.LABELS[i]),cx,t+25,17,ThemePalette.accent(theme,0xffa4d9ef));
             boolean ok=s.valid&&!Float.isNaN(s.value)&&!Float.isInfinite(s.value);

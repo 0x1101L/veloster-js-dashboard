@@ -216,11 +216,15 @@ public final class JsPerformanceRenderer {
         fitItem(c,"performance.force.lateral.value",value(11,"%+.2f"),526,432,25,84,ThemePalette.primary(theme,0xffe4f1f6),Paint.Align.CENTER);
         textItem(c,"performance.force.longitudinal.unit","G",423,451,12,ThemePalette.secondary(theme,0xff91aebb),Paint.Align.CENTER,false);textItem(c,"performance.force.lateral.unit","G",526,451,12,ThemePalette.secondary(theme,0xff91aebb),Paint.Align.CENTER,false);
     }
+    /** Short pages squeeze the rows but not the text, so the new engine limits a reading to the space under its label. */
+    private float underLabel(float size,float span){
+        return WidgetEngineFlags.isEnabled(WidgetEngineFlags.PERFORMANCE)?Math.min(size,Math.max(8,(h(span)-4)/.74f)):size;
+    }
     private void tires(Canvas c){
         box(c,592,94,786,466);
         pairItem(c,"performance.tire.title",UiText.t("타이어 공기압"),"performance.tire.unit"," · psi",689,118,14,170,ThemePalette.secondary(theme,0xff91aebb),Paint.Align.CENTER);
         textItem(c,"performance.steering.title",UiText.t("조향각"),689,140,12,ThemePalette.secondary(theme,0xff91aebb),Paint.Align.CENTER,false);
-        pairItem(c,"performance.steering.value",value(Telemetry.STEERING,"%+.1f"),"performance.steering.unit"," °",689,165,23,170,ThemePalette.primary(theme,0xffe4f1f6),Paint.Align.CENTER);
+        pairItem(c,"performance.steering.value",value(Telemetry.STEERING,"%+.1f"),"performance.steering.unit"," °",689,165,underLabel(23,25),170,ThemePalette.primary(theme,0xffe4f1f6),Paint.Align.CENTER);
         float cx=689,cy=191;
         p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(2);p.setColor(valid(Telemetry.STEERING)?ThemePalette.accent(theme,0xffa4d9ec):ThemePalette.stroke(theme,0xff29424e));circle(c,cx,cy,12);
         if(valid(Telemetry.STEERING)){
@@ -241,7 +245,7 @@ public final class JsPerformanceRenderer {
         for(int n=0;n<4;n++){
             float x=n%2==0?624:754,y=n<2?246:342;
             fitItem(c,"performance.tire."+tireIds[n]+".title",labels[n],x,y,12,60,ThemePalette.secondary(theme,0xff91aebb),Paint.Align.CENTER);
-            fitItem(c,"performance.tire."+tireIds[n]+".value",value(Telemetry.TPMS_FL+n,"%.0f"),x,y+28,29,60,ThemePalette.primary(theme,0xffe4f1f6),Paint.Align.CENTER);
+            fitItem(c,"performance.tire."+tireIds[n]+".value",value(Telemetry.TPMS_FL+n,"%.0f"),x,y+28,underLabel(29,28),60,ThemePalette.primary(theme,0xffe4f1f6),Paint.Align.CENTER);
         }
         textItem(c,"performance.tire.vehicle",vehicleName(),689,427,14,ThemePalette.secondary(theme,0xff91aebb),Paint.Align.CENTER,false);
         textItem(c,"performance.tire.badge","TPMS",689,449,12,ThemePalette.accent(theme,0xffa4d9ec),Paint.Align.CENTER,false);
