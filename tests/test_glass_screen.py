@@ -117,7 +117,8 @@ public class GlassScreenHostTest {
    t=tap(43,440);ok(page()==GlassScreen.HOME,"the home button leaves settings "+t);
    t=tap(353,122);ok(page()==GlassScreen.F1,"F1 from home");
    ((DashboardPage.Menu)get(v,"pageMenu")).visible(DashboardPage.F1,false);
-   t=tap(43,178);ok(page()==GlassScreen.MUSIC,"a hidden page leaves the dock");
+   t=tap(43,210);ok(page()==GlassScreen.MUSIC,"a hidden page leaves the dock");
+   t=tap(43,146);ok(page()==GlassScreen.DASH,"the remaining icons stay centred");
    ((DashboardPage.Menu)get(v,"pageMenu")).visible(DashboardPage.F1,true);
    tap(43,114);set(v,"mediaButtons",Boolean.FALSE);settle();tap(661,418);ok(page()==GlassScreen.MUSIC,"without buttons the whole card opens music");
    tap(43,114);v.onTouchEvent(new MotionEvent(0,43,178));v.onTouchEvent(new MotionEvent(2,43,320));v.onTouchEvent(new MotionEvent(1,43,320));settle();

@@ -186,11 +186,14 @@ public final class GlassScreen {
         float keep=ink.solid;if(keep>=1)ink.solid=0;
         ink.pane(7,7,72,466,32,keep>=1?tone.dark||night>.5f?0x1b2440:0xe9f0fa:0xffffff,keep>=1?1:glass,t.edge);ink.solid=keep;
         ink.text(clock,43,50,20,t.ink,GlassInk.MEDIUM,GlassInk.CENTER);
-        for(int i=0,row=0;i<DOCK.length;i++)if(visible(i)){icons.app(DOCK[i],43,114+64*row,1,pressed==APP+DOCK[i]&&downX<88?1:0);row++;}
+        int top=dockTop();
+        for(int i=0,row=0;i<DOCK.length;i++)if(visible(i)){icons.app(DOCK[i],43,top+64*row,1,pressed==APP+DOCK[i]&&downX<88?1:0);row++;}
         ink.round(31.5f,430,23,23,6.2f,ink.stroke(t.ink,pressed==GO_HOME?.5f:1,2.3f));
     }
     /** The user's page selection applies to the dock; the dashboard and music are always there. */
     private boolean visible(int i){return i==0||i==2||menu.visible(DOCK_PAGE[i]);}
+    /** Centre of the first icon: the shown icons stay in the middle of the dock however many there are. */
+    private int dockTop(){int shown=0;for(int i=0;i<DOCK.length;i++)if(visible(i))shown++;return 242-32*(shown-1);}
 
     // ---- touch
     private int pressed=-1;
@@ -199,7 +202,8 @@ public final class GlassScreen {
     private int hit(float x,float y){
         if(x<88){
             if(y>=402)return GO_HOME;
-            for(int i=0,row=0;i<DOCK.length;i++)if(visible(i)){if(Math.abs(y-114-64*row)<=32)return APP+DOCK[i];row++;}
+            int top=dockTop();
+            for(int i=0,row=0;i<DOCK.length;i++)if(visible(i)){if(Math.abs(y-top-64*row)<=32)return APP+DOCK[i];row++;}
             return HANDLED;
         }
         if(current==HOME){
