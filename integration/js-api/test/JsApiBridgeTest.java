@@ -189,9 +189,6 @@ public final class JsApiBridgeTest {
         expected.put("JS_KR nmode 16 (held number only)",220);
         expected.put("JS_KR nmode 17 (held number only)",268);
         expected.put("PD_KR hscan 8",1);
-        // Dashboard shows JS speed in km/h before the first unit packet; the pinned js-api JAR still refuses it until then.
-        expected.put("JS_KR hscan 7",3);
-        expected.put("JS_KR nmode 7",6);
         assert diffs.equals(expected) : diffs;
         System.out.println(checks+" comparisons, "+validSeen+" valid; differences "+diffs);
     }

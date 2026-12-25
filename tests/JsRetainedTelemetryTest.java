@@ -46,6 +46,8 @@ public class JsRetainedTelemetryTest {
         js.speed(50,7200002);check(js.sample(7,7200002).valid&&js.sample(7,7200002).value==50,"speed shows before the first unit packet of a session");
         js.units(new byte[]{3,70,0},7200003);js.clear();js.speed(50,7200004);
         check(js.sample(7,7200004).valid&&js.sample(7,7200004).value>80,"the last received unit survives a new session");
+        js.units(new byte[]{2,70},7200005);js.speed(50,7200006);check(!js.sample(7,7200006).valid,"a malformed unit packet stops the assumption");
+        js.units(new byte[]{2,70,0},7200007);js.speed(50,7200008);check(js.sample(7,7200008).valid&&js.sample(7,7200008).value==50,"the next good unit restores speed");
         Telemetry fresh=new Telemetry();fresh.profile(false,true,false);fresh.speed(50,1000);
         check(fresh.sample(7,1000).valid&&fresh.sample(7,1000).value==50,"JS starts in km/h");
         Telemetry other=new Telemetry();other.profile(false,false,true);other.speed(50,1000);
