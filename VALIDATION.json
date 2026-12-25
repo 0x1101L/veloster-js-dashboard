@@ -625,5 +625,106 @@
     "signature": "API17 V1 AOSP signer and zipalign verified.",
     "unverified": "Physical screen and touch, signal correctness, extended operation and Java 7 compilation.",
     "device_observation": "2026-11-17 09:47–09:48 KST: js_kr API17, expected firmware; version 23 to 24 install Success; installed APK SHA-256 matches; foreground process and rising telemetry counters observed; no new AndroidRuntime errors in inspected log window."
+  },
+  "js_version_30_js_api_trial_validation": {
+    "date": "2026-12-24",
+    "scope": "Host only; no ADB, installation or vehicle run.",
+    "apks": [
+      "apks/JS-Dashboard-build-20261224-223052.apk",
+      "apks/JS-Dashboard-build-20261224-223113.apk"
+    ],
+    "v1_signature_valid": true,
+    "host_test_programs": {
+      "with_js_api_jar": 29,
+      "without": 28,
+      "all_passed": true
+    },
+    "python_tests": {
+      "count": 201,
+      "all_passed": true
+    },
+    "not_verified": [
+      "Android runtime",
+      "vehicle signals and access permissions"
+    ]
+  },
+  "js_version_32_glass_dock_validation": {
+    "date": "2026-12-25",
+    "scope": "Host only; no ADB, installation or vehicle run.",
+    "apks": [
+      "apks/JS-Dashboard-build-20261225-085658.apk"
+    ],
+    "v1_signature_valid": true,
+    "host_test_programs_with_js_api_jar_passed": true,
+    "python_tests": {
+      "count": 205,
+      "all_passed": true
+    },
+    "not_verified": [
+      "Android 4.2 runtime",
+      "vehicle signals and access permissions",
+      "animation performance on the head unit"
+    ]
+  },
+  "js_version_34_field_fix_validation": {
+    "date": "2026-12-25",
+    "scope": "Host only; no installation or vehicle run.",
+    "apks": [
+      "apks/JS-Dashboard-build-20261225-102248.apk"
+    ],
+    "v1_signature_valid": true,
+    "host_test_programs_with_js_api_jar_passed": true,
+    "python_tests": {
+      "count": 205,
+      "all_passed": true
+    },
+    "not_verified": [
+      "Android 4.2 runtime",
+      "speed on the vehicle",
+      "screens other than the first dashboard page",
+      "animation performance on the head unit"
+    ]
+  },
+  "js_version_35_validation": {
+    "date": "2026-12-25",
+    "scope": "Host only; no installation or vehicle run.",
+    "apks": [
+      "apks/JS-Dashboard-build-20261225-152319.apk"
+    ],
+    "v1_signature_valid": true,
+    "host_test_programs_with_js_api_jar_passed": true,
+    "python_tests": {
+      "count": 206,
+      "all_passed": true
+    },
+    "static_check": "ModeManager method signatures match the HMD5 automotive.odex",
+    "not_verified": [
+      "Android 4.2 runtime",
+      "speed and outside temperature on the vehicle",
+      "star button on the vehicle",
+      "screens other than the first dashboard page",
+      "animation performance on the head unit"
+    ]
+  },
+  "js_version_36_validation": {
+    "date": "2026-12-25",
+    "scope": "Host only; no installation or vehicle run.",
+    "apks": [
+      "apks/JS-Dashboard-build-20261225-153747.apk",
+      "apks/JS-Dashboard-build-20261225-153749.apk"
+    ],
+    "v1_signature_valid": true,
+    "host_test_programs_with_js_api_jar_passed": true,
+    "python_tests": {
+      "count": 206,
+      "all_passed": true
+    },
+    "screen_comparison": "22 Glass Dock screens without the new signals are pixel-identical to v35",
+    "not_verified": [
+      "Android 4.2 runtime",
+      "all new signals on the vehicle",
+      "star button on the vehicle",
+      "animation performance on the head unit"
+    ]
   }
 }
