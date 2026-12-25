@@ -13,10 +13,9 @@ LANGUAGES = ('ko', 'en')
 THEMES = ('glass_dock', 'glass_dock_dark', 'auto_rail')
 VEHICLES = {
     'js': {'name': 'Veloster', 'resolution': (800, 480)},
-    'js_n': {'name': 'Veloster N', 'resolution': (800, 480)},
-    'pd': {'name': 'i30 (N Line)', 'resolution': (800, 480)},
+    # A display size only: the values are JS examples, and nothing was ever run on this car.
     'cn7': {'name': 'Avante (Elantra) CN7', 'inches': 10.25,
-            'resolution': (1920, 720), 'fixture': 'js_n'},
+            'resolution': (1920, 720), 'fixture': 'js'},
 }
 JS_ONLY_PAGES = frozenset((1, 2, 3, 4, 5))
 

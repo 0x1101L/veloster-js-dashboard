@@ -21,7 +21,7 @@ def main():
     mode.add_argument("--follow-logs", action="store_true", help="follow the latest Studio session log")
     mode.add_argument("--check", action="store_true", help="validate an isolated layout edit with the production renderer")
     mode.add_argument("--export-comparison", type=Path)
-    parser.add_argument("--vehicle", default="js", choices=("js", "js_n", "pd", "cn7"))
+    parser.add_argument("--vehicle", default="js", choices=("js", "cn7"))
     parser.add_argument("--page", default="overview", choices=("overview", "f1", "gauges", "graphs", "performance", "settings"))
     parser.add_argument("--state", default="received", choices=("received", "waiting", "invalid", "held", "expired"))
     parser.add_argument("--lang", default="ko", choices=("ko", "en"))

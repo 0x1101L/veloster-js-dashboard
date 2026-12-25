@@ -135,7 +135,7 @@ CHECK = r'''
    fixture("received",vehicle);Activity a=new Activity();LanguageSettings.save(a,vehicle.equals("js")?"ko":"en");
    String themeId=vehicle.equals("js")?"original":vehicle.equals("js_n")?"f1_2":"aurora_focus";
    a.getSharedPreferences("dashboard_theme",0).edit().putString("theme_id",themeId).apply();
-   PreviewProfile profile=PreviewProfile.ALL[3];DashboardView view=create(a,profile);
+   PreviewProfile profile=PreviewProfile.ALL[1];DashboardView view=create(a,profile);
    com.veloster.dashboard.view.DashboardPage.Regions r=com.veloster.dashboard.view.DashboardPage.regions(view.getWidth(),view.getHeight(),currentTheme(view));
    check(r.mediaEnabled&&currentTheme(view).id.equals(themeId),"wide check uses actual bundled theme");
    android.graphics.Canvas corners=new android.graphics.Canvas(160,160);corners.drawColor(0xffff00ff);
