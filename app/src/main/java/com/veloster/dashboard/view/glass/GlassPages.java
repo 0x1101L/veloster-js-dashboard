@@ -60,12 +60,14 @@ final class GlassPages {
         g.hero(HERO_X,TOP,HERO_W,445);
         if(resources!=null)g.bitmap(resources.art("glow"),HERO_X,TOP,1);
     }
-    private void pill(String a,String au,String b,String bu,String e,String eu){
+    private void pill(String a,String au,String b,String bu,String e,String eu){pill(a,au,b,bu,e,eu,null,null);}
+    /** Up to four values; a null one takes no room. */
+    private void pill(String a,String au,String b,String bu,String e,String eu,String h,String hu){
         g.round(102,394,404,46,23,g.fill(WHITE,g.t.pillAlpha));
-        String[] v={a,b,e},u={au,bu,eu};float[] w=new float[3];float total=0;int n=0;
-        for(int i=0;i<3;i++)if(v[i]!=null){w[i]=g.width(v[i],17,SEMIBOLD)+4+g.width(u[i],14,MEDIUM);total+=w[i];n++;}
+        String[] v={a,b,e,h},u={au,bu,eu,hu};float[] w=new float[4];float total=0;int n=0;
+        for(int i=0;i<4;i++)if(v[i]!=null){w[i]=g.width(v[i],17,SEMIBOLD)+4+g.width(u[i],14,MEDIUM);total+=w[i];n++;}
         float gap=n>1?Math.min(26,(388-total)/(n-1)):0,left=304-(total+gap*(n-1))/2;
-        for(int i=0;i<3;i++)if(v[i]!=null){g.unit(v[i],u[i],left,423.5f,17,14,4,LEFT);left+=w[i]+gap;}
+        for(int i=0;i<4;i++)if(v[i]!=null){g.unit(v[i],u[i],left,423.5f,17,14,4,LEFT);left+=w[i]+gap;}
     }
     void dots(int count,float at){
         for(int i=0;i<count;i++){
@@ -100,9 +102,14 @@ final class GlassPages {
             float tx=i%2==0?200:408,ty=i<2?112:294;int side=i%2==0?RIGHT:LEFT;
             g.text(d.number(TYRES[i]),tx,ty,42,g.t.ink,SEMIBOLD,side);g.text(Telemetry.UNITS[TYRES[i]],tx,ty+21,15,g.t.sub,MEDIUM,side);
         }
+        lamps();
         g.c.restore();
         if(warning!=null)badge(warning,d.critical());
         pill(d.number(Telemetry.CLUSTER_RANGE),"km",d.number(Telemetry.CLUSTER_FUEL),"km/L",d.number(Telemetry.BAT_VOLTAGE),"V");
+        if(d.lit(Telemetry.PARKING_BRAKE))parkingBrake();
+        if(d.has(Telemetry.ODOMETER)){
+            g.unit(GlassData.grouped(d.value(Telemetry.ODOMETER,0)),"km",500,42,17,14,4,RIGHT);g.text(UiText.t("누적"),500,61,13,g.t.sub,MEDIUM,RIGHT);
+        }
         head(0,GlassIcons.COOLANT,UiText.t("냉각수"),d.degrees(2),"");
         feet(0,UiText.t("흡기"),d.degrees(Telemetry.INTAKE),UiText.t("외기"),d.degrees(Telemetry.AMBIENT));
         g.card(CARD_X,ROW[1],CARD_W,CARD_H);
@@ -110,6 +117,23 @@ final class GlassPages {
         float f=glide(S_BOOST,level(Telemetry.BOOST,1.5f));
         if(f>.004f)g.arc(661,336,130,216.87f,106.26f*f,g.shadeStroke(boost,1,9));
         g.unit(d.number(Telemetry.BOOST),"bar",661,256,34,16,4,CENTER);g.text(UiText.t("부스트"),661,284,15,g.t.sub,MEDIUM,CENTER);
+    }
+    private final Shader amberLight=light(0xffb020),redLight=light(0xff2a1c);
+    private static Shader light(int rgb){return new RadialGradient(0,0,1,new int[]{0xf0000000|rgb,0x80000000|rgb,rgb},new float[]{0,.4f,1},Shader.TileMode.CLAMP);}
+    private void shine(Shader light,float x,float y,float w,float h){
+        g.c.save();g.c.translate(x,y);g.c.scale(w,h);g.c.drawCircle(0,0,1,g.shade(light,1));g.c.restore();
+    }
+    /** The car's own lamps light up: brake lamps with the pedal, the corners and an arrow with the turn signals. */
+    private void lamps(){
+        if(d.lit(Telemetry.BRAKE_PEDAL)){shine(redLight,252,338,34,24);shine(redLight,356,338,34,24);}
+        for(int way=-1;way<=1;way+=2)if(d.lit(way<0?Telemetry.TURN_LEFT:Telemetry.TURN_RIGHT)){
+            shine(amberLight,304+way*51,62,30,30);shine(amberLight,304+way*60,326,28,28);
+            for(int i=0;i<3;i++){float x=304+way*(112+i*17);g.poly(false,g.stroke(0x22b14a,.35f+.325f*i,5.5f),x,189,x+way*12,203,x,217);}
+        }
+    }
+    private void parkingBrake(){
+        g.stroke(RED,1,2.8f);g.c.drawCircle(128,40,12.5f,g.p);g.arc(128,40,18.5f,140,80,g.p);g.arc(128,40,18.5f,320,80,g.p);
+        g.text("P",128,46,17,RED,BOLD,CENTER);
     }
     private void badge(String label,boolean critical){
         float w=66+g.width(label,18,BOLD),left=304-w/2;int back=critical?0xe5372c:0xffb020,ink=critical?WHITE:0x1a1200;
@@ -149,7 +173,8 @@ final class GlassPages {
         float now=known?(float)Math.hypot(d.value(11,0),d.value(12,0)):Float.NaN;
         g.unit(gText(now),"G",114,58,38,18,6,LEFT);
         g.text(UiText.t("최대"),496,41,15,g.t.sub,MEDIUM,RIGHT);g.text(gText(d.maxG()),496,65,22,ink,SEMIBOLD,RIGHT);
-        pill(size(11),UiText.t("횡 G"),size(12),UiText.t("종 G"),d.has(13)?GlassData.degrees(d.value(13,0)):"--",UiText.t("조향"));
+        pill(size(11),UiText.t("횡 G"),size(12),UiText.t("종 G"),d.has(13)?GlassData.degrees(d.value(13,0)):"--",UiText.t("조향"),
+            d.has(Telemetry.YAW_RATE)?d.number(Telemetry.YAW_RATE):null,UiText.t("°/s 회전"));
         g.card(CARD_X,TOP,CARD_W,294);
         int pedal=g.t.dark?WHITE:0x30b957;
         meter(545,S_PEDAL,Telemetry.ACCEL_PEDAL,100,UiText.t("액셀"),"%",pedal,pedal,g.t.dark?0x0b0d12:WHITE);
@@ -164,7 +189,8 @@ final class GlassPages {
         // The number sits near the bottom: it needs the bar behind it before it may use the colour made for the bar.
         int ink=f>.22f?on:g.t.ink;
         g.text(d.number(signal),left+36,219,25,ink,SEMIBOLD,CENTER);g.text(unit,left+36,236,13,ink,.75f,MEDIUM,CENTER);
-        g.fit(label,left+36,280,15,g.t.sub,MEDIUM,CENTER,76);
+        boolean pressed=signal==10&&d.lit(Telemetry.BRAKE_PEDAL);
+        g.fit(label,left+36,280,15,pressed?RED:g.t.sub,pressed?BOLD:MEDIUM,CENTER,76);
     }
 
     private final Shader area=vertical(140,345,0x57ff9f0a,0x00ff9f0a);
@@ -219,7 +245,7 @@ final class GlassPages {
         case 11:case 12:case 13:case Telemetry.STEERING_SPEED:return 0xbf7bff;case Telemetry.POWER:case Telemetry.TORQUE:case Telemetry.BOOST:return 0x32c8f4;
         case Telemetry.BAT_VOLTAGE:case Telemetry.BAT_SOC:case Telemetry.CLUSTER_FUEL:return 0xffc814;default:return BLUE;}
     }
-    private static boolean flag(int signal){return signal>=Telemetry.TCS&&signal<=Telemetry.ABS||signal>=Telemetry.PD_TCS_ENABLED&&signal<=Telemetry.PD_ABS_WARNING;}
+    private static boolean flag(int signal){return Telemetry.onOff(signal);}
     private String shownValue(int signal){
         if(flag(signal))return d.has(signal)?UiText.t(d.value(signal,0)>=.5f?"켜짐":"꺼짐"):"--";
         return d.number(signal);

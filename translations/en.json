@@ -611,5 +611,13 @@
   "기능 없음": "No function",
   "다른 순정 기능": "Other stock function",
   "☆ 버튼을 바꾸지 못했습니다.": "The ☆ button could not be changed.",
-  "연결된 휴대폰이 없습니다.": "No phone is connected."
+  "연결된 휴대폰이 없습니다.": "No phone is connected.",
+  "누적거리": "Odometer",
+  "회전 속도": "Yaw rate",
+  "왼쪽 방향지시등": "Left turn signal",
+  "오른쪽 방향지시등": "Right turn signal",
+  "주차 브레이크": "Parking brake",
+  "브레이크 페달": "Brake pedal",
+  "°/s 회전": "°/s yaw",
+  "누적": "Total"
 }

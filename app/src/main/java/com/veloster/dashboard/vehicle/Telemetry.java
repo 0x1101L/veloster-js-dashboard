@@ -10,8 +10,11 @@ public final class Telemetry {
     public static final int TPMS_FL=18,TPMS_FR=19,TPMS_RL=20,TPMS_RR=21;
     public static final int TCS=22,ESC=23,ABS=24,BAT_SOC=25,BAT_VOLTAGE=26,STEERING_SPEED=27,ELSD=28;
     public static final int INTAKE=29,ACCEL_PEDAL=30,PD_TCS_ENABLED=31,PD_ESC_ENABLED=32,PD_ABS_WARNING=33,CLUSTER_FUEL=34,CLUSTER_RANGE=35;
-    public static final String[] LABELS = {"엔진 회전수", "오일 온도", "냉각수 온도", "앞 왼쪽 휠", "앞 오른쪽 휠", "뒤 왼쪽 휠", "뒤 오른쪽 휠", "차량 속도", "EMS 기어", "스로틀", "브레이크 압력", "횡가속", "종가속", "조향각", "외기 온도", "출력 (계산)", "토크 (계산)", "부스트 (계산)", "앞 왼쪽 공기압", "앞 오른쪽 공기압", "뒤 왼쪽 공기압", "뒤 오른쪽 공기압", "TCS", "ESC", "ABS", "배터리 SOC (시험)", "배터리 전압", "조향 속도", "e-LSD 수치", "흡기 온도", "가속 페달", "TCS 사용 상태", "ESC 사용 상태", "ABS 경고등", "계기판 연비", "주행가능거리"};
-    public static final String[] UNITS = {"rpm", "°C", "°C", "km/h", "km/h", "km/h", "km/h", "km/h", "", "%", "bar", "G", "G", "°", "°C", "PS", "N·m", "bar", "psi", "psi", "psi", "psi", "", "", "", "%", "V", "°/s", "", "°C", "%", "", "", "", "km/L", "km"};
+    /** JS only and only through js-api. Switches are 1 or 0. */
+    public static final int ODOMETER=36,YAW_RATE=37,TURN_LEFT=38,TURN_RIGHT=39,PARKING_BRAKE=40,BRAKE_PEDAL=41;
+    public static boolean onOff(int i){return i>=TCS&&i<=ABS||i>=PD_TCS_ENABLED&&i<=PD_ABS_WARNING||i>=TURN_LEFT&&i<=BRAKE_PEDAL;}
+    public static final String[] LABELS = {"엔진 회전수", "오일 온도", "냉각수 온도", "앞 왼쪽 휠", "앞 오른쪽 휠", "뒤 왼쪽 휠", "뒤 오른쪽 휠", "차량 속도", "EMS 기어", "스로틀", "브레이크 압력", "횡가속", "종가속", "조향각", "외기 온도", "출력 (계산)", "토크 (계산)", "부스트 (계산)", "앞 왼쪽 공기압", "앞 오른쪽 공기압", "뒤 왼쪽 공기압", "뒤 오른쪽 공기압", "TCS", "ESC", "ABS", "배터리 SOC (시험)", "배터리 전압", "조향 속도", "e-LSD 수치", "흡기 온도", "가속 페달", "TCS 사용 상태", "ESC 사용 상태", "ABS 경고등", "계기판 연비", "주행가능거리", "누적거리", "회전 속도", "왼쪽 방향지시등", "오른쪽 방향지시등", "주차 브레이크", "브레이크 페달"};
+    public static final String[] UNITS = {"rpm", "°C", "°C", "km/h", "km/h", "km/h", "km/h", "km/h", "", "%", "bar", "G", "G", "°", "°C", "PS", "N·m", "bar", "psi", "psi", "psi", "psi", "", "", "", "%", "V", "°/s", "", "°C", "%", "", "", "", "km/L", "km", "km", "°/s", "", "", "", ""};
     public static final long STALE_MS = 60000; // UI freshness threshold, not an OEM timeout.
     public static final long HISTORY_MS=300000,HISTORY_STEP_MS=250;
     private final History[] history=new History[LABELS.length];
@@ -152,7 +155,7 @@ public final class Telemetry {
         return result;
     }
     private static boolean jsNoTimeExpiry(int i){return i==AMBIENT||i>=TPMS_FL&&i<=TPMS_RR;}
-    public static boolean jsFast(int i){return !(i==1||i==2||i==AMBIENT||i>=TPMS_FL&&i<=TPMS_RR||i==BAT_SOC||i==BAT_VOLTAGE||i==INTAKE||i==CLUSTER_FUEL||i==CLUSTER_RANGE);}
+    public static boolean jsFast(int i){return !(i==1||i==2||i==AMBIENT||i>=TPMS_FL&&i<=TPMS_RR||i==BAT_SOC||i==BAT_VOLTAGE||i==INTAKE||i==CLUSTER_FUEL||i==CLUSTER_RANGE||i==ODOMETER);}
 
     public synchronized boolean pdProfile(){return pd;}
     public synchronized boolean jsProfile(){return js;}

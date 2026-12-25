@@ -67,7 +67,8 @@ public final class JsApiBridgeTest {
             }
             if(step%1000==999){int view=step%2000==999?1:0;old.rearView(view);in.onRearView(view,now);}
             bridge.poll();
-            for(int i=0;i<Telemetry.LABELS.length;i++){
+            // Slots from the odometer on have no path of their own to compare with.
+            for(int i=0;i<Telemetry.ODOMETER;i++){
                 Telemetry.Sample a=old.sample(i,now),b=fresh.sample(i,now);checks++;if(a.valid)validSeen++;
                 boolean same=a.valid==b.valid&&(!a.valid||Math.abs(a.value-b.value)<1e-4)&&a.held==b.held&&a.hasDisplayValue()==b.hasDisplayValue()
                     &&(!a.hasDisplayValue()||Math.abs(a.value-b.value)<1e-4||!js);
@@ -161,6 +162,18 @@ public final class JsApiBridgeTest {
         assert !data.sample(7,now).valid : "both paths silent";
         in.onHscanBytes(frame(0,new byte[]{0,0,55,0,0,0,(byte)255,(byte)255}),++now);bridge.poll();
         assert data.sample(Telemetry.BAT_SOC,now).valid&&data.sample(Telemetry.BAT_SOC,now).value==55;
+        // CGW1: left lamp lit, parking brake set. TCS13: brake pedal. CLU12: 123456.7 km. ESP12: turning left at 10 degrees a second.
+        in.onHscanBytes(frame(1,new byte[]{0,0,8,0,0,0,0,16}),++now);
+        in.onHscanBytes(frame(0x1b,new byte[]{0,0,0,0,0,0,0,16}),now);
+        in.onHscanBytes(frame(3,new byte[]{(byte)0x87,(byte)0xd6,0x12,0}),now);
+        in.onHscanBytes(frame(0x13,new byte[]{0,0,0,0,0,(byte)0xe7,0x13,0}),now);bridge.poll();
+        int[] on={Telemetry.TURN_LEFT,Telemetry.PARKING_BRAKE,Telemetry.BRAKE_PEDAL};
+        for(int i:on)assert data.sample(i,now).valid&&data.sample(i,now).value==1 : i;
+        assert data.sample(Telemetry.TURN_RIGHT,now).valid&&data.sample(Telemetry.TURN_RIGHT,now).value==0;
+        assert Math.abs(data.sample(Telemetry.ODOMETER,now).value-123456.7f)<.05f : data.sample(Telemetry.ODOMETER,now).value;
+        assert Math.abs(data.sample(Telemetry.YAW_RATE,now).value+10)<.01f : data.sample(Telemetry.YAW_RATE,now).value;
+        now+=2100;bridge.poll();
+        for(int i:on)assert !data.sample(i,now).valid : "a silent switch must not stay lit";
         s.close();
     }
 

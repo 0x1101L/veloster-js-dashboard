@@ -108,6 +108,7 @@ public final class UiText {
         EN.put("libiap2.so 파일","libiap2.so file");
         EN.put("logcat 조회 거부 또는 실패","logcat access denied or failed");
         EN.put("maps 접근 제한 · 미확인","Maps restricted · Unknown");
+        EN.put("°/s 회전","°/s yaw");
         EN.put("−1분","-1 min");
         EN.put("−2분30초","-2m30s");
         EN.put("−30초","-30 s");
@@ -199,6 +200,8 @@ public final class UiText {
         EN.put("냉각수 온도","Coolant temperature");
         EN.put("냉각수 최고","coolant high");
         EN.put("높음","High");
+        EN.put("누적","Total");
+        EN.put("누적거리","Odometer");
         EN.put("눌러서 N 계기판과 앱 목록 열기","Tap to open N Dashboard and your app list");
         EN.put("다른 순정 기능","Other stock function");
         EN.put("다른 칸과 위치 바꾸기","Swap with another slot");
@@ -305,6 +308,7 @@ public final class UiText {
         EN.put("브레이크 바","Brake bar");
         EN.put("브레이크 압력","Brake pressure");
         EN.put("브레이크 압력 bar","Brake pressure bar");
+        EN.put("브레이크 페달","Brake pedal");
         EN.put("블러 강도","Background blur");
         EN.put("블루투스","Bluetooth");
         EN.put("블루투스 기기 검색·페어링","Bluetooth discovery and pairing");
@@ -423,6 +427,7 @@ public final class UiText {
         EN.put("연속 막대","Continuous bar");
         EN.put("예시 데이터","Sample data");
         EN.put("오류 없음","No error");
+        EN.put("오른쪽 방향지시등","Right turn signal");
         EN.put("오일 온도","Oil temperature");
         EN.put("온도","Temp");
         EN.put("온도는 기존 DCT 진단 응답과 HSCAN 수신만 표시합니다.","Temperature values come from existing DCT diagnostic replies and HSCAN reception.");
@@ -432,6 +437,7 @@ public final class UiText {
         EN.put("왼쪽","Left");
         EN.put("왼쪽 → 오른쪽","Left → right");
         EN.put("왼쪽 메뉴 독","Left menu dock");
+        EN.put("왼쪽 방향지시등","Left turn signal");
         EN.put("원시 payload b3/b4","Raw payload b3/b4");
         EN.put("원형","Dial");
         EN.put("위치를 바꿀 칸","Choose a slot to swap");
@@ -496,6 +502,7 @@ public final class UiText {
         EN.put("주변 기기 검색을 누르고 연결할 기기를 페어링 모드로 켜주세요.","Tap Find nearby devices and put the device into pairing mode.");
         EN.put("주변 기기를 검색합니다.","Searching for nearby devices.");
         EN.put("주변광 센서 후보 · CGW3","Ambient sensor candidates · CGW3");
+        EN.put("주차 브레이크","Parking brake");
         EN.put("주행가능","Range");
         EN.put("주행가능거리","Driving range");
         EN.put("주황","Orange");
@@ -613,6 +620,7 @@ public final class UiText {
         EN.put("확인","OK");
         EN.put("확인됨","Available");
         EN.put("활성 시험 백업이 없습니다. 기존 핫스팟 접속정보는 차량 설정에서 확인하세요.","No active test backup. Check existing hotspot credentials in the vehicle settings.");
+        EN.put("회전 속도","Yaw rate");
         EN.put("횟수 · 경과","Count · age");
         EN.put("횡 G","lat G");
         EN.put("횡가속","Lateral G");

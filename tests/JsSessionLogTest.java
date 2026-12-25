@@ -27,7 +27,7 @@ public class JsSessionLogTest {
         check(lines.size()==3&&lines.get(0).endsWith("gear=N"),"first gear state and one sample a second "+lines);
         String sample=lines.get(1);
         check(sample.contains(" S t=1000 path=legacy ")&&sample.contains(" nmode=registered:1:50 "),"path and binding "+sample);
-        check(sample.contains("slots=0:N,1:V:")&&sample.contains(":50:nmode,")&&sample.endsWith(",35:N"),"slot states "+sample);
+        check(sample.contains("slots=0:N,1:V:")&&sample.contains(":50:nmode,")&&sample.endsWith(",41:N"),"slot states "+sample);
         lines.clear();
         // The js-api path fills the same line.
         data.externalInput(true);data.clear();diagnostics.event("binding.vehicle_source","js-api",3000);

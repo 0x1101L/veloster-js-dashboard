@@ -19,7 +19,8 @@ final class JsApiTelemetryBridge {
         "tire.pressure.fl","tire.pressure.fr","tire.pressure.rl","tire.pressure.rr",
         "chassis.tcs_state","chassis.esc_state","chassis.abs_state","electrical.battery_soc","electrical.battery_voltage",
         "chassis.steering_rate",null,"engine.intake_temperature","driver.accelerator_pedal",
-        "chassis.tcs_enabled","chassis.esc_enabled","chassis.abs_warning","cluster.average_fuel_economy","cluster.range"};
+        "chassis.tcs_enabled","chassis.esc_enabled","chassis.abs_warning","cluster.average_fuel_economy","cluster.range",
+        "vehicle.odometer","chassis.yaw_rate","body.turn_signal.left","body.turn_signal.right","body.parking_brake","driver.brake_pedal"};
     private static final int GEAR=8;
     private static final String IGNITION="vehicle.ignition",SELECTOR="transmission.selector",CURRENT="transmission.gear",
         MODE="drive.mode",FUEL="experimental.fuel_economy",TYPE="transmission.type",
@@ -59,7 +60,7 @@ final class JsApiTelemetryBridge {
         if(js)outsideSlots(now);
     }
     private void slot(int i,SignalReading<?> r){
-        if(r.isAvailable()&&r.getValue() instanceof Number){
+        if(r.isAvailable()&&known(r)){
             write(i,slotValue(i,r),true,r.getReceivedAtMillis(),r.getSourceId());
         }else if(r.getState()==SignalState.STALE){
             // Telemetry expires by the same limits. JS tire pressure has none: STALE there means HSCAN was cut.
@@ -69,7 +70,9 @@ final class JsApiTelemetryBridge {
             }
         }else invalid(i,r);
     }
+    private static boolean known(SignalReading<?> r){return r.getValue() instanceof Number||r.getValue() instanceof Boolean;}
     private static float slotValue(int i,SignalReading<?> r){
+        if(r.getValue() instanceof Boolean)return ((Boolean)r.getValue()).booleanValue()?1:0;
         float value=((Number)r.getValue()).floatValue();
         // The renderers turn the steering sign themselves; js-api already did.
         return i==Telemetry.STEERING?Telemetry.displayValue(i,value):value;
@@ -81,7 +84,7 @@ final class JsApiTelemetryBridge {
         if(i==GEAR)missedGear(r.getReceivedAtMillis());
         else{
             SignalReading<?> good=session.getLastValid(IDS[i]);
-            if(good!=null&&good.getValue() instanceof Number)
+            if(good!=null&&known(good))
                 missed(i,slotValue(i,good),good.getReceivedAtMillis(),r.getReceivedAtMillis(),good.getSourceId());
         }
         write(i,0,false,r.getReceivedAtMillis(),r.getSourceId());

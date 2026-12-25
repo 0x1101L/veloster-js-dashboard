@@ -43,6 +43,7 @@ final class GlassData {
         return whole(v);
     }
     static String whole(float v){return Float.isNaN(v)?"--":minus(Math.round(v)+"");}
+    static String grouped(float v){return Float.isNaN(v)?"--":String.format(java.util.Locale.US,"%,d",Math.round(v));}
     static String tenth(float v){
         if(Float.isNaN(v))return "--";
         int n=Math.round(v*10),a=Math.abs(n);return(n<0?"\u2212":"")+a/10+"."+a%10;
@@ -110,5 +111,7 @@ final class GlassData {
         return tcs&&esc?UiText.t("TCS · ESC 꺼짐"):tcs?UiText.t("TCS 꺼짐"):esc?UiText.t("ESC 꺼짐"):null;
     }
     boolean critical(){return on(Telemetry.PD_ABS_WARNING,1);}
+    /** A switch the vehicle reports as on right now. */
+    boolean lit(int signal){return on(signal,1);}
     private boolean on(int signal,int value){return samples[signal].valid&&Math.round(samples[signal].value)==value;}
 }

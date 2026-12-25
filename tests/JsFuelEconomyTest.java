@@ -32,7 +32,7 @@ public class JsFuelEconomyTest {
         t.clear();check(Float.isNaN(t.jsFuelTrial(75100)),"ignition reset");
         OverviewLayout layout=new OverviewLayout();layout.pdProfile(true);layout.jsProfile(true);check(layout.signalAt(18)==Telemetry.CLUSTER_FUEL,"SOC position");
         layout.jsProfile(false);check(layout.signalAt(18)==Telemetry.BAT_SOC,"other profiles unchanged");
-        check(Telemetry.CLUSTER_RANGE==Telemetry.LABELS.length-1,"range last in selectable list");
+        check(Telemetry.BRAKE_PEDAL==Telemetry.LABELS.length-1&&Telemetry.UNITS.length==Telemetry.LABELS.length,"brake pedal last in selectable list");
         System.out.println("PASS JS cluster fuel and range");
     }
 }

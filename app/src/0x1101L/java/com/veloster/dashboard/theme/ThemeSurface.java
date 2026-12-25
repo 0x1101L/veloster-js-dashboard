@@ -51,7 +51,9 @@ public final class ThemeSurface {
             case Telemetry.STEERING_SPEED:return "0000";
             case Telemetry.ELSD:return "0000.0";
             case Telemetry.TCS:case Telemetry.ESC:case Telemetry.ABS:
-            case Telemetry.PD_TCS_ENABLED:case Telemetry.PD_ESC_ENABLED:case Telemetry.PD_ABS_WARNING:return "0";
+            case Telemetry.PD_TCS_ENABLED:case Telemetry.PD_ESC_ENABLED:case Telemetry.PD_ABS_WARNING:
+            case Telemetry.TURN_LEFT:case Telemetry.TURN_RIGHT:case Telemetry.PARKING_BRAKE:case Telemetry.BRAKE_PEDAL:return "0";
+            case Telemetry.ODOMETER:return "000000";
             case Telemetry.CLUSTER_FUEL:return "000.0";
             case Telemetry.CLUSTER_RANGE:return "0000";
             case Telemetry.STEERING:return "+0000.0";
