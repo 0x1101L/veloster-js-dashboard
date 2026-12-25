@@ -26,7 +26,7 @@ The Java sources under `src/com/veloster/dashboard/engine/canvas/` are organized
 
 `WidgetPluginLoader.loadBuiltIns(engine)` deterministically registers all 8 semantic role plugins in an immutable `WidgetPluginRegistry`. Every plugin explicitly rejects unsupported roles, contains no Java 8 default methods/lambdas/streams, and restores caller `Paint` attributes (`style`, `color`, `strokeWidth`, `textSize`, `textAlign`, `typeface`).
 
-`ControlActionRouter` routes enabled in-bounds actions to a host listener and rejects disabled controls, out-of-bounds points, or absent listeners. App-level adapters across all 14 legacy renderer families connect opt-in behind `WidgetEngineFlags` (`ENGINE_LEGACY` / `ENGINE_WIDGET_CANVAS`, `activeEngine()`, `setEngineMode()`, default OFF) via `WidgetThemeBridge` and `WidgetAssetLoader` outside this directory.
+`ControlActionRouter` routes enabled in-bounds actions to a host listener and rejects disabled controls, out-of-bounds points, or absent listeners. The app always draws with this engine; it connects through `WidgetThemeBridge` and `WidgetAssetLoader` outside this directory.
 
 ## Verification
 
@@ -35,8 +35,8 @@ Run host verification suites from the repository root (`js/`):
 ```sh
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p "test_widget_*.py" -v
 PYTHONDONTWRITEBYTECODE=1 python3 scripts/test.py
-PYTHONDONTWRITEBYTECODE=1 python3 studio/layout_editor.py --export-comparison docs/evidence/widget_canvas/render_comparison
-PYTHONDONTWRITEBYTECODE=1 python3 tools/benchmark_widget_canvas.py --quick --output /tmp/bench.json
+python3 scripts/test_ui.py
+python3 tools/capture_screens.py /tmp/after
 ```
 
 - **Java 7 / API 17 Dry-Run Compile (`scripts/build.py` order):** Verified in two stages with Temurin JDK `17.0.21+9` (`javac -encoding UTF-8 -source 7 -target 7`) against `toolchains/android-sdk/platforms/android-17/android.jar`: stage 1 compiles `compile-stubs/src` (`9` stubs), and stage 2 compiles `130` sources (`69` `app/src` + `4` `shared/src` excluding `UsbDebugControl.java` + `57` `engine/widget_canvas/src`) with 0 errors. `scripts/build.py` and the preview compilers (`studio/js_ui_preview.py`, `studio/layout_editor_preview.py`) include `engine/widget_canvas/src`.
@@ -46,4 +46,4 @@ PYTHONDONTWRITEBYTECODE=1 python3 tools/benchmark_widget_canvas.py --quick --out
 
 `style/CornerShape.java` defines `ROUND`, `SQUIRCLE`, `CHAMFER_4`, and `CHAMFER_DIAG`; `material/ShapePathBuilder.java` builds their paths and `material/InteractiveMaterial.java` provides material feedback. `core/WidgetMotion.java`, `InteractionFeedback.java`, `WidgetInteractionController.java`, and `WidgetTransitionState.java` manage interaction and transitions. The controller preallocates eight slots, allocates no heap objects in `feedbackFor`, and uses 80 ms press, 180 ms release and 110 ms cancel durations. Material feedback, media hit regions, transition timings, and persisted Reduce Motion are documented in [architecture](../../docs/widget_canvas_architecture.md#모서리입력전환-계약-현재-소스).
 
-API 17 and host Java2D compatibility use four-float `Canvas.drawRect`/`clipRect`, two-argument `Canvas.scale`, and `LinearGradient`. The latest six-shot host synthetic comparison (2026-12-05 06:28 KST) differs by 9,859/384,000 pixels (2.57%) for original, 301,487 (78.51%) for material_auto_cowork, and 316,705 (82.48%) for f1_2. This is not device or live vehicle evidence.
+API 17 and host Java2D compatibility use four-float `Canvas.drawRect`/`clipRect`, two-argument `Canvas.scale`, and `LinearGradient`.

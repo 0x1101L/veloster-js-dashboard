@@ -1,5 +1,7 @@
 # 캔버스 테마 명세 (canvas_themes, schemaVersion 1)
 
+> 이전 기록입니다. 기존 엔진, 엔진 전환 스위치(`WidgetEngineFlags`)와 `glass_dock`·`glass_dock_dark`·`auto_rail` 이외의 테마는 2026-12-25에 앱에서 제거했습니다. 지금 구조와 작업 방법은 [화면 작업 안내](ENGINE_WORK_GUIDE.md)를 따릅니다.
+
 화면 배치(layout) · 위젯 시각값(widget) · 테마(colors/fonts)를 분리한 새 테마 규격이다.
 구현은 `engine/canvas_theme/` (`com.veloster.dashboard.engine.canvastheme`)에 있고, 순수 Java 7 / API 17
 코드라 `android.*`, `org.json`, 기존 `com.veloster.dashboard.theme|vehicle|view`에 의존하지 않는다.
