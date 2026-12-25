@@ -45,7 +45,7 @@ public final class JsOverviewRenderer {
                 Telemetry.Sample sample=samples[i];
                 boolean valid=sample.valid&&!Float.isNaN(sample.value)&&!Float.isInfinite(sample.value);
                 boolean position=valid&&(i!=8||(sample.value>=1&&sample.value<=6));
-                int color=sample.changed?(theme.overview()==null?0xffe9f7ff:theme.textPrimary):theme.accent;
+                int color=sample.changed?theme.textPrimary:theme.accent;
                 float lo=JsGaugeRenderer.min(i,unit),hi=JsGaugeRenderer.max(i,unit);
                 float fraction=position?Math.max(0,Math.min(1,(Telemetry.displayValue(i,sample.value)-lo)/(hi-lo))):0;
                 cards.standard(c,layout,slot,headline?names[slot]:UiText.t(Telemetry.LABELS[i]),

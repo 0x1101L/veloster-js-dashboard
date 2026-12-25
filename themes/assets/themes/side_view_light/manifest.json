@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 3,
+  "id": "side_view_light",
+  "displayName": "Side View (Light)",
+  "extends": "side_view_dark",
+  "files": {
+    "colors": "colors.json",
+    "components": "components.json",
+    "overview": "layouts/overview.json"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "tokens": {
+    "background": "#FFF1F2F3",
+    "panel": "#FFE3E5E8",
+    "panelRaised": "#FFFFFFFF",
+    "stroke": "#FFA9AEB6",
+    "textPrimary": "#FF17191C",
+    "textSecondary": "#FF5A5F67",
+    "accent": "#FF2F63D8",
+    "critical": "#FFE5383B",
+    "unavailable": "#FF5A5F67"
+  }
+}

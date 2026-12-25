@@ -51,12 +51,11 @@ public class Trial{
    m.invoke(v,DashboardPage.GAUGES);shot(a[t]+"-gauges-empty");m.invoke(v,DashboardPage.F1);shot(a[t]+"-f1-empty");m.invoke(v,DashboardPage.GRAPHS);shot(a[t]+"-graphs-empty");Field media=DashboardView.class.getDeclaredField("media");media.setAccessible(true);media.set(v,true);shot(a[t]+"-media-empty");m.invoke(v,DashboardPage.OVERVIEW);
    MediaState s=(MediaState)get(v,"mediaState");s.mode(0x36);s.update(1,true,"Midnight Drive",true,"Neon Avenue",true,79000,true,222000,false,android.os.SystemClock.now);s.playback(1,1);
    for(int i=0;i<600;i++){android.os.SystemClock.now+=500;values(i*59/599.0);}
-   s.update(1,true,"Midnight Drive",true,"Neon Avenue",true,79000,true,222000,false,android.os.SystemClock.now);DashboardDesktop.draw(v);cover();page(a[t]+"-temperature");
+   s.update(1,true,"Midnight Drive",true,"Neon Avenue",true,79000,true,222000,false,android.os.SystemClock.now);DashboardDesktop.draw(v);cover();page(a[t]+"-overview");
+   // The choices of the Split Window list.
    String[] list={"tires","battery","economy"};
-   for(int i=0;i<3;i++){tap(360,138+62*i);page(a[t]+"-"+list[i]);}
-   tap(372,449);page(a[t]+"-media");tap(428,449);for(int i=0;i<30;i++){android.os.SystemClock.now+=100;values(59+i*.03);DashboardDesktop.draw(v);}page(a[t]+"-gauges");tap(316,449);page(a[t]+"-f1");values(62);put(0,6300);shot(a[t]+"-f1-shift");tap(484,449);page(a[t]+"-graphs");tap(120,310);page(a[t]+"-graphs-steering");
-   DashboardPage.Menu menu=(DashboardPage.Menu)get(v,"pageMenu");m.invoke(v,DashboardPage.OVERVIEW);
-   menu.visible(DashboardPage.F1,false);menu.visible(DashboardPage.GRAPHS,false);page(a[t]+"-hidden-pages");menu.visible(DashboardPage.F1,true);menu.visible(DashboardPage.GRAPHS,true);
+   for(int i=0;i<(a[t].startsWith("split_window")?3:0);i++){tap(360,138+62*i);page(a[t]+"-"+list[i]);}
+   media.set(v,true);page(a[t]+"-media");m.invoke(v,DashboardPage.GAUGES);for(int i=0;i<30;i++){android.os.SystemClock.now+=100;values(59+i*.03);DashboardDesktop.draw(v);}page(a[t]+"-gauges");m.invoke(v,DashboardPage.F1);page(a[t]+"-f1");values(62);put(0,6300);shot(a[t]+"-f1-shift");m.invoke(v,DashboardPage.GRAPHS);page(a[t]+"-graphs");if(a[t].startsWith("split_window")){tap(120,310);page(a[t]+"-graphs-steering");DashboardPage.Menu menu=(DashboardPage.Menu)get(v,"pageMenu");m.invoke(v,DashboardPage.OVERVIEW);menu.visible(DashboardPage.F1,false);menu.visible(DashboardPage.GRAPHS,false);page(a[t]+"-hidden-pages");menu.visible(DashboardPage.F1,true);menu.visible(DashboardPage.GRAPHS,true);}
    for(int id:new int[]{DashboardPage.SETTINGS,DashboardPage.PERFORMANCE}){m.invoke(v,id);DashboardDesktop.draw(v);android.os.SystemClock.now+=900;shot(a[t]+(id==DashboardPage.SETTINGS?"-settings":"-performance"));}
   }
   System.exit(0); // The view keeps asking for frames.

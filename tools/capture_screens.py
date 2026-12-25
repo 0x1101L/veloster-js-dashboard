@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Draw every page of the bundled themes to PNG files, or compare two such folders.
 
-  python3 tools/capture_screens.py OUT            about 2,900 pictures in under a minute
+  python3 tools/capture_screens.py OUT            about 4,100 pictures in under a minute
   python3 tools/capture_screens.py --compare A B  lists the pictures that differ
 
 Uses synthetic values and the desktop renderer. It never connects to a vehicle.
@@ -19,7 +19,7 @@ sys.path.insert(0, str(ROOT / 'studio'))
 WORKERS = max(1, min(8, (os.cpu_count() or 4) // 2))
 # Theme, size, language, menu, media and data combinations. Each one gets its own process and empty settings,
 # so a picture never depends on what was drawn before it.
-CASES = 90
+CASES = 126
 
 HARNESS = r'''
 import android.app.Activity;import android.view.MotionEvent;import com.veloster.dashboard.theme.*;import com.veloster.dashboard.vehicle.*;import com.veloster.dashboard.view.*;import com.veloster.i18n.LanguageSettings;import java.lang.reflect.*;
@@ -40,7 +40,7 @@ public class Shots{
   int[] pages={DashboardPage.OVERVIEW,DashboardPage.F1,DashboardPage.GAUGES,DashboardPage.GRAPHS,DashboardPage.PERFORMANCE};String[] n={"overview","f1","gauges","graphs","performance"};
 
   int only=Integer.parseInt(a[1]),k=0;
-  for(String t:new String[]{"auto_rail","glass_dock","glass_dock_dark","split_window_dark","split_window_light"})for(String size:new String[]{"800x480","1920x720"})for(String lang:new String[]{"ko","en"})for(int menu=0;menu<2;menu++)for(String media:new String[]{"none","playing"})for(int data=0;data<2;data++){
+  for(String t:new String[]{"auto_rail","glass_dock","glass_dock_dark","split_window_dark","split_window_light","side_view_dark","side_view_light"})for(String size:new String[]{"800x480","1920x720"})for(String lang:new String[]{"ko","en"})for(int menu=0;menu<2;menu++)for(String media:new String[]{"none","playing"})for(int data=0;data<2;data++){
    if(menu==1&&lang.equals("en")||data==0&&media.equals("playing"))continue;
    if(k++!=only)continue;
    LanguageSettings.save(act,lang);LanguageSettings.init(act);

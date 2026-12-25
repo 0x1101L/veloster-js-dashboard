@@ -640,5 +640,9 @@
   "전압": "Voltage",
   "최근 5분": "Last 5 min",
   "평균 연비": "Average economy",
-  "여러 바퀴": "Several tires"
+  "여러 바퀴": "Several tires",
+  "모드": "Mode",
+  "오른쪽": "Right",
+  "앞 타이어 psi": "Front tires psi",
+  "뒤 타이어 psi": "Rear tires psi"
 }

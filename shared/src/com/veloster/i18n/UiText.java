@@ -234,6 +234,7 @@ public final class UiText {
         EN.put("뒤 왼쪽","Rear left");
         EN.put("뒤 왼쪽 공기압","Rear-left pressure");
         EN.put("뒤 왼쪽 휠","Rear-left wheel");
+        EN.put("뒤 타이어 psi","Rear tires psi");
         EN.put("등록됨","Registered");
         EN.put("라이트","Lights");
         EN.put("라이트 스위치","Light switch");
@@ -255,6 +256,7 @@ public final class UiText {
         EN.put("메뉴","Menu");
         EN.put("메뉴 배치","Menu layout");
         EN.put("메서드 확인","Method found");
+        EN.put("모드","Mode");
         EN.put("모든 게이지의 항목과 모양을 초기화합니다.","Reset all gauge signals and styles to their defaults.");
         EN.put("모션","Motion");
         EN.put("목록 편집","Edit app list");
@@ -409,6 +411,7 @@ public final class UiText {
         EN.put("앞 왼쪽","Front left");
         EN.put("앞 왼쪽 공기압","Front-left pressure");
         EN.put("앞 왼쪽 휠","Front-left wheel");
+        EN.put("앞 타이어 psi","Front tires psi");
         EN.put("애니메이션","Animation");
         EN.put("애니메이션 줄이기","Reduce motion");
         EN.put("액셀","Throttle");
@@ -440,6 +443,7 @@ public final class UiText {
         EN.put("연속 막대","Continuous bar");
         EN.put("예시 데이터","Sample data");
         EN.put("오류 없음","No error");
+        EN.put("오른쪽","Right");
         EN.put("오른쪽 방향지시등","Right turn signal");
         EN.put("오일 온도","Oil temperature");
         EN.put("온도","Temp");

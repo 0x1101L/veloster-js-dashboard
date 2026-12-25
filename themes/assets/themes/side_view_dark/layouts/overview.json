@@ -1,0 +1,4128 @@
+{
+  "screen": {
+    "size": [
+      800,
+      480
+    ],
+    "background": "background",
+    "colors": {
+      "background": "#FF1B1C1F",
+      "card": "#FF33363A",
+      "ink": "#FFF5F6F7",
+      "muted": "#FFA6AAB0",
+      "line": "#FF5A5E65",
+      "accent": "#FF5B8DF6",
+      "art": "#FF484B50",
+      "bar": "#FF08090A",
+      "barInk": "#FFF2F3F4",
+      "floor": "#FF303338",
+      "rule": "#FF484B50",
+      "track": "#FF4A4E54",
+      "area": "#335B8DF6",
+      "bad": "#FFD9363A",
+      "onBad": "#FFFFFFFF"
+    },
+    "images": {
+      "car": "side_view_dark/car"
+    },
+    "icons": {
+      "car": [
+        {
+          "fill": "M5.6 6.2A2.4 2.4 0 0 1 7.9 4.6h8.2a2.4 2.4 0 0 1 2.3 1.6l1.3 3.6a3 3 0 0 1 1.8 2.8V18a1.2 1.2 0 0 1-1.2 1.2h-1.4A1.2 1.2 0 0 1 17.7 18v-1H6.3v1a1.2 1.2 0 0 1-1.2 1.2H3.7A1.2 1.2 0 0 1 2.5 18v-5.4a3 3 0 0 1 1.8-2.8zM7.3 7 6.3 9.7h11.4L16.7 7a.8.8 0 0 0-.7-.5H8a.8.8 0 0 0-.7.5zM6.4 14.6a1.3 1.3 0 1 0 0-2.6 1.3 1.3 0 0 0 0 2.6zm11.2 0a1.3 1.3 0 1 0 0-2.6 1.3 1.3 0 0 0 0 2.6z"
+        }
+      ],
+      "flag": [
+        {
+          "line": "M5 21V4M5 4.5h14v9H5z"
+        },
+        {
+          "fill": "M5 4.5h4.7v4.5H5zM14.3 4.5H19v4.5h-4.7zM9.7 9h4.6v4.5H9.7z"
+        }
+      ],
+      "note": [
+        {
+          "line": "M9 17.5V6l10-2v11.5"
+        },
+        {
+          "fill": "M3.8999999999999995 17.6A2.7 2.7 0 1 1 9.3 17.6A2.7 2.7 0 1 1 3.8999999999999995 17.6ZM13.900000000000002 15.6A2.7 2.7 0 1 1 19.3 15.6A2.7 2.7 0 1 1 13.900000000000002 15.6Z"
+        }
+      ],
+      "gauge": [
+        {
+          "line": "M5.2 18a9 9 0 1 1 13.6 0M12 13.5l3.8-4.6"
+        },
+        {
+          "fill": "M10.1 13.5A1.9 1.9 0 1 1 13.9 13.5A1.9 1.9 0 1 1 10.1 13.5Z"
+        }
+      ],
+      "graph": [
+        {
+          "line": "M3.5 16.5 8.5 10l4 3.6 8-8.6M3.5 20.5h17"
+        }
+      ],
+      "apps": [
+        {
+          "fill": "M5.5 3.5L8.7 3.5A2 2 0 0 1 10.7 5.5L10.7 8.7A2 2 0 0 1 8.7 10.7L5.5 10.7A2 2 0 0 1 3.5 8.7L3.5 5.5A2 2 0 0 1 5.5 3.5ZM5.5 13.3L8.7 13.3A2 2 0 0 1 10.7 15.3L10.7 18.5A2 2 0 0 1 8.7 20.5L5.5 20.5A2 2 0 0 1 3.5 18.5L3.5 15.3A2 2 0 0 1 5.5 13.3ZM15.3 3.5L18.5 3.5A2 2 0 0 1 20.5 5.5L20.5 8.7A2 2 0 0 1 18.5 10.7L15.3 10.7A2 2 0 0 1 13.3 8.7L13.3 5.5A2 2 0 0 1 15.3 3.5ZM15.3 13.3L18.5 13.3A2 2 0 0 1 20.5 15.3L20.5 18.5A2 2 0 0 1 18.5 20.5L15.3 20.5A2 2 0 0 1 13.3 18.5L13.3 15.3A2 2 0 0 1 15.3 13.3Z"
+        }
+      ],
+      "previous": [
+        {
+          "fill": "M19 5v14L8 12zM5 5h2.4v14H5z"
+        }
+      ],
+      "next": [
+        {
+          "fill": "M5 5v14l11-7zM16.6 5H19v14h-2.4z"
+        }
+      ],
+      "pause": [
+        {
+          "fill": "M6.5 5h3.8v14H6.5zM13.7 5h3.8v14h-3.8z"
+        }
+      ],
+      "play": [
+        {
+          "fill": "M7 4.5v15L19.5 12z"
+        }
+      ],
+      "fuel": [
+        {
+          "line": "M5 20V5.5A1.5 1.5 0 0 1 6.5 4h6A1.5 1.5 0 0 1 14 5.5V20M3.5 20h12M5 10.5h9M14 12h1.8a1.5 1.5 0 0 1 1.5 1.5v2.7a1.5 1.5 0 0 0 3 0V9l-3-3"
+        }
+      ],
+      "bluetooth": [
+        {
+          "line": "m7 7.5 10 9L12 21V3l5 4.5-10 9"
+        }
+      ],
+      "settings": [
+        {
+          "line": "M4 7.5h9M18.6 7.5H20M4 16.5h1.4M11 16.5h9"
+        },
+        {
+          "line": "M13 7.5A2.8 2.8 0 1 1 18.6 7.5A2.8 2.8 0 1 1 13 7.5ZM5.4 16.5A2.8 2.8 0 1 1 11 16.5A2.8 2.8 0 1 1 5.4 16.5Z"
+        }
+      ]
+    },
+    "pages": {
+      "overview": [
+        {
+          "type": "box",
+          "at": [
+            0,
+            0,
+            800,
+            250
+          ],
+          "color": "background",
+          "to": "floor"
+        },
+        {
+          "type": "box",
+          "at": [
+            0,
+            250,
+            800,
+            186
+          ],
+          "color": "floor",
+          "to": "background"
+        },
+        {
+          "type": "icon",
+          "at": [
+            22,
+            11,
+            22
+          ],
+          "icon": "fuel",
+          "color": "muted"
+        },
+        {
+          "type": "text",
+          "at": [
+            51,
+            30
+          ],
+          "text": "{range}",
+          "size": 21,
+          "weight": 600,
+          "color": "ink",
+          "unit": {
+            "text": "km",
+            "size": 16,
+            "color": "muted",
+            "gap": 3
+          }
+        },
+        {
+          "type": "text",
+          "at": [
+            392,
+            30
+          ],
+          "text": "외기",
+          "size": 17,
+          "weight": 500,
+          "color": "muted",
+          "align": "right"
+        },
+        {
+          "type": "text",
+          "at": [
+            400,
+            30
+          ],
+          "text": "{ambient}°",
+          "size": 21,
+          "weight": 600,
+          "color": "ink"
+        },
+        {
+          "type": "icon",
+          "at": [
+            692,
+            12,
+            20
+          ],
+          "icon": "bluetooth",
+          "color": "muted",
+          "when": "media.bluetooth"
+        },
+        {
+          "type": "text",
+          "at": [
+            776,
+            30
+          ],
+          "text": "{clock}",
+          "size": 21,
+          "weight": 600,
+          "color": "ink",
+          "align": "right"
+        },
+        {
+          "type": "text",
+          "at": [
+            218,
+            82
+          ],
+          "text": "냉각수",
+          "size": 18,
+          "weight": 500,
+          "color": "muted",
+          "align": "right"
+        },
+        {
+          "type": "text",
+          "at": [
+            218,
+            132
+          ],
+          "text": "{coolant}°",
+          "size": 52,
+          "weight": 600,
+          "color": "ink",
+          "align": "right"
+        },
+        {
+          "type": "text",
+          "at": [
+            586,
+            82
+          ],
+          "text": "연비",
+          "size": 18,
+          "weight": 500,
+          "color": "muted"
+        },
+        {
+          "type": "text",
+          "at": [
+            586,
+            132
+          ],
+          "text": "{economy}",
+          "size": 52,
+          "weight": 600,
+          "color": "ink",
+          "unit": {
+            "text": "km/L",
+            "size": 18,
+            "color": "muted",
+            "gap": 5
+          }
+        },
+        {
+          "type": "image",
+          "at": [
+            168,
+            142,
+            464,
+            176
+          ],
+          "image": "car"
+        },
+        {
+          "type": "box",
+          "at": [
+            258,
+            113,
+            1.5,
+            87
+          ],
+          "color": "line"
+        },
+        {
+          "type": "box",
+          "at": [
+            232,
+            113,
+            27.5,
+            1.5
+          ],
+          "color": "line"
+        },
+        {
+          "type": "box",
+          "at": [
+            255.25,
+            197.5,
+            7,
+            7
+          ],
+          "color": "accent",
+          "radius": 3.5
+        },
+        {
+          "type": "box",
+          "at": [
+            539.25,
+            113,
+            1.5,
+            83
+          ],
+          "color": "line"
+        },
+        {
+          "type": "box",
+          "at": [
+            539.25,
+            113,
+            26,
+            1.5
+          ],
+          "color": "line"
+        },
+        {
+          "type": "box",
+          "at": [
+            536.5,
+            193.5,
+            7,
+            7
+          ],
+          "color": "accent",
+          "radius": 3.5
+        },
+        {
+          "type": "text",
+          "at": [
+            24,
+            212
+          ],
+          "text": "앞 타이어 psi",
+          "size": 17,
+          "weight": 500,
+          "color": "muted",
+          "align": "left"
+        },
+        {
+          "type": "text",
+          "at": [
+            24,
+            254
+          ],
+          "text": "{tire.fl}",
+          "size": 40,
+          "weight": 600,
+          "color": "ink"
+        },
+        {
+          "type": "text",
+          "at": [
+            142,
+            254
+          ],
+          "text": "{tire.fr}",
+          "size": 40,
+          "weight": 600,
+          "color": "ink",
+          "align": "right"
+        },
+        {
+          "type": "text",
+          "at": [
+            24,
+            278
+          ],
+          "text": "왼쪽",
+          "size": 16,
+          "weight": 500,
+          "color": "muted"
+        },
+        {
+          "type": "text",
+          "at": [
+            142,
+            278
+          ],
+          "text": "오른쪽",
+          "size": 16,
+          "weight": 500,
+          "color": "muted",
+          "align": "right"
+        },
+        {
+          "type": "text",
+          "at": [
+            776,
+            212
+          ],
+          "text": "뒤 타이어 psi",
+          "size": 17,
+          "weight": 500,
+          "color": "muted",
+          "align": "right"
+        },
+        {
+          "type": "text",
+          "at": [
+            658,
+            254
+          ],
+          "text": "{tire.rl}",
+          "size": 40,
+          "weight": 600,
+          "color": "ink"
+        },
+        {
+          "type": "text",
+          "at": [
+            776,
+            254
+          ],
+          "text": "{tire.rr}",
+          "size": 40,
+          "weight": 600,
+          "color": "ink",
+          "align": "right"
+        },
+        {
+          "type": "text",
+          "at": [
+            658,
+            278
+          ],
+          "text": "왼쪽",
+          "size": 16,
+          "weight": 500,
+          "color": "muted"
+        },
+        {
+          "type": "text",
+          "at": [
+            776,
+            278
+          ],
+          "text": "오른쪽",
+          "size": 16,
+          "weight": 500,
+          "color": "muted",
+          "align": "right"
+        },
+        {
+          "type": "box",
+          "at": [
+            24,
+            330,
+            440,
+            94
+          ],
+          "color": "card",
+          "radius": 8,
+          "parts": [
+            {
+              "type": "box",
+              "at": [
+                0,
+                0,
+                94,
+                94
+              ],
+              "color": "art",
+              "radius": 8,
+              "parts": [
+                {
+                  "type": "icon",
+                  "at": [
+                    27.259999999999998,
+                    27.259999999999998,
+                    39.48
+                  ],
+                  "icon": "note",
+                  "color": "muted"
+                }
+              ]
+            },
+            {
+              "type": "image",
+              "at": [
+                0,
+                0,
+                94,
+                94
+              ],
+              "image": "{media.art}",
+              "radius": 8,
+              "when": "media.present"
+            },
+            {
+              "type": "box",
+              "at": [
+                0,
+                0,
+                266,
+                94
+              ],
+              "action": "media.open"
+            },
+            {
+              "type": "text",
+              "at": [
+                110,
+                43
+              ],
+              "text": "음악",
+              "size": 21,
+              "weight": 600,
+              "color": "muted",
+              "when": "!media.present"
+            },
+            {
+              "type": "text",
+              "at": [
+                110,
+                43
+              ],
+              "text": "{media.title}",
+              "size": 21,
+              "weight": 600,
+              "color": "ink",
+              "maxWidth": 154,
+              "overflow": "scroll",
+              "when": "media.present"
+            },
+            {
+              "type": "text",
+              "at": [
+                110,
+                68
+              ],
+              "text": "{media.artist}",
+              "size": 17,
+              "weight": 500,
+              "color": "muted",
+              "maxWidth": 154,
+              "overflow": "scroll",
+              "when": "media.present"
+            },
+            {
+              "type": "box",
+              "at": [
+                268,
+                17,
+                168,
+                60
+              ],
+              "when": "media.controls",
+              "parts": [
+                {
+                  "type": "box",
+                  "at": [
+                    0,
+                    0,
+                    56,
+                    60
+                  ],
+                  "radius": 6,
+                  "action": "media.previous",
+                  "parts": [
+                    {
+                      "type": "icon",
+                      "at": [
+                        13.0,
+                        15.0,
+                        30
+                      ],
+                      "icon": "previous",
+                      "color": "ink"
+                    }
+                  ]
+                },
+                {
+                  "type": "box",
+                  "at": [
+                    56,
+                    0,
+                    56,
+                    60
+                  ],
+                  "radius": 6,
+                  "action": "media.toggle",
+                  "parts": [
+                    {
+                      "type": "icon",
+                      "at": [
+                        13.0,
+                        15.0,
+                        30
+                      ],
+                      "icon": "{media.toggle}",
+                      "color": "ink"
+                    }
+                  ]
+                },
+                {
+                  "type": "box",
+                  "at": [
+                    112,
+                    0,
+                    56,
+                    60
+                  ],
+                  "radius": 6,
+                  "action": "media.next",
+                  "parts": [
+                    {
+                      "type": "icon",
+                      "at": [
+                        13.0,
+                        15.0,
+                        30
+                      ],
+                      "icon": "next",
+                      "color": "ink"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "box",
+          "at": [
+            472,
+            330,
+            304,
+            94
+          ],
+          "color": "card",
+          "radius": 8,
+          "parts": [
+            {
+              "type": "text",
+              "at": [
+                50.7,
+                34
+              ],
+              "text": "부스트",
+              "size": 17,
+              "weight": 500,
+              "color": "muted",
+              "align": "center"
+            },
+            {
+              "type": "text",
+              "at": [
+                50.7,
+                69
+              ],
+              "text": "{boost}",
+              "size": 27,
+              "weight": 600,
+              "color": "ink",
+              "align": "center",
+              "unit": {
+                "text": "bar",
+                "size": 15,
+                "color": "muted",
+                "gap": 3
+              }
+            },
+            {
+              "type": "box",
+              "at": [
+                101.3,
+                22,
+                1,
+                50
+              ],
+              "color": "rule"
+            },
+            {
+              "type": "text",
+              "at": [
+                152.0,
+                34
+              ],
+              "text": "흡기",
+              "size": 17,
+              "weight": 500,
+              "color": "muted",
+              "align": "center"
+            },
+            {
+              "type": "text",
+              "at": [
+                152.0,
+                69
+              ],
+              "text": "{intake}°",
+              "size": 27,
+              "weight": 600,
+              "color": "ink",
+              "align": "center"
+            },
+            {
+              "type": "box",
+              "at": [
+                202.6,
+                22,
+                1,
+                50
+              ],
+              "color": "rule"
+            },
+            {
+              "type": "text",
+              "at": [
+                253.3,
+                34
+              ],
+              "text": "배터리",
+              "size": 17,
+              "weight": 500,
+              "color": "muted",
+              "align": "center"
+            },
+            {
+              "type": "text",
+              "at": [
+                253.3,
+                69
+              ],
+              "text": "{battery}",
+              "size": 27,
+              "weight": 600,
+              "color": "ink",
+              "align": "center",
+              "unit": {
+                "text": "V",
+                "size": 15,
+                "color": "muted",
+                "gap": 3
+              }
+            }
+          ]
+        },
+        {
+          "type": "box",
+          "at": [
+            0,
+            436,
+            800,
+            44
+          ],
+          "color": "bar",
+          "parts": [
+            {
+              "type": "box",
+              "at": [
+                0.5,
+                0,
+                74,
+                44
+              ],
+              "action": "page.overview",
+              "parts": [
+                {
+                  "type": "icon",
+                  "at": [
+                    23.5,
+                    6.5,
+                    27
+                  ],
+                  "icon": "car",
+                  "color": "barInk"
+                },
+                {
+                  "type": "box",
+                  "at": [
+                    34.5,
+                    37.5,
+                    5,
+                    5
+                  ],
+                  "radius": 2.5,
+                  "color": "barInk"
+                }
+              ]
+            },
+            {
+              "type": "box",
+              "at": [
+                249,
+                0,
+                74,
+                44
+              ],
+              "action": "page.f1",
+              "parts": [
+                {
+                  "type": "icon",
+                  "at": [
+                    23.5,
+                    8.5,
+                    27
+                  ],
+                  "icon": "flag",
+                  "color": "barInk"
+                }
+              ]
+            },
+            {
+              "type": "box",
+              "at": [
+                325,
+                0,
+                74,
+                44
+              ],
+              "action": "media.open",
+              "parts": [
+                {
+                  "type": "icon",
+                  "at": [
+                    23.5,
+                    8.5,
+                    27
+                  ],
+                  "icon": "note",
+                  "color": "barInk"
+                }
+              ]
+            },
+            {
+              "type": "box",
+              "at": [
+                401,
+                0,
+                74,
+                44
+              ],
+              "action": "page.gauges",
+              "parts": [
+                {
+                  "type": "icon",
+                  "at": [
+                    23.5,
+                    8.5,
+                    27
+                  ],
+                  "icon": "gauge",
+                  "color": "barInk"
+                }
+              ]
+            },
+            {
+              "type": "box",
+              "at": [
+                477,
+                0,
+                74,
+                44
+              ],
+              "action": "page.graphs",
+              "parts": [
+                {
+                  "type": "icon",
+                  "at": [
+                    23.5,
+                    8.5,
+                    27
+                  ],
+                  "icon": "graph",
+                  "color": "barInk"
+                }
+              ]
+            },
+            {
+              "type": "box",
+              "at": [
+                649.5,
+                0,
+                74,
+                44
+              ],
+              "action": "page.settings",
+              "parts": [
+                {
+                  "type": "icon",
+                  "at": [
+                    23.5,
+                    8.5,
+                    27
+                  ],
+                  "icon": "settings",
+                  "color": "barInk"
+                }
+              ]
+            },
+            {
+              "type": "box",
+              "at": [
+                725.5,
+                0,
+                74,
+                44
+              ],
+              "action": "apps",
+              "parts": [
+                {
+                  "type": "icon",
+                  "at": [
+                    23.5,
+                    8.5,
+                    27
+                  ],
+                  "icon": "apps",
+                  "color": "barInk"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "media": [
+        {
+          "type": "box",
+          "at": [
+            0,
+            0,
+            800,
+            250
+          ],
+          "color": "background",
+          "to": "floor"
+        },
+        {
+          "type": "box",
+          "at": [
+            0,
+            250,
+            800,
+            186
+          ],
+          "color": "floor",
+          "to": "background"
+        },
+        {
+          "type": "icon",
+          "at": [
+            22,
+            11,
+            22
+          ],
+          "icon": "fuel",
+          "color": "muted"
+        },
+        {
+          "type": "text",
+          "at": [
+            51,
+            30
+          ],
+          "text": "{range}",
+          "size": 21,
+          "weight": 600,
+          "color": "ink",
+          "unit": {
+            "text": "km",
+            "size": 16,
+            "color": "muted",
+            "gap": 3
+          }
+        },
+        {
+          "type": "text",
+          "at": [
+            392,
+            30
+          ],
+          "text": "외기",
+          "size": 17,
+          "weight": 500,
+          "color": "muted",
+          "align": "right"
+        },
+        {
+          "type": "text",
+          "at": [
+            400,
+            30
+          ],
+          "text": "{ambient}°",
+          "size": 21,
+          "weight": 600,
+          "color": "ink"
+        },
+        {
+          "type": "icon",
+          "at": [
+            692,
+            12,
+            20
+          ],
+          "icon": "bluetooth",
+          "color": "muted",
+          "when": "media.bluetooth"
+        },
+        {
+          "type": "text",
+          "at": [
+            776,
+            30
+          ],
+          "text": "{clock}",
+          "size": 21,
+          "weight": 600,
+          "color": "ink",
+          "align": "right"
+        },
+        {
+          "type": "box",
+          "at": [
+            24,
+            68,
+            340,
+            340
+          ],
+          "radius": 10,
+          "color": "card",
+          "parts": [
+            {
+              "type": "icon",
+              "at": [
+                120,
+                120,
+                100
+              ],
+              "icon": "note",
+              "color": "muted"
+            }
+          ]
+        },
+        {
+          "type": "image",
+          "at": [
+            24,
+            68,
+            340,
+            340
+          ],
+          "image": "{media.art}",
+          "radius": 10,
+          "when": "media.present"
+        },
+        {
+          "type": "text",
+          "at": [
+            396,
+            150
+          ],
+          "text": "음악",
+          "size": 36,
+          "weight": 600,
+          "color": "ink",
+          "when": "!media.present"
+        },
+        {
+          "type": "text",
+          "at": [
+            396,
+            140
+          ],
+          "text": "{media.title}",
+          "size": 36,
+          "weight": 600,
+          "color": "ink",
+          "maxWidth": 380,
+          "overflow": "scroll",
+          "when": "media.present"
+        },
+        {
+          "type": "text",
+          "at": [
+            396,
+            180
+          ],
+          "text": "{media.artist}",
+          "size": 23,
+          "weight": 500,
+          "color": "muted",
+          "maxWidth": 380,
+          "overflow": "scroll",
+          "when": "media.present"
+        },
+        {
+          "type": "box",
+          "at": [
+            396,
+            224,
+            380,
+            6
+          ],
+          "radius": 3.0,
+          "color": "track"
+        },
+        {
+          "type": "bar",
+          "at": [
+            396,
+            224,
+            380,
+            6
+          ],
+          "key": "media.progress",
+          "range": [
+            0,
+            1
+          ],
+          "color": "ink",
+          "radius": 3.0
+        },
+        {
+          "type": "text",
+          "at": [
+            396,
+            258
+          ],
+          "text": "{media.elapsed}",
+          "size": 17,
+          "weight": 500,
+          "color": "muted"
+        },
+        {
+          "type": "text",
+          "at": [
+            776,
+            258
+          ],
+          "text": "{media.total}",
+          "size": 17,
+          "weight": 500,
+          "color": "muted",
+          "align": "right"
+        },
+        {
+          "type": "box",
+          "at": [
+            414,
+            300,
+            88,
+            88
+          ],
+          "radius": 44,
+          "action": "media.previous",
+          "when": "media.controls",
+          "parts": [
+            {
+              "type": "icon",
+              "at": [
+                23.0,
+                23.0,
+                42
+              ],
+              "icon": "previous",
+              "color": "ink"
+            }
+          ]
+        },
+        {
+          "type": "box",
+          "at": [
+            542,
+            300,
+            88,
+            88
+          ],
+          "radius": 44,
+          "action": "media.toggle",
+          "when": "media.controls",
+          "parts": [
+            {
+              "type": "icon",
+              "at": [
+                15.0,
+                15.0,
+                58
+              ],
+              "icon": "{media.toggle}",
+              "color": "ink"
+            }
+          ]
+        },
+        {
+          "type": "box",
+          "at": [
+            670,
+            300,
+            88,
+            88
+          ],
+          "radius": 44,
+          "action": "media.next",
+          "when": "media.controls",
+          "parts": [
+            {
+              "type": "icon",
+              "at": [
+                23.0,
+                23.0,
+                42
+              ],
+              "icon": "next",
+              "color": "ink"
+            }
+          ]
+        },
+        {
+          "type": "box",
+          "at": [
+            0,
+            436,
+            800,
+            44
+          ],
+          "color": "bar",
+          "parts": [
+            {
+              "type": "box",
+              "at": [
+                0.5,
+                0,
+                74,
+                44
+              ],
+              "action": "page.overview",
+              "parts": [
+                {
+                  "type": "icon",
+                  "at": [
+                    23.5,
+                    8.5,
+                    27
+                  ],
+                  "icon": "car",
+                  "color": "barInk"
+                }
+              ]
+            },
+            {
+              "type": "box",
+              "at": [
+                249,
+                0,
+                74,
+                44
+              ],
+              "action": "page.f1",
+              "parts": [
+                {
+                  "type": "icon",
+                  "at": [
+                    23.5,
+                    8.5,
+                    27
+                  ],
+                  "icon": "flag",
+                  "color": "barInk"
+                }
+              ]
+            },
+            {
+              "type": "box",
+              "at": [
+                325,
+                0,
+                74,
+                44
+              ],
+              "action": "media.open",
+              "parts": [
+                {
+                  "type": "icon",
+                  "at": [
+                    23.5,
+                    6.5,
+                    27
+                  ],
+                  "icon": "note",
+                  "color": "barInk"
+                },
+                {
+                  "type": "box",
+                  "at": [
+                    34.5,
+                    37.5,
+                    5,
+                    5
+                  ],
+                  "radius": 2.5,
+                  "color": "barInk"
+                }
+              ]
+            },
+            {
+              "type": "box",
+              "at": [
+                401,
+                0,
+                74,
+                44
+              ],
+              "action": "page.gauges",
+              "parts": [
+                {
+                  "type": "icon",
+                  "at": [
+                    23.5,
+                    8.5,
+                    27
+                  ],
+                  "icon": "gauge",
+                  "color": "barInk"
+                }
+              ]
+            },
+            {
+              "type": "box",
+              "at": [
+                477,
+                0,
+                74,
+                44
+              ],
+              "action": "page.graphs",
+              "parts": [
+                {
+                  "type": "icon",
+                  "at": [
+                    23.5,
+                    8.5,
+                    27
+                  ],
+                  "icon": "graph",
+                  "color": "barInk"
+                }
+              ]
+            },
+            {
+              "type": "box",
+              "at": [
+                649.5,
+                0,
+                74,
+                44
+              ],
+              "action": "page.settings",
+              "parts": [
+                {
+                  "type": "icon",
+                  "at": [
+                    23.5,
+                    8.5,
+                    27
+                  ],
+                  "icon": "settings",
+                  "color": "barInk"
+                }
+              ]
+            },
+            {
+              "type": "box",
+              "at": [
+                725.5,
+                0,
+                74,
+                44
+              ],
+              "action": "apps",
+              "parts": [
+                {
+                  "type": "icon",
+                  "at": [
+                    23.5,
+                    8.5,
+                    27
+                  ],
+                  "icon": "apps",
+                  "color": "barInk"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "gauges": [
+        {
+          "type": "box",
+          "at": [
+            0,
+            0,
+            800,
+            250
+          ],
+          "color": "background",
+          "to": "floor"
+        },
+        {
+          "type": "box",
+          "at": [
+            0,
+            250,
+            800,
+            186
+          ],
+          "color": "floor",
+          "to": "background"
+        },
+        {
+          "type": "icon",
+          "at": [
+            22,
+            11,
+            22
+          ],
+          "icon": "fuel",
+          "color": "muted"
+        },
+        {
+          "type": "text",
+          "at": [
+            51,
+            30
+          ],
+          "text": "{range}",
+          "size": 21,
+          "weight": 600,
+          "color": "ink",
+          "unit": {
+            "text": "km",
+            "size": 16,
+            "color": "muted",
+            "gap": 3
+          }
+        },
+        {
+          "type": "text",
+          "at": [
+            392,
+            30
+          ],
+          "text": "외기",
+          "size": 17,
+          "weight": 500,
+          "color": "muted",
+          "align": "right"
+        },
+        {
+          "type": "text",
+          "at": [
+            400,
+            30
+          ],
+          "text": "{ambient}°",
+          "size": 21,
+          "weight": 600,
+          "color": "ink"
+        },
+        {
+          "type": "icon",
+          "at": [
+            692,
+            12,
+            20
+          ],
+          "icon": "bluetooth",
+          "color": "muted",
+          "when": "media.bluetooth"
+        },
+        {
+          "type": "text",
+          "at": [
+            776,
+            30
+          ],
+          "text": "{clock}",
+          "size": 21,
+          "weight": 600,
+          "color": "ink",
+          "align": "right"
+        },
+        {
+          "type": "text",
+          "at": [
+            140.66666666666669,
+            414
+          ],
+          "text": "0",
+          "size": 16,
+          "weight": 500,
+          "color": "muted",
+          "align": "center"
+        },
+        {
+          "type": "text",
+          "at": [
+            24,
+            88
+          ],
+          "text": "냉각수",
+          "size": 20,
+          "weight": 500,
+          "color": "muted"
+        },
+        {
+          "type": "text",
+          "at": [
+            24,
+            182
+          ],
+          "text": "{coolant}°",
+          "size": 84,
+          "weight": 600,
+          "color": "ink"
+        },
+        {
+          "type": "box",
+          "at": [
+            24,
+            202,
+            350,
+            8
+          ],
+          "radius": 4.0,
+          "color": "track"
+        },
+        {
+          "type": "bar",
+          "at": [
+            24,
+            202,
+            350,
+            8
+          ],
+          "key": "coolant",
+          "range": [
+            0,
+            130
+          ],
+          "color": "accent",
+          "radius": 4.0
+        },
+        {
+          "type": "text",
+          "at": [
+            24,
+            230
+          ],
+          "text": "0°",
+          "size": 16,
+          "weight": 500,
+          "color": "muted"
+        },
+        {
+          "type": "text",
+          "at": [
+            374,
+            230
+          ],
+          "text": "130°",
+          "size": 16,
+          "weight": 500,
+          "color": "muted",
+          "align": "right"
+        },
+        {
+          "type": "text",
+          "at": [
+            24,
+            272
+          ],
+          "text": "부스트",
+          "size": 20,
+          "weight": 500,
+          "color": "muted"
+        },
+        {
+          "type": "text",
+          "at": [
+            24,
+            366
+          ],
+          "text": "{boost}",
+          "size": 84,
+          "weight": 600,
+          "color": "ink",
+          "unit": {
+            "text": "bar",
+            "size": 24,
+            "color": "muted",
+            "gap": 7
+          }
+        },
+        {
+          "type": "box",
+          "at": [
+            24,
+            386,
+            350,
+            8
+          ],
+          "radius": 4.0,
+          "color": "track"
+        },
+        {
+          "type": "bar",
+          "at": [
+            24,
+            386,
+            350,
+            8
+          ],
+          "key": "boost",
+          "range": [
+            -1,
+            2
+          ],
+          "color": "accent",
+          "radius": 4.0
+        },
+        {
+          "type": "text",
+          "at": [
+            24,
+            414
+          ],
+          "text": "−1",
+          "size": 16,
+          "weight": 500,
+          "color": "muted"
+        },
+        {
+          "type": "text",
+          "at": [
+            374,
+            414
+          ],
+          "text": "2",
+          "size": 16,
+          "weight": 500,
+          "color": "muted",
+          "align": "right"
+        },
+        {
+          "type": "text",
+          "at": [
+            434,
+            88
+          ],
+          "text": "{dct.name}",
+          "size": 20,
+          "weight": 500,
+          "color": "muted",
+          "maxWidth": 180
+        },
+        {
+          "type": "text",
+          "at": [
+            776,
+            90
+          ],
+          "text": "{dct}°",
+          "size": 32,
+          "weight": 600,
+          "color": "ink",
+          "align": "right"
+        },
+        {
+          "type": "box",
+          "at": [
+            434,
+            106,
+            342,
+            4
+          ],
+          "radius": 2.0,
+          "color": "track"
+        },
+        {
+          "type": "bar",
+          "at": [
+            434,
+            106,
+            342,
+            4
+          ],
+          "key": "dct",
+          "range": [
+            0,
+            150
+          ],
+          "color": "accent",
+          "radius": 2.0
+        },
+        {
+          "type": "text",
+          "at": [
+            434,
+            164
+          ],
+          "text": "흡기",
+          "size": 20,
+          "weight": 500,
+          "color": "muted",
+          "maxWidth": 180
+        },
+        {
+          "type": "text",
+          "at": [
+            776,
+            166
+          ],
+          "text": "{intake}°",
+          "size": 32,
+          "weight": 600,
+          "color": "ink",
+          "align": "right"
+        },
+        {
+          "type": "box",
+          "at": [
+            434,
+            182,
+            342,
+            4
+          ],
+          "radius": 2.0,
+          "color": "track"
+        },
+        {
+          "type": "bar",
+          "at": [
+            434,
+            182,
+            342,
+            4
+          ],
+          "key": "intake",
+          "range": [
+            0,
+            100
+          ],
+          "color": "accent",
+          "radius": 2.0
+        },
+        {
+          "type": "text",
+          "at": [
+            434,
+            240
+          ],
+          "text": "토크",
+          "size": 20,
+          "weight": 500,
+          "color": "muted",
+          "maxWidth": 180
+        },
+        {
+          "type": "text",
+          "at": [
+            776,
+            242
+          ],
+          "text": "{torque}",
+          "size": 32,
+          "weight": 600,
+          "color": "ink",
+          "align": "right",
+          "unit": {
+            "text": "N·m",
+            "size": 17,
+            "color": "muted",
+            "gap": 4
+          }
+        },
+        {
+          "type": "box",
+          "at": [
+            434,
+            258,
+            342,
+            4
+          ],
+          "radius": 2.0,
+          "color": "track"
+        },
+        {
+          "type": "bar",
+          "at": [
+            434,
+            258,
+            342,
+            4
+          ],
+          "key": "torque",
+          "range": [
+            0,
+            300
+          ],
+          "color": "accent",
+          "radius": 2.0
+        },
+        {
+          "type": "text",
+          "at": [
+            434,
+            316
+          ],
+          "text": "배터리",
+          "size": 20,
+          "weight": 500,
+          "color": "muted",
+          "maxWidth": 180
+        },
+        {
+          "type": "text",
+          "at": [
+            776,
+            318
+          ],
+          "text": "{battery}",
+          "size": 32,
+          "weight": 600,
+          "color": "ink",
+          "align": "right",
+          "unit": {
+            "text": "V",
+            "size": 17,
+            "color": "muted",
+            "gap": 4
+          }
+        },
+        {
+          "type": "box",
+          "at": [
+            434,
+            334,
+            342,
+            4
+          ],
+          "radius": 2.0,
+          "color": "track"
+        },
+        {
+          "type": "bar",
+          "at": [
+            434,
+            334,
+            342,
+            4
+          ],
+          "key": "battery",
+          "range": [
+            10,
+            16
+          ],
+          "color": "accent",
+          "radius": 2.0
+        },
+        {
+          "type": "text",
+          "at": [
+            434,
+            392
+          ],
+          "text": "액셀",
+          "size": 20,
+          "weight": 500,
+          "color": "muted",
+          "maxWidth": 180
+        },
+        {
+          "type": "text",
+          "at": [
+            776,
+            394
+          ],
+          "text": "{pedal}",
+          "size": 32,
+          "weight": 600,
+          "color": "ink",
+          "align": "right",
+          "unit": {
+            "text": "%",
+            "size": 17,
+            "color": "muted",
+            "gap": 4
+          }
+        },
+        {
+          "type": "box",
+          "at": [
+            434,
+            410,
+            342,
+            4
+          ],
+          "radius": 2.0,
+          "color": "track"
+        },
+        {
+          "type": "bar",
+          "at": [
+            434,
+            410,
+            342,
+            4
+          ],
+          "key": "pedal",
+          "range": [
+            0,
+            100
+          ],
+          "color": "accent",
+          "radius": 2.0
+        },
+        {
+          "type": "box",
+          "at": [
+            0,
+            436,
+            800,
+            44
+          ],
+          "color": "bar",
+          "parts": [
+            {
+              "type": "box",
+              "at": [
+                0.5,
+                0,
+                74,
+                44
+              ],
+              "action": "page.overview",
+              "parts": [
+                {
+                  "type": "icon",
+                  "at": [
+                    23.5,
+                    8.5,
+                    27
+                  ],
+                  "icon": "car",
+                  "color": "barInk"
+                }
+              ]
+            },
+            {
+              "type": "box",
+              "at": [
+                249,
+                0,
+                74,
+                44
+              ],
+              "action": "page.f1",
+              "parts": [
+                {
+                  "type": "icon",
+                  "at": [
+                    23.5,
+                    8.5,
+                    27
+                  ],
+                  "icon": "flag",
+                  "color": "barInk"
+                }
+              ]
+            },
+            {
+              "type": "box",
+              "at": [
+                325,
+                0,
+                74,
+                44
+              ],
+              "action": "media.open",
+              "parts": [
+                {
+                  "type": "icon",
+                  "at": [
+                    23.5,
+                    8.5,
+                    27
+                  ],
+                  "icon": "note",
+                  "color": "barInk"
+                }
+              ]
+            },
+            {
+              "type": "box",
+              "at": [
+                401,
+                0,
+                74,
+                44
+              ],
+              "action": "page.gauges",
+              "parts": [
+                {
+                  "type": "icon",
+                  "at": [
+                    23.5,
+                    6.5,
+                    27
+                  ],
+                  "icon": "gauge",
+                  "color": "barInk"
+                },
+                {
+                  "type": "box",
+                  "at": [
+                    34.5,
+                    37.5,
+                    5,
+                    5
+                  ],
+                  "radius": 2.5,
+                  "color": "barInk"
+                }
+              ]
+            },
+            {
+              "type": "box",
+              "at": [
+                477,
+                0,
+                74,
+                44
+              ],
+              "action": "page.graphs",
+              "parts": [
+                {
+                  "type": "icon",
+                  "at": [
+                    23.5,
+                    8.5,
+                    27
+                  ],
+                  "icon": "graph",
+                  "color": "barInk"
+                }
+              ]
+            },
+            {
+              "type": "box",
+              "at": [
+                649.5,
+                0,
+                74,
+                44
+              ],
+              "action": "page.settings",
+              "parts": [
+                {
+                  "type": "icon",
+                  "at": [
+                    23.5,
+                    8.5,
+                    27
+                  ],
+                  "icon": "settings",
+                  "color": "barInk"
+                }
+              ]
+            },
+            {
+              "type": "box",
+              "at": [
+                725.5,
+                0,
+                74,
+                44
+              ],
+              "action": "apps",
+              "parts": [
+                {
+                  "type": "icon",
+                  "at": [
+                    23.5,
+                    8.5,
+                    27
+                  ],
+                  "icon": "apps",
+                  "color": "barInk"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "graphs": [
+        {
+          "type": "box",
+          "at": [
+            0,
+            0,
+            800,
+            250
+          ],
+          "color": "background",
+          "to": "floor"
+        },
+        {
+          "type": "box",
+          "at": [
+            0,
+            250,
+            800,
+            186
+          ],
+          "color": "floor",
+          "to": "background"
+        },
+        {
+          "type": "icon",
+          "at": [
+            22,
+            11,
+            22
+          ],
+          "icon": "fuel",
+          "color": "muted"
+        },
+        {
+          "type": "text",
+          "at": [
+            51,
+            30
+          ],
+          "text": "{range}",
+          "size": 21,
+          "weight": 600,
+          "color": "ink",
+          "unit": {
+            "text": "km",
+            "size": 16,
+            "color": "muted",
+            "gap": 3
+          }
+        },
+        {
+          "type": "text",
+          "at": [
+            392,
+            30
+          ],
+          "text": "외기",
+          "size": 17,
+          "weight": 500,
+          "color": "muted",
+          "align": "right"
+        },
+        {
+          "type": "text",
+          "at": [
+            400,
+            30
+          ],
+          "text": "{ambient}°",
+          "size": 21,
+          "weight": 600,
+          "color": "ink"
+        },
+        {
+          "type": "icon",
+          "at": [
+            692,
+            12,
+            20
+          ],
+          "icon": "bluetooth",
+          "color": "muted",
+          "when": "media.bluetooth"
+        },
+        {
+          "type": "text",
+          "at": [
+            776,
+            30
+          ],
+          "text": "{clock}",
+          "size": 21,
+          "weight": 600,
+          "color": "ink",
+          "align": "right"
+        },
+        {
+          "type": "box",
+          "at": [
+            272,
+            72,
+            1,
+            336
+          ],
+          "color": "rule"
+        },
+        {
+          "type": "box",
+          "at": [
+            0,
+            60,
+            272,
+            72
+          ],
+          "action": "graph=coolant"
+        },
+        {
+          "type": "box",
+          "at": [
+            0,
+            74,
+            4,
+            44
+          ],
+          "radius": 2,
+          "when": "graph=coolant",
+          "color": "accent"
+        },
+        {
+          "type": "text",
+          "at": [
+            24,
+            104
+          ],
+          "text": "냉각수",
+          "size": 21,
+          "weight": 600,
+          "color": "ink",
+          "when": "graph=coolant"
+        },
+        {
+          "type": "text",
+          "at": [
+            24,
+            104
+          ],
+          "text": "냉각수",
+          "size": 21,
+          "weight": 500,
+          "color": "muted",
+          "when": "!graph=coolant"
+        },
+        {
+          "type": "text",
+          "at": [
+            248,
+            105
+          ],
+          "text": "{coolant}°",
+          "size": 24,
+          "weight": 600,
+          "color": "ink",
+          "align": "right",
+          "when": "graph=coolant"
+        },
+        {
+          "type": "text",
+          "at": [
+            248,
+            105
+          ],
+          "text": "{coolant}°",
+          "size": 24,
+          "weight": 500,
+          "color": "muted",
+          "align": "right",
+          "when": "!graph=coolant"
+        },
+        {
+          "type": "box",
+          "at": [
+            296,
+            60,
+            480,
+            364
+          ],
+          "when": "graph=coolant",
+          "parts": [
+            {
+              "type": "text",
+              "at": [
+                0,
+                82
+              ],
+              "text": "{coolant}",
+              "size": 72,
+              "weight": 600,
+              "color": "ink",
+              "unit": {
+                "text": "°C",
+                "size": 24,
+                "color": "muted",
+                "gap": 7
+              }
+            },
+            {
+              "type": "text",
+              "at": [
+                480,
+                40
+              ],
+              "text": "{coolant.max}",
+              "size": 22,
+              "weight": 600,
+              "color": "ink",
+              "align": "right"
+            },
+            {
+              "type": "text",
+              "at": [
+                414,
+                40
+              ],
+              "text": "최고",
+              "size": 17,
+              "weight": 500,
+              "color": "muted",
+              "align": "right"
+            },
+            {
+              "type": "text",
+              "at": [
+                480,
+                74
+              ],
+              "text": "{coolant.min}",
+              "size": 22,
+              "weight": 600,
+              "color": "ink",
+              "align": "right"
+            },
+            {
+              "type": "text",
+              "at": [
+                414,
+                74
+              ],
+              "text": "최저",
+              "size": 17,
+              "weight": 500,
+              "color": "muted",
+              "align": "right"
+            },
+            {
+              "type": "box",
+              "at": [
+                0,
+                130,
+                480,
+                1
+              ],
+              "color": "rule"
+            },
+            {
+              "type": "box",
+              "at": [
+                0,
+                224,
+                480,
+                1
+              ],
+              "color": "rule"
+            },
+            {
+              "type": "box",
+              "at": [
+                0,
+                318,
+                480,
+                1
+              ],
+              "color": "rule"
+            },
+            {
+              "type": "graph",
+              "at": [
+                0,
+                110,
+                480,
+                228
+              ],
+              "key": "coolant",
+              "color": "accent",
+              "area": "area",
+              "line": 3.5,
+              "top": 20,
+              "bottom": 20,
+              "minSpan": 8
+            },
+            {
+              "type": "text",
+              "at": [
+                0,
+                356
+              ],
+              "text": "5분 전",
+              "size": 16,
+              "weight": 500,
+              "color": "muted"
+            },
+            {
+              "type": "text",
+              "at": [
+                480,
+                356
+              ],
+              "text": "지금",
+              "size": 16,
+              "weight": 500,
+              "color": "muted",
+              "align": "right"
+            }
+          ]
+        },
+        {
+          "type": "box",
+          "at": [
+            0,
+            132,
+            272,
+            72
+          ],
+          "action": "graph=intake"
+        },
+        {
+          "type": "box",
+          "at": [
+            0,
+            146,
+            4,
+            44
+          ],
+          "radius": 2,
+          "when": "graph=intake",
+          "color": "accent"
+        },
+        {
+          "type": "text",
+          "at": [
+            24,
+            176
+          ],
+          "text": "흡기",
+          "size": 21,
+          "weight": 600,
+          "color": "ink",
+          "when": "graph=intake"
+        },
+        {
+          "type": "text",
+          "at": [
+            24,
+            176
+          ],
+          "text": "흡기",
+          "size": 21,
+          "weight": 500,
+          "color": "muted",
+          "when": "!graph=intake"
+        },
+        {
+          "type": "text",
+          "at": [
+            248,
+            177
+          ],
+          "text": "{intake}°",
+          "size": 24,
+          "weight": 600,
+          "color": "ink",
+          "align": "right",
+          "when": "graph=intake"
+        },
+        {
+          "type": "text",
+          "at": [
+            248,
+            177
+          ],
+          "text": "{intake}°",
+          "size": 24,
+          "weight": 500,
+          "color": "muted",
+          "align": "right",
+          "when": "!graph=intake"
+        },
+        {
+          "type": "box",
+          "at": [
+            296,
+            60,
+            480,
+            364
+          ],
+          "when": "graph=intake",
+          "parts": [
+            {
+              "type": "text",
+              "at": [
+                0,
+                82
+              ],
+              "text": "{intake}",
+              "size": 72,
+              "weight": 600,
+              "color": "ink",
+              "unit": {
+                "text": "°C",
+                "size": 24,
+                "color": "muted",
+                "gap": 7
+              }
+            },
+            {
+              "type": "text",
+              "at": [
+                480,
+                40
+              ],
+              "text": "{intake.max}",
+              "size": 22,
+              "weight": 600,
+              "color": "ink",
+              "align": "right"
+            },
+            {
+              "type": "text",
+              "at": [
+                414,
+                40
+              ],
+              "text": "최고",
+              "size": 17,
+              "weight": 500,
+              "color": "muted",
+              "align": "right"
+            },
+            {
+              "type": "text",
+              "at": [
+                480,
+                74
+              ],
+              "text": "{intake.min}",
+              "size": 22,
+              "weight": 600,
+              "color": "ink",
+              "align": "right"
+            },
+            {
+              "type": "text",
+              "at": [
+                414,
+                74
+              ],
+              "text": "최저",
+              "size": 17,
+              "weight": 500,
+              "color": "muted",
+              "align": "right"
+            },
+            {
+              "type": "box",
+              "at": [
+                0,
+                130,
+                480,
+                1
+              ],
+              "color": "rule"
+            },
+            {
+              "type": "box",
+              "at": [
+                0,
+                224,
+                480,
+                1
+              ],
+              "color": "rule"
+            },
+            {
+              "type": "box",
+              "at": [
+                0,
+                318,
+                480,
+                1
+              ],
+              "color": "rule"
+            },
+            {
+              "type": "graph",
+              "at": [
+                0,
+                110,
+                480,
+                228
+              ],
+              "key": "intake",
+              "color": "accent",
+              "area": "area",
+              "line": 3.5,
+              "top": 20,
+              "bottom": 20,
+              "minSpan": 8
+            },
+            {
+              "type": "text",
+              "at": [
+                0,
+                356
+              ],
+              "text": "5분 전",
+              "size": 16,
+              "weight": 500,
+              "color": "muted"
+            },
+            {
+              "type": "text",
+              "at": [
+                480,
+                356
+              ],
+              "text": "지금",
+              "size": 16,
+              "weight": 500,
+              "color": "muted",
+              "align": "right"
+            }
+          ]
+        },
+        {
+          "type": "box",
+          "at": [
+            0,
+            204,
+            272,
+            72
+          ],
+          "action": "graph=pedal"
+        },
+        {
+          "type": "box",
+          "at": [
+            0,
+            218,
+            4,
+            44
+          ],
+          "radius": 2,
+          "when": "graph=pedal",
+          "color": "accent"
+        },
+        {
+          "type": "text",
+          "at": [
+            24,
+            248
+          ],
+          "text": "액셀",
+          "size": 21,
+          "weight": 600,
+          "color": "ink",
+          "when": "graph=pedal"
+        },
+        {
+          "type": "text",
+          "at": [
+            24,
+            248
+          ],
+          "text": "액셀",
+          "size": 21,
+          "weight": 500,
+          "color": "muted",
+          "when": "!graph=pedal"
+        },
+        {
+          "type": "text",
+          "at": [
+            248,
+            249
+          ],
+          "text": "{pedal}%",
+          "size": 24,
+          "weight": 600,
+          "color": "ink",
+          "align": "right",
+          "when": "graph=pedal"
+        },
+        {
+          "type": "text",
+          "at": [
+            248,
+            249
+          ],
+          "text": "{pedal}%",
+          "size": 24,
+          "weight": 500,
+          "color": "muted",
+          "align": "right",
+          "when": "!graph=pedal"
+        },
+        {
+          "type": "box",
+          "at": [
+            296,
+            60,
+            480,
+            364
+          ],
+          "when": "graph=pedal",
+          "parts": [
+            {
+              "type": "text",
+              "at": [
+                0,
+                82
+              ],
+              "text": "{pedal}",
+              "size": 72,
+              "weight": 600,
+              "color": "ink",
+              "unit": {
+                "text": "%",
+                "size": 24,
+                "color": "muted",
+                "gap": 7
+              }
+            },
+            {
+              "type": "text",
+              "at": [
+                480,
+                40
+              ],
+              "text": "{pedal.max}",
+              "size": 22,
+              "weight": 600,
+              "color": "ink",
+              "align": "right"
+            },
+            {
+              "type": "text",
+              "at": [
+                414,
+                40
+              ],
+              "text": "최고",
+              "size": 17,
+              "weight": 500,
+              "color": "muted",
+              "align": "right"
+            },
+            {
+              "type": "text",
+              "at": [
+                480,
+                74
+              ],
+              "text": "{pedal.min}",
+              "size": 22,
+              "weight": 600,
+              "color": "ink",
+              "align": "right"
+            },
+            {
+              "type": "text",
+              "at": [
+                414,
+                74
+              ],
+              "text": "최저",
+              "size": 17,
+              "weight": 500,
+              "color": "muted",
+              "align": "right"
+            },
+            {
+              "type": "box",
+              "at": [
+                0,
+                130,
+                480,
+                1
+              ],
+              "color": "rule"
+            },
+            {
+              "type": "box",
+              "at": [
+                0,
+                224,
+                480,
+                1
+              ],
+              "color": "rule"
+            },
+            {
+              "type": "box",
+              "at": [
+                0,
+                318,
+                480,
+                1
+              ],
+              "color": "rule"
+            },
+            {
+              "type": "graph",
+              "at": [
+                0,
+                110,
+                480,
+                228
+              ],
+              "key": "pedal",
+              "color": "accent",
+              "area": "area",
+              "line": 3.5,
+              "top": 20,
+              "bottom": 20,
+              "minSpan": 20
+            },
+            {
+              "type": "text",
+              "at": [
+                0,
+                356
+              ],
+              "text": "5분 전",
+              "size": 16,
+              "weight": 500,
+              "color": "muted"
+            },
+            {
+              "type": "text",
+              "at": [
+                480,
+                356
+              ],
+              "text": "지금",
+              "size": 16,
+              "weight": 500,
+              "color": "muted",
+              "align": "right"
+            }
+          ]
+        },
+        {
+          "type": "box",
+          "at": [
+            0,
+            276,
+            272,
+            72
+          ],
+          "action": "graph=brake"
+        },
+        {
+          "type": "box",
+          "at": [
+            0,
+            290,
+            4,
+            44
+          ],
+          "radius": 2,
+          "when": "graph=brake",
+          "color": "accent"
+        },
+        {
+          "type": "text",
+          "at": [
+            24,
+            320
+          ],
+          "text": "브레이크",
+          "size": 21,
+          "weight": 600,
+          "color": "ink",
+          "when": "graph=brake"
+        },
+        {
+          "type": "text",
+          "at": [
+            24,
+            320
+          ],
+          "text": "브레이크",
+          "size": 21,
+          "weight": 500,
+          "color": "muted",
+          "when": "!graph=brake"
+        },
+        {
+          "type": "text",
+          "at": [
+            248,
+            321
+          ],
+          "text": "{brake}",
+          "size": 24,
+          "weight": 600,
+          "color": "ink",
+          "align": "right",
+          "when": "graph=brake"
+        },
+        {
+          "type": "text",
+          "at": [
+            248,
+            321
+          ],
+          "text": "{brake}",
+          "size": 24,
+          "weight": 500,
+          "color": "muted",
+          "align": "right",
+          "when": "!graph=brake"
+        },
+        {
+          "type": "box",
+          "at": [
+            296,
+            60,
+            480,
+            364
+          ],
+          "when": "graph=brake",
+          "parts": [
+            {
+              "type": "text",
+              "at": [
+                0,
+                82
+              ],
+              "text": "{brake}",
+              "size": 72,
+              "weight": 600,
+              "color": "ink",
+              "unit": {
+                "text": "bar",
+                "size": 24,
+                "color": "muted",
+                "gap": 7
+              }
+            },
+            {
+              "type": "text",
+              "at": [
+                480,
+                40
+              ],
+              "text": "{brake.max}",
+              "size": 22,
+              "weight": 600,
+              "color": "ink",
+              "align": "right"
+            },
+            {
+              "type": "text",
+              "at": [
+                414,
+                40
+              ],
+              "text": "최고",
+              "size": 17,
+              "weight": 500,
+              "color": "muted",
+              "align": "right"
+            },
+            {
+              "type": "text",
+              "at": [
+                480,
+                74
+              ],
+              "text": "{brake.min}",
+              "size": 22,
+              "weight": 600,
+              "color": "ink",
+              "align": "right"
+            },
+            {
+              "type": "text",
+              "at": [
+                414,
+                74
+              ],
+              "text": "최저",
+              "size": 17,
+              "weight": 500,
+              "color": "muted",
+              "align": "right"
+            },
+            {
+              "type": "box",
+              "at": [
+                0,
+                130,
+                480,
+                1
+              ],
+              "color": "rule"
+            },
+            {
+              "type": "box",
+              "at": [
+                0,
+                224,
+                480,
+                1
+              ],
+              "color": "rule"
+            },
+            {
+              "type": "box",
+              "at": [
+                0,
+                318,
+                480,
+                1
+              ],
+              "color": "rule"
+            },
+            {
+              "type": "graph",
+              "at": [
+                0,
+                110,
+                480,
+                228
+              ],
+              "key": "brake",
+              "color": "accent",
+              "area": "area",
+              "line": 3.5,
+              "top": 20,
+              "bottom": 20,
+              "minSpan": 10
+            },
+            {
+              "type": "text",
+              "at": [
+                0,
+                356
+              ],
+              "text": "5분 전",
+              "size": 16,
+              "weight": 500,
+              "color": "muted"
+            },
+            {
+              "type": "text",
+              "at": [
+                480,
+                356
+              ],
+              "text": "지금",
+              "size": 16,
+              "weight": 500,
+              "color": "muted",
+              "align": "right"
+            }
+          ]
+        },
+        {
+          "type": "box",
+          "at": [
+            0,
+            348,
+            272,
+            72
+          ],
+          "action": "graph=steering"
+        },
+        {
+          "type": "box",
+          "at": [
+            0,
+            362,
+            4,
+            44
+          ],
+          "radius": 2,
+          "when": "graph=steering",
+          "color": "accent"
+        },
+        {
+          "type": "text",
+          "at": [
+            24,
+            392
+          ],
+          "text": "조향",
+          "size": 21,
+          "weight": 600,
+          "color": "ink",
+          "when": "graph=steering"
+        },
+        {
+          "type": "text",
+          "at": [
+            24,
+            392
+          ],
+          "text": "조향",
+          "size": 21,
+          "weight": 500,
+          "color": "muted",
+          "when": "!graph=steering"
+        },
+        {
+          "type": "text",
+          "at": [
+            248,
+            393
+          ],
+          "text": "{steering}°",
+          "size": 24,
+          "weight": 600,
+          "color": "ink",
+          "align": "right",
+          "when": "graph=steering"
+        },
+        {
+          "type": "text",
+          "at": [
+            248,
+            393
+          ],
+          "text": "{steering}°",
+          "size": 24,
+          "weight": 500,
+          "color": "muted",
+          "align": "right",
+          "when": "!graph=steering"
+        },
+        {
+          "type": "box",
+          "at": [
+            296,
+            60,
+            480,
+            364
+          ],
+          "when": "graph=steering",
+          "parts": [
+            {
+              "type": "text",
+              "at": [
+                0,
+                82
+              ],
+              "text": "{steering}°",
+              "size": 72,
+              "weight": 600,
+              "color": "ink"
+            },
+            {
+              "type": "text",
+              "at": [
+                480,
+                40
+              ],
+              "text": "{steering.max}",
+              "size": 22,
+              "weight": 600,
+              "color": "ink",
+              "align": "right"
+            },
+            {
+              "type": "text",
+              "at": [
+                414,
+                40
+              ],
+              "text": "최고",
+              "size": 17,
+              "weight": 500,
+              "color": "muted",
+              "align": "right"
+            },
+            {
+              "type": "text",
+              "at": [
+                480,
+                74
+              ],
+              "text": "{steering.min}",
+              "size": 22,
+              "weight": 600,
+              "color": "ink",
+              "align": "right"
+            },
+            {
+              "type": "text",
+              "at": [
+                414,
+                74
+              ],
+              "text": "최저",
+              "size": 17,
+              "weight": 500,
+              "color": "muted",
+              "align": "right"
+            },
+            {
+              "type": "box",
+              "at": [
+                0,
+                130,
+                480,
+                1
+              ],
+              "color": "rule"
+            },
+            {
+              "type": "box",
+              "at": [
+                0,
+                224,
+                480,
+                1
+              ],
+              "color": "rule"
+            },
+            {
+              "type": "box",
+              "at": [
+                0,
+                318,
+                480,
+                1
+              ],
+              "color": "rule"
+            },
+            {
+              "type": "graph",
+              "at": [
+                0,
+                110,
+                480,
+                228
+              ],
+              "key": "steering",
+              "color": "accent",
+              "area": "area",
+              "line": 3.5,
+              "top": 20,
+              "bottom": 20,
+              "minSpan": 30
+            },
+            {
+              "type": "text",
+              "at": [
+                0,
+                356
+              ],
+              "text": "5분 전",
+              "size": 16,
+              "weight": 500,
+              "color": "muted"
+            },
+            {
+              "type": "text",
+              "at": [
+                480,
+                356
+              ],
+              "text": "지금",
+              "size": 16,
+              "weight": 500,
+              "color": "muted",
+              "align": "right"
+            }
+          ]
+        },
+        {
+          "type": "box",
+          "at": [
+            0,
+            436,
+            800,
+            44
+          ],
+          "color": "bar",
+          "parts": [
+            {
+              "type": "box",
+              "at": [
+                0.5,
+                0,
+                74,
+                44
+              ],
+              "action": "page.overview",
+              "parts": [
+                {
+                  "type": "icon",
+                  "at": [
+                    23.5,
+                    8.5,
+                    27
+                  ],
+                  "icon": "car",
+                  "color": "barInk"
+                }
+              ]
+            },
+            {
+              "type": "box",
+              "at": [
+                249,
+                0,
+                74,
+                44
+              ],
+              "action": "page.f1",
+              "parts": [
+                {
+                  "type": "icon",
+                  "at": [
+                    23.5,
+                    8.5,
+                    27
+                  ],
+                  "icon": "flag",
+                  "color": "barInk"
+                }
+              ]
+            },
+            {
+              "type": "box",
+              "at": [
+                325,
+                0,
+                74,
+                44
+              ],
+              "action": "media.open",
+              "parts": [
+                {
+                  "type": "icon",
+                  "at": [
+                    23.5,
+                    8.5,
+                    27
+                  ],
+                  "icon": "note",
+                  "color": "barInk"
+                }
+              ]
+            },
+            {
+              "type": "box",
+              "at": [
+                401,
+                0,
+                74,
+                44
+              ],
+              "action": "page.gauges",
+              "parts": [
+                {
+                  "type": "icon",
+                  "at": [
+                    23.5,
+                    8.5,
+                    27
+                  ],
+                  "icon": "gauge",
+                  "color": "barInk"
+                }
+              ]
+            },
+            {
+              "type": "box",
+              "at": [
+                477,
+                0,
+                74,
+                44
+              ],
+              "action": "page.graphs",
+              "parts": [
+                {
+                  "type": "icon",
+                  "at": [
+                    23.5,
+                    6.5,
+                    27
+                  ],
+                  "icon": "graph",
+                  "color": "barInk"
+                },
+                {
+                  "type": "box",
+                  "at": [
+                    34.5,
+                    37.5,
+                    5,
+                    5
+                  ],
+                  "radius": 2.5,
+                  "color": "barInk"
+                }
+              ]
+            },
+            {
+              "type": "box",
+              "at": [
+                649.5,
+                0,
+                74,
+                44
+              ],
+              "action": "page.settings",
+              "parts": [
+                {
+                  "type": "icon",
+                  "at": [
+                    23.5,
+                    8.5,
+                    27
+                  ],
+                  "icon": "settings",
+                  "color": "barInk"
+                }
+              ]
+            },
+            {
+              "type": "box",
+              "at": [
+                725.5,
+                0,
+                74,
+                44
+              ],
+              "action": "apps",
+              "parts": [
+                {
+                  "type": "icon",
+                  "at": [
+                    23.5,
+                    8.5,
+                    27
+                  ],
+                  "icon": "apps",
+                  "color": "barInk"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "f1": [
+        {
+          "type": "box",
+          "at": [
+            0,
+            0,
+            800,
+            250
+          ],
+          "color": "background",
+          "to": "floor"
+        },
+        {
+          "type": "box",
+          "at": [
+            0,
+            250,
+            800,
+            186
+          ],
+          "color": "floor",
+          "to": "background"
+        },
+        {
+          "type": "icon",
+          "at": [
+            22,
+            11,
+            22
+          ],
+          "icon": "fuel",
+          "color": "muted"
+        },
+        {
+          "type": "text",
+          "at": [
+            51,
+            30
+          ],
+          "text": "{range}",
+          "size": 21,
+          "weight": 600,
+          "color": "ink",
+          "unit": {
+            "text": "km",
+            "size": 16,
+            "color": "muted",
+            "gap": 3
+          }
+        },
+        {
+          "type": "text",
+          "at": [
+            392,
+            30
+          ],
+          "text": "외기",
+          "size": 17,
+          "weight": 500,
+          "color": "muted",
+          "align": "right"
+        },
+        {
+          "type": "text",
+          "at": [
+            400,
+            30
+          ],
+          "text": "{ambient}°",
+          "size": 21,
+          "weight": 600,
+          "color": "ink"
+        },
+        {
+          "type": "icon",
+          "at": [
+            692,
+            12,
+            20
+          ],
+          "icon": "bluetooth",
+          "color": "muted",
+          "when": "media.bluetooth"
+        },
+        {
+          "type": "text",
+          "at": [
+            776,
+            30
+          ],
+          "text": "{clock}",
+          "size": 21,
+          "weight": 600,
+          "color": "ink",
+          "align": "right"
+        },
+        {
+          "type": "box",
+          "at": [
+            24,
+            66,
+            752,
+            16
+          ],
+          "radius": 8.0,
+          "color": "track"
+        },
+        {
+          "type": "bar",
+          "at": [
+            24,
+            66,
+            752,
+            16
+          ],
+          "key": "rpm",
+          "range": [
+            0,
+            8000
+          ],
+          "color": "accent",
+          "radius": 8.0,
+          "when": "!shift"
+        },
+        {
+          "type": "bar",
+          "at": [
+            24,
+            66,
+            752,
+            16
+          ],
+          "key": "rpm",
+          "range": [
+            0,
+            8000
+          ],
+          "color": "bad",
+          "radius": 8,
+          "when": "shift"
+        },
+        {
+          "type": "text",
+          "at": [
+            24,
+            104
+          ],
+          "text": "0",
+          "size": 16,
+          "weight": 500,
+          "color": "muted",
+          "align": "left"
+        },
+        {
+          "type": "text",
+          "at": [
+            118,
+            104
+          ],
+          "text": "1",
+          "size": 16,
+          "weight": 500,
+          "color": "muted",
+          "align": "center"
+        },
+        {
+          "type": "text",
+          "at": [
+            212,
+            104
+          ],
+          "text": "2",
+          "size": 16,
+          "weight": 500,
+          "color": "muted",
+          "align": "center"
+        },
+        {
+          "type": "text",
+          "at": [
+            306,
+            104
+          ],
+          "text": "3",
+          "size": 16,
+          "weight": 500,
+          "color": "muted",
+          "align": "center"
+        },
+        {
+          "type": "text",
+          "at": [
+            400,
+            104
+          ],
+          "text": "4",
+          "size": 16,
+          "weight": 500,
+          "color": "muted",
+          "align": "center"
+        },
+        {
+          "type": "text",
+          "at": [
+            494,
+            104
+          ],
+          "text": "5",
+          "size": 16,
+          "weight": 500,
+          "color": "muted",
+          "align": "center"
+        },
+        {
+          "type": "text",
+          "at": [
+            588,
+            104
+          ],
+          "text": "6",
+          "size": 16,
+          "weight": 500,
+          "color": "muted",
+          "align": "center"
+        },
+        {
+          "type": "text",
+          "at": [
+            682,
+            104
+          ],
+          "text": "7",
+          "size": 16,
+          "weight": 500,
+          "color": "muted",
+          "align": "center"
+        },
+        {
+          "type": "text",
+          "at": [
+            776,
+            104
+          ],
+          "text": "8",
+          "size": 16,
+          "weight": 500,
+          "color": "muted",
+          "align": "right"
+        },
+        {
+          "type": "box",
+          "at": [
+            282,
+            122,
+            236,
+            210
+          ],
+          "radius": 16,
+          "when": "shift",
+          "color": "bad"
+        },
+        {
+          "type": "text",
+          "at": [
+            400,
+            292
+          ],
+          "text": "{gear}",
+          "size": 176,
+          "weight": 600,
+          "color": "ink",
+          "align": "center",
+          "maxWidth": 230,
+          "overflow": "fit",
+          "when": "!shift"
+        },
+        {
+          "type": "text",
+          "at": [
+            400,
+            292
+          ],
+          "text": "{gear}",
+          "size": 176,
+          "weight": 600,
+          "color": "onBad",
+          "align": "center",
+          "maxWidth": 188,
+          "overflow": "fit",
+          "when": "shift"
+        },
+        {
+          "type": "text",
+          "at": [
+            148,
+            252
+          ],
+          "text": "{speed}",
+          "size": 88,
+          "weight": 600,
+          "color": "ink",
+          "align": "center"
+        },
+        {
+          "type": "text",
+          "at": [
+            148,
+            286
+          ],
+          "text": "km/h",
+          "size": 20,
+          "weight": 500,
+          "color": "muted",
+          "align": "center"
+        },
+        {
+          "type": "text",
+          "at": [
+            652,
+            252
+          ],
+          "text": "{rpm}",
+          "size": 72,
+          "weight": 600,
+          "color": "ink",
+          "align": "center"
+        },
+        {
+          "type": "text",
+          "at": [
+            652,
+            286
+          ],
+          "text": "rpm",
+          "size": 20,
+          "weight": 500,
+          "color": "muted",
+          "align": "center"
+        },
+        {
+          "type": "text",
+          "at": [
+            118,
+            368
+          ],
+          "text": "모드",
+          "size": 18,
+          "weight": 500,
+          "color": "muted",
+          "align": "center",
+          "maxWidth": 176
+        },
+        {
+          "type": "text",
+          "at": [
+            118,
+            408
+          ],
+          "text": "{mode}",
+          "size": 30,
+          "weight": 600,
+          "color": "ink",
+          "align": "center",
+          "maxWidth": 176
+        },
+        {
+          "type": "text",
+          "at": [
+            306,
+            368
+          ],
+          "text": "토크",
+          "size": 18,
+          "weight": 500,
+          "color": "muted",
+          "align": "center",
+          "maxWidth": 176
+        },
+        {
+          "type": "text",
+          "at": [
+            306,
+            408
+          ],
+          "text": "{torque}",
+          "size": 30,
+          "weight": 600,
+          "color": "ink",
+          "align": "center",
+          "maxWidth": 0,
+          "unit": {
+            "text": "N·m",
+            "size": 17,
+            "color": "muted",
+            "gap": 4
+          }
+        },
+        {
+          "type": "box",
+          "at": [
+            212,
+            356,
+            1,
+            54
+          ],
+          "color": "rule"
+        },
+        {
+          "type": "text",
+          "at": [
+            494,
+            368
+          ],
+          "text": "냉각수",
+          "size": 18,
+          "weight": 500,
+          "color": "muted",
+          "align": "center",
+          "maxWidth": 176
+        },
+        {
+          "type": "text",
+          "at": [
+            494,
+            408
+          ],
+          "text": "{coolant}°",
+          "size": 30,
+          "weight": 600,
+          "color": "ink",
+          "align": "center",
+          "maxWidth": 176
+        },
+        {
+          "type": "box",
+          "at": [
+            400,
+            356,
+            1,
+            54
+          ],
+          "color": "rule"
+        },
+        {
+          "type": "text",
+          "at": [
+            682,
+            368
+          ],
+          "text": "{dct.name}",
+          "size": 18,
+          "weight": 500,
+          "color": "muted",
+          "align": "center",
+          "maxWidth": 176
+        },
+        {
+          "type": "text",
+          "at": [
+            682,
+            408
+          ],
+          "text": "{dct}°",
+          "size": 30,
+          "weight": 600,
+          "color": "ink",
+          "align": "center",
+          "maxWidth": 176
+        },
+        {
+          "type": "box",
+          "at": [
+            588,
+            356,
+            1,
+            54
+          ],
+          "color": "rule"
+        },
+        {
+          "type": "box",
+          "at": [
+            0,
+            436,
+            800,
+            44
+          ],
+          "color": "bar",
+          "parts": [
+            {
+              "type": "box",
+              "at": [
+                0.5,
+                0,
+                74,
+                44
+              ],
+              "action": "page.overview",
+              "parts": [
+                {
+                  "type": "icon",
+                  "at": [
+                    23.5,
+                    8.5,
+                    27
+                  ],
+                  "icon": "car",
+                  "color": "barInk"
+                }
+              ]
+            },
+            {
+              "type": "box",
+              "at": [
+                249,
+                0,
+                74,
+                44
+              ],
+              "action": "page.f1",
+              "parts": [
+                {
+                  "type": "icon",
+                  "at": [
+                    23.5,
+                    6.5,
+                    27
+                  ],
+                  "icon": "flag",
+                  "color": "barInk"
+                },
+                {
+                  "type": "box",
+                  "at": [
+                    34.5,
+                    37.5,
+                    5,
+                    5
+                  ],
+                  "radius": 2.5,
+                  "color": "barInk"
+                }
+              ]
+            },
+            {
+              "type": "box",
+              "at": [
+                325,
+                0,
+                74,
+                44
+              ],
+              "action": "media.open",
+              "parts": [
+                {
+                  "type": "icon",
+                  "at": [
+                    23.5,
+                    8.5,
+                    27
+                  ],
+                  "icon": "note",
+                  "color": "barInk"
+                }
+              ]
+            },
+            {
+              "type": "box",
+              "at": [
+                401,
+                0,
+                74,
+                44
+              ],
+              "action": "page.gauges",
+              "parts": [
+                {
+                  "type": "icon",
+                  "at": [
+                    23.5,
+                    8.5,
+                    27
+                  ],
+                  "icon": "gauge",
+                  "color": "barInk"
+                }
+              ]
+            },
+            {
+              "type": "box",
+              "at": [
+                477,
+                0,
+                74,
+                44
+              ],
+              "action": "page.graphs",
+              "parts": [
+                {
+                  "type": "icon",
+                  "at": [
+                    23.5,
+                    8.5,
+                    27
+                  ],
+                  "icon": "graph",
+                  "color": "barInk"
+                }
+              ]
+            },
+            {
+              "type": "box",
+              "at": [
+                649.5,
+                0,
+                74,
+                44
+              ],
+              "action": "page.settings",
+              "parts": [
+                {
+                  "type": "icon",
+                  "at": [
+                    23.5,
+                    8.5,
+                    27
+                  ],
+                  "icon": "settings",
+                  "color": "barInk"
+                }
+              ]
+            },
+            {
+              "type": "box",
+              "at": [
+                725.5,
+                0,
+                74,
+                44
+              ],
+              "action": "apps",
+              "parts": [
+                {
+                  "type": "icon",
+                  "at": [
+                    23.5,
+                    8.5,
+                    27
+                  ],
+                  "icon": "apps",
+                  "color": "barInk"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "state": {
+      "graph": "coolant"
+    }
+  }
+}

@@ -82,7 +82,7 @@ def compile_runtime(folder):
 
 
 def export_comparison(output_dir, vehicle='js', page='overview', state='received', lang='ko',
-                      themes=('glass_dock', 'glass_dock_dark', 'auto_rail', 'split_window_dark', 'split_window_light'), asset_root=None):
+                      themes=('glass_dock', 'glass_dock_dark', 'auto_rail', 'split_window_dark', 'split_window_light', 'side_view_dark', 'side_view_light'), asset_root=None):
     output_dir = Path(output_dir).resolve()
     assets = Path(asset_root).resolve() if asset_root else ROOT / 'themes/assets'
     themes = tuple(themes)
@@ -913,7 +913,7 @@ public class DashboardDesktop {
    state.addActionListener(e->{desktopPrefs.edit().putString("sample_state",(String)state.getSelectedItem()).apply();data.run();});
    JPanel editorRoot=null;
    final ThemeCatalog[] acceptedEditorCatalog={null};
-   String themeIds=System.getProperty("dashboard.editor.themes","glass_dock,glass_dock_dark,auto_rail,split_window_dark,split_window_light");
+   String themeIds=System.getProperty("dashboard.editor.themes","glass_dock,glass_dock_dark,auto_rail,split_window_dark,split_window_light,side_view_dark,side_view_light");
    if(editorMode){
     String defaultEditorTheme=new com.veloster.dashboard.theme.ThemeSettingsStore(activity).selectedId();
     String initialEditorTheme=editorPreferences.getString("active_theme",defaultEditorTheme);

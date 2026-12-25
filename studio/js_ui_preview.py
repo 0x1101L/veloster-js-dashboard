@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PAGES = ('전체 조망', 'HUD·내비', 'CarPlay', '차량', '연결', 'Bindings', '퍼포먼스', 'F1', '게이지', '그래프', '설정')
 STATES = ('waiting', 'received', 'invalid', 'held', 'expired')
 LANGUAGES = ('ko', 'en')
-THEMES = ('glass_dock', 'glass_dock_dark', 'auto_rail', 'split_window_dark', 'split_window_light')
+THEMES = ('glass_dock', 'glass_dock_dark', 'auto_rail', 'split_window_dark', 'split_window_light', 'side_view_dark', 'side_view_light')
 VEHICLES = {
     'js': {'name': 'Veloster', 'resolution': (800, 480)},
     # A display size only: the values are JS examples, and nothing was ever run on this car.
