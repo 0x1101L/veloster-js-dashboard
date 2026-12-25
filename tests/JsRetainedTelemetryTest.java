@@ -43,6 +43,13 @@ public class JsRetainedTelemetryTest {
         for(int i=Telemetry.TPMS_FL;i<=Telemetry.TPMS_RR;i++)check(!js.sample(i,3700000).held&&!js.sample(i,3700000).seen,"disconnect clears TPMS");
         js.clear();check(!js.sample(Telemetry.AMBIENT,7200001).held&&!js.sample(Telemetry.TPMS_FL,7200001).seen,"session clears no-expiry values");
         js.clear();check(!js.sample(2,7200001).hasDisplayValue()&&!js.sample(2,7200001).seen,"session clear");
+        js.speed(50,7200002);check(js.sample(7,7200002).valid&&js.sample(7,7200002).value==50,"speed shows before the first unit packet of a session");
+        js.units(new byte[]{3,70,0},7200003);js.clear();js.speed(50,7200004);
+        check(js.sample(7,7200004).valid&&js.sample(7,7200004).value>80,"the last received unit survives a new session");
+        Telemetry fresh=new Telemetry();fresh.profile(false,true,false);fresh.speed(50,1000);
+        check(fresh.sample(7,1000).valid&&fresh.sample(7,1000).value==50,"JS starts in km/h");
+        Telemetry other=new Telemetry();other.profile(false,false,true);other.speed(50,1000);
+        check(!other.sample(7,1000).valid,"JSN still waits for the unit");
         Telemetry pd=new Telemetry();pd.profile(true,false,false);pd.temperatures(new byte[]{100,120},1000);pd.temperatures(new byte[]{(byte)255,(byte)255},2000);
         check(!pd.sample(2,2000).held&&!pd.sample(2,2000).valid&&pd.sample(2,2000).value!=value,"PD unchanged");
         Telemetry jsn=new Telemetry();jsn.profile(false,false,true);jsn.temperatures(new byte[]{100,120},1000);jsn.temperatures(new byte[]{(byte)255,(byte)255},2000);

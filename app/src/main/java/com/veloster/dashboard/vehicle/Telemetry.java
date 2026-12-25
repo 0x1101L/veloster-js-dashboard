@@ -84,6 +84,9 @@ public final class Telemetry {
         return (float)(trialDistanceKm/trialFuelLitres);
     }
     private int speedUnit=-1, rearView, rawSpeed;
+    /** JS sends the unit packet only when the outside temperature or a unit changes, which can be long after start. Until then the last
+     *  unit applies, at first km/h: the only profile is the Korean one. Survives clear(). */
+    private int jsSpeedUnit;
     private boolean pd,js,jsn,supported;
     private final PdTelemetryDecoder pdDecoder=new PdTelemetryDecoder(new PdTelemetryDecoder.Sink(){
         public void put(int i,float v,boolean ok,long now){Telemetry.this.put(i,v,ok,now);}
@@ -257,11 +260,13 @@ public final class Telemetry {
     public synchronized void speed(int raw,long now) {
         writeSource="speed";
         if(!js||raw>=0&&raw<511)rawSpeed=raw;
-        put(7,speedUnit==1?raw*1.609344f:raw,speedUnit>=0 && raw>=0 && raw<511,now);
+        int unit=js&&speedUnit<0?jsSpeedUnit:speedUnit;
+        put(7,unit==1?raw*1.609344f:raw,unit>=0 && raw>=0 && raw<511,now);
     }
     public synchronized void units(byte[] b,long now) {
         writeSource="nmode";
         speedUnit=b!=null && b.length>=3?(b[0]&1):-1;
+        if(js&&speedUnit>=0)jsSpeedUnit=speedUnit;
         int unit=b!=null && b.length>=3?(b[0]>>1)&3:0;
         int raw=b!=null && b.length>=3?b[unit==2?2:1]&255:255;
         // JSN OEM ranges and offsets; the dashboard consistently shows Celsius.

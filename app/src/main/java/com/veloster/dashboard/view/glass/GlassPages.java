@@ -102,8 +102,7 @@ final class GlassPages {
         }
         g.c.restore();
         if(warning!=null)badge(warning,d.critical());
-        float fuel=d.model.jsFuelTrial(d.now);
-        pill(d.number(Telemetry.CLUSTER_RANGE),"km",Float.isNaN(fuel)?null:GlassData.tenth(fuel),"km/L "+UiText.t("시험"),d.number(Telemetry.BAT_VOLTAGE),"V");
+        pill(d.number(Telemetry.CLUSTER_RANGE),"km",d.number(Telemetry.CLUSTER_FUEL),"km/L",d.number(Telemetry.BAT_VOLTAGE),"V");
         head(0,GlassIcons.COOLANT,UiText.t("냉각수"),d.degrees(2),"");
         feet(0,UiText.t("흡기"),d.degrees(Telemetry.INTAKE),UiText.t("외기"),d.degrees(Telemetry.AMBIENT));
         g.card(CARD_X,ROW[1],CARD_W,CARD_H);
