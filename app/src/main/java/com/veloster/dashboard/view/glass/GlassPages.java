@@ -9,7 +9,7 @@ import com.veloster.dashboard.theme.ThemeResources;
 import com.veloster.dashboard.vehicle.MediaState;
 import com.veloster.dashboard.vehicle.Telemetry;
 import com.veloster.dashboard.view.gauge.GaugeLayout;
-import com.veloster.dashboard.view.gauge.GaugeRenderer;
+import com.veloster.dashboard.view.gauge.JsGaugeRenderer;
 import com.veloster.dashboard.view.graph.GraphLayout;
 import com.veloster.i18n.UiText;
 import static com.veloster.dashboard.view.glass.GlassInk.*;
@@ -236,7 +236,7 @@ final class GlassPages {
             g.card(left,top,GAUGE_W,GAUGE_H);
             if(slot==pressed)g.round(left,top,GAUGE_W,GAUGE_H,27,g.fill(g.t.ink,.08f));
             String value=shownValue(signal),unit=Telemetry.UNITS[signal];
-            float low=GaugeRenderer.min(signal,unit),high=GaugeRenderer.max(signal,unit);
+            float low=JsGaugeRenderer.min(signal,unit),high=JsGaugeRenderer.max(signal,unit);
             boolean known=d.has(signal);
             float at=known?Math.max(0,Math.min(1,(d.value(signal,0)-low)/(high-low))):0;
             // G and steering grow from the middle, everything else from the low end.
@@ -293,7 +293,7 @@ final class GlassPages {
     private static float least(int signal){return signal==0?300:signal==11||signal==12||signal==Telemetry.BOOST?.3f:signal==Telemetry.BAT_VOLTAGE?1.5f:signal==13?30:flag(signal)?1:6;}
     private void scale(GlassData.Track t,int signal){
         String unit=Telemetry.UNITS[signal];
-        float low=t.empty()?GaugeRenderer.min(signal,unit):t.min,high=t.empty()?GaugeRenderer.max(signal,unit):t.max;
+        float low=t.empty()?JsGaugeRenderer.min(signal,unit):t.min,high=t.empty()?JsGaugeRenderer.max(signal,unit):t.max;
         // Without values the full range of a temperature says nothing: show the everyday part.
         if(t.empty()&&unit.contains("°C")){low=0;high=120;}
         float span=Math.max(high-low,least(signal)),mid=(high+low)/2;low=Math.min(low,mid-span/2);high=Math.max(high,mid+span/2);

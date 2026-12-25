@@ -59,7 +59,6 @@ public final class DashboardView extends View implements Runnable {
     public static void bluetoothStatus(BluetoothRuntimeProbe.Snapshot status){DashboardView view=current.get();if(view!=null){view.jsRenderer.setBluetoothStatus(status);view.invalidate();}}
     private final Activity activity;
     private final JsTransmissionSetting transmissionSetting;
-    private final PitRenderer renderer=new PitRenderer();
     private final JsPitRenderer jsRenderer=new JsPitRenderer();
     private final com.veloster.dashboard.view.widget.WidgetThemeBridge widgetThemeBridge=
             new com.veloster.dashboard.view.widget.WidgetThemeBridge();
@@ -278,7 +277,6 @@ public final class DashboardView extends View implements Runnable {
         long now=SystemClock.elapsedRealtime(),uiNow=SystemClock.uptimeMillis();
         return (!media&&!glassActive(displayRegions())&&MediaBar.noticeVisible(displayRegions(),mediaBarPolicy,mediaNotices,mediaState.snapshot(now)))
                 ||interactionController.hasActive(uiNow)
-                ||renderer.hasActiveAnimations(uiNow)
                 ||jsRenderer.hasActiveAnimations(uiNow);
     }
     public void run() {
@@ -305,7 +303,6 @@ public final class DashboardView extends View implements Runnable {
         boolean glass=glassActive(display);gaugeEditor.use(glass);graphEditor.use(glass);
         if(settingsVisible&&settingsEditor.screen==SettingsPageRenderer.WALLPAPER)
             loadWallpaperThumbnails(display,track);
-        if(DATA.jsProfile()){
         jsRenderer.setSettingsEditor(settingsEditor);
         jsRenderer.setPageMenu(pageMenu);
         jsRenderer.setMediaDisplay(mediaBarPolicy,mediaNotices,mediaButtons,mediaButtonStyle==0);
@@ -318,19 +315,6 @@ public final class DashboardView extends View implements Runnable {
         jsRenderer.setOverviewLayout(overviewLayout);
         jsRenderer.setAnimationTime(uiNow);
         jsRenderer.draw(c,getWidth(),getHeight(),!settingsVisible&&pageState.is(DashboardPage.F1),DATA,now,shiftTarget,media,track,display);
-        }else{
-        renderer.setSettingsEditor(settingsEditor);
-        renderer.setPageMenu(pageMenu);
-        renderer.setMediaDisplay(mediaBarPolicy,mediaNotices,mediaButtons,mediaButtonStyle==0);
-        renderer.setPerformancePage(!settingsVisible&&pageState.is(DashboardPage.PERFORMANCE));
-        renderer.setSettingsPage(settingsVisible,languageLabel(),activeTheme.displayName,menuPositionLabel());
-        renderer.setArtwork(artwork.bitmap());
-        renderer.setGaugeLayout(!settingsVisible&&pageState.is(DashboardPage.GAUGES)?gaugeLayout:null);
-        renderer.setGraphLayout(!settingsVisible&&pageState.is(DashboardPage.GRAPHS)?graphLayout:null);
-        renderer.setOverviewLayout(overviewLayout);
-        renderer.setAnimationTime(uiNow);
-        renderer.draw(c,getWidth(),getHeight(),!settingsVisible&&pageState.is(DashboardPage.F1),DATA,now,shiftTarget,media,track,display);
-        }
     }
     private void requestMedia(final int command){
         if(blocked||!mediaPending.compareAndSet(false,true))return;
@@ -448,9 +432,9 @@ public final class DashboardView extends View implements Runnable {
         overviewLayout.theme(activeTheme);
         if(previousTheme!=null&&!previousTheme.equals(activeTheme.id))loadOverviewSignalPreference();
         interactionController.setReduceMotion(reduceMotion);
-        renderer.setInteractionController(interactionController);jsRenderer.setInteractionController(interactionController);
-        renderer.setReduceMotion(reduceMotion);jsRenderer.setReduceMotion(reduceMotion);
-        renderer.setTheme(activeTheme,activeThemeResources);jsRenderer.setTheme(activeTheme,activeThemeResources);invalidate();
+        jsRenderer.setInteractionController(interactionController);
+        jsRenderer.setReduceMotion(reduceMotion);
+        jsRenderer.setTheme(activeTheme,activeThemeResources);invalidate();
     }
     /** Refresh the standalone desktop editor's theme while retaining the live view. */
     void reloadTheme(ThemeCatalog catalog, String themeId, int position, int dock) {
@@ -765,7 +749,7 @@ public final class DashboardView extends View implements Runnable {
     }
     private void saveReduceMotion(boolean value){
         reduceMotion=value;themeStore.saveReduceMotion(value);
-        interactionController.setReduceMotion(value);renderer.setReduceMotion(value);jsRenderer.setReduceMotion(value);
+        interactionController.setReduceMotion(value);jsRenderer.setReduceMotion(value);
     }
     private void settingsBack(){
         if(settingsEditor.screen==SettingsPageRenderer.OVERVIEW_MIGRATE)overviewMigrationSignals=null;

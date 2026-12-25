@@ -9,7 +9,7 @@ import com.veloster.dashboard.theme.ThemeSpec.SurfaceRole;
 import com.veloster.dashboard.theme.ThemeSurface;
 import com.veloster.dashboard.theme.ThemeResources;
 import com.veloster.dashboard.theme.ThemePalette;
-import com.veloster.dashboard.view.gauge.GaugeRenderer;
+import com.veloster.dashboard.view.gauge.JsGaugeRenderer;
 import com.veloster.dashboard.view.DashboardPage.Bounds;
 import com.veloster.dashboard.vehicle.js.JsGearState;
 
@@ -120,7 +120,7 @@ public final class GraphRenderer {
         Telemetry.Series series=model.history(signal,now,layout.window());
         float lo=Float.POSITIVE_INFINITY,hi=Float.NEGATIVE_INFINITY;
         for(int i=0;i<series.size();i++)if(series.valid[i]){float v=displayValue(signal,series.values[i],jsGear);lo=Math.min(lo,v);hi=Math.max(hi,v);}
-        if(lo==Float.POSITIVE_INFINITY){lo=GaugeRenderer.min(signal,Telemetry.UNITS[signal]);hi=GaugeRenderer.max(signal,Telemetry.UNITS[signal]);}
+        if(lo==Float.POSITIVE_INFINITY){lo=JsGaugeRenderer.min(signal,Telemetry.UNITS[signal]);hi=JsGaugeRenderer.max(signal,Telemetry.UNITS[signal]);}
         else{if(signal==Telemetry.STEERING||signal==11||signal==12){lo=Math.min(lo,0);hi=Math.max(hi,0);}float pad=Math.max(span(signal)/2,(hi-lo)*0.12f);lo-=pad;hi+=pad;}
         final float left=b.x+54,right=b.right(),plotTop=b.y+21,bottom=b.bottom()-12;
         String[] axisIds={"axis.max","axis.middle","axis.min"};

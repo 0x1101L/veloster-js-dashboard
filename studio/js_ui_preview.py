@@ -73,15 +73,10 @@ class Renderer:
    MediaState media=new MediaState();
    if(!state.equals("waiting")){media.mode(0x73);media.update(3,true,"Example Track",true,"Example Artist",true,12000,true,180000,false,1000);}
    Canvas c=new Canvas(outWidth,outHeight);
-   if("js".equals(vehicle)){JsPitRenderer r=new JsPitRenderer();r.setTheme(theme);r.setOverviewLayout(overview);
+   JsPitRenderer r=new JsPitRenderer();r.setTheme(theme);r.setOverviewLayout(overview);
     if(page==10)r.setSettingsPage(true,"ko".equals(v[2])?"한국어":"English",theme.displayName,com.veloster.dashboard.view.SettingsPageRenderer.menuPositionLabel(ThemeSpec.MENU_THEME));
     if(page==6)r.setPerformancePage(true);if(page==8)r.setGaugeLayout(new GaugeLayout());if(page==9)r.setGraphLayout(new GraphLayout());
     r.draw(c,outWidth,outHeight,page==7,t,now,ShiftGuide.DEFAULT,false,media.snapshot(now));
-   }else{PitRenderer r=new PitRenderer();r.setTheme(theme);r.setOverviewLayout(overview);
-    if(page==10)r.setSettingsPage(true,"ko".equals(v[2])?"한국어":"English",theme.displayName,com.veloster.dashboard.view.SettingsPageRenderer.menuPositionLabel(ThemeSpec.MENU_THEME));
-    if(page==6)r.setPerformancePage(true);if(page==8)r.setGaugeLayout(new GaugeLayout());if(page==9)r.setGraphLayout(new GraphLayout());
-    r.draw(c,outWidth,outHeight,page==7,t,now,ShiftGuide.DEFAULT,false,media.snapshot(now));
-   }
    android.graphics.Paint badge=new android.graphics.Paint(3);badge.setColor(0xffb7c0cb);badge.setTextSize(10);
    c.drawText("합성 데이터 · 미리보기",outWidth-116,58,badge);
    c.write(v[7]);System.out.println("OK");
@@ -90,22 +85,21 @@ class Renderer:
 }""")
         sources.append(harness)
         base = ROOT / 'app/src/main/java/com/veloster/dashboard'
-        groups = {'ClusterRenderer':'view/f1', 'JsClusterRenderer':'view/f1', 'JsOverviewRenderer':'view/overview',
-                  'OverviewRenderer':'view/overview', 'OverviewCardRenderer':'view/overview', 'OverviewLayout':'view/overview', 'JsGaugeRenderer':'view/gauge',
-                  'GaugeLayout':'view/gauge', 'GaugeRenderer':'view/gauge',
-                  'GraphLayout':'view/graph', 'GraphRenderer':'view/graph',
-                  'PerformanceRenderer':'view/performance', 'JsPerformanceRenderer':'view/performance', 'MediaBar':'view', 'MenuIcons':'view', 'DockStyle':'view', 'SettingsPageRenderer':'view', 'JsPowertrain':'vehicle/js',
+        groups = {'JsClusterRenderer':'view/f1', 'JsOverviewRenderer':'view/overview',
+                  'OverviewCardRenderer':'view/overview', 'OverviewLayout':'view/overview', 'JsGaugeRenderer':'view/gauge',
+                  'GaugeLayout':'view/gauge', 'GraphLayout':'view/graph', 'GraphRenderer':'view/graph',
+                  'JsPerformanceRenderer':'view/performance', 'MediaBar':'view', 'MenuIcons':'view', 'DockStyle':'view', 'SettingsPageRenderer':'view', 'JsPowertrain':'vehicle/js',
                   'JsGearState':'vehicle/js', 'JsTelemetryDecoder':'vehicle/js',
                   'PdPowertrain':'vehicle/pd', 'PdGearState':'vehicle/pd'}
         names = ('Telemetry','PdPowertrain','PdGearState','JsPowertrain','JsGearState','BluetoothRuntimeProbe',
-                 'JsTelemetryDecoder','JsPitRenderer','PitRenderer','ClusterRenderer','JsClusterRenderer','JsOverviewRenderer',
-                 'OverviewRenderer','OverviewCardRenderer','PerformanceRenderer','JsGaugeRenderer','JsPerformanceRenderer','SettingsPageRenderer','MediaBar','MenuIcons','DockStyle','DashboardPage','ShiftGuide','MediaState',
-                 'GaugeLayout','GaugeRenderer','OverviewLayout','GraphLayout','GraphRenderer')
+                 'JsTelemetryDecoder','JsPitRenderer','JsClusterRenderer','JsOverviewRenderer',
+                 'OverviewCardRenderer','JsGaugeRenderer','JsPerformanceRenderer','SettingsPageRenderer','MediaBar','MenuIcons','DockStyle','DashboardPage','ShiftGuide','MediaState',
+                 'GaugeLayout','OverviewLayout','GraphLayout','GraphRenderer')
         for name in names:
             if name == 'BluetoothRuntimeProbe':
                 sources.append(ROOT / 'app/src/0x1101L/java/com/veloster/dashboard/debugger/BluetoothRuntimeProbe.java')
                 continue
-            group = groups.get(name, 'view' if name in ('JsPitRenderer','PitRenderer','DashboardPage','SettingsPageRenderer') else 'vehicle')
+            group = groups.get(name, 'view' if name in ('JsPitRenderer','DashboardPage','SettingsPageRenderer') else 'vehicle')
             sources.append(base / group / (name + '.java'))
         sources.extend([base / 'vehicle/pd/PdTelemetryDecoder.java', base / 'vehicle/jsn/JsnTelemetryDecoder.java',
                         ROOT / 'app/src/0x1101L/java/com/veloster/dashboard/debugger/JsDiagState.java',
