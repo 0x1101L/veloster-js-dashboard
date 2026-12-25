@@ -3,6 +3,8 @@
   "themeIds": [
     "glass_dock",
     "glass_dock_dark",
-    "auto_rail"
+    "auto_rail",
+    "split_window_dark",
+    "split_window_light"
   ]
 }

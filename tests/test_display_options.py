@@ -156,7 +156,7 @@ CHECK=r'''
   check(settingsScreen(view)==14,"settings opens the wallpaper grid");
   Object editor=field(view,"settingsEditor");
   String[] labels=(String[])field(editor,"labels");
-  check(labels.length==10&&java.util.Arrays.asList(labels).containsAll(java.util.Arrays.asList("Original","Aurora Focus","Material Auto","Blue","Red","Green","Mono","Blue Glow","Blue Glow Dark","Auto Rail")),
+  check(labels.length==12&&java.util.Arrays.asList(labels).containsAll(java.util.Arrays.asList("Original","Aurora Focus","Material Auto","Blue","Red","Green","Mono","Blue Glow","Blue Glow Dark","Auto Rail","Split Window (Dark)","Split Window (Light)")),
     "the gallery includes color and image wallpapers from the remaining themes");
   int auroraIndex=java.util.Arrays.asList(labels).indexOf("Aurora Focus");
   android.graphics.Bitmap thumb=((android.graphics.Bitmap[])field(editor,"wallpaperThumbnails"))[auroraIndex];

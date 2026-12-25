@@ -18,7 +18,7 @@ public final class ThemeManifestTest {
     private static String read(String path)throws Exception{return new String(Files.readAllBytes(Paths.get(path)),Charset.forName("UTF-8"));}
     private static Map<String,String> docs(String root)throws Exception{
         Map<String,String> result=new LinkedHashMap<String,String>();
-        for(String id:new String[]{"original","aurora_focus","f1_2","f1_2_flat","f1_2_optics","material_auto_cowork","glass_dock","glass_dock_dark","auto_rail"}){
+        for(String id:new String[]{"original","aurora_focus","f1_2","f1_2_flat","f1_2_optics","material_auto_cowork","glass_dock","glass_dock_dark","auto_rail","split_window_dark","split_window_light"}){
             if(!Files.exists(Paths.get(root,id)))continue;
             String manifest=read(root+"/"+id+"/manifest.json");result.put(id,manifest);
             Matcher files=Pattern.compile("\\\"[a-zA-Z0-9_]+\\\"\\s*:\\s*\\\"([^\\\"]+\\.json)\\\"").matcher(
@@ -34,9 +34,9 @@ public final class ThemeManifestTest {
         ThemeCatalog catalog=load(catalogJson,manifests);
         android.content.Context bundledContext=new android.content.Context(){public android.content.res.AssetManager getAssets(){return new android.content.res.AssetManager(){public java.io.InputStream open(String path)throws java.io.IOException{return Files.newInputStream(Paths.get(assetRoot).getParent().resolve(path));}};}};
         ThemeCatalog bundled=ThemeCatalog.load(bundledContext);
-        check(bundled.size()==9,"the fixtures join the bundled themes");
+        check(bundled.size()==11,"the fixtures join the bundled themes");
         ThemeCatalog shipped=load(read(args[1]+"/catalog.json"),docs(args[1]));
-        check(shipped.all().keySet().equals(new java.util.HashSet<String>(java.util.Arrays.asList("glass_dock","glass_dock_dark","auto_rail"))),"the app ships three themes: "+shipped.all().keySet());
+        check(shipped.all().keySet().equals(new java.util.HashSet<String>(java.util.Arrays.asList("glass_dock","glass_dock_dark","auto_rail","split_window_dark","split_window_light"))),"the app ships five themes: "+shipped.all().keySet());
         check("glass_dock".equals(shipped.resolve(null).id)&&"glass_dock".equals(shipped.resolve("f1_2").id)&&"auto_rail".equals(shipped.resolve("auto_rail").id),"a theme that left the app opens the default one");
         ThemeSpec f12=bundled.find("f1_2");
         check(f12!=null&&"Liquid Glass".equals(f12.displayName)&&f12.f1Grid()!=null&&f12.shell().left()&&
@@ -93,7 +93,7 @@ public final class ThemeManifestTest {
         check(ThemeResources.load(bundledContext,f12).fontForElement("f1.clock")!=android.graphics.Typeface.DEFAULT,
               "F1-2 loads its bundled Pretendard font");
         ThemeSpec flat=bundled.find("f1_2_flat");
-        check(bundled.wallpapers().size()==10&&flat.wallpapers().size()==4
+        check(bundled.wallpapers().size()==12&&flat.wallpapers().size()==4
               &&"f1_2_blue".equals(flat.defaultWallpaperId()),
               "wallpaper gallery includes color themes and merges inherited image options without duplicates");
         check(bundled.findWallpaper("original:color")!=null
@@ -212,7 +212,7 @@ public final class ThemeManifestTest {
         check(optics.background==f12.background&&optics.backdrop.mode==f12.backdrop.mode
               &&optics.backdrop.endColor==f12.backdrop.endColor&&optics.backgroundAsset.equals(f12.backgroundAsset)
               &&optics.defaultWallpaperId().equals(f12.defaultWallpaperId())&&optics.wallpapers().size()==4
-              &&"f1_2".equals(optics.wallpapers().get(0).owner)&&bundled.wallpapers().size()==10,
+              &&"f1_2".equals(optics.wallpapers().get(0).owner)&&bundled.wallpapers().size()==12,
               "Optics inherits the F1-2 backdrop and wallpaper assets without adding gallery duplicates");
         check(optics.f1Grid()!=null&&optics.f1Grid().gap==f12.f1Grid().gap&&optics.rows==f12.rows
               &&optics.columns==f12.columns&&optics.commonTextStyle().fontId.equals(f12.commonTextStyle().fontId),
@@ -229,7 +229,7 @@ public final class ThemeManifestTest {
         android.graphics.Typeface.failVariableBuild=false;
         check("themes/f1_2/fonts/InterMono-Bold.ttf".equals(opticsStaticResources.fontForElement("f1.speed.value").sourceAssetPath),
               "Optics uses its inherited API 17 static speed face from F1-2");
-        check(catalog.size()==9,"current schema 3 catalog resolves all bundled themes: "+catalog.size());
+        check(catalog.size()==11,"current schema 3 catalog resolves all bundled themes: "+catalog.size());
         check(catalog.find("original").background==0xff040506,"Original schema 3 tokens parse");
         ThemeSpec focus=catalog.find("aurora_focus");
         check(focus!=null&&focus.columns==5&&focus.rows==4&&"aurora_focus".equals(focus.id),"Focus ID and fixed grid parse");

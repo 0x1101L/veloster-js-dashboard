@@ -191,3 +191,37 @@ Liquid Glass와 Flat·Optics 파생 테마는 일반 카드 단위 위치 `value
 `theme/schema/components.schema.json`과 `ThemeCatalog`는 공통 `material` 및 9개 `surfaceMaterials` 역할에 `cornerShape`(`round`, `squircle`, `chamfer`, `chamfer_diag`)와 네 모서리 개별 절삭 마스크 `chamferCorners`(`topLeft`, `topRight`, `bottomRight`, `bottomLeft`)를 지원한다. 엔진에서 `CornerShape`는 각각 `ROUND`, `SQUIRCLE`, `CHAMFER_4`, `CHAMFER_DIAG`이며 `CornerShape.fromName`은 엔진 별칭 `chamfer_4`도 받는다. `glass` 표면에서 명시한 `round`나 양수 `chamferCorners` 마스크는 `WidgetThemeBridge`에서 `useSquircle`보다 우선한다. 비절삭(`round`/`squircle`) 표면에서 모든 `chamferCorners`를 끈 경우(`chamferMask == 0`) `WidgetThemeBridge.resolveCornerMask`가 `-1`을 반환해 기존 둥근/스쿼클 모서리를 복원한다. Original의 legacy 절삭은 기본 12px 오른쪽 위 + 왼쪽 아래 대각 절삭(`CHAMFER_DIAG`)이다 ([구조](widget_canvas_architecture.md#모서리입력전환-계약-현재-소스)).
 
 명시적 `surfaceBlur: 0`은 생략과 다르게 기본 블러를 억제한다. 직접 `ThemeSpec` 구성 테스트, JSON `ThemeCatalog` 4-모서리 상속 테스트, `fills.settingsRow`·헤더 버튼 테스트가 `tests/test_widget_material_coengines.py`와 `tests/test_widget_chamfer_and_motion.py`에 포함되어 있으며, 최신 실행에서는 `scripts/test.py`(28건), `test_widget_*.py`(37건), 9모듈 계약 스위트(64건), `layout_editor_preview.py --check`(1,160장)와 JDK 17 `-source 7 -target 7`/API 17 컴파일(9+130건)을 통과했다(API 17 실기기·실차 검증은 미실행).
+
+## 화면을 테마 파일로 배치하기 (`screen`)
+
+`overview` 역할의 파일에 `screen`을 넣으면 `pages`에 적은 화면 전체를 그 내용대로 그린다. 위치, 크기, 색을 모두 파일이 정하고, 앱 코드는 테마를 구분하지 않는다. `screen`이 없는 테마, `size`와 비율이 다른 화면, `pages`에 없는 화면은 기존 화면을 쓴다. JS에만 적용된다. 예시는 `themes/assets/themes/split_window_dark/layouts/overview.json`이다.
+
+| 속성 | 내용 |
+|---|---|
+| `size` | 좌표의 기준 크기. 예: `[800, 480]` |
+| `background`, `colors` | 바탕색과 이름 붙인 색(`#AARRGGBB`). 자식 테마는 `colors`만 바꿔 라이트 화면을 만들 수 있다 |
+| `images` | 그림 이름과 위치. `"car": "glass_dock/car"`는 `glass_dock/art/car.png`다 |
+| `icons` | 24×24 칸에 그린 SVG 경로. 층마다 `line`(선) 또는 `fill`(채움) 하나를 쓴다. 명령은 M L H V C Q A Z |
+| `templates` | 반복하는 부품. `{"use": "tire", "at": [...], "with": {"wheel": "fl"}}`로 부르고, 안의 `$wheel`이 바뀐다 |
+| `state` | 화면 안에서 고르는 항목의 이름과 처음 값. 예: `{"list": "temperature"}`. 앱을 다시 켜면 처음 값으로 돌아간다 |
+| `pages` | 화면별 부품 목록. 이름은 `overview`(차량), `media`(음악), `gauges`(게이지), `f1`, `graphs`(그래프). 뒤에 적은 부품이 위에 놓인다 |
+
+모든 부품은 `type`과 `at`을 가진다. `at`은 `[x, y, 너비, 높이]`이고, 상자 안의 부품은 그 상자의 왼쪽 위가 기준이다. `when`은 표시 조건(`!`를 붙이면 반대), `action`은 누를 때의 동작, `reach`는 터치 영역을 넓히는 거리다. `action`에 `list=tires`라고 적으면 `state`의 값을 바꾸고, `when`에 같은 글을 적으면 그 값일 때만 보인다.
+
+| `type` | 속성 |
+|---|---|
+| `box` | `color`, `to`(아래로 갈수록 바뀌는 색), `edge`(그 높이에서 바로 `to`로 바꿈), `outline`, `outlineWidth`, `radius`, `parts`, `tint`(그림에서 뽑은 어두운 색으로 칠함. 그림이 없으면 `color`), `turn`(`{"key", "scale", "limit"}`: 값에 따라 상자만 회전, 양수는 시계 방향), `enter`(나타날 때 안의 부품이 그 거리만큼 옆에서 0.22초 동안 들어옴. 애니메이션 줄이기를 켜면 바로 놓임) |
+| `text` | `at`은 `[x, 글자 기준선]`. `text`, `size`, `weight`, `color`, `align`, `maxWidth`, `overflow`(`fit`은 줄이고 `scroll`은 흘린다), `unit`(뒤에 붙는 작은 단위) |
+| `icon` | `at`은 `[x, y, 크기]`. `icon`, `color`, `line` |
+| `image` | `image`, `fit`, `radius`, `color`(그림이 없을 때) |
+| `bar` | `key`, `range`, `color`, `radius`. 0에서 시작해 양쪽으로 자란다. `"grow": "up"`이면 세로 막대다 |
+| `dot` | 두 값의 위치에 놓이는 점. `across`(오른쪽이 양수), `along`(위가 양수), `range`(원의 반지름에 해당하는 값, 넘으면 테두리에 멈춤), `size`, `color`, `trail`(지나온 점의 수, 60이면 10초) |
+| `graph` | `key`(최근 5분), `color`, `area`, `line`, `radius`, `top`, `bottom`, `minSpan`(이보다 작은 변화는 크게 보이지 않게 한다) |
+
+글자의 `{key}`는 받은 값으로 바뀐다. 받지 못하면 앞뒤 글자까지 합쳐 `--`로 표시한다.
+
+- 값: `coolant`, `intake`, `ambient`, `boost`, `battery`, `economy`, `range`, `steering`, `tire.fl`, `tire.fr`, `tire.rl`, `tire.rr`, `tire.low`, `tire.high`, `tire.gap`, `tire.where`(넷 다 받았을 때만), `gear`, `mode`, `pedal`, `brake`, `soc`, `speed`, `rpm`, `torque`, `dct`, `dct.name`, `g`, `g.max`(최근 5분), `g.across`, `g.along`, `clock`, `date`, 받은 신호 이름 뒤에 `.min`, `.max`(최근 5분의 최저, 최고), `media.elapsed`, `media.total`, `media.progress`, `media.title`, `media.artist`, `media.toggle`(아이콘 이름), `media.art`(그림)
+- 조건: `shift`(설정한 변속 시점에 닿음), `media.present`, `media.controls`, `media.bluetooth`(재생 소스가 블루투스)
+- 동작: `page.overview`, `page.f1`, `page.gauges`, `page.graphs`, `page.settings`, `media.open`, `media.previous`, `media.toggle`, `media.next`, `apps`
+
+파일은 화면을 처음 그릴 때 한 번 읽는다. 모르는 이름이나 범위를 벗어난 값이 있으면 이유와 함께 비상 화면이 나온다. 값이 그대로면 부품을 다시 만들지 않는다.

@@ -125,6 +125,8 @@ public final class UiText {
         EN.put("가속 페달 바","Accelerator bar");
         EN.put("가수","Artist");
         EN.put("가운데 화면","Middle panel");
+        EN.put("가장 낮은 바퀴","Lowest tire");
+        EN.put("가장 높은 바퀴","Highest tire");
         EN.put("가장자리 버튼 + 알림","Floating + notification");
         EN.put("가장자리 버튼 + 알림 / Floating + notification","Floating + notification");
         EN.put("가장자리 버튼을 표시할 수 없어 알림 바로가기를 유지합니다. 시스템의 다른 앱 위 표시 권한을 확인하세요.","The floating button could not be shown. The notification remains. Check permission to display over other apps.");
@@ -411,6 +413,7 @@ public final class UiText {
         EN.put("엔지니어링 모드","Engineering mode");
         EN.put("엔진 RPM","Engine RPM");
         EN.put("엔진 회전수","Engine speed");
+        EN.put("여러 바퀴","Several tires");
         EN.put("연결","Connectivity");
         EN.put("연결 상태","Connection status");
         EN.put("연결 상태 미확인","Connection status unknown");
@@ -473,6 +476,7 @@ public final class UiText {
         EN.put("저장 / Save","Save");
         EN.put("저장공간","Storage");
         EN.put("적용","Apply");
+        EN.put("전압","Voltage");
         EN.put("전체 기본 배치로 복원","Reset all gauges");
         EN.put("전체 시간","Duration");
         EN.put("전체 조망","Overview");
@@ -515,6 +519,7 @@ public final class UiText {
         EN.put("차량 정보","Vehicle information");
         EN.put("차량 표시 상태를 확인하지 못했습니다. N 계기판 버튼으로 다시 열어주세요.","Could not confirm vehicle display status. Try the N Dashboard button again.");
         EN.put("차량 프로필","Vehicle profile");
+        EN.put("차이","Difference");
         EN.put("차종","Model");
         EN.put("차종 기본값","Vehicle defaults");
         EN.put("처리 실패: ","Operation failed: ");
@@ -527,11 +532,13 @@ public final class UiText {
         EN.put("초기화 상태","Init state");
         EN.put("초록","Green");
         EN.put("최고","High");
+        EN.put("최근 5분","Last 5 min");
         EN.put("최근 HAL 초기화 기록입니다. Bluetooth 재시작 이후 현재 장착/활성 칩 상태를 보증하지 않습니다.","This is the latest HAL initialization record; it does not confirm the chip currently present or active after Bluetooth restarted.");
         EN.put("최근 bt_vendor 초기화 기록입니다. 현재 활성 칩을 보증하지 않습니다.","Recent bt_vendor initialization record; the currently active chip is unconfirmed.");
         EN.put("최대","Peak");
         EN.put("최저","Low");
         EN.put("출력 (계산)","Power (calc.)");
+        EN.put("충전량","Charge");
         EN.put("취소","Cancel");
         EN.put("취소 / Cancel","Cancel");
         EN.put("칩 판별","Controller identification");
@@ -551,6 +558,7 @@ public final class UiText {
         EN.put("클러스터 API","Cluster API");
         EN.put("클러스터 서비스","Cluster service");
         EN.put("클러치 수명","Clutch life");
+        EN.put("타이어","Tires");
         EN.put("타이어 공기압","Tire pressure");
         EN.put("테마","Theme");
         EN.put("테마 기본값","Theme default");
@@ -578,6 +586,7 @@ public final class UiText {
         EN.put("페어링을 요청했습니다. PIN 확인 창이 나타나면 차량 화면에서 확인하세요.","Pairing requested. Confirm the PIN on the head-unit screen if prompted.");
         EN.put("페이지","Pages");
         EN.put("페이지 설정","Page settings");
+        EN.put("평균 연비","Average economy");
         EN.put("포인트 컬러","Accent color");
         EN.put("표시 항목","Visible cards");
         EN.put("표시할 설치 앱이 없습니다. 앱 설치 뒤 다시 열거나 목록 편집에서 선택하세요.","No installed apps to show. Reopen after installing an app or select one in Edit app list.");

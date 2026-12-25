@@ -1,0 +1,24 @@
+{
+  "material": {"style": "flat", "radius": 10, "topAlpha": 255, "bottomAlpha": 255, "highlight": "#00000000", "shadow": "#00000000"},
+  "assets": {"background": ""},
+  "surfaceStyles": {
+    "navigationButton": "flat",
+    "controlButton": "flat",
+    "mediaButton": "flat",
+    "mediaContainer": "flat",
+    "navigationDock": "flat",
+    "dataCard": "flat",
+    "gearCard": "flat",
+    "panel": "flat",
+    "settingsGroup": "flat"
+  },
+  "fills": {"settingsRow": "#00000000", "navigation": "#FFFFFFFF", "navigationSelected": "#FFD3E6F5", "gaugeToggle": "#FFE3E6EB"},
+  "surfaceMaterials": {
+    "navigationDock": {"radius": 12, "topAlpha": 255, "bottomAlpha": 255},
+    "dataCard": {"radius": 12, "topAlpha": 255, "bottomAlpha": 255},
+    "gearCard": {"radius": 12, "topAlpha": 255, "bottomAlpha": 255},
+    "panel": {"radius": 12, "topAlpha": 255, "bottomAlpha": 255},
+    "settingsGroup": {"radius": 12, "topAlpha": 255, "bottomAlpha": 255},
+    "mediaContainer": {"radius": 12, "topAlpha": 255, "bottomAlpha": 255}
+  }
+}

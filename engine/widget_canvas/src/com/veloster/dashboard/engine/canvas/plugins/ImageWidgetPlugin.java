@@ -32,6 +32,10 @@ public final class ImageWidgetPlugin implements WidgetPlugin {
     private final RectF bounds = new RectF(0, 0, 0, 0);
     private final RectF destination = new RectF(0, 0, 0, 0);
     private final Matrix matrix = new Matrix();
+    /** The shader of the last rounded picture, so an unchanged one is not rebuilt for every frame. */
+    private BitmapShader shader;
+    private android.graphics.Bitmap shaderBitmap;
+    private float shaderX, shaderY, shaderWidth, shaderHeight;
     public String getId() { return "image"; }
     public void drawBox(Canvas canvas, BoxWidget box, WidgetStyle style, Paint paint) { unsupported("box"); }
     public void drawText(Canvas canvas, TextWidget text, WidgetStyle style, Paint paint) { unsupported("text"); }
@@ -80,8 +84,11 @@ public final class ImageWidgetPlugin implements WidgetPlugin {
                 if ("stale".equals(image.status)) { overlayPaint.setColor(style.staleOverlayColor); canvas.drawRoundRect(target,0,0,overlayPaint); }
             } finally { canvas.restoreToCount(save); }
         } else {
-            BitmapShader shader=new BitmapShader(image.bitmap,Shader.TileMode.CLAMP,Shader.TileMode.CLAMP);
-            matrix.setScale(width/bw,height/bh); matrix.postTranslate(left,top); shader.setLocalMatrix(matrix);
+            if (image.bitmap != shaderBitmap || left != shaderX || top != shaderY || width != shaderWidth || height != shaderHeight) {
+                shader=new BitmapShader(image.bitmap,Shader.TileMode.CLAMP,Shader.TileMode.CLAMP);
+                matrix.setScale(width/bw,height/bh); matrix.postTranslate(left,top); shader.setLocalMatrix(matrix);
+                shaderBitmap=image.bitmap; shaderX=left; shaderY=top; shaderWidth=width; shaderHeight=height;
+            }
             imagePaint.setShader(shader);
             try { shaped(canvas,target,targetRadius,style,imagePaint); }
             finally { imagePaint.setShader(null); }

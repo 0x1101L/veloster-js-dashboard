@@ -14,7 +14,7 @@ The Java sources under `src/com/veloster/dashboard/engine/canvas/` are organized
 - `plugins/`: `WidgetPlugin`, `WidgetPluginRegistry`, `WidgetPluginLoader`, and all 8 built-in semantic plugins (`Box`, `Text`, `Gauge`, `Graph`, `Image`, `Control`, `Media`, `ShiftIndicator`)
 - `tree/`: immutable `WidgetNode` semantic tree
 - `layout/`: deterministic layout helpers (`WidgetLayout`, `WidgetTreeBuilder`)
-- `screen/`: `F1WidgetScreenFactory`, `WidgetCanvasAdapter`. The sample screen and standalone preview commands are Studio sources.
+- `screen/`: `F1WidgetScreenFactory`, `WidgetCanvasAdapter`, and `ScreenLayout` with `ScreenSource` and `VectorPath`, which draw a page from a theme file ([format](../../docs/theme_engine_v3.md)). The sample screen and standalone preview commands are Studio sources.
 
 `GaugeStyle` selects arc or linear presentation (with `zeroFraction`, `showTicks`/`showNeedle`, and `showText`) without creating a second gauge role.
 `GraphSample`, `GraphSeries`, `GraphWidget`, `GraphStyle`, and `GraphWidgetPlugin` provide an isolated time-series slice: samples sort by source timestamp, last input wins on duplicate timestamps, only `normal` finite values render, leading `NaN` X coordinates do not poison axis range calculation, single/isolated valid points render circular markers, and missing/stale/`breakBefore`/gaps `>2000ms` break line continuity. Axis bounds and optional `zeroLineColor` are explicit style inputs. `CanvasWidgetEngine.drawGraph(...)` routes through the built-in registry; `WidgetNode.graph(...)` is dispatched by `drawTree(...)`. This is a renderer contract, not a live telemetry adapter.

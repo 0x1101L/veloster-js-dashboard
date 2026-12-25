@@ -270,6 +270,7 @@ def render(folder):
         sources.append(ROOT / 'shared/src/com/veloster/i18n/UiText.java')
         sources.extend(sorted((ROOT / 'app/src/main/java/com/veloster/dashboard/view/widget').rglob('*.java')))
         sources.extend(sorted((ROOT / 'app/src/main/java/com/veloster/dashboard/view/glass').rglob('*.java')))
+        sources.extend(sorted((ROOT / 'app/src/main/java/com/veloster/dashboard/view/screen').rglob('*.java')))
         sources.extend(sorted((ROOT / 'engine/widget_canvas/src').rglob('*.java')))
         result = subprocess.run([javac,'-encoding','UTF-8','-d',str(root),*map(str,sources)],capture_output=True,text=True)
         if result.returncode: raise AssertionError(result.stderr)

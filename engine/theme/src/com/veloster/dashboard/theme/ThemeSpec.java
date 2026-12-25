@@ -174,7 +174,7 @@ public final class ThemeSpec {
             accentValue,warning,critical,unavailable,columns,rows,cutPanels,backgroundAsset,
             typography,spacing,material,backdrop);
         copy.surfaceMaterials=surfaceMaterials;copy.shell=value;copy.overview=overview;copy.f1=f1;copy.f1Bottom=f1Bottom;copy.f1Grid=f1Grid;
-        copy.overviewCardStyles=overviewCardStyles;
+        copy.overviewCardStyles=overviewCardStyles;copy.screen=screen;
         copy.surfaceBlur=surfaceBlur;copy.mediaControls=mediaControls;copy.mediaButtonGap=mediaButtonGap;
         copy.mediaFooter(footerButtonBackground,footerContainerVisible);
         copy.viewports=viewports;copy.fontCatalog=fontCatalog;copy.commonTextStyle=commonTextStyle;copy.textStyles=textStyles;
@@ -188,6 +188,10 @@ public final class ThemeSpec {
     }
     private Overview overview;
     public Overview overview(){return overview;}
+    private java.util.Map<String,Object> screen;
+    /** A whole vehicle page described by the theme file, as parsed JSON; null where the shared page is used. */
+    public java.util.Map<String,Object> screen(){return screen;}
+    void screen(java.util.Map<String,Object> value){screen=value;}
     void overview(Overview value){overview=value;}
     public enum OverviewCardKind {
         STANDARD("cardDefaults"), TIRE_PRESSURE("tirePressure"), DCT_TEMPERATURE("dctTemperature"),

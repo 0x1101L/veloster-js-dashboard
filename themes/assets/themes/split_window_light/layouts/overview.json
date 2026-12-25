@@ -1,0 +1,27 @@
+{
+  "screen": {
+    "colors": {
+      "background": "#FFCFD3DA",
+      "panel": "#FFFFFFFF",
+      "window": "#FFF4F6F8",
+      "card": "#FFFFFFFF",
+      "ink": "#FF15171B",
+      "muted": "#FF5D626B",
+      "line": "#FFDDE0E5",
+      "selected": "#FF0F78C2",
+      "onSelected": "#FFFFFFFF",
+      "accentInk": "#FF0B67A8",
+      "good": "#FF128A55",
+      "goodArea": "#24128A55",
+      "bad": "#FFD0202E",
+      "carSide": "#FFAEB5C0",
+      "carTop": "#FFDCE0E6",
+      "carPane": "#FF4A515D",
+      "lampFront": "#FFFFFFFF",
+      "lampRear": "#FFD2433D",
+      "carLine": "#FF7E8693",
+      "onBad": "#FFFFFFFF",
+      "tire": "#FF3A3E46"
+    }
+  }
+}

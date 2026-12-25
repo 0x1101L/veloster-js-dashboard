@@ -22,6 +22,7 @@ import com.veloster.dashboard.debugger.view.JsDiagnosticsRenderer;
 import com.veloster.dashboard.view.performance.JsPerformanceRenderer;
 import com.veloster.dashboard.view.glass.GlassFrame;
 import com.veloster.dashboard.view.glass.GlassScreen;
+import com.veloster.dashboard.view.screen.ThemeScreen;
 
 import com.veloster.i18n.UiText;
 import com.veloster.dashboard.engine.canvas.core.WidgetInteractionController;
@@ -41,7 +42,7 @@ public final class JsPitRenderer {
     private WidgetInteractionController interactionController;
     private long animationTime=-1L;
     private long activeUiNow;
-    public void setReduceMotion(boolean value){transitions.setReduceMotion(value);glass.setReduceMotion(value);}
+    public void setReduceMotion(boolean value){transitions.setReduceMotion(value);glass.setReduceMotion(value);themeScreen.setMotion(!value);}
     public void setInteractionController(WidgetInteractionController controller){interactionController=controller;}
     public void setAnimationTime(long now){animationTime=now;}
     public boolean hasActiveAnimations(long now){return transitions.hasActive(now);}
@@ -119,7 +120,7 @@ public final class JsPitRenderer {
     public void setGraphLayout(GraphLayout value){graphLayout=value;}
     public void setOverviewLayout(OverviewLayout value){if(value!=null)overviewLayout=value;}
     public void setTheme(ThemeSpec value){setTheme(value,null);}
-    public void setTheme(ThemeSpec value,ThemeResources assets){theme=value==null?ThemeSpec.original():value;resources=assets;overviewRenderer.setTheme(theme,assets);clusterRenderer.setTheme(theme,assets);gaugeRenderer.setTheme(theme,assets);graphRenderer.setTheme(theme,assets);performanceRenderer.setTheme(theme,assets);diagnosticsRenderer.setTheme(theme,assets);glass.setTheme(theme,assets);}
+    public void setTheme(ThemeSpec value,ThemeResources assets){theme=value==null?ThemeSpec.original():value;resources=assets;overviewRenderer.setTheme(theme,assets);clusterRenderer.setTheme(theme,assets);gaugeRenderer.setTheme(theme,assets);graphRenderer.setTheme(theme,assets);performanceRenderer.setTheme(theme,assets);diagnosticsRenderer.setTheme(theme,assets);glass.setTheme(theme,assets);themeScreen.setTheme(theme,assets);}
     public void draw(Canvas c,int width,int height,boolean cluster,Telemetry model,long now){
         draw(c,width,height,cluster,model,now,ShiftGuide.DEFAULT);
     }
@@ -149,6 +150,12 @@ public final class JsPitRenderer {
         overviewLayout.pdProfile(pdProfile||jsProfile);overviewLayout.jsProfile(jsProfile);performanceRenderer.profile(pdProfile,jsProfile,model.jsnProfile(),model.supportedProfile());
         Telemetry.Sample[] samples=model.snapshot(now);
         if(jsProfile&&GlassScreen.supports(theme,regions)){drawGlass(c,width,height,cluster,model,samples,now,uiNow,target,track,regions);return;}
+        String filePage=settingsPage||diagnosticPage?null:media?"media":performancePage?null:graphLayout!=null?"graphs":gaugeLayout!=null?"gauges":cluster?"f1":"overview";
+        if(jsProfile&&ThemeScreen.supports(theme,regions,filePage)){
+            themeScreen.draw(c,filePage,height,widgetBridge.engineForMaterialName("flat"),model,samples,now,track,artwork,mediaBar.controlsVisible(),clock(),target);
+            if(screenCorners)surface.maskScreenCorners(c,theme,width,height,regions.scale);
+            return;
+        }
         clusterRenderer.prepare(model,samples,now,ShiftGuide.clamp(target,model.pdLayoutProfile()),false,track,artwork);
         surface.backdrop(c,theme,resources,width,height);
         int veil=widgetBridge.wallpaperVeil(resources,theme);
@@ -258,6 +265,9 @@ public final class JsPitRenderer {
         surface.maskScreenCorners(c,theme,width,height,regions.scale);
     }
     private final GlassScreen glass=new GlassScreen();
+    private final ThemeScreen themeScreen=new ThemeScreen();
+    /** The pages a theme describes in its own file. */
+    public ThemeScreen themeScreen(){return themeScreen;}
     private boolean screenCorners=true;
     /** A picture of the screen inside another page has no black display corners. */
     public void setScreenCorners(boolean value){screenCorners=value;}

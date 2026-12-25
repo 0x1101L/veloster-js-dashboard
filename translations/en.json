@@ -612,5 +612,14 @@
   "4분": "4 min",
   "15초": "15 s",
   "30초": "30 s",
-  "45초": "45 s"
+  "45초": "45 s",
+  "타이어": "Tires",
+  "가장 낮은 바퀴": "Lowest tire",
+  "가장 높은 바퀴": "Highest tire",
+  "차이": "Difference",
+  "충전량": "Charge",
+  "전압": "Voltage",
+  "최근 5분": "Last 5 min",
+  "평균 연비": "Average economy",
+  "여러 바퀴": "Several tires"
 }

@@ -25,7 +25,7 @@ def main():
     parser.add_argument("--page", default="overview", choices=("overview", "f1", "gauges", "graphs", "performance", "settings"))
     parser.add_argument("--state", default="received", choices=("received", "waiting", "invalid", "held", "expired"))
     parser.add_argument("--lang", default="ko", choices=("ko", "en"))
-    parser.add_argument("--themes", default="glass_dock,glass_dock_dark,auto_rail")
+    parser.add_argument("--themes", default="glass_dock,glass_dock_dark,auto_rail,split_window_dark,split_window_light")
     parser.add_argument("--asset-root", type=Path, help=argparse.SUPPRESS)
     args = parser.parse_args()
     if args.log_path or args.follow_logs:

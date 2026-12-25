@@ -16,6 +16,7 @@ import com.veloster.dashboard.debugger.BluetoothRuntimeProbe;
 import com.veloster.dashboard.view.glass.GlassFrame;
 import com.veloster.dashboard.view.glass.GlassScreen;
 import com.veloster.dashboard.view.glass.GlassSettings;
+import com.veloster.dashboard.view.screen.ThemeScreen;
 import com.veloster.dashboard.view.overview.OverviewLayout;
 import com.veloster.dashboard.view.gauge.GaugeEditor;
 import com.veloster.dashboard.view.gauge.GaugeLayout;
@@ -269,7 +270,8 @@ public final class DashboardView extends View implements Runnable {
     /** True while UI interaction ripple, navigation slide, gauge damping, or media animation requires 60fps redraws. */
     public boolean hasActiveUiMotion(){
         long now=SystemClock.elapsedRealtime(),uiNow=SystemClock.uptimeMillis();
-        return (!media&&!glassActive(displayRegions())&&MediaBar.noticeVisible(displayRegions(),mediaBarPolicy,mediaNotices,mediaState.snapshot(now)))
+        return (!media&&!glassActive(displayRegions())&&!themeScreenActive(displayRegions())&&MediaBar.noticeVisible(displayRegions(),mediaBarPolicy,mediaNotices,mediaState.snapshot(now)))
+                ||jsRenderer.themeScreen().moving(now)
                 ||interactionController.hasActive(uiNow)
                 ||jsRenderer.hasActiveAnimations(uiNow);
     }
@@ -283,6 +285,7 @@ public final class DashboardView extends View implements Runnable {
             invalidate();long now=SystemClock.elapsedRealtime();
             if(glassActive(displayRegions()))delay=hasActiveUiMotion()?16:jsRenderer.glass().frameDelay(SystemClock.uptimeMillis());
             else if(hasActiveUiMotion())delay=16;
+            else if(!media&&(pageState.is(DashboardPage.GAUGES)||pageState.is(DashboardPage.F1))&&themeScreenActive(displayRegions()))delay=50;
             else if(!settingsVisible&&pageState.is(DashboardPage.GRAPHS))delay=250;
             if(now-lastDiagnostic>=5000) { lastDiagnostic=now;android.util.Log.i("VehicleDash",DATA.diagnostics(now));if(DATA.jsProfile())JsLogger.emit(now,DATA,DIAG.snapshot(now)); }
         }
@@ -353,6 +356,25 @@ public final class DashboardView extends View implements Runnable {
     private DashboardPage.Regions displayRegions(){return DashboardPage.regions(getWidth(),getHeight(),activeTheme,media);}
     /** The Glass Dock design draws its own dock, media card and music page in place of the shared shell and footer. */
     private boolean glassActive(DashboardPage.Regions display){return DATA.jsProfile()&&GlassScreen.supports(activeTheme,display);}
+    /** This page comes from the theme file; a page the file does not have keeps the shared shell. */
+    private boolean themeScreenActive(DashboardPage.Regions display){
+        String page=settingsVisible?null:media?"media":pageState.is(DashboardPage.OVERVIEW)?"overview":pageState.is(DashboardPage.GAUGES)?"gauges":pageState.is(DashboardPage.F1)?"f1":pageState.is(DashboardPage.GRAPHS)?"graphs":null;
+        return DATA.jsProfile()&&ThemeScreen.supports(activeTheme,display,page);
+    }
+    /** Actions a theme file may name. */
+    private void themeAction(String action){
+        if("page.overview".equals(action))selectMenuTarget(DashboardPage.OVERVIEW);
+        else if("page.f1".equals(action))selectMenuTarget(DashboardPage.F1);
+        else if("page.gauges".equals(action))selectMenuTarget(DashboardPage.GAUGES);
+        else if("page.graphs".equals(action))selectMenuTarget(DashboardPage.GRAPHS);
+        else if("page.settings".equals(action))selectMenuTarget(DashboardPage.SETTINGS);
+        else if("media.open".equals(action))media=true;
+        else if("media.previous".equals(action))requestMedia(-1);
+        else if("media.toggle".equals(action))requestMedia(0);
+        else if("media.next".equals(action))requestMedia(1);
+        else if("apps".equals(action))openHub(null);
+        else throw new IllegalArgumentException("unknown action: "+action);
+    }
     private boolean footerVisible(DashboardPage.Regions display,MediaState.Snapshot track){
         return !media&&!glassActive(display)&&MediaBar.footerVisible(display,mediaBarPolicy,track);
     }
@@ -1169,6 +1191,13 @@ public final class DashboardView extends View implements Runnable {
                 else if(action==MotionEvent.ACTION_DOWN){removeCallbacks(glassHold);postDelayed(glassHold,600);}
                 glassAction(result);return true;
             }
+        }
+        if(!blocked&&themeScreenActive(display)){
+            touching=settingsPageTouch=false;shellDown=-1;removeCallbacks(editHold);
+            String tapped=jsRenderer.themeScreen().touch(action,event.getX(),event.getY(),getHeight());
+            if(tapped!=null)themeAction(tapped);
+            if(jsRenderer.themeScreen().moving(SystemClock.elapsedRealtime())){removeCallbacks(this);post(this);}
+            invalidate();return true;
         }
         interactionTouch(event,display);
         if(action==MotionEvent.ACTION_DOWN)settingsPageTouch=false;

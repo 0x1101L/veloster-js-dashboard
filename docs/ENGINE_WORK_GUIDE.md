@@ -12,6 +12,7 @@ JS 대시보드 화면을 고치거나 테마를 만들 때 먼저 읽는 문서
 | Glass Dock 설정·진단 화면 | `view/glass/GlassSettings.java` |
 | Glass Dock의 유리판, 글자, 색 | `view/glass/GlassInk.java` |
 | Auto Rail 화면 | `view/JsPitRenderer.java`와 `view/overview`, `f1`, `gauge`, `graph`, `performance` |
+| 테마 파일로 배치한 화면(Split Window의 차량, 음악, 게이지, F1, 그래프) | 배치는 테마의 `layouts/overview.json`의 `screen`([형식](theme_engine_v3.md)), 부품은 `engine/widget_canvas`의 `screen/ScreenLayout.java`, 값 이름은 `view/screen/ThemeScreen.java` |
 | 테마 값을 엔진 스타일로 바꾸는 곳 | `view/widget/WidgetThemeBridge.java` |
 | 재질, 위젯 | `engine/widget_canvas/src` |
 | 테마 색·배치·글꼴 | `themes/assets/themes/<테마>/` ([형식](theme_engine_v3.md)) |
@@ -44,6 +45,10 @@ python3 tools/capture_screens.py --compare /tmp/before /tmp/after
 python3 scripts/test_ui.py                        # 화면 시험 전체
 python3 scripts/test.py                           # Java 시험 전체
 ```
+
+테마 파일로 배치한 화면은 `python3 tools/capture_trial_theme.py OUT`으로 상태별로 그려 봅니다. 앱에 넣기 전의 테마는 그 폴더를 뒤에 붙입니다.
+
+Split Window의 설정·성능 화면과 800×480이 아닌 화면은 공용 화면에 이 테마의 색과 평평한 재질을 입혀 씁니다.
 
 구조만 바꿨다면 달라진 그림이 없어야 합니다. 모양을 바꿨다면 목록에 나온 그림을 직접 봅니다. 이 확인은 데스크톱 렌더러와 합성 데이터로 합니다. 차에서의 속도, 터치, 글꼴은 차에서 따로 확인합니다.
 

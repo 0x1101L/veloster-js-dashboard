@@ -3,6 +3,7 @@ package com.veloster.dashboard.engine.canvas.plugins;
 
 import android.graphics.Canvas;
 import android.graphics.Paint;
+import android.graphics.Path;
 import android.graphics.RectF;
 import com.veloster.dashboard.engine.canvas.style.GraphStyle;
 import com.veloster.dashboard.engine.canvas.widget.GraphWidget;
@@ -56,11 +57,10 @@ public final class GraphWidgetPlugin implements WidgetPlugin {
         int save=canvas.save();
         try {
             canvas.clipRect(graph.x,graph.y,graph.x+graph.width,graph.y+graph.height);
+            if(style.smooth){drawSmooth(canvas,graph,style,paint,minX,maxX);return;}
             boolean[] connected = new boolean[count];
             for(int i=1;i<count;i++){
-                if(!graph.isValid(i-1)||!graph.isValid(i))continue;
-                if(graph.breaksBefore(i))continue;
-                if(graph.hasTimestampGapPolicy()&&graph.xAt(i)-graph.xAt(i-1)>2000)continue;
+                if(!joined(graph,i))continue;
                 float x1=graph.x+(graph.xAt(i-1)-minX)/(maxX-minX)*graph.width;
                 float x2=graph.x+(graph.xAt(i)-minX)/(maxX-minX)*graph.width;
                 float value1=clamp(graph.yAt(i-1),style.minY,style.maxY);
@@ -82,6 +82,48 @@ public final class GraphWidgetPlugin implements WidgetPlugin {
             paint.setColor(originalColor); paint.setStrokeWidth(originalStrokeWidth); paint.setTextSize(savedTextSize);
             if(originalStyle!=null) paint.setStyle(originalStyle);
         }
+    }
+    private static boolean joined(GraphWidget graph,int i){
+        return graph.isValid(i-1)&&graph.isValid(i)&&!graph.breaksBefore(i)
+                &&!(graph.hasTimestampGapPolicy()&&graph.xAt(i)-graph.xAt(i-1)>2000);
+    }
+    private Path path;
+    private Paint pen;
+    private void drawSmooth(Canvas canvas,GraphWidget graph,GraphStyle style,Paint paint,float minX,float maxX){
+        if(path==null){path=new Path();pen=new Paint(1);pen.setStrokeCap(Paint.Cap.ROUND);pen.setStrokeJoin(Paint.Join.ROUND);}
+        int count=graph.sampleCount();
+        float kx=graph.width/(maxX-minX),ky=graph.height/(style.maxY-style.minY),base=graph.y+graph.height,right=graph.x+graph.width;
+        for(int pass=style.areaColor==0?1:0;pass<2;pass++){
+            path.reset();
+            for(int i=0;i<count;){
+                if(!graph.isValid(i)){i++;continue;}
+                int a=i++;while(i<count&&joined(graph,i))i++;
+                int b=i-1;
+                float ax=graph.x+(graph.xAt(a)-minX)*kx,bx=graph.x+(graph.xAt(b)-minX)*kx;
+                path.moveTo(ax,smoothY(graph,style,a,base,ky));
+                // A single point still shows as a dot.
+                if(a==b){bx=ax+.1f;path.lineTo(bx,smoothY(graph,style,a,base,ky));}
+                for(int k=a;k<b;k++){
+                    int before=Math.max(a,k-1),after=Math.min(b,k+2);
+                    float y0=smoothY(graph,style,k,base,ky),y3=smoothY(graph,style,k+1,base,ky),low=Math.min(y0,y3),high=Math.max(y0,y3);
+                    float y1=Math.max(low,Math.min(high,y0+(y3-smoothY(graph,style,before,base,ky))/6));
+                    float y2=Math.max(low,Math.min(high,y3-(smoothY(graph,style,after,base,ky)-y0)/6));
+                    float x0=graph.xAt(k),x3=graph.xAt(k+1);
+                    path.cubicTo(graph.x+(x0+(x3-graph.xAt(before))/6-minX)*kx,y1,graph.x+(x3-(graph.xAt(after)-x0)/6-minX)*kx,y2,graph.x+(x3-minX)*kx,y3);
+                }
+                if(pass==0){
+                    float r=Math.min(style.areaRadius,graph.height),rr=Math.max(0,r-(right-bx)),lr=Math.max(0,r-(ax-graph.x));
+                    path.lineTo(bx,base-rr);if(rr>0)path.cubicTo(bx,base-rr*.45f,bx-rr*.55f,base,bx-rr,base);
+                    path.lineTo(ax+lr,base);if(lr>0)path.cubicTo(ax+lr*.45f,base,ax,base-lr*.45f,ax,base-lr);
+                    path.close();
+                }
+            }
+            if(pass==0){paint.setStyle(Paint.Style.FILL);paint.setColor(style.areaColor);canvas.drawPath(path,paint);}
+            else{pen.setStyle(Paint.Style.STROKE);pen.setStrokeWidth(style.strokeWidth);pen.setColor(style.lineColor);canvas.drawPath(path,pen);}
+        }
+    }
+    private float smoothY(GraphWidget graph,GraphStyle style,int i,float base,float scale){
+        return base-(clamp(graph.yAt(i),style.minY,style.maxY)-style.minY)*scale;
     }
     private void drawClippedLine(Canvas canvas, float x1, float y1, float x2, float y2,
                                  GraphWidget graph, Paint paint) {

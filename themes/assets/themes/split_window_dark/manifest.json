@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 3,
+  "id": "split_window_dark",
+  "displayName": "Split Window (Dark)",
+  "extends": "glass_dock",
+  "files": {"colors": "colors.json", "components": "components.json", "overview": "layouts/overview.json"}
+}

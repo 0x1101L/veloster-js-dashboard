@@ -94,6 +94,12 @@ public final class ThemeResources {
     private static Map<String,Bitmap> art(AssetManager assets,ThemeSpec spec){
         Map<String,Bitmap> result=new HashMap<String,Bitmap>();
         if(spec.id.startsWith("glass_dock"))for(String name:ART)result.put(name,bitmap(assets,spec.id,"art/"+name+".png"));
+        // "name":"theme/picture" in the screen of a theme file.
+        Object images=spec.screen()==null?null:spec.screen().get("images");
+        if(images instanceof Map)for(Map.Entry<?,?> image:((Map<?,?>)images).entrySet()){
+            String[] path=((String)image.getValue()).split("/");
+            result.put((String)image.getKey(),bitmap(assets,path[0],"art/"+path[1]+".png"));
+        }
         return result;
     }
 
