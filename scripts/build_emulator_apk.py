@@ -32,7 +32,7 @@ CHANGES = (
 def prepare(tree):
     """Copies the sources to tree and applies the emulator changes there; the repository is not modified."""
     skip = shutil.ignore_patterns("__pycache__", ".DS_Store")
-    for name in ("app", "compile-stubs", "engine", "screens", "scripts", "shared", "themes", "translations"):
+    for name in ("app", "compile-stubs", "engine", "scripts", "shared", "themes", "translations"):
         shutil.copytree(ROOT / name, tree / name, ignore=skip)
     for name, old, new in CHANGES:
         path = tree / name

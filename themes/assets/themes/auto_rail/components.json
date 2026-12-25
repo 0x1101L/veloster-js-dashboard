@@ -7,6 +7,35 @@
     "highlight": "#FFD8EBFF",
     "shadow": "#00000000"
   },
+  "assets": {
+    "background": ""
+  },
+  "mediaControls": "container",
+  "mediaFooter": {
+    "buttonBackground": false,
+    "containerVisible": true
+  },
+  "surfaceStyles": {
+    "navigationButton": "flat",
+    "controlButton": "flat",
+    "mediaButton": "flat",
+    "mediaContainer": "flat",
+    "navigationDock": "flat",
+    "dataCard": "flat",
+    "gearCard": "flat",
+    "panel": "flat",
+    "settingsGroup": "flat"
+  },
+  "fills": {
+    "settingsRow": "#00000000",
+    "navigation": "#FF242827",
+    "navigationSelected": "#FF3B4A63",
+    "gaugeToggle": "#FF313635"
+  },
+  "decorations": {
+    "overviewCardTopLine": false,
+    "navigationUnderline": "off"
+  },
   "surfaceMaterials": {
     "dataCard": {
       "radius": 22
@@ -23,11 +52,5 @@
     "mediaContainer": {
       "radius": 22
     }
-  },
-  "fills": {
-    "settingsRow": "#00000000",
-    "navigation": "#FF242827",
-    "navigationSelected": "#FF3B4A63",
-    "gaugeToggle": "#FF313635"
   }
 }

@@ -58,6 +58,8 @@ public final class ThemeCatalog {
         wallpapers=loaded.wallpapers;
     }
 
+    public static final String DEFAULT_ID="glass_dock";
+
     private ThemeCatalog(Map<String,ThemeSpec> values,Map<String,ThemeSpec.Wallpaper> backgrounds){
         themes=Collections.unmodifiableMap(new LinkedHashMap<String,ThemeSpec>(values));
         wallpapers=Collections.unmodifiableMap(new LinkedHashMap<String,ThemeSpec.Wallpaper>(backgrounds));
@@ -183,8 +185,7 @@ public final class ThemeCatalog {
                 }else throw new IllegalArgumentException("unsupported manifest version");
                 if(values.put(id,spec)!=null)throw new IllegalArgumentException("duplicate theme ID");
             }
-            ThemeSpec original=values.get("original");
-            if(original==null||!original.isOriginal())throw new IllegalArgumentException("catalog must contain Original");
+            if(!values.containsKey(DEFAULT_ID))throw new IllegalArgumentException("catalog must contain the default theme");
             for(ThemeSpec spec:values.values()){
                 if(spec.backgroundAsset.isEmpty()){
                     ThemeSpec.Wallpaper option=new ThemeSpec.Wallpaper(spec);
@@ -217,6 +218,7 @@ public final class ThemeCatalog {
         } catch(Exception e) {
             values.clear();
             backgrounds.clear();
+            // Broken theme files: the plain look built into the code keeps the dashboard usable.
             ThemeSpec original=ThemeSpec.original();
             values.put(original.id,original);
             ThemeSpec.Wallpaper color=new ThemeSpec.Wallpaper(original);
@@ -231,7 +233,7 @@ public final class ThemeCatalog {
     /** Test/compatibility constructor. Production loads the bundled JSON catalog. */
     public ThemeCatalog() {
         LinkedHashMap<String,ThemeSpec> values=new LinkedHashMap<String,ThemeSpec>();
-        values.put("original",ThemeSpec.original());values.put("aurora_focus",ThemeSpec.auroraFocus());
+        values.put("original",ThemeSpec.original());
         themes=Collections.unmodifiableMap(values);
         wallpapers=Collections.emptyMap();
     }
@@ -839,7 +841,11 @@ public final class ThemeCatalog {
     }
 
     public ThemeSpec find(String id){return themes.get(id);}
-    public ThemeSpec resolve(String id){ThemeSpec found=find(id);return found==null?themes.get("original"):found;}
+    /** Themes of older versions no longer exist; their saved ID opens the default theme. */
+    public ThemeSpec resolve(String id){
+        ThemeSpec found=find(id);if(found==null)found=find(DEFAULT_ID);
+        return found==null?themes.values().iterator().next():found;
+    }
     public int size(){return themes.size();}
     public Map<String,ThemeSpec> all(){return themes;}
     public ThemeSpec.Wallpaper findWallpaper(String id){return wallpapers.get(id);}

@@ -9,6 +9,11 @@
     "accent": "#FFA8C7FA",
     "warning": "#FFFDD663",
     "critical": "#FFF28B82",
-    "unavailable": "#FF9AA0A6"
+    "unavailable": "#FF9AA0A6",
+    "cutPanels": false
+  },
+  "palette": "theme",
+  "backdrop": {
+    "style": "solid"
   }
 }

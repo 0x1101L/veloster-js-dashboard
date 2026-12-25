@@ -20,8 +20,8 @@ public final class ThemeSettingsStore {
     }
 
     public String selectedId() {
-        try { return preferences.getString(KEY_ID, "original"); }
-        catch (ClassCastException e) { return "original"; }
+        try { return preferences.getString(KEY_ID, ThemeCatalog.DEFAULT_ID); }
+        catch (ClassCastException e) { return ThemeCatalog.DEFAULT_ID; }
     }
 
     public void save(String id) { preferences.edit().putString(KEY_ID, id).apply(); }

@@ -22,9 +22,9 @@
         "left": 0,
         "right": 0
       },
-      "itemGap": 0,
       "appearance": "dock",
-      "presentation": "icons"
+      "presentation": "icons",
+      "itemGap": 0
     },
     "topMenuBar": {
       "presentation": "icons"
