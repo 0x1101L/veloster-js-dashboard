@@ -51,6 +51,13 @@ public class GlassScreenHostTest {
   tap(500,206);tap(200,160);ok(screen()==number("PAGE_GROUP")&&!(Boolean)get(v,"selectionEditor"),"leaving an unfinished choice");
   tap(200,284);ok(screen()==number("LANGUAGE"),"language");t=tap(740,33);ok(screen()==number("LANGUAGE")&&t.contains("한국어"),"applying stays in the group "+t);
   tap(200,346);ok(screen()==number("DIAGNOSTICS")&&page()==GlassScreen.DIAGNOSTICS,"diagnostics");
+  // The page before diagnostics is still fading out while the editor already holds the new one.
+  for(float[] way:new float[][]{{200,98},{200,98,500,208},{200,160},{200,222},{200,284}}){
+   tap(43,440);tap(353,308);for(int i=0;i<way.length;i+=2)tap(way[i],way[i+1]);
+   ok(page()==GlassScreen.SETTINGS,"settings again");
+   drag(200,346,0);for(int i=0;i<8;i++){android.os.SystemClock.now+=40;DashboardDesktop.draw(v);}
+   ok(page()==GlassScreen.DIAGNOSTICS,"diagnostics from every page");
+  }
   tap(43,440);tap(353,308);ok(screen()==number("UI_GROUP"),"settings start at the first group again");
  }
  static int page0;static Field callbacks;

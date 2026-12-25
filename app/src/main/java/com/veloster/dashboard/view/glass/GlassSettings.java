@@ -31,12 +31,13 @@ public final class GlassSettings {
     private SettingsPageRenderer.Editor editor;
     private SettingsPageRenderer.Layout layout;
     private ThemeSpec theme;
+    private int laidOut;
     private WidgetInteractionController touch;
     private long now;
     GlassSettings(GlassInk ink,GlassIcons set){g=ink;icons=set;}
     /** The last page stays for the way out. */
     public void show(SettingsPageRenderer.Editor value,SettingsPageRenderer.Layout place,ThemeSpec look,WidgetInteractionController controller,long time){
-        editor=value;layout=place;theme=look;touch=controller;now=time;
+        editor=value;layout=place;laidOut=value.screen;theme=look;touch=controller;now=time;
     }
     private float press(String id){
         if(touch==null)return 0;
@@ -49,6 +50,8 @@ public final class GlassSettings {
         if(pane.x>300)sidebar();
         g.hero(pane.x,pane.y,pane.width,pane.height);
         header();
+        // On the way out to diagnostics the editor already holds the new page, which this layout does not fit.
+        if(editor.screen!=laidOut)return;
         if(editor.preview!=null){
             g.text(UiText.t("예시 데이터"),pane.right()-22,40,15,g.t.sub,GlassInk.MEDIUM,GlassInk.RIGHT);
             if(g.alpha<.6f)return;
