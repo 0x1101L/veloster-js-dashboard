@@ -7,7 +7,6 @@ import com.veloster.dashboard.theme.ThemeSurface;
 import com.veloster.dashboard.vehicle.Telemetry;
 import com.veloster.dashboard.vehicle.js.JsGearState;
 import com.veloster.dashboard.view.gauge.JsGaugeRenderer;
-import com.veloster.dashboard.view.widget.WidgetEngineFlags;
 import com.veloster.i18n.UiText;
 import java.util.Locale;
 
@@ -51,7 +50,7 @@ public final class JsOverviewRenderer {
                 float fraction=position?Math.max(0,Math.min(1,(Telemetry.displayValue(i,sample.value)-lo)/(hi-lo))):0;
                 cards.standard(c,layout,slot,headline?names[slot]:UiText.t(Telemetry.LABELS[i]),
                     value(samples,i),unit,color,headline&&i==0?rpmAccent(js,mode):theme.accent,layout.style(i),position,
-                    fraction,lo<0?-lo/(hi-lo):0,WidgetEngineFlags.isOverviewFullEnabled()?sample:null,lo,hi);
+                    fraction,lo<0?-lo/(hi-lo):0,sample,lo,hi);
             }
         }
     }

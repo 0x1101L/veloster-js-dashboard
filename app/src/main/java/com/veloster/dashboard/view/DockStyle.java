@@ -7,7 +7,6 @@ import android.graphics.RectF;
 import android.graphics.Shader;
 import com.veloster.dashboard.engine.canvas.core.InteractionFeedback;
 import com.veloster.dashboard.theme.ThemeSpec;
-import com.veloster.dashboard.view.widget.WidgetEngineFlags;
 import com.veloster.dashboard.view.widget.WidgetThemeBridge;
 
 /**
@@ -24,7 +23,7 @@ final class DockStyle {
     private final Shader[] tiles=new Shader[2*(DashboardPage.BACK+1)];
 
     static int of(ThemeSpec theme){
-        if(theme==null||!WidgetEngineFlags.isEnabled(WidgetEngineFlags.PIT)||!theme.shell().left()||!theme.shell().dock())return PLAIN;
+        if(theme==null||!theme.shell().left()||!theme.shell().dock())return PLAIN;
         return WidgetThemeBridge.glassDock(theme)?APP_TILES:WidgetThemeBridge.autoRail(theme)?ROUND_ICONS:PLAIN;
     }
     private static boolean dark(ThemeSpec theme){return ((theme.textPrimary>>8)&255)>127;}

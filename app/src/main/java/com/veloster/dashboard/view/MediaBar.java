@@ -1,7 +1,6 @@
 package com.veloster.dashboard.view;
 
 import android.graphics.Bitmap;
-import com.veloster.dashboard.view.widget.WidgetEngineFlags;
 import com.veloster.dashboard.view.widget.WidgetThemeBridge;
 import com.veloster.dashboard.engine.canvas.widget.BoxWidget;
 import com.veloster.dashboard.engine.canvas.widget.ControlWidget;
@@ -223,17 +222,15 @@ public final class MediaBar {
                             Bitmap artwork,RegionLayout l,boolean controls){
         Values v=l.values;
         if(!controls||hasContainer(theme)){
-            if(WidgetEngineFlags.isEnabled(WidgetEngineFlags.MEDIA)){
-                widgetBridge.updateBackdrop(resources,theme,SurfaceRole.MEDIA_CONTAINER,0,0,1);
-                widgetBridge.engineFor(theme,SurfaceRole.MEDIA_CONTAINER).drawBox(c,new BoxWidget(l.card.x,l.card.y,l.card.width,l.card.height),widgetBridge.boxStyle(theme,SurfaceRole.MEDIA_CONTAINER,theme.panel,theme.stroke,v.cardRadius,1),widgetBridge.paint());
-            }else surface.card(c,theme,SurfaceRole.MEDIA_CONTAINER,l.card.x,l.card.y,l.card.width,l.card.height,v.cardRadius,theme.panel);
+            widgetBridge.updateBackdrop(resources,theme,SurfaceRole.MEDIA_CONTAINER,0,0,1);
+            widgetBridge.engineFor(theme,SurfaceRole.MEDIA_CONTAINER).drawBox(c,new BoxWidget(l.card.x,l.card.y,l.card.width,l.card.height),widgetBridge.boxStyle(theme,SurfaceRole.MEDIA_CONTAINER,theme.panel,theme.stroke,v.cardRadius,1),widgetBridge.paint());
         }
         DashboardPage.Bounds art=l.cover;
-        int artSave=WidgetEngineFlags.isEnabled(WidgetEngineFlags.MEDIA)?widgetBridge.engineFor(theme,SurfaceRole.MEDIA_CONTAINER).beginInteraction(c,art.x,art.y,art.width,art.height,feedbackFor("media.side."+TOGGLE)):-1;
+        int artSave=widgetBridge.engineFor(theme,SurfaceRole.MEDIA_CONTAINER).beginInteraction(c,art.x,art.y,art.width,art.height,feedbackFor("media.side."+TOGGLE));
         float artRadius=theme.material.radius;
         paint.setColor(theme.panelRaised);
         surface.roundRect(c,theme,new RectF(art.x,art.y,art.right(),art.bottom()),artRadius,artRadius,paint);
-        if(WidgetEngineFlags.isEnabled(WidgetEngineFlags.MEDIA)&&art.width>0&&art.height>0){
+        if(art.width>0&&art.height>0){
             WidgetAssetLoader.LoadedImage image=WidgetAssetLoader.fromBitmap(artwork,false,0);
             widgetBridge.engineFor(theme,SurfaceRole.MEDIA_CONTAINER).drawImage(c,new ImageWidget(image.bitmap,art.x,art.y,art.width,art.height,image.status),widgetBridge.artworkStyle(theme,theme.panelRaised,squareArtwork(artwork)?artRadius:0),widgetBridge.paint());
             if(artwork==null)centeredRegionGlyph(c,theme,resources,"♪",art,v.emptyIconSize,theme.textSecondary);
@@ -247,16 +244,10 @@ public final class MediaBar {
         String source=track==null?"":track.source;
         String artist=track==null?"":track.artist;
         String title=track==null||track.title.length()==0?UiText.t("미디어 데이터 없음"):track.title;
-        if(WidgetEngineFlags.isEnabled(WidgetEngineFlags.MEDIA)){
-            long now=System.currentTimeMillis();
-            widgetMediaLine(c,theme,resources,"shell.media.title",title,l.title.x,l.title.y,l.title.width,l.title.height,0,v.titleSize,theme.textPrimary,true,now,0);
-            if(!artist.isEmpty())widgetMediaLine(c,theme,resources,"shell.media.artist",artist,l.details.x,l.details.y,l.details.width,l.details.height,0,v.artistSize,theme.textSecondary,true,now,1800);
-            if(!source.isEmpty())regionText(c,theme,resources,"shell.media.source",source,l.source,v.sourceSize,theme.textSecondary,false,false);
-        }else{
-            if(!source.isEmpty())regionText(c,theme,resources,"shell.media.source",source,l.source,v.sourceSize,theme.textSecondary,false,false);
-            marqueeText(c,theme,resources,"shell.media.title",title,l.title,v.titleSize,theme.textPrimary,true,0);
-            if(!artist.isEmpty())marqueeText(c,theme,resources,"shell.media.artist",artist,l.details,v.artistSize,theme.textSecondary,false,1800);
-        }
+        long now=System.currentTimeMillis();
+        widgetMediaLine(c,theme,resources,"shell.media.title",title,l.title.x,l.title.y,l.title.width,l.title.height,0,v.titleSize,theme.textPrimary,true,now,0);
+        if(!artist.isEmpty())widgetMediaLine(c,theme,resources,"shell.media.artist",artist,l.details.x,l.details.y,l.details.width,l.details.height,0,v.artistSize,theme.textSecondary,true,now,1800);
+        if(!source.isEmpty())regionText(c,theme,resources,"shell.media.source",source,l.source,v.sourceSize,theme.textSecondary,false,false);
 
         boolean hasProgress=track!=null&&track.hasProgress();
         float barHeight=hasProgress?v.progressHeight:Math.min(1,v.progressHeight);
@@ -299,47 +290,20 @@ public final class MediaBar {
         else surface.roundRect(c,theme,new RectF(left,top,left+w,top+h),rx,rx,image);
     }
     private void drawTransport(Canvas c,ThemeSpec theme,DashboardPage.Bounds b,int action,boolean playing,float unit){
-        if(WidgetEngineFlags.isEnabled(WidgetEngineFlags.MEDIA)){
-            if(hasButtons(theme))widgetControl(c,theme,b,action,playing,false,12);
-            if(buttonIcons)transportIcon(c,b,action,playing,unit,mediaIconColor(theme));
-            else if(!hasButtons(theme))centeredText(c,theme,null,"shell.media.transport."+buttonId(action),buttonLabel(action,playing),b.x,b.y,b.width,b.height,unit>=1?18:11,mediaIconColor(theme));
-            return;
-        }
-        boolean primary=action==PLAY;
-        boolean styled=hasButtons(theme)&&surface.draw(c,theme,SurfaceRole.MEDIA_BUTTON,b.x,b.y,b.width,b.height,
-                theme.panelRaised,primary?theme.accent:theme.stroke);
-        if(hasButtons(theme)&&!styled){
-            float radius=16*unit;
-            if(primary){
-                paint.setColor(theme.accent);
-                surface.roundRect(c,theme,new RectF(b.x,b.y,b.right(),b.bottom()),radius,radius,paint);
-            }else surface.legacyCard(c,theme,b.x,b.y,b.width,b.height,radius,theme.panelRaised);
-        }
-        int ink=mediaIconColor(theme);
-        if(buttonIcons)transportIcon(c,b,action,playing,unit,ink);
-        else centeredText(c,theme,null,"shell.media.transport."+buttonId(action),buttonLabel(action,playing),b.x,b.y,b.width,b.height,unit>=1?18:11,ink);
+        if(hasButtons(theme))widgetControl(c,theme,b,action,playing,false,12);
+        if(buttonIcons)transportIcon(c,b,action,playing,unit,mediaIconColor(theme));
+        else if(!hasButtons(theme))centeredText(c,theme,null,"shell.media.transport."+buttonId(action),buttonLabel(action,playing),b.x,b.y,b.width,b.height,unit>=1?18:11,mediaIconColor(theme));
+        return;
     }
     private void drawPanelTransport(Canvas c,ThemeSpec theme,ThemeResources resources,DashboardPage.Bounds b,int action,boolean playing,Values v){
-        if(WidgetEngineFlags.isEnabled(WidgetEngineFlags.MEDIA)){
-            int save=widgetBridge.engineFor(theme,SurfaceRole.MEDIA_CONTAINER).beginInteraction(c,b.x,b.y,b.width,b.height,feedbackFor("media.side."+action));
-            if(hasButtons(theme))widgetControl(c,theme,b,action,playing,false,12);
-            boolean disc=buttonIcons&&action==PLAY&&WidgetEngineFlags.isEnabled(WidgetEngineFlags.MEDIA)&&WidgetThemeBridge.autoRail(theme);
-            if(disc)playDisc(c,theme,b);
-            if(buttonIcons)panelTransportIcon(c,b,action,playing,v,disc?theme.background:mediaIconColor(theme));
-            else if(!hasButtons(theme))centeredText(c,theme,resources,"shell.media.transport."+buttonId(action),buttonLabel(action,playing),b.x,b.y,b.width,b.height,v.sideWidth>=72?18:12,mediaIconColor(theme));
-            widgetBridge.engineFor(theme,SurfaceRole.MEDIA_CONTAINER).endInteraction(c,save);
-            return;
-        }
-        boolean primary=action==PLAY;
-        boolean styled=hasButtons(theme)&&surface.draw(c,theme,SurfaceRole.MEDIA_BUTTON,b.x,b.y,b.width,b.height,
-                theme.panelRaised,primary?theme.accent:theme.stroke);
-        if(hasButtons(theme)&&!styled){
-            if(primary){paint.setColor(theme.accent);surface.roundRect(c,theme,new RectF(b.x,b.y,b.right(),b.bottom()),v.buttonRadius,v.buttonRadius,paint);}
-            else surface.legacyCard(c,theme,b.x,b.y,b.width,b.height,v.buttonRadius,theme.panelRaised);
-        }
-        int ink=mediaIconColor(theme);
-        if(buttonIcons)panelTransportIcon(c,b,action,playing,v,ink);
-        else centeredText(c,theme,resources,"shell.media.transport."+buttonId(action),buttonLabel(action,playing),b.x,b.y,b.width,b.height,v.sideWidth>=72?18:12,ink);
+        int save=widgetBridge.engineFor(theme,SurfaceRole.MEDIA_CONTAINER).beginInteraction(c,b.x,b.y,b.width,b.height,feedbackFor("media.side."+action));
+        if(hasButtons(theme))widgetControl(c,theme,b,action,playing,false,12);
+        boolean disc=buttonIcons&&action==PLAY&&WidgetThemeBridge.autoRail(theme);
+        if(disc)playDisc(c,theme,b);
+        if(buttonIcons)panelTransportIcon(c,b,action,playing,v,disc?theme.background:mediaIconColor(theme));
+        else if(!hasButtons(theme))centeredText(c,theme,resources,"shell.media.transport."+buttonId(action),buttonLabel(action,playing),b.x,b.y,b.width,b.height,v.sideWidth>=72?18:12,mediaIconColor(theme));
+        widgetBridge.engineFor(theme,SurfaceRole.MEDIA_CONTAINER).endInteraction(c,save);
+        return;
     }
     private static String buttonId(int action){return action==PREVIOUS?"previous":action==NEXT?"next":"play";}
     private static String buttonLabel(int action,boolean playing){
@@ -440,7 +404,7 @@ public final class MediaBar {
     public void drawAdaptive(Canvas c,ThemeSpec theme,ThemeResources resources,MediaState.Snapshot track,Bitmap artwork,boolean expanded,DashboardPage.Content content){
         DashboardPage.Bounds strip=content.footer(NONE);
         int stripColor=theme.panel;
-        if(theme.footerContainerVisible()&&WidgetEngineFlags.isEnabled(WidgetEngineFlags.MEDIA)){
+        if(theme.footerContainerVisible()){
             widgetBridge.updateBackdrop(resources,theme,SurfaceRole.MEDIA_CONTAINER,0,0,1);
             widgetBridge.engineFor(theme,SurfaceRole.MEDIA_CONTAINER).drawBox(c,new BoxWidget(strip.x,strip.y,strip.width,strip.height),widgetBridge.boxStyle(theme,SurfaceRole.MEDIA_CONTAINER,stripColor,theme.stroke,-1,theme.materialFor(SurfaceRole.MEDIA_CONTAINER).legacy()?0:1),widgetBridge.paint());
         }else if(theme.footerContainerVisible()&&!surface.draw(c,theme,SurfaceRole.MEDIA_CONTAINER,SurfaceRole.PANEL,strip.x,strip.y,strip.width,strip.height,stripColor,theme.stroke)){
@@ -451,34 +415,22 @@ public final class MediaBar {
             if(!controlsVisible&&action!=TOGGLE)continue;
             DashboardPage.Bounds b=content.footer(action);
             boolean selected=action==TOGGLE&&expanded;
-            if(WidgetEngineFlags.isEnabled(WidgetEngineFlags.MEDIA)){
-                boolean playing=action==PLAY&&track!=null&&track.playState==1;
-                int save=widgetBridge.engineFor(theme,SurfaceRole.MEDIA_CONTAINER).beginInteraction(c,b.x,b.y,b.width,b.height,feedbackFor("media.footer."+action));
-                if(theme.footerButtonBackground())widgetControl(c,theme,b,action,playing,selected,11);
-                if(action!=TOGGLE){
-                    if(buttonIcons){
-                        boolean disc=action==PLAY&&WidgetThemeBridge.autoRail(theme);
-                        if(disc)playDisc(c,theme,b);
-                        panelTransportIcon(c,b,action,playing,NORMAL,disc?theme.background:mediaIconColor(theme));
-                    }else if(!theme.footerButtonBackground())centeredText(c,theme,resources,"shell.media.compact.transport."+buttonId(action),buttonLabel(action,playing),b.x,b.y,b.width,b.height,11,mediaIconColor(theme));
-                }
-                if(save>=0)widgetBridge.engineFor(theme,SurfaceRole.MEDIA_CONTAINER).endInteraction(c,save);
-                continue;
-            }
-            DashboardPage.Bounds area=b;
-            if(theme.footerButtonBackground()&&!surface.draw(c,theme,SurfaceRole.MEDIA_BUTTON,area.x,area.y,area.width,area.height,
-                    selected?theme.panelRaised:theme.panel,selected?theme.accent:theme.stroke)){
-                rect(c,b,selected?theme.panelRaised:theme.panel);
-            }
+            boolean playing=action==PLAY&&track!=null&&track.playState==1;
+            int save=widgetBridge.engineFor(theme,SurfaceRole.MEDIA_CONTAINER).beginInteraction(c,b.x,b.y,b.width,b.height,feedbackFor("media.footer."+action));
+            if(theme.footerButtonBackground())widgetControl(c,theme,b,action,playing,selected,11);
             if(action!=TOGGLE){
-                boolean playing=action==PLAY&&track!=null&&track.playState==1;
-                if(buttonIcons)panelTransportIcon(c,b,action,playing,NORMAL,mediaIconColor(theme));
-                else centeredText(c,theme,resources,"shell.media.compact.transport."+buttonId(action),buttonLabel(action,playing),b.x,b.y,b.width,b.height,11,mediaIconColor(theme));
+                if(buttonIcons){
+                    boolean disc=action==PLAY&&WidgetThemeBridge.autoRail(theme);
+                    if(disc)playDisc(c,theme,b);
+                    panelTransportIcon(c,b,action,playing,NORMAL,disc?theme.background:mediaIconColor(theme));
+                }else if(!theme.footerButtonBackground())centeredText(c,theme,resources,"shell.media.compact.transport."+buttonId(action),buttonLabel(action,playing),b.x,b.y,b.width,b.height,11,mediaIconColor(theme));
             }
+            if(save>=0)widgetBridge.engineFor(theme,SurfaceRole.MEDIA_CONTAINER).endInteraction(c,save);
+            continue;
         }
-        int toggleSave=WidgetEngineFlags.isEnabled(WidgetEngineFlags.MEDIA)?widgetBridge.engineFor(theme,SurfaceRole.MEDIA_CONTAINER).beginInteraction(c,toggleZone.x,toggleZone.y,toggleZone.width,toggleZone.height,feedbackFor("media.footer."+TOGGLE)):-1;
+        int toggleSave=widgetBridge.engineFor(theme,SurfaceRole.MEDIA_CONTAINER).beginInteraction(c,toggleZone.x,toggleZone.y,toggleZone.width,toggleZone.height,feedbackFor("media.footer."+TOGGLE));
         DashboardPage.Bounds art=content.footer(TOGGLE);
-        if(WidgetEngineFlags.isEnabled(WidgetEngineFlags.MEDIA)&&art.width>0&&art.height>0){
+        if(art.width>0&&art.height>0){
             WidgetAssetLoader.LoadedImage image=WidgetAssetLoader.fromBitmap(artwork,false,0);
             int artBg=(artwork!=null||expanded)?theme.panelRaised:0;
             // Same 36px thumbnail as the legacy footer; the placeholder still fills the zone.
@@ -490,13 +442,8 @@ public final class MediaBar {
         float x=art.x+art.width+10,width=content.footer(PREVIOUS).x-x-10;
         String source=track==null||track.source.length()==0?UiText.t("음악"):track.source;
         String artist=track==null?"":track.artist;
-        if(WidgetEngineFlags.isEnabled(WidgetEngineFlags.MEDIA)){
-            widgetMediaLine(c,theme,resources,"shell.media.compact.source_artist",source+(artist.length()==0?"":" · "+artist),x,strip.y,width,strip.height,strip.y+15,11,theme.textSecondary,false,0,0);
-            widgetMediaLine(c,theme,resources,"shell.media.compact.title",track==null||track.title.length()==0?UiText.t("미디어 데이터 없음"):track.title,x,strip.y,width,strip.height,strip.y+36,14,theme.textPrimary,false,0,0);
-        }else{
-            text(c,theme,resources,"shell.media.compact.source_artist",source+(artist.length()==0?"":" · "+artist),x,strip.y+15,11,width,theme.textSecondary);
-            text(c,theme,resources,"shell.media.compact.title",track==null||track.title.length()==0?UiText.t("미디어 데이터 없음"):track.title,x,strip.y+36,14,width,theme.textPrimary);
-        }
+        widgetMediaLine(c,theme,resources,"shell.media.compact.source_artist",source+(artist.length()==0?"":" · "+artist),x,strip.y,width,strip.height,strip.y+15,11,theme.textSecondary,false,0,0);
+        widgetMediaLine(c,theme,resources,"shell.media.compact.title",track==null||track.title.length()==0?UiText.t("미디어 데이터 없음"):track.title,x,strip.y,width,strip.height,strip.y+36,14,theme.textPrimary,false,0,0);
         if(toggleSave>=0)widgetBridge.engineFor(theme,SurfaceRole.MEDIA_CONTAINER).endInteraction(c,toggleSave);
     }
     private void rect(Canvas c,DashboardPage.Bounds b,int color){

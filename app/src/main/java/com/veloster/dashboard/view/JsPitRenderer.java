@@ -1,7 +1,6 @@
 package com.veloster.dashboard.view;
 
 import com.veloster.dashboard.vehicle.*;
-import com.veloster.dashboard.view.widget.WidgetEngineFlags;
 import com.veloster.dashboard.view.widget.WidgetThemeBridge;
 import com.veloster.dashboard.engine.canvas.widget.BoxWidget;
 import com.veloster.dashboard.engine.canvas.widget.ControlWidget;
@@ -53,7 +52,7 @@ public final class JsPitRenderer {
             return;
         }
         float inset=theme.shell().dock()?2f:0f;
-        if(transitions.isNavSliding(now)&&WidgetEngineFlags.isEnabled(WidgetEngineFlags.PIT))
+        if(transitions.isNavSliding(now))
             widgetBridge.engineForMaterialName("flat").drawBox(c,new BoxWidget(transitions.navX(now)+inset,transitions.navY(now)+inset,Math.max(0,transitions.navW(now)-2*inset),Math.max(0,transitions.navH(now)-2*inset)),
                 com.veloster.dashboard.engine.canvas.style.WidgetStyle.of(0x28000000|(theme.accent&0xffffff),0,theme.accent,Math.min(b.width,b.height)/4f,0),widgetBridge.paint());
     }
@@ -136,7 +135,7 @@ public final class JsPitRenderer {
         animationTime=-1L;
         activeUiNow=uiNow;
         boolean expanded=media&&!regions.mediaEnabled;
-        boolean animateMedia=!regions.mediaEnabled&&(WidgetEngineFlags.isEnabled(WidgetEngineFlags.PIT)||WidgetEngineFlags.isEnabled(WidgetEngineFlags.MEDIA));
+        boolean animateMedia=!regions.mediaEnabled;
         widgetBridge.setInteractionContext(interactionController,uiNow);
         mediaBar.setInteractionContext(interactionController,uiNow);
         settingsRenderer.setInteractionContext(interactionController,uiNow);
@@ -153,10 +152,8 @@ public final class JsPitRenderer {
         if(jsProfile&&GlassScreen.supports(theme,regions)){drawGlass(c,width,height,cluster,model,samples,now,uiNow,target,track,regions);return;}
         clusterRenderer.prepare(model,samples,now,ShiftGuide.clamp(target,model.pdLayoutProfile()),false,track,artwork);
         surface.backdrop(c,theme,resources,width,height);
-        if(WidgetEngineFlags.isEnabled(WidgetEngineFlags.PIT)){
-            int veil=widgetBridge.wallpaperVeil(resources,theme);
-            if(veil!=0)c.drawColor(veil);
-        }
+        int veil=widgetBridge.wallpaperVeil(resources,theme);
+        if(veil!=0)c.drawColor(veil);
         if(!theme.shell().left()){
             c.save();c.clipRect(regions.topMenu.x,regions.topMenu.y,regions.topMenu.x+regions.topMenu.width,regions.topMenu.y+regions.topMenu.height);
             if("original".equals(theme.id)){
@@ -197,7 +194,7 @@ public final class JsPitRenderer {
         if(theme.shell().left()){
             DashboardPage.Bounds menuSurface=DashboardPage.leftMenuBounds(theme);
             if(DockStyle.of(theme)==DockStyle.ROUND_ICONS) { /* the rail is part of the background */ }
-            else if(WidgetEngineFlags.isEnabled(WidgetEngineFlags.PIT)&&theme.shell().dock()) {
+            else if(theme.shell().dock()) {
                 ThemeSpec.SurfaceRole role=ThemeSpec.SurfaceRole.NAVIGATION_DOCK;
                 widgetBridge.updateBackdrop(resources,theme,role,0,0,1);
                 widgetBridge.engineFor(theme,role).drawBox(c,new BoxWidget(menuSurface.x,menuSurface.y,menuSurface.width,menuSurface.height),widgetBridge.boxStyle(theme,role,theme.panel,theme.stroke,-1,1),widgetBridge.paint());
@@ -228,8 +225,7 @@ public final class JsPitRenderer {
         else if(cluster)clusterRenderer.drawAdaptive(c,content);
         else {overviewRenderer.draw(c,samples,overviewLayout,pdProfile,jsProfile,model.dctTemperatures(now),model.jsDriveMode(now),model.jsFuelTrial(now));}
         if(!expanded&&MediaBar.noticeVisible(regions,mediaBarPolicy,mediaNotices,track)){
-            if(WidgetEngineFlags.isEnabled(WidgetEngineFlags.MEDIA))mediaBar.drawNotice(c,theme,resources,track,artwork,content.notice(theme));
-            else clusterRenderer.drawMedia(c,content.notice(theme));
+            mediaBar.drawNotice(c,theme,resources,track,artwork,content.notice(theme));
         }
         c.restore();
         if(footer){
@@ -292,7 +288,7 @@ public final class JsPitRenderer {
     }
     private void box(Canvas c,float l,float t,float r,float b,int color){
         // A 1 px divider is not a surface: glass would replace the alpha of its colour.
-        if(WidgetEngineFlags.isEnabled(WidgetEngineFlags.PIT)&&r>=l&&b-t>1.5f){
+        if(r>=l&&b-t>1.5f){
             widgetBridge.updateBackdrop(resources,theme,ThemeSpec.SurfaceRole.PANEL,0,0,1);
             widgetBridge.engineFor(theme,ThemeSpec.SurfaceRole.PANEL).drawBox(c,new BoxWidget(l,t,r-l,b-t),widgetBridge.boxStyle(theme,ThemeSpec.SurfaceRole.PANEL,color,theme.stroke,0,0),widgetBridge.paint());
         }else{paint.setColor(color);c.drawRect(l,t,r,b,paint);}
@@ -312,13 +308,13 @@ public final class JsPitRenderer {
         float contentX=theme.shell().left()?x+w/2:DashboardPage.topMenuContentX(theme,bounds);
         if(pageMenu.segmented()&&!theme.shell().left()&&id<=DashboardPage.PERFORMANCE){
             InteractionFeedback fb=widgetBridge.feedbackFor("nav."+id);
-            if(WidgetEngineFlags.isEnabled(WidgetEngineFlags.PIT)&&fb.active)
+            if(fb.active)
                 widgetBridge.engineForMaterialName("flat").drawBoxWithFeedback(c,new BoxWidget(x,y,w,h),com.veloster.dashboard.engine.canvas.style.WidgetStyle.of((Math.round(255*.16f*fb.press)<<24)|(theme.accent&0xffffff),0,theme.accent,Math.min(w,h)/4f,0),widgetBridge.paint(),fb);
             if(icons)menuIcons.draw(c,id,contentX,y+h/2,on?theme.accent:theme.textSecondary);
             else centeredElement(c,"shell.menu.top."+menuElement(id),label,contentX,y+h/2+5,14,on?theme.accent:theme.color(com.veloster.dashboard.theme.ThemeSpec.ColorRole.ON_SURFACE_VARIANT),true);
             return;
         }
-        if(WidgetEngineFlags.isEnabled(WidgetEngineFlags.PIT)&&w>0&&h>0){
+        if(w>0&&h>0){
             ThemeSpec.SurfaceRole role=ThemeSpec.SurfaceRole.NAVIGATION_BUTTON;
             widgetBridge.updateBackdrop(resources,theme,role,0,0,1);
             if(theme.shell().dock()) {

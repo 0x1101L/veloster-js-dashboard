@@ -10,7 +10,6 @@ import com.veloster.dashboard.vehicle.Telemetry;
 import com.veloster.dashboard.view.DashboardPage;
 import com.veloster.dashboard.view.gauge.GaugeLayout;
 import com.veloster.dashboard.view.graph.GraphLayout;
-import com.veloster.dashboard.view.widget.WidgetEngineFlags;
 import com.veloster.dashboard.view.widget.WidgetThemeBridge;
 
 /**
@@ -40,7 +39,7 @@ public final class GlassScreen {
     private DashboardPage.Menu menu=new DashboardPage.Menu();
 
     public static boolean supports(ThemeSpec theme,DashboardPage.Regions regions){
-        return WidgetThemeBridge.glassDock(theme)&&WidgetEngineFlags.isEnabled(WidgetEngineFlags.PIT)&&theme.shell().left()&&!regions.mediaEnabled
+        return WidgetThemeBridge.glassDock(theme)&&theme.shell().left()&&!regions.mediaEnabled
             &&Math.abs(regions.displayWidth/regions.scale-800)<1&&Math.abs(regions.displayHeight/regions.scale-480)<1;
     }
     public void setTheme(ThemeSpec theme,ThemeResources resources){

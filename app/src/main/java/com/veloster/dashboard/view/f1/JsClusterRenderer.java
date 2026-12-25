@@ -17,7 +17,6 @@ import com.veloster.dashboard.view.widget.WidgetAssetLoader;
 import com.veloster.dashboard.engine.canvas.widget.TextWidget;
 import com.veloster.dashboard.engine.canvas.widget.ShiftIndicatorWidget;
 import com.veloster.dashboard.engine.canvas.style.ShiftIndicatorStyle;
-import com.veloster.dashboard.view.widget.WidgetEngineFlags;
 import com.veloster.dashboard.view.widget.WidgetThemeBridge;
 
 import com.veloster.dashboard.vehicle.js.JsGearState;
@@ -119,17 +118,10 @@ public final class JsClusterRenderer {
         float radius=Math.min(theme.material.radius,size/2);
         paint.setColor(theme.material.legacy()?0xff1c303b:theme.panel);
         surface.roundRect(c,theme,new RectF(x,y,x+size,y+size),radius,radius,paint);
-        if(WidgetEngineFlags.isEnabled(WidgetEngineFlags.CLUSTER)) {
-            WidgetAssetLoader.LoadedImage image=WidgetAssetLoader.fromBitmap(artwork,false,0);
-            widgetBridge.engineFor(theme,SurfaceRole.MEDIA_CONTAINER).drawImage(c,
-                    new ImageWidget(image.bitmap,x,y,size,size,image.status),
-                    widgetBridge.imageStyle(theme,radius,ImageStyle.Fit.CONTAIN),widgetBridge.paint());
-        }else if(artwork!=null){
-            MediaBar.drawArtwork(c,artwork,x,y,size,radius,theme,surface);
-        }else{
-            centeredElement(c,"shell","shell.notice.art.icon","♪",x+size/2,y+size*.61f,size*.35f,ThemePalette.accent(theme,0xffa4d9ef),true);
-            if(size>100)centeredElement(c,"shell","shell.notice.art.label","ALBUM ART",x+size/2,y+size*.84f,11,ThemePalette.secondary(theme,0xff91a5ae),false);
-        }
+        WidgetAssetLoader.LoadedImage image=WidgetAssetLoader.fromBitmap(artwork,false,0);
+        widgetBridge.engineFor(theme,SurfaceRole.MEDIA_CONTAINER).drawImage(c,
+                new ImageWidget(image.bitmap,x,y,size,size,image.status),
+                widgetBridge.imageStyle(theme,radius,ImageStyle.Fit.CONTAIN),widgetBridge.paint());
     }
     public void drawMedia(Canvas c,com.veloster.dashboard.view.DashboardPage.Bounds b){
         float top=MediaBar.noticeBounds(b,music==null?0:music.noticeAgeMs).y;
@@ -141,15 +133,9 @@ public final class JsClusterRenderer {
         String source=music==null||music.source.length()==0?"MEDIA":music.source;
         String title=music==null||music.title.length()==0?"—":music.title;
         String artist=music==null||music.artist.length()==0?"—":music.artist;
-        if(WidgetEngineFlags.isEnabled(WidgetEngineFlags.CLUSTER)) {
-            widgetBridge.engineFor(theme,SurfaceRole.MEDIA_CONTAINER).drawMedia(c,
-                    new MediaWidget(left,top,available,b.height,title,artist,WidgetThemeBridge.mediaPlaybackState(music,Telemetry.STALE_MS-1)),
-                    widgetBridge.mediaStyle(theme,0,2),widgetBridge.paint());
-        } else {
-        fittedElement(c,"shell","shell.notice.source",source,left,top+b.height*.20f,11,available,theme.accent,true);
-        ellipsisElement(c,"shell","shell.notice.title",title,left,top+b.height*.45f,21,available,theme.textPrimary);
-        ellipsisElement(c,"shell","shell.notice.artist",artist,left,top+b.height*.68f,13,available*.72f,theme.textSecondary);
-        }
+        widgetBridge.engineFor(theme,SurfaceRole.MEDIA_CONTAINER).drawMedia(c,
+                new MediaWidget(left,top,available,b.height,title,artist,WidgetThemeBridge.mediaPlaybackState(music,Telemetry.STALE_MS-1)),
+                widgetBridge.mediaStyle(theme,0,2),widgetBridge.paint());
         if(music!=null&&music.hasProgress()){
             float timeX=left+available*.75f,timeWidth=available*.25f;
             float drawn=fittedElement(c,"shell","shell.notice.position",MediaState.time(music.positionMs),timeX,top+b.height*.68f,12,timeWidth*.45f,theme.textPrimary,false);
@@ -167,8 +153,7 @@ public final class JsClusterRenderer {
         fittedElement(c,"f1",element+".value",v,x+0,423,25,99-0,ThemePalette.primary(theme,0xffe1edf2),false);
         fittedElement(c,"f1",element+".unit",unit,x+91+0,422,11,50,ThemePalette.secondary(theme,0xff91a5ae),false);
         float fraction=Math.max(0,Math.min(1,numeric(prefix)/maximum));
-        if(WidgetEngineFlags.isEnabled(WidgetEngineFlags.CLUSTER))widgetBar(c,x+148,403,208.4f,18,prefix,0,maximum,color);
-        else surface.levelBar(c,paint,x+148,403,208.4f,18,fraction,color,ThemePalette.stroke(theme,0xff303638),(brake?theme.brakeBarStyle():theme.pedalBarStyle()));
+        widgetBar(c,x+148,403,208.4f,18,prefix,0,maximum,color);
     }
     public void drawCluster(Canvas c){
         if(!theme.materialFor(SurfaceRole.DATA_CARD).legacy()&&!theme.hasF1()){
@@ -190,11 +175,7 @@ public final class JsClusterRenderer {
             paint.setColor(lit?color:(theme.material.legacy()?0xff252a2c:theme.stroke));c.drawCircle(x,79,10,paint);
             if(lit){paint.setColor(0x70ffffff);c.drawCircle(x-2,76,3,paint);}
         }
-        if(WidgetEngineFlags.isEnabled(WidgetEngineFlags.CLUSTER))widgetBar(c,18,105,764,3,"엔진 RPM",0,8000,theme.accent);
-        else {
-        box(c,18,105,782,108,ThemePalette.stroke(theme,0xff303638));
-        if(rpm>0)box(c,18,105,18+764*rpm/8000,108,ThemePalette.accent(theme,0xffa4d9ef));
-        }
+        widgetBar(c,18,105,764,3,"엔진 RPM",0,8000,theme.accent);
         f1End(c);
         f1Start(c,"gear",294,120,212,247);
         // Central gear is the primary cue, like a single-seat race display.
@@ -261,13 +242,9 @@ public final class JsClusterRenderer {
             if(legacy)c.clipRect(outer.x,outer.y,outer.right(),outer.bottom());
             int fill=gear?adaptiveGearColor():theme.panel;
             if(!"shift".equals(id)){
-                if(WidgetEngineFlags.isEnabled(WidgetEngineFlags.CLUSTER)) {
-                    widgetBridge.updateBackdrop(resources,theme,role,0,0,1);
-                    widgetBridge.engineFor(theme,role).drawBox(c,new BoxWidget(outer.x,outer.y,outer.width,outer.height),
-                            widgetBridge.boxStyle(theme,role,fill,theme.stroke,grid&&theme.materialFor(role).legacy()?content.f1Grid.radius:-1,1),widgetBridge.paint());
-                } else if(grid)surface.card(c,theme,role,outer.x,outer.y,outer.width,outer.height,content.f1Grid.radius,fill);
-                else surface.drawWithLegacy(c,theme,role,paint,
-                        outer.x,outer.y,outer.width,outer.height,fill,theme.stroke);
+                widgetBridge.updateBackdrop(resources,theme,role,0,0,1);
+                widgetBridge.engineFor(theme,role).drawBox(c,new BoxWidget(outer.x,outer.y,outer.width,outer.height),
+                        widgetBridge.boxStyle(theme,role,fill,theme.stroke,grid&&theme.materialFor(role).legacy()?content.f1Grid.radius:-1,1),widgetBridge.paint());
             }
             if(!legacy)c.clipRect(outer.x,outer.y,outer.right(),outer.bottom());
             com.veloster.dashboard.view.DashboardPage.Bounds b=adaptiveBody(content,outer,id,grid);
@@ -276,29 +253,16 @@ public final class JsClusterRenderer {
             if("shift".equals(id)){
                 adaptiveElementText(c,"f1.shift.title",cue.shift?"SHIFT ↑":"SHIFT / LED",b,0.36f,11,secondary,true,false,0.4f);
                 com.veloster.dashboard.view.DashboardPage.Bounds right=new com.veloster.dashboard.view.DashboardPage.Bounds(b.x+b.width*0.72f,b.y,b.width*0.28f,b.height);
-                adaptiveValueUnit(c,"f1.shift",String.valueOf(shiftTarget)," rpm",right,0.36f,11,secondary,grid||WidgetEngineFlags.isEnabled(WidgetEngineFlags.CLUSTER));
-                if(WidgetEngineFlags.isEnabled(WidgetEngineFlags.CLUSTER)) {
-                    boolean fresh=samples[0].valid&&samples[0].ageMs<=500;
-                    widgetBridge.engineFor(theme,SurfaceRole.DATA_CARD).drawShiftIndicator(c,
-                            new ShiftIndicatorWidget(b.x,b.y,b.width,b.height,cue.leds,cue.shift,
-                                    (frameTime/250)%2==0,Math.max(0,shiftTarget),fresh).withLedAlphas(transitions==null?null:transitions.updateShiftLeds(cue.leds,cue.shift,(frameTime/250)%2==0,fresh,transitionNowMs)),
-                            widgetBridge.shiftIndicatorStyle(theme).withLedsOnly(true),widgetBridge.paint());
-                } else {
-                float radius=Math.min(7,b.width/42);
-                for(int i=0;i<15;i++){
-                    boolean lit=cue.shift?(frameTime/250)%2==0:i<cue.leds;
-                    paint.setColor(lit?(i<5?theme.accent:i<10?theme.textPrimary:theme.critical):theme.stroke);
-                    c.drawCircle(b.x+radius+(b.width-2*radius)*i/14f,b.y+b.height*0.60f,radius,paint);
-                }
-                }
-                if(WidgetEngineFlags.isEnabled(WidgetEngineFlags.CLUSTER))widgetBar(c,b.x,b.y+b.height-3,b.width,3,"엔진 RPM",0,8000,theme.accent);
-                else {
-                box(c,b.x,b.y+b.height-3,b.x+b.width,b.y+b.height,theme.stroke);
-                box(c,b.x,b.y+b.height-3,b.x+b.width*Math.min(1,Math.max(0,numeric("엔진 RPM"))/8000),b.y+b.height,theme.accent);
-                }
+                adaptiveValueUnit(c,"f1.shift",String.valueOf(shiftTarget)," rpm",right,0.36f,11,secondary,true);
+                boolean fresh=samples[0].valid&&samples[0].ageMs<=500;
+                widgetBridge.engineFor(theme,SurfaceRole.DATA_CARD).drawShiftIndicator(c,
+                        new ShiftIndicatorWidget(b.x,b.y,b.width,b.height,cue.leds,cue.shift,
+                                (frameTime/250)%2==0,Math.max(0,shiftTarget),fresh).withLedAlphas(transitions==null?null:transitions.updateShiftLeds(cue.leds,cue.shift,(frameTime/250)%2==0,fresh,transitionNowMs)),
+                        widgetBridge.shiftIndicatorStyle(theme).withLedsOnly(true),widgetBridge.paint());
+                widgetBar(c,b.x,b.y+b.height-3,b.width,3,"엔진 RPM",0,8000,theme.accent);
             }else if("gear".equals(id)){
                 int ink=theme.background;
-                if(WidgetEngineFlags.isEnabled(WidgetEngineFlags.CLUSTER))ink=WidgetThemeBridge.readableInk(adaptiveGearColor(),ink,theme.textPrimary);
+                ink=WidgetThemeBridge.readableInk(adaptiveGearColor(),ink,theme.textPrimary);
                 adaptiveElementText(c,"f1.gear.title",pdProfile||jsProfile?"GEAR":"EMS GEAR",b,grid?0.13f:0.10f,14,ink,true,true,1);
                 if(middle)adaptiveElementText(c,"f1.gear.value",mainReading(id),b,grid?0.72f:0.74f,Math.min(theme.typography.gearSize,b.height*0.64f),ink,true,true,1);
                 else drawAdaptiveElement(c,"f1.gear.value",mainReading(id),b,grid?0.78f:0.84f,sideSize,ink,true,1);
@@ -326,8 +290,7 @@ public final class JsClusterRenderer {
                 com.veloster.dashboard.view.DashboardPage.Bounds valueBox=new com.veloster.dashboard.view.DashboardPage.Bounds(b.x+b.width*0.55f,b.y,b.width*0.45f,b.height);
                 adaptiveValueUnit(c,pedal?"f1.pedal":"f1.brake",value(prefix),pedal?" %":" bar",valueBox,grid?0.47f:0.50f,grid?19:23,primary,grid);
                 float barY=grid?b.y+b.height-4:b.y+b.height*0.82f;
-                if(WidgetEngineFlags.isEnabled(WidgetEngineFlags.CLUSTER))widgetBar(c,b.x,barY,b.width,grid?4:5,prefix,0,100,pedal?theme.accent:theme.critical);
-                else surface.levelBar(c,paint,b.x,barY,b.width,grid?4:5,numeric(prefix)/100,pedal?theme.accent:theme.critical,theme.stroke,(pedal?theme.pedalBarStyle():theme.brakeBarStyle()));
+                widgetBar(c,b.x,barY,b.width,grid?4:5,prefix,0,100,pedal?theme.accent:theme.critical);
             }
             c.restore();activeF1=null;
         }
@@ -342,7 +305,7 @@ public final class JsClusterRenderer {
         int left=node==null?0:node.left,top=node==null?0:node.top;
         int right=node==null?0:node.right,bottom=node==null?0:node.bottom;
         // Keep readings off the card outline when neither the grid nor the theme supplies side padding.
-        if(!grid&&!"shift".equals(id)&&left==0&&right==0&&WidgetEngineFlags.isEnabled(WidgetEngineFlags.CLUSTER))px=Math.min(10,outer.width*0.08f);
+        if(!grid&&!"shift".equals(id)&&left==0&&right==0)px=Math.min(10,outer.width*0.08f);
         return new com.veloster.dashboard.view.DashboardPage.Bounds(outer.x+left+px,outer.y+top+py,
                 Math.max(1,outer.width-left-right-2*px),Math.max(1,outer.height-top-bottom-2*py));
     }
@@ -375,11 +338,9 @@ public final class JsClusterRenderer {
         paint.setTypeface(unitFace);paint.setTextSize(unitSize);com.veloster.dashboard.theme.ThemeTextMetrics.record(unitId,paint.getTextSize());drawPreparedText(c,unitId,unit,x+valueWidth,y,nodeColor(color));
     }
     private void drawPreparedText(Canvas c,String id,String value,float x,float y,int color){
-        if(WidgetEngineFlags.isEnabled(WidgetEngineFlags.CLUSTER))
-            widgetBridge.engineFor(theme,SurfaceRole.DATA_CARD).drawText(c,
+        widgetBridge.engineFor(theme,SurfaceRole.DATA_CARD).drawText(c,
                     new TextWidget(x,y,id,value,paint.getTextSize()).withLayout(Paint.Align.LEFT,false,0,paint.getTypeface()),
                     widgetBridge.textStyle(theme,color),widgetBridge.paint());
-        else c.drawText(value,x,y,paint);
     }
     private void adaptiveElementText(Canvas c,String element,String value,
             com.veloster.dashboard.view.DashboardPage.Bounds b,float baseline,float size,int color,boolean bold,boolean center,float portion){
@@ -395,11 +356,9 @@ public final class JsClusterRenderer {
         else if(activeF1!=null&&activeF1.alignment!=null)factor="end".equals(activeF1.alignment)?1f:"center".equals(activeF1.alignment)?.5f:0;
         float x=b.x+(width-paint.measureText(value))*factor;
         paint.setStyle(Paint.Style.FILL);paint.setTextAlign(Paint.Align.LEFT);paint.setColor(nodeColor(color));com.veloster.dashboard.theme.ThemeTextMetrics.record(element,paint.getTextSize());
-        if(WidgetEngineFlags.isEnabled(WidgetEngineFlags.CLUSTER)) {
-            widgetBridge.engineFor(theme,SurfaceRole.DATA_CARD).drawText(c,
-                    new TextWidget(x,b.y+b.height*baseline,element,value,size).withLayout(Paint.Align.LEFT,false,0,paint.getTypeface()),
-                    widgetBridge.textStyle(theme,nodeColor(color)),widgetBridge.paint());
-        } else c.drawText(value,x,b.y+b.height*baseline,paint);
+        widgetBridge.engineFor(theme,SurfaceRole.DATA_CARD).drawText(c,
+                new TextWidget(x,b.y+b.height*baseline,element,value,size).withLayout(Paint.Align.LEFT,false,0,paint.getTypeface()),
+                widgetBridge.textStyle(theme,nodeColor(color)),widgetBridge.paint());
     }
     private float adaptiveElementSize(String element,String value,com.veloster.dashboard.view.DashboardPage.Bounds b,
             float baseline,float size,boolean bold,float portion){
