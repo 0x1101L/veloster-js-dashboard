@@ -1,0 +1,21 @@
+{
+  "screen": {
+    "images": {
+      "car": "side_view_light/car"
+    },
+    "colors": {
+      "background": "#FFF1F2F3",
+      "card": "#FFFFFFFF",
+      "ink": "#FF17191C",
+      "muted": "#FF5A5F67",
+      "line": "#FFA9AEB6",
+      "accent": "#FF2F63D8",
+      "art": "#FFE4E6E9",
+      "floor": "#FFDFE2E6",
+      "rule": "#FFCDD1D6",
+      "track": "#FFC9CDD3",
+      "area": "#262F63D8",
+      "bad": "#FFD0202E"
+    }
+  }
+}

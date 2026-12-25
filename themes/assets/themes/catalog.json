@@ -5,6 +5,8 @@
     "glass_dock_dark",
     "auto_rail",
     "split_window_dark",
-    "split_window_light"
+    "split_window_light",
+    "side_view_dark",
+    "side_view_light"
   ]
 }

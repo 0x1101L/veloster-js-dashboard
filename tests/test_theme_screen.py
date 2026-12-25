@@ -33,6 +33,31 @@ public class ScreenCheck{
   public String text(String k){return value;}public String label(String s){return s;}public float number(String k){return number;}public boolean flag(String k){return on;}
   public float[] track(String k){return track;}public long trackRevision(String k){return revision;}public float[] recent(String k){return track;}public int tint(String k){return tint;}public Bitmap image(String k){return null;}public Typeface face(int w){return Typeface.DEFAULT;}public long now(){return now;}
  }
+ /** Five pages with one dock, which has to reach every other page and the settings. */
+ static void sideView(Activity act,ThemeCatalog cat,PreviewProfile p,String name)throws Exception{
+  v=DashboardDesktop.create(act,p,true);v.setSize(800,480);DashboardDesktop.refreshEditorTheme(act,v,cat,name,false,"overview");
+  int[] pages={DashboardPage.OVERVIEW,DashboardPage.F1,DashboardPage.GAUGES,DashboardPage.GRAPHS};float[] x={37,286,438,514};int[] missing={10,8,9,10};
+  d.externalInput(true);d.clear();d.externalInput(true);
+  for(int i=0;i<4;i++){go(pages[i]);List<String> t=DashboardDesktop.draw(v).texts;check(count(t,"--")>=missing[i]-1,"empty page "+i+" "+t);}
+  for(int i=0;i<3;i++){
+   android.os.SystemClock.now+=500;put(2,92);put(29,38);put(14,31);put(26,14.1f);put(35,420);put(34,11.2f);put(17,.8f);put(18,34);put(19,35);put(20,33);put(21,32);
+   put(0,2400);put(7,60);put(8,103);put(Telemetry.TORQUE,165);put(30,40);put(10,12);put(13,62);d.externalDct(70,78,android.os.SystemClock.now);d.externalJs(Telemetry.JsDriveMode.NORMAL,Float.NaN);DashboardDesktop.draw(v);
+  }
+  String[][] shown={{"92°","11.2","34","35","33","32","0.8","38°","14.1"},{"60","D3","2400","NORMAL","165","92°","78°"},{"92°","0.8","78°","38°","165","14.1","40"},{"92°","38°","40%","12","−62°","최고","최저"}};
+  for(int i=0;i<4;i++){go(pages[i]);List<String> t=DashboardDesktop.draw(v).texts;has(t,"420","31°","10:24");has(t,shown[i]);check(!t.contains("--"),"page "+i+" "+t);}
+  // From every page, and from the music page, to every other one.
+  for(int from=0;from<4;from++)for(int i=0;i<4;i++){
+   go(pages[from]);DashboardDesktop.draw(v);tap(x[i],458);check(page(pages[i]),"dock "+from+" to "+i);
+   DashboardDesktop.draw(v);tap(362,458);check((Boolean)get(v,"media"),"music button");has(DashboardDesktop.draw(v).texts,"음악","420");
+   tap(x[i],458);check(!(Boolean)get(v,"media")&&page(pages[i]),"from music to "+i);
+  }
+  go(DashboardPage.OVERVIEW);DashboardDesktop.draw(v);tap(120,376);check((Boolean)get(v,"media"),"music card");DashboardDesktop.draw(v);
+  tap(686,458);check((Boolean)get(v,"settingsVisible"),"settings button");DashboardDesktop.draw(v);
+  go(DashboardPage.GRAPHS);DashboardDesktop.draw(v);tap(120,384);check(count(DashboardDesktop.draw(v).texts,"−62°")==2,"steering graph");
+  go(DashboardPage.F1);android.os.SystemClock.now+=100;put(0,6300);put(7,60);put(8,103);int side=DashboardDesktop.draw(v).pixel(300,140);check((side>>16&255)>(side&255)+80,"shift colour "+Integer.toHexString(side));
+  go(DashboardPage.OVERVIEW);Bitmap b=((ThemeResources)get(v,"activeThemeResources")).art("car");check(b!=null&&b.getWidth()==928&&b.getHeight()==352,"car picture");
+  v.setSize(1920,720);check(DashboardDesktop.draw(v).texts.contains("SPEED"),"wide display");
+ }
  /** The view keeps asking for frames, so a failure has to end the program itself. */
  public static void main(String[] a){try{run(a);System.exit(0);}catch(Throwable e){e.printStackTrace();System.exit(1);}}
  static void run(String[] a)throws Exception{
@@ -84,6 +109,7 @@ public class ScreenCheck{
   DashboardDesktop.fixture("received",p.fixture);d=(Telemetry)DashboardDesktop.field(DashboardView.class,"DATA");
   for(String name:a){
    check(cat.find(name)!=null,"theme did not load: "+name);
+   if(name.startsWith("side_view")){sideView(act,cat,p,name);continue;}
    v=DashboardDesktop.create(act,p,true);v.setSize(800,480);DashboardDesktop.refreshEditorTheme(act,v,cat,name,false,"overview");go(DashboardPage.OVERVIEW);
    d.externalInput(true);d.clear();d.externalInput(true);
    List<String> t=DashboardDesktop.draw(v).texts;check(count(t,"--")==6,"empty list "+t);
@@ -125,7 +151,7 @@ class ThemeScreenTest(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix='theme-screen-') as folder:
             folder = Path(folder)
             assets, names = ROOT / 'themes/assets', bundled_names()
-            self.assertEqual(['split_window_dark', 'split_window_light'], names)
+            self.assertEqual(['split_window_dark', 'split_window_light', 'side_view_dark', 'side_view_light'], names)
             java, classes = compile_runtime(folder)
             source = folder / 'ScreenCheck.java'
             source.write_text(HARNESS, encoding='utf-8')

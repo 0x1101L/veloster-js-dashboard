@@ -24,7 +24,7 @@ public class EmergencyHostTest {
  public static void main(String[] a)throws Exception{
   Activity act=new Activity();ThemeCatalog catalog=ThemeCatalog.load(act);
   PreviewProfile js=PreviewProfile.ALL[0];DashboardDesktop.fixture("received",js.fixture);d=(Telemetry)field("DATA").get(null);
-  for(String theme:new String[]{"glass_dock","glass_dock_dark","auto_rail","split_window_dark","split_window_light"})for(String language:new String[]{"ko","en"})for(int width:new int[]{800,1920}){
+  for(String theme:new String[]{"glass_dock","glass_dock_dark","auto_rail","split_window_dark","split_window_light","side_view_dark","side_view_light"})for(String language:new String[]{"ko","en"})for(int width:new int[]{800,1920}){
    LanguageSettings.save(act,language);LanguageSettings.init(act);
    v=DashboardDesktop.create(act,js,true);v.setSize(width,width==800?480:720);DashboardDesktop.refreshEditorTheme(act,v,catalog,theme,true,"overview");d.externalInput(true);
    Method open=DashboardView.class.getDeclaredMethod("selectMenuTarget",int.class);open.setAccessible(true);open.invoke(v,DashboardPage.SETTINGS);

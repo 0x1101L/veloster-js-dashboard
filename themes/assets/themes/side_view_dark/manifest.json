@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 3,
+  "id": "side_view_dark",
+  "displayName": "Side View (Dark)",
+  "extends": "glass_dock",
+  "files": {
+    "colors": "colors.json",
+    "components": "components.json",
+    "overview": "layouts/overview.json"
+  }
+}
