@@ -210,7 +210,7 @@ Liquid Glass와 Flat·Optics 파생 테마는 일반 카드 단위 위치 `value
 
 | `type` | 속성 |
 |---|---|
-| `box` | `color`, `to`(아래로 갈수록 바뀌는 색), `edge`(그 높이에서 바로 `to`로 바꿈), `outline`, `outlineWidth`, `radius`, `parts`, `tint`(그림에서 뽑은 어두운 색으로 칠함. 그림이 없으면 `color`), `turn`(`{"key", "scale", "limit"}`: 값에 따라 상자만 회전, 양수는 시계 방향), `enter`(나타날 때 안의 부품이 그 거리만큼 옆에서 0.22초 동안 들어옴. 애니메이션 줄이기를 켜면 바로 놓임) |
+| `box` | `color`, `to`(아래로 갈수록 바뀌는 색), `edge`(그 높이에서 바로 `to`로 바꿈), `outline`, `outlineWidth`, `radius`, `parts`, `tint`(그림에서 뽑은 어두운 색으로 칠함. 그림이 없으면 `color`), `turn`(`{"key", "scale", "limit"}`: 값에 따라 상자만 회전, 양수는 시계 방향), `enter`(나타날 때 안의 부품이 그 거리만큼 옆에서 0.22초 동안 들어옴. 애니메이션 줄이기를 켜면 바로 놓임), `row`(보이는 부품을 이 간격으로 나란히 놓고 가운데로 모음. `when`으로 숨은 부품은 자리를 남기지 않고, 부품의 x는 쓰지 않음) |
 | `text` | `at`은 `[x, 글자 기준선]`. `text`, `size`, `weight`, `color`, `align`, `maxWidth`, `overflow`(`fit`은 줄이고 `scroll`은 흘린다), `unit`(뒤에 붙는 작은 단위) |
 | `icon` | `at`은 `[x, y, 크기]`. `icon`, `color`, `line` |
 | `image` | `image`, `fit`, `radius`, `color`(그림이 없을 때) |
@@ -221,7 +221,7 @@ Liquid Glass와 Flat·Optics 파생 테마는 일반 카드 단위 위치 `value
 글자의 `{key}`는 받은 값으로 바뀐다. 받지 못하면 앞뒤 글자까지 합쳐 `--`로 표시한다.
 
 - 값: `coolant`, `intake`, `ambient`, `boost`, `battery`, `economy`, `range`, `steering`, `tire.fl`, `tire.fr`, `tire.rl`, `tire.rr`, `tire.low`, `tire.high`, `tire.gap`, `tire.where`(넷 다 받았을 때만), `gear`, `mode`, `pedal`, `brake`, `soc`, `speed`, `rpm`, `torque`, `dct`, `dct.name`, `g`, `g.max`(최근 5분), `g.across`, `g.along`, `clock`, `date`, 받은 신호 이름 뒤에 `.min`, `.max`(최근 5분의 최저, 최고), `media.elapsed`, `media.total`, `media.progress`, `media.title`, `media.artist`, `media.toggle`(아이콘 이름), `media.art`(그림)
-- 조건: `shift`(설정한 변속 시점에 닿음), `media.present`, `media.controls`, `media.bluetooth`(재생 소스가 블루투스)
+- 조건: `shift`(설정한 변속 시점에 닿음), `media.present`, `media.controls`, `media.bluetooth`(재생 소스가 블루투스), `page.overview`, `page.f1`, `page.gauges`, `page.graphs`(설정의 표시할 페이지에서 켜 둠)
 - 동작: `page.overview`, `page.f1`, `page.gauges`, `page.graphs`, `page.settings`, `media.open`, `media.previous`, `media.toggle`, `media.next`, `apps`
 
 파일은 화면을 처음 그릴 때 한 번 읽는다. 모르는 이름이나 범위를 벗어난 값이 있으면 이유와 함께 비상 화면이 나온다. 값이 그대로면 부품을 다시 만들지 않는다.

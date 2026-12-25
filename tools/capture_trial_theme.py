@@ -54,7 +54,9 @@ public class Trial{
    s.update(1,true,"Midnight Drive",true,"Neon Avenue",true,79000,true,222000,false,android.os.SystemClock.now);DashboardDesktop.draw(v);cover();page(a[t]+"-temperature");
    String[] list={"tires","battery","economy"};
    for(int i=0;i<3;i++){tap(360,138+62*i);page(a[t]+"-"+list[i]);}
-   tap(344,449);page(a[t]+"-media");tap(400,449);for(int i=0;i<30;i++){android.os.SystemClock.now+=100;values(59+i*.03);DashboardDesktop.draw(v);}page(a[t]+"-gauges");tap(288,449);page(a[t]+"-f1");values(62);put(0,6300);shot(a[t]+"-f1-shift");tap(456,449);page(a[t]+"-graphs");tap(120,310);page(a[t]+"-graphs-steering");
+   tap(372,449);page(a[t]+"-media");tap(428,449);for(int i=0;i<30;i++){android.os.SystemClock.now+=100;values(59+i*.03);DashboardDesktop.draw(v);}page(a[t]+"-gauges");tap(316,449);page(a[t]+"-f1");values(62);put(0,6300);shot(a[t]+"-f1-shift");tap(484,449);page(a[t]+"-graphs");tap(120,310);page(a[t]+"-graphs-steering");
+   DashboardPage.Menu menu=(DashboardPage.Menu)get(v,"pageMenu");m.invoke(v,DashboardPage.OVERVIEW);
+   menu.visible(DashboardPage.F1,false);menu.visible(DashboardPage.GRAPHS,false);page(a[t]+"-hidden-pages");menu.visible(DashboardPage.F1,true);menu.visible(DashboardPage.GRAPHS,true);
    for(int id:new int[]{DashboardPage.SETTINGS,DashboardPage.PERFORMANCE}){m.invoke(v,id);DashboardDesktop.draw(v);android.os.SystemClock.now+=900;shot(a[t]+(id==DashboardPage.SETTINGS?"-settings":"-performance"));}
   }
   System.exit(0); // The view keeps asking for frames.

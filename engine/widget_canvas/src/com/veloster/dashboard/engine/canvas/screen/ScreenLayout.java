@@ -70,13 +70,26 @@ public final class ScreenLayout {
     /** The part under a point that has an action; the topmost visible one wins. */
     private Part find(Part[] all,float x,float y,ScreenSource source){
         for(int i=all.length-1;i>=0;i--){
-            Part p=all[i];
-            if(!p.visible(source))continue;
-            Part inner=p.children==null?null:find(p.children,x,y,source);
-            if(inner!=null)return inner;
-            if(p.action!=null&&x>=p.x-p.reach&&y>=p.y-p.reach&&x<p.x+p.w+p.reach&&y<p.y+p.h+p.reach)return p;
+            Part hit=all[i].visible(source)?find(all[i],x,y,source):null;
+            if(hit!=null)return hit;
         }
         return null;
+    }
+    private Part find(Part p,float x,float y,ScreenSource source){
+        Part inner=null;
+        if(p.children!=null&&p.row<0)inner=find(p.children,x,y,source);
+        else if(p.children!=null){
+            float at=p.rowStart(source);
+            for(int i=0;i<p.children.length;i++){
+                Part child=p.children[i];
+                if(!child.visible(source))continue;
+                Part hit=find(child,x-at+child.x,y,source);
+                if(hit!=null)inner=hit;
+                at+=child.w+p.row;
+            }
+        }
+        if(inner!=null)return inner;
+        return p.action!=null&&x>=p.x-p.reach&&y>=p.y-p.reach&&x<p.x+p.w+p.reach&&y<p.y+p.h+p.reach?p:null;
     }
     public void setMotion(boolean value){motion=value;}
     /** True while something is on its way and frames should follow each other closely. */
@@ -103,6 +116,8 @@ public final class ScreenLayout {
         private final String when,whenChoice;
         private final boolean unless;
         Part[] children;
+        /** The gap between children that stand side by side, or -1 when each keeps its own place. */
+        float row=-1;
         Part(Map<String,Object> json,float ox,float oy,int need){
             List<Object> at=list(json.get("at"),"at",need);
             x=ox+number(at.get(0),"x",-4096,4096);y=oy+number(at.get(1),"y",-4096,4096);
@@ -127,7 +142,22 @@ public final class ScreenLayout {
             if(children!=null)inside(c,e,s);
             if(pressed==this){if(veil==null){veilBox=new BoxWidget(x,y,w,h);veil=WidgetStyle.of(0x30808080,0,radius(),0);}e.drawBox(c,veilBox,veil,paint);}
         }
-        void inside(Canvas c,CanvasWidgetEngine e,ScreenSource s){for(int i=0;i<children.length;i++)children[i].draw(c,e,s);}
+        void inside(Canvas c,CanvasWidgetEngine e,ScreenSource s){
+            if(row<0){for(int i=0;i<children.length;i++)children[i].draw(c,e,s);return;}
+            float at=rowStart(s);
+            for(int i=0;i<children.length;i++){
+                Part child=children[i];
+                if(!child.visible(s))continue;
+                c.save();c.translate(at-child.x,0);child.draw(c,e,s);c.restore();
+                at+=child.w+row;
+            }
+        }
+        /** Where the first visible child of a row starts, so that the visible ones are centred. */
+        final float rowStart(ScreenSource s){
+            float all=-row;
+            for(int i=0;i<children.length;i++)if(children[i].visible(s))all+=children[i].w+row;
+            return x+(w-all)/2;
+        }
         private WidgetStyle veil;
         private BoxWidget veilBox;
         float radius(){return 8;}
@@ -144,7 +174,7 @@ public final class ScreenLayout {
         private long drawn=-1,since;
         Box(Map<String,Object> json,float ox,float oy,int depth){
             super(json,ox,oy,4);
-            keys(json,"box","type","at","when","action","reach","color","to","edge","outline","outlineWidth","radius","tint","turn","enter","parts");
+            keys(json,"box","type","at","when","action","reach","color","to","edge","outline","outlineWidth","radius","tint","turn","enter","row","parts");
             int fill=color(json,"color",0),to=color(json,"to",0),line=color(json,"outline",0);
             style=WidgetStyle.of(fill,line,number(json,"radius",0,0,400),line==0?0:number(json,"outlineWidth",1,0,40));
             widget=new BoxWidget(x,y,w,h);
@@ -159,6 +189,11 @@ public final class ScreenLayout {
             if(turn!=null)keys(turn,"turn","key","scale","limit");
             turnKey=turn==null?null:string(turn,"key",null);turnScale=turn==null?0:number(turn,"scale",1,-10,10);turnLimit=turn==null?0:number(turn,"limit",360,0,360);
             if(json.containsKey("parts"))children=parts(json.get("parts"),x,y,depth+1);
+            if(json.containsKey("row")){
+                row=number(json,"row",0,0,400);
+                if(children==null)throw new IllegalArgumentException("a row needs parts");
+                for(Part child:children)if(child.w<=0)throw new IllegalArgumentException("parts in a row need a width");
+            }
         }
         float radius(){return style.cornerRadius;}
         /** With "enter" the content comes in from that far to the side whenever the box appears. */

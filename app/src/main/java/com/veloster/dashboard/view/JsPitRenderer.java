@@ -77,7 +77,7 @@ public final class JsPitRenderer {
     private final MenuIcons menuIcons=new MenuIcons();
     private final DockStyle dockStyle=new DockStyle();
     private DashboardPage.Menu pageMenu=new DashboardPage.Menu();
-    public void setPageMenu(DashboardPage.Menu value){pageMenu=value;}
+    public void setPageMenu(DashboardPage.Menu value){pageMenu=value;themeScreen.setPageMenu(value);}
     private int mediaBarPolicy=MediaBar.DEFAULT;
     private boolean mediaNotices=true;
     private final MediaBar mediaBar=new MediaBar(surface);

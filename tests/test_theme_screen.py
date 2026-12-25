@@ -71,6 +71,14 @@ public class ScreenCheck{
   c=new Canvas(100,50);l.draw(c,engine,s,"p");check(c.texts.equals(Arrays.asList("in"))&&c.commands.get(0).deviceX==70,"starts beside its place "+c.commands.get(0).deviceX);
   s.now=1000;c=new Canvas(100,50);l.draw(c,engine,s,"p");check(c.commands.get(0).deviceX==50&&!l.moving(1000),"at rest");
   l.draw(c,engine,s,"q");l.setMotion(false);l.draw(c=new Canvas(100,50),engine,s,"p");check(c.commands.get(0).deviceX==50&&!l.moving(1000),"no motion wanted");
+  // Parts in a row stand side by side in the middle; a hidden one leaves no gap, for the eye and for the finger.
+  rejected("[{\"type\":\"box\",\"at\":[0,0,9,9],\"row\":2}]","row needs parts");
+  rejected("[{\"type\":\"box\",\"at\":[0,0,9,9],\"row\":2,\"parts\":[{\"type\":\"text\",\"at\":[0,0],\"text\":\"x\"}]}]","need a width");
+  s=new Source();l=layout("[{\"type\":\"box\",\"at\":[10,0,80,20],\"row\":10,\"parts\":[{\"type\":\"box\",\"at\":[0,0,10,10],\"color\":\"#FFFF0000\",\"action\":\"one\"},{\"type\":\"box\",\"at\":[0,0,10,10],\"color\":\"#FF00FF00\",\"action\":\"two\",\"when\":\"on\"},{\"type\":\"box\",\"at\":[0,0,10,10],\"color\":\"#FF0000FF\",\"action\":\"three\"}]}]");
+  l.draw(c=new Canvas(100,50),engine,s,"p");check(c.pixel(30,5)==0xffff0000&&c.pixel(50,5)==0xff00ff00&&c.pixel(70,5)==0xff0000ff&&c.pixel(40,5)==0,"three in the middle");
+  l.touch(0,50,5,s);check("two".equals(l.touch(1,50,5,s)),"middle of three");l.touch(0,70,5,s);check("three".equals(l.touch(1,70,5,s)),"last of three");
+  s.on=false;l.draw(c=new Canvas(100,50),engine,s,"p");check(c.pixel(40,5)==0xffff0000&&c.pixel(60,5)==0xff0000ff&&c.pixel(50,5)==0&&c.pixel(30,5)==0,"two in the middle");
+  l.touch(0,60,5,s);check("three".equals(l.touch(1,60,5,s)),"last of two");l.touch(0,50,5,s);check(l.touch(1,50,5,s)==null,"between two");
   // A standing bar, a point that stays inside its circle, a turned box and a tinted one.
   s=new Source();l=layout("[{\"type\":\"bar\",\"at\":[0,0,10,40],\"key\":\"x\",\"range\":[0,1],\"color\":\"#FFFF0000\",\"grow\":\"up\"},{\"type\":\"dot\",\"at\":[20,0,40,40],\"across\":\"x\",\"along\":\"x\",\"range\":0.1,\"size\":4,\"color\":\"#FF00FF00\",\"trail\":5},{\"type\":\"box\",\"at\":[70,18,24,4],\"color\":\"#FF0000FF\",\"turn\":{\"key\":\"x\",\"scale\":10,\"limit\":90}}]");
   l.draw(c=new Canvas(100,50),engine,s,"p");check(c.pixel(5,30)==0xffff0000&&c.pixel(5,10)==0,"bar stands on its foot");check(c.pixel(54,6)==0xff00ff00,"point on the rim");check(c.pixel(72,20)==0xff0000ff,"box a little turned");
@@ -97,19 +105,25 @@ public class ScreenCheck{
    t=choose(1);has(t,"33","35","2","여러 바퀴","34");check(count(t,"psi")==7&&!t.contains("92°"),"tires "+t);
    put(21,34);t=DashboardDesktop.draw(v).texts;has(t,"뒤 왼쪽");
    has(choose(2),"14.1","82");has(choose(3),"11.2","420");
-   tap(400,449);check(page(DashboardPage.GAUGES),"gauge button");t=DashboardDesktop.draw(v).texts;has(t,"D3","SPORT","0.50","−62°","92°","78°","21°");check(!t.contains("--"),"driving page "+t);
-   tap(344,449);check((Boolean)get(v,"media"),"music button");t=DashboardDesktop.draw(v).texts;has(t,"10:24","12월 25일 금요일","8°","420","음악");
-   tap(400,449);check(!(Boolean)get(v,"media")&&page(DashboardPage.GAUGES),"from music to gauges");
-   tap(37,449);check(page(DashboardPage.OVERVIEW),"back to the car");has(DashboardDesktop.draw(v).texts,"11.2");
-   DashboardDesktop.draw(v);tap(288,449);check(page(DashboardPage.F1),"F1 button");
+   tap(428,449);check(page(DashboardPage.GAUGES),"gauge button");t=DashboardDesktop.draw(v).texts;has(t,"D3","SPORT","0.50","−62°","92°","78°","21°");check(!t.contains("--"),"driving page "+t);
+   tap(372,449);check((Boolean)get(v,"media"),"music button");t=DashboardDesktop.draw(v).texts;has(t,"10:24","12월 25일 금요일","8°","420","음악");
+   tap(428,449);check(!(Boolean)get(v,"media")&&page(DashboardPage.GAUGES),"from music to gauges");
+   tap(260,449);check(page(DashboardPage.OVERVIEW),"back to the car");has(DashboardDesktop.draw(v).texts,"11.2");
+   DashboardDesktop.draw(v);tap(316,449);check(page(DashboardPage.F1),"F1 button");
    for(int rpm:new int[]{2400,6300}){
     android.os.SystemClock.now+=100;put(0,rpm);put(7,60);put(8,103);put(Telemetry.TORQUE,165);t=DashboardDesktop.draw(v).texts;has(t,rpm+"","60","D3","165","SPORT");
     // Past the shift point the bar turns red.
     int side=DashboardDesktop.draw(v).pixel(310,180);check((side>>16&255)>(side&255)+80==(rpm==6300),"shift colour at "+rpm+" "+Integer.toHexString(side));
    }
-   tap(456,449);check(page(DashboardPage.GRAPHS),"graph button");android.os.SystemClock.now+=1000;put(2,95);t=DashboardDesktop.draw(v).texts;has(t,"최고","최저","95","92","°C");
+   tap(484,449);check(page(DashboardPage.GRAPHS),"graph button");android.os.SystemClock.now+=1000;put(2,95);t=DashboardDesktop.draw(v).texts;has(t,"최고","최저","95","92","°C");
    tap(120,310);DashboardDesktop.draw(v);android.os.SystemClock.now+=300;put(13,62);t=DashboardDesktop.draw(v).texts;check(count(t,"−62")==3&&!t.contains("°C"),"steering graph "+t);go(DashboardPage.OVERVIEW);
    DashboardDesktop.draw(v);tap(763,449);check((Boolean)get(v,"settingsVisible"),"settings");DashboardDesktop.draw(v);go(DashboardPage.OVERVIEW);
+   // Pages switched off in the settings leave the dock and the rest moves together: car, music, gauges, apps.
+   DashboardPage.Menu menu=(DashboardPage.Menu)get(v,"pageMenu");menu.visible(DashboardPage.F1,false);menu.visible(DashboardPage.GRAPHS,false);
+   DashboardDesktop.draw(v);tap(400,449);check(!(Boolean)get(v,"media")&&page(DashboardPage.OVERVIEW),"between two buttons");
+   tap(428,449);check(page(DashboardPage.GAUGES),"gauges after hiding");DashboardDesktop.draw(v);tap(316,449);check(page(DashboardPage.OVERVIEW),"car after hiding");
+   DashboardDesktop.draw(v);tap(372,449);check((Boolean)get(v,"media"),"music after hiding");DashboardDesktop.draw(v);tap(763,449);check((Boolean)get(v,"settingsVisible"),"settings stay");
+   go(DashboardPage.OVERVIEW);menu.visible(DashboardPage.F1,true);menu.visible(DashboardPage.GRAPHS,true);
    // The file states 800 by 480 only: other shapes keep the shared page.
    v.setSize(1920,720);check(DashboardDesktop.draw(v).texts.contains("SPEED"),"wide display");
   }

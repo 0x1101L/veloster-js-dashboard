@@ -81,6 +81,9 @@ public final class ThemeScreen implements ScreenSource {
         c.restore();
     }
     /** Action of a completed tap in display pixels, or null. */
+    /** The pages the user keeps in the menu; "page.f1" and the like ask for them. */
+    public void setPageMenu(DashboardPage.Menu value){pageMenu=value;}
+    private DashboardPage.Menu pageMenu=new DashboardPage.Menu();
     public String touch(int action,float x,float y,int displayHeight){
         if(clock==null)return null;
         float scale=layout().height/(float)displayHeight;
@@ -180,6 +183,10 @@ public final class ThemeScreen implements ScreenSource {
     }
     public boolean flag(String key){
         if("shift".equals(key))return data.shift();
+        if("page.overview".equals(key))return pageMenu.visible(DashboardPage.OVERVIEW);
+        if("page.f1".equals(key))return pageMenu.visible(DashboardPage.F1);
+        if("page.gauges".equals(key))return pageMenu.visible(DashboardPage.GAUGES);
+        if("page.graphs".equals(key))return pageMenu.visible(DashboardPage.GRAPHS);
         if("media.present".equals(key))return media!=null&&media.source!=null&&media.source.length()>0;
         if("media.controls".equals(key))return controls;
         if("media.bluetooth".equals(key))return media!=null&&"Bluetooth".equals(media.source);

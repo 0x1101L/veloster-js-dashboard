@@ -132,6 +132,19 @@
         "reach": 7,
         "parts": [{"type": "icon", "at": [7, 7, 24], "icon": "$icon", "color": "onTile"}]
       },
+      "tileOn": {
+        "type": "box",
+        "at": [0, 0, 38, 38],
+        "color": "$top",
+        "radius": 9.5,
+        "to": "$bottom",
+        "action": "$action",
+        "reach": 7,
+        "parts": [
+          {"type": "box", "at": [-4.5, -4.5, 47, 47], "radius": 13, "outline": "selected", "outlineWidth": 2},
+          {"type": "icon", "at": [7, 7, 24], "icon": "$icon", "color": "onTile"}
+        ]
+      },
       "choice": {
         "type": "box",
         "at": [0, 0, 160, 54],
@@ -407,19 +420,40 @@
           "color": "panel",
           "radius": 12,
           "parts": [
-            {"type": "box", "at": [7.5, 1.5, 47, 47], "radius": 13, "outline": "selected", "outlineWidth": 2},
-            {"use": "tile", "at": [12, 6, 38, 38], "with": {"icon": "car", "action": "page.overview", "top": "#FF7F90BD", "bottom": "#FF56658F"}},
-            {"use": "tile", "at": [263, 6, 38, 38], "with": {"icon": "flag", "action": "page.f1", "top": "#FF5B5E66", "bottom": "#FF2B2D32"}},
-            {"use": "tile", "at": [319, 6, 38, 38], "with": {"icon": "note", "action": "media.open", "top": "#FF8C5CF0", "bottom": "#FF5E2FD0"}},
-            {"use": "tile", "at": [375, 6, 38, 38], "with": {"icon": "gauge", "action": "page.gauges", "top": "#FF3FCAA2", "bottom": "#FF1A9A78"}},
-            {"use": "tile", "at": [431, 6, 38, 38], "with": {"icon": "graph", "action": "page.graphs", "top": "#FF48A9FB", "bottom": "#FF1673EA"}},
             {
               "type": "box",
-              "at": [487, 6, 38, 38],
-              "radius": 9.5,
-              "action": "apps",
-              "reach": 7,
-              "parts": [{"type": "icon", "at": [7, 7, 24], "icon": "apps", "color": "ink"}]
+              "at": [62, 6, 664, 38],
+              "row": 18,
+              "parts": [
+                {
+                  "use": "tileOn",
+                  "at": [0, 0, 38, 38],
+                  "with": {"icon": "car", "action": "page.overview", "top": "#FF7F90BD", "bottom": "#FF56658F"},
+                  "when": "page.overview"
+                },
+                {"use": "tile", "at": [0, 0, 38, 38], "with": {"icon": "flag", "action": "page.f1", "top": "#FF5B5E66", "bottom": "#FF2B2D32"}, "when": "page.f1"},
+                {"use": "tile", "at": [0, 0, 38, 38], "with": {"icon": "note", "action": "media.open", "top": "#FF8C5CF0", "bottom": "#FF5E2FD0"}},
+                {
+                  "use": "tile",
+                  "at": [0, 0, 38, 38],
+                  "with": {"icon": "gauge", "action": "page.gauges", "top": "#FF3FCAA2", "bottom": "#FF1A9A78"},
+                  "when": "page.gauges"
+                },
+                {
+                  "use": "tile",
+                  "at": [0, 0, 38, 38],
+                  "with": {"icon": "graph", "action": "page.graphs", "top": "#FF48A9FB", "bottom": "#FF1673EA"},
+                  "when": "page.graphs"
+                },
+                {
+                  "type": "box",
+                  "at": [0, 0, 38, 38],
+                  "radius": 9.5,
+                  "action": "apps",
+                  "reach": 7,
+                  "parts": [{"type": "icon", "at": [7, 7, 24], "icon": "apps", "color": "ink"}]
+                }
+              ]
             },
             {
               "type": "box",
@@ -514,19 +548,40 @@
           "color": "panel",
           "radius": 12,
           "parts": [
-            {"type": "box", "at": [314.5, 1.5, 47, 47], "radius": 13, "outline": "selected", "outlineWidth": 2},
-            {"use": "tile", "at": [12, 6, 38, 38], "with": {"icon": "car", "action": "page.overview", "top": "#FF7F90BD", "bottom": "#FF56658F"}},
-            {"use": "tile", "at": [263, 6, 38, 38], "with": {"icon": "flag", "action": "page.f1", "top": "#FF5B5E66", "bottom": "#FF2B2D32"}},
-            {"use": "tile", "at": [319, 6, 38, 38], "with": {"icon": "note", "action": "media.open", "top": "#FF8C5CF0", "bottom": "#FF5E2FD0"}},
-            {"use": "tile", "at": [375, 6, 38, 38], "with": {"icon": "gauge", "action": "page.gauges", "top": "#FF3FCAA2", "bottom": "#FF1A9A78"}},
-            {"use": "tile", "at": [431, 6, 38, 38], "with": {"icon": "graph", "action": "page.graphs", "top": "#FF48A9FB", "bottom": "#FF1673EA"}},
             {
               "type": "box",
-              "at": [487, 6, 38, 38],
-              "radius": 9.5,
-              "action": "apps",
-              "reach": 7,
-              "parts": [{"type": "icon", "at": [7, 7, 24], "icon": "apps", "color": "ink"}]
+              "at": [62, 6, 664, 38],
+              "row": 18,
+              "parts": [
+                {
+                  "use": "tile",
+                  "at": [0, 0, 38, 38],
+                  "with": {"icon": "car", "action": "page.overview", "top": "#FF7F90BD", "bottom": "#FF56658F"},
+                  "when": "page.overview"
+                },
+                {"use": "tile", "at": [0, 0, 38, 38], "with": {"icon": "flag", "action": "page.f1", "top": "#FF5B5E66", "bottom": "#FF2B2D32"}, "when": "page.f1"},
+                {"use": "tileOn", "at": [0, 0, 38, 38], "with": {"icon": "note", "action": "media.open", "top": "#FF8C5CF0", "bottom": "#FF5E2FD0"}},
+                {
+                  "use": "tile",
+                  "at": [0, 0, 38, 38],
+                  "with": {"icon": "gauge", "action": "page.gauges", "top": "#FF3FCAA2", "bottom": "#FF1A9A78"},
+                  "when": "page.gauges"
+                },
+                {
+                  "use": "tile",
+                  "at": [0, 0, 38, 38],
+                  "with": {"icon": "graph", "action": "page.graphs", "top": "#FF48A9FB", "bottom": "#FF1673EA"},
+                  "when": "page.graphs"
+                },
+                {
+                  "type": "box",
+                  "at": [0, 0, 38, 38],
+                  "radius": 9.5,
+                  "action": "apps",
+                  "reach": 7,
+                  "parts": [{"type": "icon", "at": [7, 7, 24], "icon": "apps", "color": "ink"}]
+                }
+              ]
             },
             {
               "type": "box",
@@ -612,19 +667,40 @@
           "color": "panel",
           "radius": 12,
           "parts": [
-            {"type": "box", "at": [370.5, 1.5, 47, 47], "radius": 13, "outline": "selected", "outlineWidth": 2},
-            {"use": "tile", "at": [12, 6, 38, 38], "with": {"icon": "car", "action": "page.overview", "top": "#FF7F90BD", "bottom": "#FF56658F"}},
-            {"use": "tile", "at": [263, 6, 38, 38], "with": {"icon": "flag", "action": "page.f1", "top": "#FF5B5E66", "bottom": "#FF2B2D32"}},
-            {"use": "tile", "at": [319, 6, 38, 38], "with": {"icon": "note", "action": "media.open", "top": "#FF8C5CF0", "bottom": "#FF5E2FD0"}},
-            {"use": "tile", "at": [375, 6, 38, 38], "with": {"icon": "gauge", "action": "page.gauges", "top": "#FF3FCAA2", "bottom": "#FF1A9A78"}},
-            {"use": "tile", "at": [431, 6, 38, 38], "with": {"icon": "graph", "action": "page.graphs", "top": "#FF48A9FB", "bottom": "#FF1673EA"}},
             {
               "type": "box",
-              "at": [487, 6, 38, 38],
-              "radius": 9.5,
-              "action": "apps",
-              "reach": 7,
-              "parts": [{"type": "icon", "at": [7, 7, 24], "icon": "apps", "color": "ink"}]
+              "at": [62, 6, 664, 38],
+              "row": 18,
+              "parts": [
+                {
+                  "use": "tile",
+                  "at": [0, 0, 38, 38],
+                  "with": {"icon": "car", "action": "page.overview", "top": "#FF7F90BD", "bottom": "#FF56658F"},
+                  "when": "page.overview"
+                },
+                {"use": "tile", "at": [0, 0, 38, 38], "with": {"icon": "flag", "action": "page.f1", "top": "#FF5B5E66", "bottom": "#FF2B2D32"}, "when": "page.f1"},
+                {"use": "tile", "at": [0, 0, 38, 38], "with": {"icon": "note", "action": "media.open", "top": "#FF8C5CF0", "bottom": "#FF5E2FD0"}},
+                {
+                  "use": "tileOn",
+                  "at": [0, 0, 38, 38],
+                  "with": {"icon": "gauge", "action": "page.gauges", "top": "#FF3FCAA2", "bottom": "#FF1A9A78"},
+                  "when": "page.gauges"
+                },
+                {
+                  "use": "tile",
+                  "at": [0, 0, 38, 38],
+                  "with": {"icon": "graph", "action": "page.graphs", "top": "#FF48A9FB", "bottom": "#FF1673EA"},
+                  "when": "page.graphs"
+                },
+                {
+                  "type": "box",
+                  "at": [0, 0, 38, 38],
+                  "radius": 9.5,
+                  "action": "apps",
+                  "reach": 7,
+                  "parts": [{"type": "icon", "at": [7, 7, 24], "icon": "apps", "color": "ink"}]
+                }
+              ]
             },
             {
               "type": "box",
@@ -761,19 +837,40 @@
           "color": "panel",
           "radius": 12,
           "parts": [
-            {"type": "box", "at": [258.5, 1.5, 47, 47], "radius": 13, "outline": "selected", "outlineWidth": 2},
-            {"use": "tile", "at": [12, 6, 38, 38], "with": {"icon": "car", "action": "page.overview", "top": "#FF7F90BD", "bottom": "#FF56658F"}},
-            {"use": "tile", "at": [263, 6, 38, 38], "with": {"icon": "flag", "action": "page.f1", "top": "#FF5B5E66", "bottom": "#FF2B2D32"}},
-            {"use": "tile", "at": [319, 6, 38, 38], "with": {"icon": "note", "action": "media.open", "top": "#FF8C5CF0", "bottom": "#FF5E2FD0"}},
-            {"use": "tile", "at": [375, 6, 38, 38], "with": {"icon": "gauge", "action": "page.gauges", "top": "#FF3FCAA2", "bottom": "#FF1A9A78"}},
-            {"use": "tile", "at": [431, 6, 38, 38], "with": {"icon": "graph", "action": "page.graphs", "top": "#FF48A9FB", "bottom": "#FF1673EA"}},
             {
               "type": "box",
-              "at": [487, 6, 38, 38],
-              "radius": 9.5,
-              "action": "apps",
-              "reach": 7,
-              "parts": [{"type": "icon", "at": [7, 7, 24], "icon": "apps", "color": "ink"}]
+              "at": [62, 6, 664, 38],
+              "row": 18,
+              "parts": [
+                {
+                  "use": "tile",
+                  "at": [0, 0, 38, 38],
+                  "with": {"icon": "car", "action": "page.overview", "top": "#FF7F90BD", "bottom": "#FF56658F"},
+                  "when": "page.overview"
+                },
+                {"use": "tileOn", "at": [0, 0, 38, 38], "with": {"icon": "flag", "action": "page.f1", "top": "#FF5B5E66", "bottom": "#FF2B2D32"}, "when": "page.f1"},
+                {"use": "tile", "at": [0, 0, 38, 38], "with": {"icon": "note", "action": "media.open", "top": "#FF8C5CF0", "bottom": "#FF5E2FD0"}},
+                {
+                  "use": "tile",
+                  "at": [0, 0, 38, 38],
+                  "with": {"icon": "gauge", "action": "page.gauges", "top": "#FF3FCAA2", "bottom": "#FF1A9A78"},
+                  "when": "page.gauges"
+                },
+                {
+                  "use": "tile",
+                  "at": [0, 0, 38, 38],
+                  "with": {"icon": "graph", "action": "page.graphs", "top": "#FF48A9FB", "bottom": "#FF1673EA"},
+                  "when": "page.graphs"
+                },
+                {
+                  "type": "box",
+                  "at": [0, 0, 38, 38],
+                  "radius": 9.5,
+                  "action": "apps",
+                  "reach": 7,
+                  "parts": [{"type": "icon", "at": [7, 7, 24], "icon": "apps", "color": "ink"}]
+                }
+              ]
             },
             {
               "type": "box",
@@ -823,19 +920,40 @@
           "color": "panel",
           "radius": 12,
           "parts": [
-            {"type": "box", "at": [426.5, 1.5, 47, 47], "radius": 13, "outline": "selected", "outlineWidth": 2},
-            {"use": "tile", "at": [12, 6, 38, 38], "with": {"icon": "car", "action": "page.overview", "top": "#FF7F90BD", "bottom": "#FF56658F"}},
-            {"use": "tile", "at": [263, 6, 38, 38], "with": {"icon": "flag", "action": "page.f1", "top": "#FF5B5E66", "bottom": "#FF2B2D32"}},
-            {"use": "tile", "at": [319, 6, 38, 38], "with": {"icon": "note", "action": "media.open", "top": "#FF8C5CF0", "bottom": "#FF5E2FD0"}},
-            {"use": "tile", "at": [375, 6, 38, 38], "with": {"icon": "gauge", "action": "page.gauges", "top": "#FF3FCAA2", "bottom": "#FF1A9A78"}},
-            {"use": "tile", "at": [431, 6, 38, 38], "with": {"icon": "graph", "action": "page.graphs", "top": "#FF48A9FB", "bottom": "#FF1673EA"}},
             {
               "type": "box",
-              "at": [487, 6, 38, 38],
-              "radius": 9.5,
-              "action": "apps",
-              "reach": 7,
-              "parts": [{"type": "icon", "at": [7, 7, 24], "icon": "apps", "color": "ink"}]
+              "at": [62, 6, 664, 38],
+              "row": 18,
+              "parts": [
+                {
+                  "use": "tile",
+                  "at": [0, 0, 38, 38],
+                  "with": {"icon": "car", "action": "page.overview", "top": "#FF7F90BD", "bottom": "#FF56658F"},
+                  "when": "page.overview"
+                },
+                {"use": "tile", "at": [0, 0, 38, 38], "with": {"icon": "flag", "action": "page.f1", "top": "#FF5B5E66", "bottom": "#FF2B2D32"}, "when": "page.f1"},
+                {"use": "tile", "at": [0, 0, 38, 38], "with": {"icon": "note", "action": "media.open", "top": "#FF8C5CF0", "bottom": "#FF5E2FD0"}},
+                {
+                  "use": "tile",
+                  "at": [0, 0, 38, 38],
+                  "with": {"icon": "gauge", "action": "page.gauges", "top": "#FF3FCAA2", "bottom": "#FF1A9A78"},
+                  "when": "page.gauges"
+                },
+                {
+                  "use": "tileOn",
+                  "at": [0, 0, 38, 38],
+                  "with": {"icon": "graph", "action": "page.graphs", "top": "#FF48A9FB", "bottom": "#FF1673EA"},
+                  "when": "page.graphs"
+                },
+                {
+                  "type": "box",
+                  "at": [0, 0, 38, 38],
+                  "radius": 9.5,
+                  "action": "apps",
+                  "reach": 7,
+                  "parts": [{"type": "icon", "at": [7, 7, 24], "icon": "apps", "color": "ink"}]
+                }
+              ]
             },
             {
               "type": "box",
