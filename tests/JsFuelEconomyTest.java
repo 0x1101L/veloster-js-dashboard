@@ -18,15 +18,18 @@ public class JsFuelEconomyTest {
         t.clear();t.hscanJs(0xc7,0x04,new byte[7],3000);check(!t.sample(Telemetry.CLUSTER_FUEL,3000).seen,"short frame");
         t.clear();t.units(new byte[]{0,0,0},4000);t.speed(60,4000);
         byte[] trial={ (byte)130,0,0,0,0,0 };
-        t.hscanJs(0xc7,0x22,trial,4000);t.speed(60,5000);t.hscanJs(0xc7,0x22,trial,5000);
-        check(Math.abs(t.jsFuelTrial(5000)-60f/(130*0.04608f))<0.01,"trial integration");
-        t.clear();t.units(new byte[]{0,0,0},6000);t.speed(60,6000);
+        t.hscanJs(0xc7,0x22,trial,4000);
+        for(int at=5000;at<=33000;at+=1000){t.speed(60,at);t.hscanJs(0xc7,0x22,trial,at);}
+        check(Float.isNaN(t.jsFuelTrial(33000)),"too short a distance for a ratio");
+        for(int at=34000;at<=36000;at+=1000){t.speed(60,at);t.hscanJs(0xc7,0x22,trial,at);}
+        check(Math.abs(t.jsFuelTrial(36000)-60f/(130*0.04608f))<0.01,"trial integration");
+        t.clear();t.units(new byte[]{0,0,0},40000);
         byte[] low={50,0,0,0,0,0},high={100,0,0,0,0,0};
-        t.hscanJs(0xc7,0x22,low,6000);t.hscanJs(0xc7,0x22,high,6000);t.speed(60,7000);t.hscanJs(0xc7,0x22,low,7000);
-        check(Math.abs(t.jsFuelTrial(7000)-60f/(75*0.04608f))<0.01,"same batch average");
-        check(Float.isNaN(t.jsFuelTrial(9000)),"trial expires");
-        t.speed(60,10000);t.hscanJs(0xc7,0x22,trial,10000);check(Float.isNaN(t.jsFuelTrial(10000)),"gap resets");
-        t.clear();check(Float.isNaN(t.jsFuelTrial(10100)),"ignition reset");
+        for(int at=40000;at<=72000;at+=1000){t.speed(60,at);t.hscanJs(0xc7,0x22,low,at);t.hscanJs(0xc7,0x22,high,at);}
+        check(Math.abs(t.jsFuelTrial(72000)-60f/(75*0.04608f))<0.01,"same batch average");
+        check(Float.isNaN(t.jsFuelTrial(74000)),"trial expires");
+        t.speed(60,75000);t.hscanJs(0xc7,0x22,trial,75000);check(Float.isNaN(t.jsFuelTrial(75000)),"gap resets");
+        t.clear();check(Float.isNaN(t.jsFuelTrial(75100)),"ignition reset");
         OverviewLayout layout=new OverviewLayout();layout.pdProfile(true);layout.jsProfile(true);check(layout.signalAt(18)==Telemetry.CLUSTER_FUEL,"SOC position");
         layout.jsProfile(false);check(layout.signalAt(18)==Telemetry.BAT_SOC,"other profiles unchanged");
         check(Telemetry.CLUSTER_RANGE==Telemetry.LABELS.length-1,"range last in selectable list");

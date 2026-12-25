@@ -10,7 +10,7 @@ public final class Telemetry {
     public static final int TPMS_FL=18,TPMS_FR=19,TPMS_RL=20,TPMS_RR=21;
     public static final int TCS=22,ESC=23,ABS=24,BAT_SOC=25,BAT_VOLTAGE=26,STEERING_SPEED=27,ELSD=28;
     public static final int INTAKE=29,ACCEL_PEDAL=30,PD_TCS_ENABLED=31,PD_ESC_ENABLED=32,PD_ABS_WARNING=33,CLUSTER_FUEL=34,CLUSTER_RANGE=35;
-    public static final String[] LABELS = {"엔진 회전수", "오일 온도", "냉각수 온도", "앞 왼쪽 휠", "앞 오른쪽 휠", "뒤 왼쪽 휠", "뒤 오른쪽 휠", "차량 속도", "EMS 기어", "스로틀", "브레이크 압력", "횡가속", "종가속", "조향각", "외기 온도", "출력 (계산)", "토크 (계산)", "부스트 (계산)", "앞 왼쪽 공기압", "앞 오른쪽 공기압", "뒤 왼쪽 공기압", "뒤 오른쪽 공기압", "TCS", "ESC", "ABS", "배터리 SOC", "배터리 전압", "조향 속도", "e-LSD 수치", "흡기 온도", "가속 페달", "TCS 사용 상태", "ESC 사용 상태", "ABS 경고등", "계기판 연비", "주행가능거리"};
+    public static final String[] LABELS = {"엔진 회전수", "오일 온도", "냉각수 온도", "앞 왼쪽 휠", "앞 오른쪽 휠", "뒤 왼쪽 휠", "뒤 오른쪽 휠", "차량 속도", "EMS 기어", "스로틀", "브레이크 압력", "횡가속", "종가속", "조향각", "외기 온도", "출력 (계산)", "토크 (계산)", "부스트 (계산)", "앞 왼쪽 공기압", "앞 오른쪽 공기압", "뒤 왼쪽 공기압", "뒤 오른쪽 공기압", "TCS", "ESC", "ABS", "배터리 SOC (시험)", "배터리 전압", "조향 속도", "e-LSD 수치", "흡기 온도", "가속 페달", "TCS 사용 상태", "ESC 사용 상태", "ABS 경고등", "계기판 연비", "주행가능거리"};
     public static final String[] UNITS = {"rpm", "°C", "°C", "km/h", "km/h", "km/h", "km/h", "km/h", "", "%", "bar", "G", "G", "°", "°C", "PS", "N·m", "bar", "psi", "psi", "psi", "psi", "", "", "", "%", "V", "°/s", "", "°C", "%", "", "", "", "km/L", "km"};
     public static final long STALE_MS = 60000; // UI freshness threshold, not an OEM timeout.
     public static final long HISTORY_MS=300000,HISTORY_STEP_MS=250;
@@ -78,9 +78,12 @@ public final class Telemetry {
         if(trialAt>=0){double hours=(now-trialAt)/3600000.0;trialDistanceKm+=trialSpeed*hours;trialFuelLitres+=trialFuelRate*hours;}
         trialAt=now;trialSpeed=speed.value;trialFuelRate=rate;trialBatchSamples=1;
     }
+    /** A ratio over less than this is noise: the first drive showed 1 to 8070 km/L. Same limits as js-api. */
+    private static final double TRIAL_MIN_KM=0.5,TRIAL_MIN_LITRES=0.01;
     public synchronized float jsFuelTrial(long now){
         if(external)return js?externalFuel:Float.NaN;
-        if(!js||trialAt<0||now<trialAt||now-trialAt>=JS_FAST_STALE_MS||!sample(7,now).valid||trialFuelLitres<=0)return Float.NaN;
+        if(!js||trialAt<0||now<trialAt||now-trialAt>=JS_FAST_STALE_MS||!sample(7,now).valid
+            ||trialDistanceKm<TRIAL_MIN_KM||trialFuelLitres<TRIAL_MIN_LITRES)return Float.NaN;
         return (float)(trialDistanceKm/trialFuelLitres);
     }
     private int speedUnit=-1, rearView, rawSpeed;

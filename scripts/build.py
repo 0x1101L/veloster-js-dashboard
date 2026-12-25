@@ -12,7 +12,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 
 
-JS_API_SHA256 = "927f8d86c289dbede12eac019c8e4f04253d320319a9c12de8db6d26711f4d88"
+JS_API_SHA256 = "0894e6ab2d99574e85d94d8bc452cbb4c4ff8910815f28aff3559881db8b1898"
 
 
 def checked_js_api_jar(path):

@@ -143,6 +143,27 @@ public final class JsApiBridgeTest {
         session.close();
     }
 
+    /** MICOM is silent at a steady speed; the cluster record must keep the screen's speed alive. */
+    static void steadySpeed() {
+        VehicleSession s=session(VehicleType.JS_KR);TelemetryInput in=input(VehicleType.JS_KR,s);
+        Telemetry data=new Telemetry();data.profile(false,true,false);
+        JsApiTelemetryBridge bridge=new JsApiTelemetryBridge(s,data,true);
+        send(s,"vehicle.ignition",true,"bcm");bridge.poll();
+        in.onMicomSpeed(80,++now);bridge.poll();
+        assert data.sample(7,now).valid&&data.sample(7,now).value==80;
+        for(int i=0;i<100;i++){
+            now+=100;in.onHscanBytes(frame(2,new byte[]{0,(byte)161,0,0}),now);bridge.poll();
+            assert data.sample(7,now).valid&&data.sample(7,now).value==80 : i;
+        }
+        in.onMicomSpeed(81,++now);bridge.poll();
+        assert data.sample(7,now).value==81;
+        now+=2100;bridge.poll();
+        assert !data.sample(7,now).valid : "both paths silent";
+        in.onHscanBytes(frame(0,new byte[]{0,0,55,0,0,0,(byte)255,(byte)255}),++now);bridge.poll();
+        assert data.sample(Telemetry.BAT_SOC,now).valid&&data.sample(Telemetry.BAT_SOC,now).value==55;
+        s.close();
+    }
+
     static void exclusiveSources() {
         final int[] running={0};
         class Client implements VehicleSource.Client {
@@ -176,6 +197,7 @@ public final class JsApiBridgeTest {
 
     public static void main(String[] args){
         edgeCases();
+        steadySpeed();
         exclusiveSources();
         for(VehicleType type:VehicleType.values()){
             run(type,true,false,1);

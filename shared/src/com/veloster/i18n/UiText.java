@@ -271,6 +271,7 @@ public final class UiText {
         EN.put("배경화면","Wallpaper");
         EN.put("배터리","Battery");
         EN.put("배터리 SOC","Battery SOC");
+        EN.put("배터리 SOC (시험)","Battery SOC (trial)");
         EN.put("배터리 전압","Battery voltage");
         EN.put("백업 저장 실패. 무선 설정을 변경하지 않았습니다.","Backup could not be saved. Wireless settings were not changed.");
         EN.put("버튼 위치를 갱신하지 못해 알림만 유지합니다.","Could not update the button position. Only the notification remains.");
