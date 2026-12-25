@@ -5,13 +5,13 @@
     "state": {"list": "temperature", "graph": "coolant"},
     "colors": {
       "background": "#FF050608",
-      "panel": "#FF131418",
-      "window": "#FF1D1E22",
-      "card": "#FF343539",
+      "panel": "#FF131417",
+      "window": "#FF1D1E21",
+      "card": "#FF313236",
       "ink": "#FFFFFFFF",
-      "muted": "#FFA9ABB1",
-      "line": "#FF3B3C41",
-      "selected": "#FF1FA6F8",
+      "muted": "#FFA4A8AE",
+      "line": "#FF44464E",
+      "selected": "#FF0082FF",
       "heat": "#FFFF8A5C",
       "onTile": "#FFFFFFFF",
       "tire": "#FF3A3D45",
@@ -20,17 +20,17 @@
       "carPane": "#FF1B1D22",
       "lampFront": "#FFE9EEF6",
       "lampRear": "#FFE0524C",
-      "accentInk": "#FF5CC1FF",
-      "onSelected": "#FF08131C",
-      "good": "#FF35D08A",
-      "goodArea": "#2435D08A",
-      "bad": "#FFFF6961",
+      "accentInk": "#FF0082FF",
+      "onSelected": "#FF131417",
+      "good": "#FF00E074",
+      "goodArea": "#2400E074",
+      "bad": "#FFFF4C28",
       "cover": "#FF44303C",
       "onCover": "#FFFFFFFF",
       "onCoverMuted": "#CCFFFFFF",
       "coverLine": "#40FFFFFF",
       "carLine": "#FF25272D",
-      "onBad": "#FF1A0605"
+      "onBad": "#FF131417"
     },
     "icons": {
       "car": [
@@ -644,35 +644,24 @@
           "color": "panel",
           "radius": 12,
           "parts": [
-            {"type": "box", "at": [0, 0, 262, 412], "color": "bad", "radius": 12, "when": "shift"},
-            {"type": "text", "at": [131, 44], "text": "기어", "size": 18, "weight": 600, "color": "muted", "align": "center", "when": "!shift"},
+            {"type": "text", "at": [16, 34], "text": "{mode}", "size": 18, "weight": 600, "color": "accentInk"},
             {
               "type": "text",
-              "at": [131, 240],
-              "text": "{gear}",
-              "size": 128,
+              "at": [222, 34],
+              "text": "{range}",
+              "size": 20,
               "weight": 600,
               "color": "ink",
-              "align": "center",
-              "maxWidth": 246,
-              "overflow": "fit",
-              "when": "!shift"
+              "align": "right",
+              "unit": {"text": "km", "size": 15, "color": "muted", "gap": 3}
             },
-            {"type": "text", "at": [131, 386], "text": "{mode}", "size": 22, "weight": 600, "color": "accentInk", "align": "center", "when": "!shift"},
-            {"type": "text", "at": [131, 44], "text": "기어", "size": 18, "weight": 600, "color": "onBad", "align": "center", "when": "shift"},
-            {
-              "type": "text",
-              "at": [131, 240],
-              "text": "{gear}",
-              "size": 128,
-              "weight": 600,
-              "color": "onBad",
-              "align": "center",
-              "maxWidth": 246,
-              "overflow": "fit",
-              "when": "shift"
-            },
-            {"type": "text", "at": [131, 386], "text": "{mode}", "size": 22, "weight": 600, "color": "onBad", "align": "center", "when": "shift"}
+            {"type": "icon", "at": [228, 17, 20], "icon": "fuel", "color": "muted"},
+            {"type": "text", "at": [131, 214], "text": "{speed}", "size": 118, "weight": 600, "color": "ink", "align": "center", "maxWidth": 246, "overflow": "fit"},
+            {"type": "text", "at": [131, 246], "text": "km/h", "size": 19, "weight": 500, "color": "muted", "align": "center"},
+            {"type": "box", "at": [20, 300, 222, 1], "color": "line"},
+            {"type": "text", "at": [20, 362], "text": "기어", "size": 19, "weight": 600, "color": "muted"},
+            {"type": "text", "at": [242, 370], "text": "{gear}", "size": 46, "weight": 600, "color": "ink", "align": "right", "when": "!shift"},
+            {"type": "text", "at": [242, 370], "text": "{gear}", "size": 46, "weight": 600, "color": "bad", "align": "right", "when": "shift"}
           ]
         },
         {"type": "icon", "at": [706, 12.5, 19], "icon": "bluetooth", "color": "muted", "when": "media.bluetooth"},
@@ -684,28 +673,45 @@
           "radius": 12,
           "enter": 36,
           "parts": [
-            {"type": "text", "at": [24, 58], "text": "{rpm}", "size": 44, "weight": 600, "color": "ink", "unit": {"text": "rpm", "size": 19, "color": "muted", "gap": 6}},
-            {"type": "box", "at": [24, 76, 472, 30], "color": "line", "radius": 6},
-            {"type": "bar", "at": [24, 76, 472, 30], "key": "rpm", "range": [0, 8000], "color": "selected", "radius": 6, "when": "!shift"},
-            {"type": "bar", "at": [24, 76, 472, 30], "key": "rpm", "range": [0, 8000], "color": "bad", "radius": 6, "when": "shift"},
-            {"type": "text", "at": [24.0, 128], "text": "0", "size": 15, "weight": 500, "color": "muted", "align": "center"},
-            {"type": "text", "at": [83.0, 128], "text": "1", "size": 15, "weight": 500, "color": "muted", "align": "center"},
-            {"type": "text", "at": [142.0, 128], "text": "2", "size": 15, "weight": 500, "color": "muted", "align": "center"},
-            {"type": "text", "at": [201.0, 128], "text": "3", "size": 15, "weight": 500, "color": "muted", "align": "center"},
-            {"type": "text", "at": [260.0, 128], "text": "4", "size": 15, "weight": 500, "color": "muted", "align": "center"},
-            {"type": "text", "at": [319.0, 128], "text": "5", "size": 15, "weight": 500, "color": "muted", "align": "center"},
-            {"type": "text", "at": [378.0, 128], "text": "6", "size": 15, "weight": 500, "color": "muted", "align": "center"},
-            {"type": "text", "at": [437.0, 128], "text": "7", "size": 15, "weight": 500, "color": "muted", "align": "center"},
-            {"type": "text", "at": [496.0, 128], "text": "8", "size": 15, "weight": 500, "color": "muted", "align": "center"},
-            {"type": "text", "at": [260, 244], "text": "{speed}", "size": 112, "weight": 600, "color": "ink", "align": "center"},
-            {"type": "text", "at": [260, 274], "text": "km/h", "size": 19, "weight": 500, "color": "muted", "align": "center"},
+            {
+              "type": "text",
+              "at": [24, 96],
+              "text": "{rpm}",
+              "size": 76,
+              "weight": 600,
+              "color": "ink",
+              "unit": {"text": "rpm", "size": 22, "color": "muted", "gap": 8},
+              "when": "!shift"
+            },
+            {
+              "type": "text",
+              "at": [24, 96],
+              "text": "{rpm}",
+              "size": 76,
+              "weight": 600,
+              "color": "bad",
+              "unit": {"text": "rpm", "size": 22, "color": "muted", "gap": 8},
+              "when": "shift"
+            },
+            {"type": "box", "at": [24, 120, 472, 44], "color": "line", "radius": 6},
+            {"type": "bar", "at": [24, 120, 472, 44], "key": "rpm", "range": [0, 8000], "color": "selected", "radius": 6, "when": "!shift"},
+            {"type": "bar", "at": [24, 120, 472, 44], "key": "rpm", "range": [0, 8000], "color": "bad", "radius": 6, "when": "shift"},
+            {"type": "text", "at": [24.0, 186], "text": "0", "size": 15, "weight": 500, "color": "muted", "align": "center"},
+            {"type": "text", "at": [83.0, 186], "text": "1", "size": 15, "weight": 500, "color": "muted", "align": "center"},
+            {"type": "text", "at": [142.0, 186], "text": "2", "size": 15, "weight": 500, "color": "muted", "align": "center"},
+            {"type": "text", "at": [201.0, 186], "text": "3", "size": 15, "weight": 500, "color": "muted", "align": "center"},
+            {"type": "text", "at": [260.0, 186], "text": "4", "size": 15, "weight": 500, "color": "muted", "align": "center"},
+            {"type": "text", "at": [319.0, 186], "text": "5", "size": 15, "weight": 500, "color": "muted", "align": "center"},
+            {"type": "text", "at": [378.0, 186], "text": "6", "size": 15, "weight": 500, "color": "muted", "align": "center"},
+            {"type": "text", "at": [437.0, 186], "text": "7", "size": 15, "weight": 500, "color": "muted", "align": "center"},
+            {"type": "text", "at": [496.0, 186], "text": "8", "size": 15, "weight": 500, "color": "muted", "align": "center"},
             {
               "type": "box",
-              "at": [10, 296, 164, 74],
+              "at": [10, 212, 248, 74],
               "color": "card",
               "radius": 10,
               "parts": [
-                {"type": "text", "at": [14, 28], "text": "토크", "size": 16, "weight": 600, "color": "muted", "maxWidth": 136},
+                {"type": "text", "at": [14, 28], "text": "토크", "size": 16, "weight": 600, "color": "muted", "maxWidth": 220},
                 {
                   "type": "text",
                   "at": [14, 60],
@@ -719,22 +725,32 @@
             },
             {
               "type": "box",
-              "at": [178, 296, 164, 74],
+              "at": [262, 212, 248, 74],
               "color": "card",
               "radius": 10,
               "parts": [
-                {"type": "text", "at": [14, 28], "text": "냉각수", "size": 16, "weight": 600, "color": "muted", "maxWidth": 136},
+                {"type": "text", "at": [14, 28], "text": "냉각수", "size": 16, "weight": 600, "color": "muted", "maxWidth": 220},
                 {"type": "text", "at": [14, 60], "text": "{coolant}°", "size": 28, "weight": 600, "color": "ink"}
               ]
             },
             {
               "type": "box",
-              "at": [346, 296, 164, 74],
+              "at": [10, 294, 248, 74],
               "color": "card",
               "radius": 10,
               "parts": [
-                {"type": "text", "at": [14, 28], "text": "{dct.name}", "size": 16, "weight": 600, "color": "muted", "maxWidth": 136},
+                {"type": "text", "at": [14, 28], "text": "{dct.name}", "size": 16, "weight": 600, "color": "muted", "maxWidth": 220},
                 {"type": "text", "at": [14, 60], "text": "{dct}°", "size": 28, "weight": 600, "color": "ink"}
+              ]
+            },
+            {
+              "type": "box",
+              "at": [262, 294, 248, 74],
+              "color": "card",
+              "radius": 10,
+              "parts": [
+                {"type": "text", "at": [14, 28], "text": "흡기", "size": 16, "weight": 600, "color": "muted", "maxWidth": 220},
+                {"type": "text", "at": [14, 60], "text": "{intake}°", "size": 28, "weight": 600, "color": "ink"}
               ]
             }
           ]

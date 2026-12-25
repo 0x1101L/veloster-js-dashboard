@@ -1,13 +1,13 @@
 {
   "tokens": {
     "background": "#FF050608",
-    "panel": "#FF131418",
-    "panelRaised": "#FF343539",
-    "stroke": "#FF3B3C41",
+    "panel": "#FF131417",
+    "panelRaised": "#FF313236",
+    "stroke": "#FF44464E",
     "textPrimary": "#FFFFFFFF",
-    "textSecondary": "#FFA9ABB1",
-    "accent": "#FF1FA6F8",
-    "critical": "#FFFF6961",
-    "unavailable": "#FFA9ABB1"
+    "textSecondary": "#FFA4A8AE",
+    "accent": "#FF0082FF",
+    "critical": "#FFFF4C28",
+    "unavailable": "#FFA4A8AE"
   }
 }

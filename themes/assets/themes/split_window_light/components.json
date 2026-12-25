@@ -12,7 +12,7 @@
     "panel": "flat",
     "settingsGroup": "flat"
   },
-  "fills": {"settingsRow": "#00000000", "navigation": "#FFFFFFFF", "navigationSelected": "#FFD3E6F5", "gaugeToggle": "#FFE3E6EB"},
+  "fills": {"settingsRow": "#00000000", "navigation": "#FFFFFFFF", "navigationSelected": "#FFD9E8FF", "gaugeToggle": "#FFEDEEF2"},
   "surfaceMaterials": {
     "navigationDock": {"radius": 12, "topAlpha": 255, "bottomAlpha": 255},
     "dataCard": {"radius": 12, "topAlpha": 255, "bottomAlpha": 255},

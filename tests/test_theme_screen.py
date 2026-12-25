@@ -104,8 +104,8 @@ public class ScreenCheck{
    DashboardDesktop.draw(v);tap(288,449);check(page(DashboardPage.F1),"F1 button");
    for(int rpm:new int[]{2400,6300}){
     android.os.SystemClock.now+=100;put(0,rpm);put(7,60);put(8,103);put(Telemetry.TORQUE,165);t=DashboardDesktop.draw(v).texts;has(t,rpm+"","60","D3","165","SPORT");
-    // Past the shift point the gear panel turns red.
-    int side=DashboardDesktop.draw(v).pixel(20,200);check((side>>16&255)>(side&255)+80==(rpm==6300),"shift colour at "+rpm+" "+Integer.toHexString(side));
+    // Past the shift point the bar turns red.
+    int side=DashboardDesktop.draw(v).pixel(310,180);check((side>>16&255)>(side&255)+80==(rpm==6300),"shift colour at "+rpm+" "+Integer.toHexString(side));
    }
    tap(456,449);check(page(DashboardPage.GRAPHS),"graph button");android.os.SystemClock.now+=1000;put(2,95);t=DashboardDesktop.draw(v).texts;has(t,"최고","최저","95","92","°C");
    tap(120,310);DashboardDesktop.draw(v);android.os.SystemClock.now+=300;put(13,62);t=DashboardDesktop.draw(v).texts;check(count(t,"−62")==3&&!t.contains("°C"),"steering graph "+t);go(DashboardPage.OVERVIEW);

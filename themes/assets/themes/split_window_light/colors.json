@@ -1,13 +1,13 @@
 {
   "tokens": {
-    "background": "#FFCFD3DA",
+    "background": "#FFE0E1E6",
     "panel": "#FFFFFFFF",
-    "panelRaised": "#FFE3E6EB",
-    "stroke": "#FFDDE0E5",
-    "textPrimary": "#FF15171B",
-    "textSecondary": "#FF5D626B",
-    "accent": "#FF0F78C2",
-    "critical": "#FFD0202E",
-    "unavailable": "#FF5D626B"
+    "panelRaised": "#FFEDEEF2",
+    "stroke": "#FFE0E1E6",
+    "textPrimary": "#FF131417",
+    "textSecondary": "#FF686A72",
+    "accent": "#FF0064FF",
+    "critical": "#FFFE3D16",
+    "unavailable": "#FF686A72"
   }
 }
