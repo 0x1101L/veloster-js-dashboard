@@ -20,7 +20,7 @@ public final class OverviewTextIdentityTest {
         return "{\"overview\":{\"grid\":{\"columns\":5,\"rows\":4,\"itemGapX\":8,\"itemGapY\":0},\"cards\":["+cards+"]}}";
     }
     public static void main(String[] args)throws Exception{
-        Path root=Paths.get("themes/assets/themes");
+        Path root=Paths.get(System.getProperty("dashboard.test.themes"));
         String catalog=read(root.resolve("catalog.json"));
         Matcher ids=Pattern.compile("\"([a-z][a-z0-9_]*)\"").matcher(catalog.substring(catalog.indexOf("\"themeIds\"")+11));
         Map<String,String> docs=new LinkedHashMap<String,String>();

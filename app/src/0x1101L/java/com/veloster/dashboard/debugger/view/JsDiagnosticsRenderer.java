@@ -3,7 +3,6 @@ package com.veloster.dashboard.debugger.view;
 import com.veloster.dashboard.debugger.JsDiagState;
 import com.veloster.dashboard.theme.ThemeSpec;
 import com.veloster.dashboard.theme.ThemeSpec.SurfaceRole;
-import com.veloster.dashboard.view.widget.WidgetEngineFlags;
 import com.veloster.dashboard.view.widget.WidgetThemeBridge;
 import com.veloster.dashboard.engine.canvas.widget.BoxWidget;
 import com.veloster.dashboard.engine.canvas.widget.TextWidget;
@@ -105,12 +104,6 @@ public final class JsDiagnosticsRenderer {
     private Bounds serviceButton(float y){float inset=cardInset();return bounds(409+inset,y,inset>0?373-2*inset:365,36);}
     private Bounds vehicleSource(){return serviceButton(292);}
     public boolean vehicleSourceHit(float x,float y){return diagnosticTab==4&&vehicleSource().contains(x,y);}
-    private boolean renderEngineSwitch;
-    private String renderEngineFailure="";
-    /** Hosts without their own switch leave this off, and the button is not drawn. */
-    public void setRenderEngineSwitch(boolean available,String failure){renderEngineSwitch=available;renderEngineFailure=failure==null?"":failure;}
-    private Bounds renderEngine(){return serviceButton(340);}
-    public boolean renderEngineHit(float x,float y){return renderEngineSwitch&&diagnosticTab==4&&renderEngine().contains(x,y);}
     private Bounds wifi(){return bounds(244,118,135,36);}
     public boolean wifiSettingsHit(float x,float y){return diagnosticTab==3&&wifi().contains(x,y);}
     public boolean dispatchAction(float x,float y,ControlActionRouter.Listener listener){
@@ -441,11 +434,6 @@ public final class JsDiagnosticsRenderer {
         if(source!=null&&(source.startsWith("legacy")||"js-api".equals(source)||"switching".equals(source))){
             String label="switching".equals(source)?UiText.t("전환 중"):"js-api".equals(source)?"js-api ("+UiText.t("시험")+")":UiText.t("기존")+source.substring("legacy".length());
             button(c,"diagnostics.bindings.vehicle_source",UiText.t("차량 데이터")+" · "+label,vehicleSource(),false,ThemePalette.accent(theme,0xffa4d9ef));
-        }
-        if(renderEngineSwitch){
-            boolean useNew=WidgetEngineFlags.ENGINE_WIDGET_CANVAS.equals(WidgetEngineFlags.activeEngine());
-            String label=useNew?UiText.t("새 엔진")+" ("+UiText.t("시험")+")":UiText.t("기존")+(renderEngineFailure.length()==0?"":" ("+renderEngineFailure+")");
-            button(c,"diagnostics.bindings.render_engine",UiText.t("화면 엔진")+" · "+label,renderEngine(),false,ThemePalette.accent(theme,0xffa4d9ef));
         }
     }
     private void drawConnectivityDiagnostics(Canvas c){

@@ -68,8 +68,8 @@ GRAPHICS = {
 'Canvas': '''public class Canvas {
  java.awt.image.BufferedImage image;java.awt.Graphics2D g;java.util.Stack<java.awt.geom.AffineTransform> stack=new java.util.Stack<java.awt.geom.AffineTransform>();
  java.util.Stack<java.awt.Shape> clips=new java.util.Stack<java.awt.Shape>();public java.util.List<String> texts=new java.util.ArrayList<String>();
- public static final class TextDraw {public final String text,elementId;public final float x,y,size,width,deviceX,deviceY,scaleX,scaleY;public final Typeface type;
- TextDraw(String s,float x,float y,Paint p,java.awt.geom.AffineTransform transform){text=s;elementId=com.veloster.dashboard.theme.ThemeTextMetrics.consumeDrawnElementId();this.x=x;this.y=y;size=p.size;width=p.measureText(s);type=p.type;java.awt.geom.Point2D pt=transform.transform(new java.awt.geom.Point2D.Float(x,y),null);deviceX=(float)pt.getX();deviceY=(float)pt.getY();scaleX=(float)transform.getScaleX();scaleY=(float)transform.getScaleY();}}
+ public static final class TextDraw {public final String text,elementId;public final float x,y,left,size,width,deviceX,deviceY,scaleX,scaleY;public final Typeface type;
+ TextDraw(String s,float x,float y,Paint p,java.awt.geom.AffineTransform transform){text=s;elementId=com.veloster.dashboard.theme.ThemeTextMetrics.consumeDrawnElementId();this.x=x;this.y=y;size=p.size;width=p.measureText(s);left=p.align==Paint.Align.CENTER?x-width/2:p.align==Paint.Align.RIGHT?x-width:x;type=p.type;java.awt.geom.Point2D pt=transform.transform(new java.awt.geom.Point2D.Float(x,y),null);deviceX=(float)pt.getX();deviceY=(float)pt.getY();scaleX=(float)transform.getScaleX();scaleY=(float)transform.getScaleY();}}
  public java.util.List<TextDraw> commands=new java.util.ArrayList<TextDraw>();
  public Canvas(int w,int h){this(new java.awt.image.BufferedImage(w,h,java.awt.image.BufferedImage.TYPE_INT_ARGB));}
  public Canvas(Bitmap bitmap){this(bitmap.image);}

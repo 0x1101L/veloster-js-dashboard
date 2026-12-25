@@ -8,7 +8,6 @@ import com.veloster.dashboard.vehicle.js.JsDctClient;
 import com.veloster.dashboard.vehicle.MediaState;
 import com.veloster.dashboard.vehicle.Telemetry;
 import com.veloster.dashboard.vehicle.VehicleSource;
-import com.veloster.dashboard.view.widget.WidgetEngineFlags;
 
 import com.veloster.dashboard.debugger.JsHudProbe;
 import com.veloster.dashboard.debugger.DipoNavigationProbe;
@@ -97,10 +96,7 @@ public final class DashboardActivity extends Activity {
         }
         vehiclePreferences=getSharedPreferences("js_vehicle_settings",0);
         transmission=new JsTransmissionSetting(this);
-        final RenderEngineSetting renderEngine=new RenderEngineSetting(getSharedPreferences("pit_vehicle_ui",0));
-        // Only the JS diagnostics page can switch back, so other profiles stay on legacy.
-        if(jsProfile)renderEngine.restore();
-        final DashboardView dash=DashboardView.attachStandalone(this,new MediaState(),true);
+        DashboardView dash=DashboardView.attachStandalone(this,new MediaState(),true);
         dash.setVehicleCallbacks(new Runnable(){
             public void run(){
                 vehiclePreferences.edit().putInt("vehicle_source",requestedJsApi?0:1).apply();
@@ -109,16 +105,6 @@ public final class DashboardActivity extends Activity {
         },new DashboardView.TransmissionListener(){
             public void changed(int value){vehicleSource.transmissionChanged(value);}
         });
-        if(jsProfile){
-            dash.setRenderEngineSwitch(new Runnable(){
-                public void run(){
-                    renderEngine.toggle();
-                    dash.setRenderEngineSwitch(this,renderEngine.failure());
-                    DashboardView.diagEvent("render_engine",WidgetEngineFlags.activeEngine());
-                }
-            },renderEngine.failure());
-            DashboardView.diagEvent("render_engine",WidgetEngineFlags.activeEngine());
-        }
         if(jsProfile)try{
             final JsHudProbe.Sink diagnosticSink=new JsHudProbe.Sink(){
                 public void event(final String name,final String detail){DashboardView.diagEvent(name,detail);android.util.Log.i("JsHudProbe",name+" "+detail);

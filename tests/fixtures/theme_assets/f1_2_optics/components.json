@@ -1,0 +1,23 @@
+{
+  "mediaControls": "container",
+  "material": {
+    "topAlpha": 203,
+    "bottomAlpha": 136,
+    "highlight": "#8AFFFFFF",
+    "shadow": "#08222F40"
+  },
+  "surfaceStyles": {
+    "dataCard": "flat",
+    "gearCard": "flat",
+    "settingsGroup": "flat",
+    "mediaContainer": "flat",
+    "navigationDock": "flat"
+  },
+  "surfaceBlur": {
+    "dataCard": 10,
+    "gearCard": 10,
+    "settingsGroup": 10,
+    "mediaContainer": 16,
+    "navigationDock": 12
+  }
+}

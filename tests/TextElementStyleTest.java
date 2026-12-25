@@ -13,7 +13,7 @@ public final class TextElementStyleTest {
     private static void check(boolean value,String message){if(!value)throw new AssertionError(message);}
     private static String read(Path path)throws Exception{return new String(Files.readAllBytes(path),StandardCharsets.UTF_8);}
     public static void main(String[] args)throws Exception {
-        Path root=Paths.get("themes/assets/themes");
+        Path root=Paths.get(System.getProperty("dashboard.test.themes"));
         String catalog=read(root.resolve("catalog.json"));
         Matcher ids=Pattern.compile("\"([a-z][a-z0-9_]*)\"").matcher(catalog.substring(catalog.indexOf("\"themeIds\"")+11));
         Map<String,String> docs=new LinkedHashMap<String,String>();

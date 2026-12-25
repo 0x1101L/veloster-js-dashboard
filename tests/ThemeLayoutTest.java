@@ -26,10 +26,10 @@ public final class ThemeLayoutTest {
     public static void main(String[] args){
         ThemeCatalog catalog=new ThemeCatalog();
         ThemeRepository repository=new ThemeRepository(catalog);
-        check(catalog.size()==2&&"original".equals(catalog.resolve(null).id),"Bundled catalog has stable Original fallback");
-        check("aurora_focus".equals(repository.load("aurora_focus",ThemeSpec.VERSION).id),"Known current theme resolves by stable ID");
+        check(catalog.size()==1&&"original".equals(catalog.resolve(null).id),"The in-code catalog falls back to Original");
+        check("original".equals(repository.load("original",ThemeSpec.VERSION).id),"Known current theme resolves by stable ID");
         check("original".equals(repository.load("missing",1).id),"Unknown theme falls back to Original");
-        check("original".equals(repository.load("aurora_focus",ThemeSpec.VERSION+1).id),"Unsupported schema falls back to Original");
+        check("original".equals(repository.load("original",ThemeSpec.VERSION+1).id),"Unsupported schema falls back to Original");
         ThemeSelectionDraft cancelled=new ThemeSelectionDraft(ThemeSpec.original());cancelled.choose(ThemeSpec.auroraFocus());
         check("aurora_focus".equals(cancelled.selected().id)&&"original".equals(cancelled.cancel().id),"cancel rolls back the uncommitted preview draft");
         ThemeSelectionDraft applied=new ThemeSelectionDraft(ThemeSpec.original());applied.choose(ThemeSpec.auroraFocus());

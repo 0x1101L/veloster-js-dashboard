@@ -64,13 +64,14 @@ def compile_runtime(folder):
     sources.append(ROOT / 'studio/WidgetStudioPanel.java')
     sources.append(ROOT / 'studio/WidgetPreviewDraw.java')
     base = ROOT / 'app/src/main/java/com/veloster/dashboard'
-    for name in ('DashboardView', 'gauge/GaugeEditor', 'graph/GraphEditor'):
+    for name in ('DashboardView', 'EmergencyScreen', 'gauge/GaugeEditor', 'graph/GraphEditor'):
         sources.append(base / 'view' / (name + '.java'))
     for name in ('ThemeCatalog', 'ThemeRepository', 'ThemeSettingsStore',
                  'ThemeSelectionDraft', 'ThemePreviewController', 'ThemeResources'):
         sources.append(ROOT / 'app/src/0x1101L/java/com/veloster/dashboard/theme' / (name + '.java'))
     sources.extend((base / 'vehicle/js/JsTransmissionSetting.java',
-                    ROOT / 'shared/src/com/veloster/i18n/LanguageSettings.java'))
+                    ROOT / 'shared/src/com/veloster/i18n/LanguageSettings.java',
+                    ROOT / 'shared/src/com/veloster/diagnostics/ErrorLog.java'))
     from java_tools import java_tools
     java, javac = java_tools()
     result = subprocess.run([javac, '-encoding', 'UTF-8', '-cp', str(classes),
@@ -81,50 +82,41 @@ def compile_runtime(folder):
 
 
 def export_comparison(output_dir, vehicle='js', page='overview', state='received', lang='ko',
-                      themes=('original', 'material_auto_cowork', 'f1_2'),
-                      engines=('legacy', 'widget_canvas'), asset_root=None):
+                      themes=('glass_dock', 'glass_dock_dark', 'auto_rail'), asset_root=None):
     output_dir = Path(output_dir).resolve()
     assets = Path(asset_root).resolve() if asset_root else ROOT / 'themes/assets'
-    themes, engines = tuple(themes), tuple(engines)
+    themes = tuple(themes)
     if not themes or any(not value or ',' in value for value in themes):
         raise ValueError('invalid themes')
-    if not engines or any(value not in ('legacy', 'widget_canvas') for value in engines):
-        raise ValueError('invalid engines')
     with tempfile.TemporaryDirectory(prefix='studio-comparison-') as folder:
         java, classes = compile_runtime(folder)
         command = [java, '-Djava.awt.headless=true', '-Ddashboard.assets=' + str(assets),
                    '-Ddashboard.preferences.dir=' + str(Path(folder) / 'preferences'),
                    '-Ddashboard.preview.clock=12:00',
                    '-cp', str(classes), 'DashboardDesktop', '--export-comparison', str(output_dir),
-                   vehicle, page, state, lang, ','.join(themes), ','.join(engines)]
+                   vehicle, page, state, lang, ','.join(themes)]
         result = subprocess.run(command, capture_output=True, text=True)
         if result.returncode:
             raise RuntimeError('comparison export failed: ' + result.stderr)
-    files, diffs = [], []
+    files = []
     for line in result.stdout.splitlines():
         fields = line.split('\t')
-        if fields[0] == 'EXPORTED' and len(fields) == 6:
-            _, engine, theme, width, height, path = fields
+        if fields[0] == 'EXPORTED' and len(fields) == 5:
+            _, theme, width, height, path = fields
             data = Path(path).read_bytes()
             if data[:8] != b'\x89PNG\r\n\x1a\n':
                 raise ValueError('invalid PNG: ' + path)
             png_width, png_height = struct.unpack('>II', data[16:24])
             if (png_width, png_height) != (int(width), int(height)):
                 raise ValueError('invalid PNG dimensions: ' + path)
-            files.append(dict(engine=engine, theme=theme, path=path, width=png_width,
+            files.append(dict(theme=theme, path=path, width=png_width,
                               height=png_height, bytes=len(data), sha256=hashlib.sha256(data).hexdigest()))
-        elif fields[0] == 'DIFF' and len(fields) == 4:
-            _, theme, changed, total = fields
-            changed, total = int(changed), int(total)
-            diffs.append(dict(theme=theme, legacy_file=str(output_dir / ('legacy-' + theme + '.png')),
-                              new_file=str(output_dir / ('widget_canvas-' + theme + '.png')),
-                              diff_pixels=changed, total_pixels=total, diff_ratio=changed / total if total else 0))
-    if len(files) != len(themes) * len(engines):
+    if len(files) != len(themes):
         raise RuntimeError('comparison export incomplete: ' + result.stdout)
     manifest = dict(timestamp=datetime.now(timezone(timedelta(hours=9))).isoformat(),
                     parameters=dict(vehicle=vehicle, page=page, state=state, lang=lang,
-                                    clock='12:00', themes=list(themes), engines=list(engines)),
-                    files=files, pairwise_diffs=diffs, evidence_level='host-java2d-synthetic-studio-runtime')
+                                    clock='12:00', themes=list(themes)),
+                    files=files, evidence_level='host-java2d-synthetic-studio-runtime')
     (output_dir / 'comparison_manifest.json').write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     return manifest
 
@@ -145,9 +137,7 @@ def preference_directory(editor, checkout_root=ROOT, home=None):
     return current
 
 
-def run(asset_root=None, editor=False, editor_theme='f1_2', editor_themes=None, editor_handler=None, render_engine=None):
-    if render_engine is not None and render_engine not in ('legacy', 'widget_canvas'):
-        raise ValueError('unknown engine: ' + str(render_engine))
+def run(asset_root=None, editor=False, editor_theme='glass_dock', editor_themes=None, editor_handler=None):
     import tempfile
     asset_root = Path(asset_root).resolve() if asset_root else ROOT / 'themes/assets'
     with tempfile.TemporaryDirectory(prefix='dashboard-runtime-') as folder:
@@ -167,9 +157,6 @@ def run(asset_root=None, editor=False, editor_theme='f1_2', editor_themes=None, 
                        '-Ddashboard.editor.theme=' + editor_theme,
                        '-Ddashboard.editor.themes=' + ','.join(editor_themes or ()),
                        '-cp', str(classes), 'DashboardDesktop']
-            if render_engine is not None:
-                command[1:1] = ['-Ddashboard.render.engine=' + render_engine,
-                                '-Ddashboard.widget.engine=' + str(render_engine == 'widget_canvas').lower()]
             process = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                        stderr=subprocess.PIPE, text=True, bufsize=1)
 
@@ -475,7 +462,6 @@ import javax.swing.*;
 import android.app.*;
 import android.view.*;
 import com.veloster.dashboard.view.DashboardView;
-import com.veloster.dashboard.view.widget.WidgetEngineFlags;
 import com.veloster.dashboard.vehicle.Telemetry;
 import com.veloster.dashboard.vehicle.MediaState;
 import com.veloster.dashboard.debugger.JsDiagState;
@@ -484,9 +470,7 @@ import com.veloster.i18n.UiText;
 
 public class DashboardDesktop {
  static LayoutEditorUi layoutEditorUi;
- static String normalizeEngine(String value){return "widget_canvas".equals(value)?WidgetEngineFlags.ENGINE_WIDGET_CANVAS:WidgetEngineFlags.ENGINE_LEGACY;}
- static String engineDisplayName(String mode){return "widget_canvas".equals(mode)?"새 엔진":"기존 엔진";}
- static void exportComparison(java.nio.file.Path outputDir,String vehicleId,String pageRole,String sampleState,String lang,String[] themeIds,String[] engineIds)throws Exception{
+ static void exportComparison(java.nio.file.Path outputDir,String vehicleId,String pageRole,String sampleState,String lang,String[] themeIds)throws Exception{
   String previousClock=System.getProperty("dashboard.preview.clock");
   if(previousClock==null||previousClock.length()==0)System.setProperty("dashboard.preview.clock","12:00");
   try{
@@ -494,25 +478,15 @@ public class DashboardDesktop {
   PreviewProfile profile=null;for(PreviewProfile candidate:PreviewProfile.ALL)if(candidate.id.equals(vehicleId))profile=candidate;
   if(profile==null)throw new IllegalArgumentException("unknown vehicle: "+vehicleId);
   fixture(sampleState,profile.fixture);
-  for(String engineId:engineIds){
-   if(!engineId.equals("legacy")&&!engineId.equals("widget_canvas"))throw new IllegalArgumentException("unknown engine: "+engineId);
-   WidgetEngineFlags.setEngineMode(engineId);
    Activity a=new Activity();LanguageSettings.save(a,lang);LanguageSettings.init(a);
    ThemeCatalog catalog=ThemeCatalog.load(a);DashboardView view=create(a,profile,false);mediaFixture(view,sampleState,profile);
    for(String themeId:themeIds){
     if(catalog.find(themeId)==null)throw new IllegalArgumentException("unknown theme: "+themeId);
     refreshEditorTheme(a,view,catalog,themeId,true,pageRole);mediaFixture(view,sampleState,profile);
     java.awt.image.BufferedImage image=draw(view).image();
-    java.nio.file.Path path=outputDir.resolve(engineId+"-"+themeId+".png").toAbsolutePath();
+    java.nio.file.Path path=outputDir.resolve(themeId+".png").toAbsolutePath();
     javax.imageio.ImageIO.write(image,"png",path.toFile());
-    System.out.println("EXPORTED\t"+engineId+"\t"+themeId+"\t"+image.getWidth()+"\t"+image.getHeight()+"\t"+path);
-   }
-  }
-  if(java.util.Arrays.asList(engineIds).contains("legacy")&&java.util.Arrays.asList(engineIds).contains("widget_canvas"))for(String themeId:themeIds){
-   java.awt.image.BufferedImage a=javax.imageio.ImageIO.read(outputDir.resolve("legacy-"+themeId+".png").toFile());
-   java.awt.image.BufferedImage b=javax.imageio.ImageIO.read(outputDir.resolve("widget_canvas-"+themeId+".png").toFile());
-   long diff=0;for(int y=0;y<a.getHeight();y++)for(int x=0;x<a.getWidth();x++)if(a.getRGB(x,y)!=b.getRGB(x,y))diff++;
-   System.out.println("DIFF\t"+themeId+"\t"+diff+"\t"+((long)a.getWidth()*a.getHeight()));
+    System.out.println("EXPORTED\t"+themeId+"\t"+image.getWidth()+"\t"+image.getHeight()+"\t"+path);
   }
   }finally{
    if(previousClock==null)System.clearProperty("dashboard.preview.clock");
@@ -592,7 +566,6 @@ public class DashboardDesktop {
   com.veloster.dashboard.theme.ThemeSpec.Shell active=displayed.shell();
   com.veloster.dashboard.theme.ThemeSpec.Shell base=((com.veloster.dashboard.theme.ThemeSpec)field(view,"selectedTheme")).shell();
   return displayed.displayName+"  ·  "+view.getWidth()+" × "+view.getHeight()+"  ·  "+(active.left()?"왼쪽 메뉴 "+active.width+" px":"상단 메뉴")
-         +"  ·  "+engineDisplayName(WidgetEngineFlags.activeEngine())
          +((active.position.equals(base.position)&&active.dock()==base.dock())?"":"  ·  앱 메뉴 설정 적용 중");
  }
  static void waitForTimers(){java.awt.SecondaryLoop loop=java.awt.Toolkit.getDefaultToolkit().getSystemEventQueue().createSecondaryLoop();javax.swing.Timer timer=new javax.swing.Timer(700,e->loop.exit());timer.setRepeats(false);timer.start();loop.enter();}
@@ -607,7 +580,14 @@ public class DashboardDesktop {
     WidgetPreviewDraw.draw(canvas,width,height,android.os.SystemClock.elapsedRealtime(),
      (Telemetry)field(DashboardView.class,"DATA"),(Integer)field(view,"shiftTarget"));
    }catch(Exception e){throw new IllegalStateException("Cannot draw widget preview",e);}
-  }else view.draw(canvas);
+  }else{
+   view.draw(canvas);
+   // On the car the emergency screen hides a drawing error; here it must fail the check.
+   try{Throwable error=(Throwable)field(view,"drawFailure");if(error!=null)throw new IllegalStateException("Page could not be drawn",error);}
+   catch(ReflectiveOperationException e){throw new IllegalStateException(e);}
+   catch(RuntimeException e){throw e;}
+   catch(Exception e){throw new IllegalStateException(e);}
+  }
   return canvas;
  }
  static final class Screen extends JPanel {
@@ -877,7 +857,7 @@ public class DashboardDesktop {
   System.out.println("PASS actual DashboardView: navigation, drag rejection, settings, language save, theme cancel/apply, gauge toggle, long press, canvas editor, input isolation, scaled input and "+PreviewProfile.ALL.length+" vehicle presets at native resolutions");
  }
  public static void main(String[] args)throws Exception{
-  if(args.length==8&&args[0].equals("--export-comparison")){exportComparison(java.nio.file.Paths.get(args[1]),args[2],args[3],args[4],args[5],args[6].split(","),args[7].split(","));return;}
+  if(args.length==7&&args[0].equals("--export-comparison")){exportComparison(java.nio.file.Paths.get(args[1]),args[2],args[3],args[4],args[5],args[6].split(","));return;}
   if(args.length==3&&args[0].equals("--inspect-theme")){
    Activity inspectionActivity=new Activity();
    ThemeCatalog inspectionCatalog=validateEditorCatalog(inspectionActivity,args[1],args[2]);
@@ -894,10 +874,6 @@ public class DashboardDesktop {
    Activity activity=new Activity();LanguageSettings.init(activity);
    boolean editorMode=Boolean.parseBoolean(System.getProperty("dashboard.editor","false"));
    android.content.SharedPreferences editorPreferences=activity.getSharedPreferences("layout_editor_panels",0);
-   String forced=System.getProperty("dashboard.render.engine","");
-   String initialEngine=!forced.isEmpty()?normalizeEngine(forced):editorMode?normalizeEngine(editorPreferences.getString("render_engine",WidgetEngineFlags.activeEngine())):WidgetEngineFlags.activeEngine();
-   WidgetEngineFlags.setEngineMode(initialEngine);
-   JComboBox<String> renderEngine=new JComboBox<String>(new String[]{WidgetEngineFlags.ENGINE_LEGACY,WidgetEngineFlags.ENGINE_WIDGET_CANVAS});renderEngine.setSelectedItem(initialEngine);
    com.veloster.dashboard.theme.ThemeTextMetrics.setEnabled(editorMode);
    JFrame frame=new JFrame(editorMode?"레이아웃 스튜디오":"JS Dashboard Preview");activity.window=frame;frame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
    PreviewProfile[] vehicles=PreviewProfile.ALL;
@@ -912,7 +888,7 @@ public class DashboardDesktop {
    fixture(sampleStates[selectedState],vehicles[selectedVehicle].fixture);
    final DashboardView[] current={create(activity,vehicles[selectedVehicle],false)};
    mediaFixture(current[0],sampleStates[selectedState],vehicles[selectedVehicle]);Screen screen=new Screen(current[0]);
-   JButton language=DashboardPreviewUi.button("한국어 ▾",false,()->{}),theme=DashboardPreviewUi.button("Original ▾",false,()->{});
+   JButton language=DashboardPreviewUi.button("한국어 ▾",false,()->{}),theme=DashboardPreviewUi.button("Glass Dock ▾",false,()->{});
    language.setPreferredSize(new java.awt.Dimension(140,34));theme.setPreferredSize(new java.awt.Dimension(220,34));
    language.setToolTipText("대시보드 언어 변경");theme.setToolTipText("대시보드 테마 선택 및 미리보기");
    Runnable sync=()->{try{
@@ -937,20 +913,14 @@ public class DashboardDesktop {
    state.addActionListener(e->{desktopPrefs.edit().putString("sample_state",(String)state.getSelectedItem()).apply();data.run();});
    JPanel editorRoot=null;
    final ThemeCatalog[] acceptedEditorCatalog={null};
-   String themeIds=System.getProperty("dashboard.editor.themes","original,f1_2,aurora_focus,material_auto_cowork");
+   String themeIds=System.getProperty("dashboard.editor.themes","glass_dock,glass_dock_dark,auto_rail");
    if(editorMode){
     String defaultEditorTheme=new com.veloster.dashboard.theme.ThemeSettingsStore(activity).selectedId();
     String initialEditorTheme=editorPreferences.getString("active_theme",defaultEditorTheme);
     String initialEditorRole=editorPreferences.getString("active_role","overview");
     java.util.List<String> availableThemes=java.util.Arrays.asList(themeIds.split(","));
-    if(!availableThemes.contains(initialEditorTheme))initialEditorTheme=availableThemes.contains("f1_2")?"f1_2":availableThemes.get(0);
+    if(!availableThemes.contains(initialEditorTheme))initialEditorTheme=availableThemes.contains("glass_dock")?"glass_dock":availableThemes.get(0);
     if(!java.util.Arrays.asList("overview","f1","gauges","graphs","performance","settings","shell","colors","fonts","components").contains(initialEditorRole))initialEditorRole="overview";
-    renderEngine.addActionListener(e->{try{
-     String selected=normalizeEngine(String.valueOf(renderEngine.getSelectedItem()));WidgetEngineFlags.setEngineMode(selected);
-     editorPreferences.edit().putString("render_engine",selected).apply();current[0].invalidate();screen.repaint();
-     System.out.println("Studio render engine: "+selected);
-     if(layoutEditorUi!=null)layoutEditorUi.setCanvasStatus(editorCanvasStatus(current[0]));
-    }catch(Exception error){throw new RuntimeException(error);}});
     layoutEditorUi=new LayoutEditorUi(screen,new WidgetStudioPanel(),car,state,()->language.doClick(),()->{
      try{openThemeSettings(current[0]);screen.repaint();}catch(Exception e){throw new RuntimeException(e);}
     },()->capture(frame,current[0]),DashboardDesktop::requestReload,
@@ -958,7 +928,7 @@ public class DashboardDesktop {
      String detail=refreshEditorTheme(activity,current[0],acceptedEditorCatalog[0],themeId,followTheme,previewRole);
      screen.repaint();sync.run();
      return detail;
-    }catch(Exception error){throw new RuntimeException(error);}},renderEngine,()->{
+    }catch(Exception error){throw new RuntimeException(error);}},()->{
      JFileChooser chooser=new JFileChooser();chooser.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
      if(chooser.showSaveDialog(frame)!=JFileChooser.APPROVE_OPTION)return;
      java.nio.file.Path destination=chooser.getSelectedFile().toPath().resolve("studio-comparison-"+new java.text.SimpleDateFormat("yyyyMMdd-HHmmss").format(new java.util.Date()));
@@ -982,7 +952,7 @@ public class DashboardDesktop {
    frame.setContentPane(root);frame.pack();frame.setMinimumSize(editorMode?new java.awt.Dimension(1040,640):new java.awt.Dimension(720,480));frame.setLocationByPlatform(true);frame.setVisible(true);
    listenForReloadMessages(frame,current,activity,themeIds,acceptedEditorCatalog);
    if(editorMode)layoutEditorUi.requestCurrent();
-   System.out.println("READY Dashboard Java touch runtime: showing="+frame.isShowing()+", engine="+WidgetEngineFlags.activeEngine()+", canvas="+current[0].getWidth()+"x"+current[0].getHeight());
+   System.out.println("READY Dashboard Java touch runtime: showing="+frame.isShowing()+", canvas="+current[0].getWidth()+"x"+current[0].getHeight());
    final javax.swing.Timer[] animTimer={null};
    Runnable kickAnim=()->{if(animTimer[0]!=null&&!animTimer[0].isRunning())animTimer[0].start();};
    animTimer[0]=new javax.swing.Timer(16,e->{
@@ -1077,10 +1047,16 @@ public class Context {
  public synchronized SharedPreferences getSharedPreferences(String n,int mode){
   String directory=System.getProperty("dashboard.preferences.dir");
   if(directory==null||directory.isEmpty()){
-   if(!memoryPreferences.containsKey(n))memoryPreferences.put(n,new Prefs(null));return memoryPreferences.get(n);
+   if(!memoryPreferences.containsKey(n))memoryPreferences.put(n,initial(n,new Prefs(null)));return memoryPreferences.get(n);
   }
   java.nio.file.Path file=java.nio.file.Paths.get(directory).resolve(hash(n)+".properties");String key=file.toAbsolutePath().normalize().toString();
-  synchronized(diskPreferences){if(!diskPreferences.containsKey(key))diskPreferences.put(key,new Prefs(file));return diskPreferences.get(key);}
+  synchronized(diskPreferences){if(!diskPreferences.containsKey(key))diskPreferences.put(key,initial(n,new Prefs(file)));return diskPreferences.get(key);}
+ }
+ /** Host checks may start on another theme than the app does. */
+ private static Prefs initial(String name,Prefs prefs){
+  String theme=System.getProperty("dashboard.initial.theme","");
+  if(name.equals("dashboard_theme")&&theme.length()>0&&!prefs.values.containsKey("theme_id"))prefs.values.put("theme_id",theme);
+  return prefs;
  }
  private static String hash(String value){try{byte[] bytes=java.security.MessageDigest.getInstance("SHA-256").digest(value.getBytes(java.nio.charset.StandardCharsets.UTF_8));StringBuilder out=new StringBuilder();for(byte b:bytes)out.append(String.format("%02x",b&255));return out.toString();}catch(Exception e){throw new IllegalStateException(e);}}
  public android.content.res.AssetManager getAssets(){return new android.content.res.AssetManager();}

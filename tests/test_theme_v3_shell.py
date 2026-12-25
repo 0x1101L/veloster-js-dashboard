@@ -10,6 +10,8 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'tests'))
+from theme_fixtures import fixture_assets
 sys.path[:0] = [str(ROOT / 'studio'), str(ROOT / 'tools')]
 import dashboard_runtime as runtime
 from layout_editor_runtime import LayoutEditorModel
@@ -419,7 +421,7 @@ CHECK = '''
   check(menu.segmented(),"segmented menu shape remains saved for its selected theme");
   com.veloster.dashboard.theme.ThemePreviewController preview=new com.veloster.dashboard.theme.ThemePreviewController(a,false,true,false,com.veloster.dashboard.theme.ThemeSpec.MENU_LEFT);
   preview.setMenuIcons(false);preview.setDraft(com.veloster.dashboard.theme.ThemeSpec.original());
-  check(((com.veloster.dashboard.view.DashboardPage.Menu)field(field(preview,"pit"),"pageMenu")).icons(),"left-menu theme preview also forces icons");
+  check(((com.veloster.dashboard.view.DashboardPage.Menu)field(field(preview,"jsPit"),"pageMenu")).icons(),"left-menu theme preview also forces icons");
   Activity legacy=new Activity();legacy.getSharedPreferences("pit_vehicle_ui",0).edit().putInt("menu_icon_mode",1).apply();
   DashboardView migrated=create(legacy);
   check(((com.veloster.dashboard.view.DashboardPage.Menu)field(migrated,"pageMenu")).icons(),"legacy shared menu choice migrates to the active theme");
@@ -820,7 +822,7 @@ class ThemeV3ShellTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix='theme-v3-shell-') as folder:
             root = Path(folder)
             assets = root / 'assets'
-            shutil.copytree(ROOT / 'themes/assets', assets)
+            shutil.copytree(fixture_assets(), assets)
             catalog = assets / 'themes/catalog.json'
             data = json.loads(catalog.read_text())
             data['schemaVersion'] = 3
@@ -890,7 +892,7 @@ public class MediaControl {public static volatile int previous,next,toggles;
                 '--wrong-face-injection-check': 'PASS F1 speed/general wrong-face injection checks',
                 '--text-id-check': '',
             }
-            runs = {check: subprocess.Popen([java, '-Djava.awt.headless=true', '-Ddashboard.assets=' + str(assets), '-cp', str(classes), 'DashboardDesktop', check],
+            runs = {check: subprocess.Popen([java, '-Djava.awt.headless=true', '-Ddashboard.initial.theme=original', '-Ddashboard.assets=' + str(assets), '-cp', str(classes), 'DashboardDesktop', check],
                                             stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True) for check in checks}
             try:
                 with ThreadPoolExecutor(len(runs)) as pool:
@@ -927,7 +929,7 @@ public class MediaControl {public static volatile int previous,next,toggles;
             observed_ids = {(theme, role, identity) for _, theme, role, identity in observed if theme in inspection}
             for expected in (('original', 'f1', 'f1.speed.value'),
                              ('original', 'gauges', 'gauges.instance.gauge_12.value'),
-                             ('original', 'overview', 'shell.media.transport.play'),
+                             ('f1_2', 'overview', 'shell.media.compact.transport.play'),
                              ('original', 'diagnostics', 'diagnostics.lighting.switch.state.title'),
                              ('duplicate_overview', 'overview', 'overview.instance.speed_a.value.front_left')):
                 self.assertIn(expected, observed_ids, 'Expected dynamic rendering branch was not exercised')

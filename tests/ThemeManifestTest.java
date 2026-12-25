@@ -19,6 +19,7 @@ public final class ThemeManifestTest {
     private static Map<String,String> docs(String root)throws Exception{
         Map<String,String> result=new LinkedHashMap<String,String>();
         for(String id:new String[]{"original","aurora_focus","f1_2","f1_2_flat","f1_2_optics","material_auto_cowork","glass_dock","glass_dock_dark","auto_rail"}){
+            if(!Files.exists(Paths.get(root,id)))continue;
             String manifest=read(root+"/"+id+"/manifest.json");result.put(id,manifest);
             Matcher files=Pattern.compile("\\\"[a-zA-Z0-9_]+\\\"\\s*:\\s*\\\"([^\\\"]+\\.json)\\\"").matcher(
                 manifest.substring(manifest.indexOf("\"files\"")+7));
@@ -33,8 +34,10 @@ public final class ThemeManifestTest {
         ThemeCatalog catalog=load(catalogJson,manifests);
         android.content.Context bundledContext=new android.content.Context(){public android.content.res.AssetManager getAssets(){return new android.content.res.AssetManager(){public java.io.InputStream open(String path)throws java.io.IOException{return Files.newInputStream(Paths.get(assetRoot).getParent().resolve(path));}};}};
         ThemeCatalog bundled=ThemeCatalog.load(bundledContext);
-        check(bundled.size()==9,"v3 bundle contains nine selectable themes");
-        check("original".equals(bundled.resolve(null).id),"Original remains the default theme");
+        check(bundled.size()==9,"the fixtures join the bundled themes");
+        ThemeCatalog shipped=load(read(args[1]+"/catalog.json"),docs(args[1]));
+        check(shipped.all().keySet().equals(new java.util.HashSet<String>(java.util.Arrays.asList("glass_dock","glass_dock_dark","auto_rail"))),"the app ships three themes: "+shipped.all().keySet());
+        check("glass_dock".equals(shipped.resolve(null).id)&&"glass_dock".equals(shipped.resolve("f1_2").id)&&"auto_rail".equals(shipped.resolve("auto_rail").id),"a theme that left the app opens the default one");
         ThemeSpec f12=bundled.find("f1_2");
         check(f12!=null&&"Liquid Glass".equals(f12.displayName)&&f12.f1Grid()!=null&&f12.shell().left()&&
               f12.material.glass()&&f12.shell().menuIcons()&&f12.shell().dock(),"F1-2 Glass defaults to icon navigation in a dock");

@@ -185,7 +185,6 @@ public final class ThemeCatalog {
                 }else throw new IllegalArgumentException("unsupported manifest version");
                 if(values.put(id,spec)!=null)throw new IllegalArgumentException("duplicate theme ID");
             }
-            if(!values.containsKey(DEFAULT_ID))throw new IllegalArgumentException("catalog must contain the default theme");
             for(ThemeSpec spec:values.values()){
                 if(spec.backgroundAsset.isEmpty()){
                     ThemeSpec.Wallpaper option=new ThemeSpec.Wallpaper(spec);

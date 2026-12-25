@@ -14,7 +14,7 @@ public final class SurfaceMaterialOverrideTest {
     private static void check(boolean value,String message){if(!value)throw new AssertionError(message);}
     private static String read(Path path)throws Exception{return new String(Files.readAllBytes(path),StandardCharsets.UTF_8);}
     public static void main(String[] args)throws Exception {
-        Path root=Paths.get("themes/assets/themes");
+        Path root=Paths.get(System.getProperty("dashboard.test.themes"));
         Map<String,String> files=new LinkedHashMap<String,String>();
         for(String id:new String[]{"original","aurora_focus","f1_2","f1_2_flat","f1_2_optics","material_auto_cowork","glass_dock","glass_dock_dark","auto_rail"}) {
             String manifest=read(root.resolve(id+"/manifest.json"));files.put(id,manifest);

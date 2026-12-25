@@ -1,0 +1,139 @@
+{
+  "fontCatalog": {
+    "source_han_sans": {
+      "name": "Source Han Sans K",
+      "weights": {
+        "400": "",
+        "700": ""
+      }
+    },
+    "pretendard": {
+      "name": "Pretendard",
+      "weights": {
+        "400": "fonts/Pretendard-Regular.otf",
+        "500": "fonts/Pretendard-Medium.otf",
+        "600": "fonts/Pretendard-SemiBold.otf",
+        "700": "fonts/Pretendard-Bold.otf"
+      }
+    },
+    "inter_mono": {
+      "name": "Inter Mono",
+      "weights": {
+        "500": "fonts/InterMono-Medium.ttf",
+        "700": "fonts/InterMono-Bold.ttf"
+      }
+    }
+  },
+  "textStyles": {
+    "common": {
+      "fontId": "pretendard",
+      "weight": 400,
+      "sizeScale": 100
+    },
+    "scopes": {
+      "shell.clock": {
+        "weight": 600
+      }
+    },
+    "elements": {
+      "overview.card.fuel_economy.value.cluster": {
+        "weight": 500
+      },
+      "overview.card.fuel_economy.value.range": {
+        "weight": 500
+      },
+      "overview.card.dct_temperature.value.single": {
+        "weight": 500
+      },
+      "overview.card.dct_temperature.value.left": {
+        "weight": 500
+      },
+      "overview.card.dct_temperature.value.right": {
+        "weight": 500
+      },
+      "overview.signal.0.value": {
+        "weight": 500
+      },
+      "overview.signal.1.value": {
+        "weight": 500
+      },
+      "overview.signal.2.value": {
+        "weight": 500
+      },
+      "overview.signal.7.value": {
+        "weight": 500
+      },
+      "overview.signal.9.value": {
+        "weight": 500
+      },
+      "overview.signal.10.value": {
+        "weight": 500
+      },
+      "overview.signal.11.value": {
+        "weight": 500
+      },
+      "overview.signal.12.value": {
+        "weight": 500
+      },
+      "overview.signal.13.value": {
+        "weight": 500
+      },
+      "overview.signal.14.value": {
+        "weight": 500
+      },
+      "overview.signal.15.value": {
+        "weight": 500
+      },
+      "overview.signal.16.value": {
+        "weight": 500
+      },
+      "overview.signal.17.value": {
+        "weight": 500
+      },
+      "overview.signal.29.value": {
+        "weight": 500
+      },
+      "f1.speed.value": {
+        "weight": 700,
+        "fontId": "inter_mono"
+      },
+      "f1.rpm.value": {
+        "weight": 700
+      },
+      "f1.boost.value": {
+        "weight": 500
+      },
+      "f1.oil.value": {
+        "weight": 500
+      },
+      "f1.temperatures.coolant.value": {
+        "weight": 500
+      },
+      "f1.temperatures.intake.value": {
+        "weight": 500
+      },
+      "f1.pedal.value": {
+        "weight": 500
+      },
+      "f1.brake.value": {
+        "weight": 500
+      },
+      "overview.card.tire_pressure.value.front_left": {
+        "weight": 500
+      },
+      "overview.card.tire_pressure.value.front_right": {
+        "weight": 500
+      },
+      "overview.card.tire_pressure.value.rear_left": {
+        "weight": 500
+      },
+      "overview.card.tire_pressure.value.rear_right": {
+        "weight": 500
+      }
+    }
+  },
+  "typography": {
+    "gearSize": 128,
+    "combinedGearSize": 100
+  }
+}

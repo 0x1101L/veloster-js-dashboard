@@ -9,6 +9,8 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'tests'))
+from theme_fixtures import fixture_assets
 sys.path[:0] = [str(ROOT / 'studio'), str(ROOT / 'tools')]
 import dashboard_runtime as runtime
 
@@ -122,7 +124,7 @@ CHECK = r'''
    if(action==-10)continue;
    com.veloster.dashboard.view.DashboardPage.Bounds b=area.footer(action);float cx=b.atX(.5f),cy=b.atY(.5f);
    android.graphics.Paint p=new android.graphics.Paint(1);p.setTypeface(text.type);p.setTextSize(text.size);android.graphics.Paint.FontMetrics metrics=p.getFontMetrics();
-   check(Math.abs(text.x+text.width/2-cx)<0.01,"media label horizontally centered: "+text.text);
+   check(Math.abs(text.left+text.width/2-cx)<0.01,"media label horizontally centered: "+text.text);
    check(Math.abs(text.y+(metrics.ascent+metrics.descent)/2-cy)<0.01,"media label vertically centered: "+text.text);found++;
   }
   style.setInt(view,originalStyle);
@@ -365,7 +367,8 @@ CHECK = r'''
     styleState.mode(0x73);styleState.update(3,true,"Style fixture",true,"Artist",false,0,false,0,false,1000);styleState.playback(3,1);
     check(draw(view).texts.contains("이전")&&draw(view).texts.contains("일시정지")&&draw(view).texts.contains("다음"),"text style labels footer controls");
     footerTap(view,com.veloster.dashboard.view.MediaBar.TOGGLE);
-    check(draw(view).texts.contains("이전")&&draw(view).texts.contains("일시정지")&&draw(view).texts.contains("다음"),"text style labels expanded player controls");
+    draw(view);android.os.SystemClock.now+=1000; // the player slides in
+    check(draw(view).texts.contains("이전")&&draw(view).texts.contains("일시정지")&&draw(view).texts.contains("다음"),"text style labels expanded player controls "+draw(view).texts);
     footerTap(view,com.veloster.dashboard.view.MediaBar.TOGGLE);
     check(a.getSharedPreferences("pit_vehicle_ui",0).getInt("media_button_style",-1)==1,"media button style persists");
     chooseMediaButtonStyle(view,0);check((Integer)field(view,"mediaButtonStyle")==0,"icon style can be restored");
@@ -464,7 +467,7 @@ class MediaBarTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix='f1-media-test-') as folder:
             root = Path(folder)
             assets = root / 'assets'
-            shutil.copytree(ROOT / 'themes/assets', assets)
+            shutil.copytree(fixture_assets(), assets)
             catalog = assets / 'themes/catalog.json'
             data = json.loads(catalog.read_text())
             data['themeIds'].append('left_media_test')
@@ -495,7 +498,7 @@ public class MediaControl {
                 runtime.STUBS.clear()
                 runtime.STUBS.update(originals)
             output = Path(os.environ.get('F1_MEDIA_PREVIEW_OUT', ROOT / 'build/f1-media-validation-20261118'))
-            result = subprocess.run([java, '-Djava.awt.headless=true', '-Ddashboard.assets=' + str(assets), '-Df1.output='+str(output), '-cp', str(classes), 'DashboardDesktop', '--f1-check'], capture_output=True, text=True, timeout=90)
+            result = subprocess.run([java, '-Djava.awt.headless=true', '-Ddashboard.initial.theme=original', '-Ddashboard.assets=' + str(assets), '-Df1.output='+str(output), '-cp', str(classes), 'DashboardDesktop', '--f1-check'], capture_output=True, text=True, timeout=90)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             self.assertIn('PASS F1 media policy/input cases=216', result.stdout)
             print(result.stdout.strip())

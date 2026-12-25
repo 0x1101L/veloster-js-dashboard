@@ -146,10 +146,6 @@ def describe(model, root):
                     resolved = _lookup(model.effective, ("resolvedFonts", values["fontId"], str(values["weight"])))
                     if isinstance(resolved, dict):
                         result["fontResolution"] = resolved
-        if model.theme_id == "original" and (
-                (model.role == "overview" and path[:1] in (("cardDefaults",), ("cardTypes",)))
-                or (model.role == "shell" and path[:2] in (("shell", "sideMenuBar"), ("shell", "navigationPosition")))):
-            result["fixed"] = True
         if kind == "object":
             entries = stored if isinstance(stored, dict) else {}
             extra = CONNECTED if model.role == "fonts" and path == ("textStyles", "elements") else ()

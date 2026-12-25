@@ -320,7 +320,6 @@ public final class UiText {
         EN.put("상태 확인 실패: ","Status check failed: ");
         EN.put("상향등","High beam");
         EN.put("새 기기","New device");
-        EN.put("새 엔진","New engine");
         EN.put("서비스","Services");
         EN.put("서비스 · 확인 범위","Services · Verification");
         EN.put("서비스 표시는 앱 시작 시 조회 결과","Services were checked at app startup");
@@ -597,8 +596,9 @@ public final class UiText {
         EN.put("호박색","Amber");
         EN.put("홀수단","Odd");
         EN.put("화면","Display");
-        EN.put("화면 엔진","Render engine");
         EN.put("화면 잠금 상태를 추적할 수 없어 알림만 표시합니다.","Screen lock state cannot be tracked. Only the notification is shown.");
+        EN.put("화면을 그리지 못했습니다","This page could not be drawn");
+        EN.put("화면을 누르면 전체 조망으로 돌아갑니다","Tap to return to the overview");
         EN.put("확인","OK");
         EN.put("확인됨","Available");
         EN.put("활성 시험 백업이 없습니다. 기존 핫스팟 접속정보는 차량 설정에서 확인하세요.","No active test backup. Check existing hotspot credentials in the vehicle settings.");

@@ -46,13 +46,6 @@ public final class DashboardView extends View implements Runnable {
         vehicleSourceToggle=toggle;
         transmissionListener=listener;
     }
-    private Runnable renderEngineToggle;
-    /** Shows the renderer switch in diagnostics; failure is the error that restored legacy, if any. */
-    public void setRenderEngineSwitch(Runnable toggle,String failure){
-        renderEngineToggle=toggle;
-        jsRenderer.setRenderEngineSwitch(toggle!=null,failure);
-        invalidate();
-    }
     private static final JsDiagState DIAG=new JsDiagState();
     private static WeakReference<DashboardView> current=new WeakReference<DashboardView>(null);
     public static void carPlayRuntimeStatus(final String library,final String process){final DashboardView view=current.get();if(view!=null)view.post(new Runnable(){public void run(){if(current.get()!=view)return;view.jsRenderer.setCarPlayRuntimeStatus(library,process);view.invalidate();}});}
@@ -294,7 +287,32 @@ public final class DashboardView extends View implements Runnable {
         }
         postDelayed(this,delay);
     }
+    /** Error of the last frame that could not be drawn; the emergency screen stays until a tap. */
+    private Throwable drawFailure;
+    private boolean retryDown;
     protected void onDraw(Canvas c) {
+        if(drawFailure==null){
+            int saved=c.save();
+            try{drawPage(c);c.restoreToCount(saved);return;}
+            catch(Throwable error){
+                c.restoreToCount(saved);
+                drawFailure=error;retryDown=false;
+                removeCallbacks(editHold);removeCallbacks(glassHold);touching=settingsPageTouch=false;
+                com.veloster.diagnostics.ErrorLog.record("draw",error);
+                diagEvent("draw_failure",error.getClass().getSimpleName());
+            }
+        }
+        EmergencyScreen.draw(c,getWidth(),getHeight(),DATA.snapshot(SystemClock.elapsedRealtime()),drawFailure.getClass().getSimpleName());
+    }
+    /** A complete tap leaves the emergency screen for the overview, away from the page that failed. */
+    private void retryTouch(int action){
+        if(action==MotionEvent.ACTION_DOWN)retryDown=true;
+        else if(action==MotionEvent.ACTION_UP&&retryDown){
+            drawFailure=null;retryDown=false;
+            closeSettings();selectMenuTarget(DashboardPage.OVERVIEW);
+        }else if(action==MotionEvent.ACTION_CANCEL)retryDown=false;
+    }
+    private void drawPage(Canvas c) {
         com.veloster.dashboard.theme.ThemeTextMetrics.beginFrame();
         long now=SystemClock.elapsedRealtime(),uiNow=SystemClock.uptimeMillis();
         MediaState.Snapshot track=mediaState.snapshot(now);artwork.request(track);
@@ -1131,6 +1149,7 @@ public final class DashboardView extends View implements Runnable {
         }
     }
     public boolean onTouchEvent(MotionEvent event) {
+        if(drawFailure!=null){retryTouch(event.getAction());return true;}
         DashboardPage.Regions display=displayRegions();
         syncUiSettings(display);
         int action=event.getAction();
@@ -1254,11 +1273,6 @@ public final class DashboardView extends View implements Runnable {
         if(tap&&!blocked&&diagnostics&&inPage&&vehicleSourceToggle!=null
                 &&jsRenderer.vehicleSourceHit(downX,downY)&&jsRenderer.vehicleSourceHit(x,y)){
             vehicleSourceToggle.run();
-            invalidate();return true;
-        }
-        if(tap&&!blocked&&diagnostics&&inPage&&renderEngineToggle!=null
-                &&jsRenderer.renderEngineHit(downX,downY)&&jsRenderer.renderEngineHit(x,y)){
-            renderEngineToggle.run();
             invalidate();return true;
         }
         if(tap&&!blocked&&diagnostics&&inPage&&jsRenderer.wifiSettingsHit(downX,downY)&&jsRenderer.wifiSettingsHit(x,y)){

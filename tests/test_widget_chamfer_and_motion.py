@@ -6,7 +6,10 @@ import shutil
 import tempfile
 import unittest
 
+import sys
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'tests'))
+from theme_fixtures import fixture_assets
 
 class WidgetMotionTests(unittest.TestCase):
     def test_interaction_and_transitions(self):
@@ -55,7 +58,7 @@ public class MotionHost {
         with tempfile.TemporaryDirectory(prefix="widget-geometry-") as folder:
             _, classes = compile_runtime(folder)
             assets = Path(folder) / "assets"
-            shutil.copytree(ROOT / "themes/assets", assets)
+            shutil.copytree(fixture_assets(), assets)
             catalog_path = assets / "themes/catalog.json"
             catalog = json.loads(catalog_path.read_text())
             shapes = ("round", "squircle", "chamfer", "chamfer_diag")
@@ -93,7 +96,6 @@ import com.veloster.dashboard.engine.canvas.style.*;
 import com.veloster.dashboard.engine.canvas.widget.*;
 import com.veloster.dashboard.theme.*;
 import com.veloster.dashboard.view.widget.WidgetThemeBridge;
-import com.veloster.dashboard.view.widget.WidgetEngineFlags;
 import com.veloster.dashboard.view.*;
 import com.veloster.dashboard.view.overview.OverviewLayout;
 public class GeometryHost {
@@ -109,7 +111,7 @@ public class GeometryHost {
   WidgetInteractionController controller=(WidgetInteractionController)field(view,"interactionController");
   long now=android.os.SystemClock.elapsedRealtime();controller.onPress("test",1,1,now);
   ok(delay(view)==16,"active interaction schedules 16ms");controller.clear();
-  Object renderer=field(view,"renderer");WidgetTransitionState transitions=(WidgetTransitionState)field(renderer,"transitions");
+  Object renderer=field(view,"jsRenderer");WidgetTransitionState transitions=(WidgetTransitionState)field(renderer,"transitions");
   transitions.setMediaExpanded(false,now);transitions.setMediaExpanded(true,now);
   ok(delay(view)==16,"active renderer transition schedules 16ms");
   transitions.setReduceMotion(true);ok(delay(view)==100,"settled schedules 100ms");transitions.setReduceMotion(false);
@@ -132,7 +134,6 @@ public class GeometryHost {
   int mask=CornerShape.TOP_LEFT|CornerShape.BOTTOM_RIGHT;
   ok(WidgetThemeBridge.resolveCornerMask(custom,card)==mask && WidgetThemeBridge.resolveCornerShape(custom,card)==CornerShape.CHAMFER_4,"card mask");
   ok(WidgetThemeBridge.resolveCornerMask(child,card)==mask,"child inherits corners");
-  WidgetEngineFlags.setEngineMode(WidgetEngineFlags.ENGINE_WIDGET_CANVAS);
   OverviewLayout ol=new OverviewLayout();ol.theme(custom);ol.viewport(800,480);
   Class<?> cards=Class.forName("com.veloster.dashboard.view.overview.OverviewCardRenderer");
   java.lang.reflect.Constructor<?> ctor=cards.getDeclaredConstructors()[0];ctor.setAccessible(true);Object instance=ctor.newInstance(new ThemeSurface());
@@ -238,7 +239,6 @@ public class GeometryHost {
   long prevNow=android.os.SystemClock.now;
   boolean prevLive=android.os.SystemClock.liveUiClock;
   try{
-   WidgetEngineFlags.setEngineMode(WidgetEngineFlags.ENGINE_WIDGET_CANVAS);
    android.os.SystemClock.liveUiClock=false;
    DashboardDesktop.fixture("received","js");
    android.app.Activity a=new android.app.Activity();
@@ -320,7 +320,7 @@ public class GeometryHost {
 } ''', encoding="utf-8")
             java, javac = java_tools()
             subprocess.run([javac, "-encoding", "UTF-8", "-cp", str(classes), "-d", str(classes), str(source)], check=True)
-            subprocess.run([java, "-Djava.awt.headless=true", "-Ddashboard.preferences.dir=" + str(Path(folder) / "preferences"), "-Ddashboard.assets=" + str(assets), "-cp", str(classes), "GeometryHost"], check=True)
+            subprocess.run([java, "-Djava.awt.headless=true", "-Ddashboard.initial.theme=original", "-Ddashboard.preferences.dir=" + str(Path(folder) / "preferences"), "-Ddashboard.assets=" + str(assets), "-cp", str(classes), "GeometryHost"], check=True)
 
 if __name__ == '__main__':
     unittest.main()

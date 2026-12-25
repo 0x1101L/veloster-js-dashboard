@@ -130,13 +130,13 @@ final class LayoutEditorUi {
                    Runnable languageAction,Runnable themeSettingsAction,Runnable capture,Runnable refreshRenderer,
                    SharedPreferences panelPreferences,String initialTheme,String initialRole,ThemeRefresh refresh) {
         this(liveScreen,widgetPreview,car,sampleState,languageAction,themeSettingsAction,capture,refreshRenderer,
-             panelPreferences,initialTheme,initialRole,refresh,new JComboBox<String>(new String[]{"legacy","widget_canvas"}),()->{});
+             panelPreferences,initialTheme,initialRole,refresh,()->{});
     }
 
     LayoutEditorUi(JPanel liveScreen,WidgetStudioPanel widgetPreview,JComboBox<String> car,JComboBox<String> sampleState,
                    Runnable languageAction,Runnable themeSettingsAction,Runnable capture,Runnable refreshRenderer,
                    SharedPreferences panelPreferences,String initialTheme,String initialRole,ThemeRefresh refresh,
-                   JComboBox<String> renderEngine,Runnable exportComparison) {
+                   Runnable exportComparison) {
         this.layoutPreferences=panelPreferences;
         this.refreshRenderer=refreshRenderer;
         themeId=initialTheme;role=initialRole;
@@ -181,10 +181,8 @@ final class LayoutEditorUi {
         canvasBar.setBorder(BorderFactory.createCompoundBorder(ruleBelow(),canvasBar.getBorder()));
         canvasBar.add(label("미리보기",14,INK),BorderLayout.WEST);
         JPanel input = flow(WHITE,FlowLayout.RIGHT);
-        combo(renderEngine,102,LayoutEditorUi::engineName);
         combo(car,126);
         combo(sampleState,78,LayoutEditorUi::stateName);
-        input.add(labeledControl("엔진",renderEngine));
         input.add(labeledControl("차량",car));
         input.add(labeledControl("데이터",sampleState));
         canvasBar.add(input,BorderLayout.EAST);
@@ -374,7 +372,7 @@ final class LayoutEditorUi {
             if(same)viewport.setViewPosition(scroll);
         }
         List<Object> preferred=role.equals("shell")?Arrays.asList("shell","sideMenuBar"):
-                role.equals("overview")?Collections.singletonList(themeId.equals("original")?"overview":"cardDefaults"):Collections.emptyList();
+                role.equals("overview")?Collections.singletonList("cardDefaults"):Collections.emptyList();
         if (!same || !nodes.containsKey(selected)) selected=preferred;
         DefaultMutableTreeNode target=nodes.get(selected);
         if (target==null || target==top) target=top.getChildCount()>0?(DefaultMutableTreeNode)top.getChildAt(0):top;
@@ -1033,9 +1031,6 @@ final class LayoutEditorUi {
             case "bottomLeft":return "왼쪽 아래";case "bottomRight":return "오른쪽 아래";
             default:return option;
         }
-    }
-    static String engineName(String value) {
-        return "widget_canvas".equals(value) ? "새 엔진" : "기존 엔진";
     }
     private static String stateName(String value) {
         switch(value) {

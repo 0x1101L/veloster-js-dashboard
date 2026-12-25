@@ -30,7 +30,7 @@ public final class PalettePreview {
           }
         };
       }
-    }).find("material_auto_cowork");
+    }).find("auto_rail");
     UiText.configure("ko", "ko");
     String[] labels = new String[ThemePalette.accentCount(theme.id)];
     int[] colors = new int[labels.length];
@@ -80,10 +80,10 @@ def main():
         try:
             for vehicle, page, state in material_cases:
                 engine.render(material, [page], [state], ["ko"],
-                              themes=("material_auto_cowork",), vehicle=vehicle)
+                              themes=("auto_rail",), vehicle=vehicle)
             for language in ("ko", "en"):
                 engine.render(performance, [6], ["received"], [language],
-                              themes=("original",), vehicle="js")
+                              themes=("glass_dock",), vehicle="js")
             render_palette(engine, material / "material-auto-accent-palette.png")
         finally:
             engine.close()

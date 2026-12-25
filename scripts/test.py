@@ -5,11 +5,14 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import tempfile
 
 from build import checked_js_api_jar
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tests"))
+from theme_fixtures import fixture_assets
 
 
 def main():
@@ -69,9 +72,9 @@ def main():
             cls = ("com.veloster.dashboard.vehicle." if test.stem in ("HscanFrameDecoderTest", "JsApiBridgeTest") else
                    "com.veloster.carplayhub." if test.stem == "EngineerWifiControlTest" else
                    "com.veloster.dashboard.theme." if test.stem in ("ThemeResourcesTest", "TextStyleInheritanceTest") else "") + test.stem
-            command=[str(java), "-ea", "-cp", classpath, cls]
+            command=[str(java), "-ea", "-Ddashboard.test.themes=" + str(fixture_assets() / "themes"), "-cp", classpath, cls]
             if test.stem=="ThemeManifestTest":
-                command += [str(ROOT/"themes/assets/themes")]
+                command += [str(fixture_assets() / "themes"), str(ROOT / "themes/assets/themes")]
             subprocess.run(command, check=True)
     print("PASS: " + str(len(tests)) + " synthetic host test programs. Vehicle operation is outside this scope.")
 

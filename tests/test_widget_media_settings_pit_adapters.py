@@ -1,33 +1,20 @@
-"""Focused contracts for the widget flags and action router used by adapters."""
+"""Focused contracts for the action router and the shared page shell."""
 import subprocess
 import tempfile
 import unittest
 from pathlib import Path
 
+import sys
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'tests'))
+from theme_fixtures import fixture_assets
 ENGINE = ROOT / 'engine/widget_canvas/src/com/veloster/dashboard/engine/canvas'
-FLAGS = ROOT / 'app/src/main/java/com/veloster/dashboard/view/widget/WidgetEngineFlags.java'
 
 HARNESS = r'''
-import com.veloster.dashboard.view.widget.WidgetEngineFlags;
 import com.veloster.dashboard.engine.canvas.widget.ControlWidget;
 import com.veloster.dashboard.engine.canvas.renderer.ControlActionRouter;
 public class AdapterContract {
  public static void main(String[] args) {
-  System.clearProperty(WidgetEngineFlags.MASTER);
-  if(!WidgetEngineFlags.ENGINE_LEGACY.equals(WidgetEngineFlags.activeEngine())) throw new AssertionError("default mode");
-  WidgetEngineFlags.setEngineMode(WidgetEngineFlags.ENGINE_WIDGET_CANVAS);
-  if(!WidgetEngineFlags.ENGINE_WIDGET_CANVAS.equals(WidgetEngineFlags.activeEngine())) throw new AssertionError("canvas mode");
-  WidgetEngineFlags.setEngineMode(WidgetEngineFlags.ENGINE_LEGACY);
-  if(!WidgetEngineFlags.ENGINE_LEGACY.equals(WidgetEngineFlags.activeEngine())) throw new AssertionError("legacy mode");
-  for(String mode:new String[]{null,"invalid"}) { try { WidgetEngineFlags.setEngineMode(mode); throw new AssertionError("accepted invalid mode"); } catch(IllegalArgumentException expected) { if(!expected.getMessage().equals("unsupported engine mode: "+mode)) throw new AssertionError(expected); } }
-  System.clearProperty(WidgetEngineFlags.MASTER);
-  String[] flags={WidgetEngineFlags.MEDIA,WidgetEngineFlags.SETTINGS,WidgetEngineFlags.PIT,WidgetEngineFlags.DIAGNOSTICS};
-  for(String flag:flags) if(WidgetEngineFlags.isEnabled(flag)) throw new AssertionError(flag);
-  System.setProperty(WidgetEngineFlags.MASTER,"true");
-  for(String flag:flags) if(!WidgetEngineFlags.isEnabled(flag)) throw new AssertionError(flag);
-  System.setProperty(WidgetEngineFlags.MEDIA,"false");
-  if(WidgetEngineFlags.isEnabled(WidgetEngineFlags.MEDIA)) throw new AssertionError("override");
   final int[] count={0};
   ControlActionRouter.Listener listener=new ControlActionRouter.Listener(){public void onAction(String id){if(!"play".equals(id))throw new AssertionError(id);count[0]++;}};
   ControlWidget enabled=new ControlWidget(10,20,30,40,"Play","play",true,false,false);
@@ -39,12 +26,12 @@ public class AdapterContract {
 '''
 
 class WidgetAdapterContractTests(unittest.TestCase):
-    def test_flags_and_action_router(self):
+    def test_action_router(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             source = root / 'AdapterContract.java'
             source.write_text(HARNESS)
-            build = subprocess.run(['javac', '-d', str(root), str(source), str(FLAGS),
+            build = subprocess.run(['javac', '-d', str(root), str(source),
                                     str(ENGINE / 'widget/ControlWidget.java'), str(ENGINE / 'renderer/ControlActionRouter.java')],
                                    capture_output=True, text=True)
             self.assertEqual(build.returncode, 0, build.stderr)
@@ -52,10 +39,10 @@ class WidgetAdapterContractTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
 class WidgetAdapterIntegrationTests(unittest.TestCase):
-    def test_preview_compilation_and_pit_flags(self):
+    def test_preview_pages(self):
         self._check_pit(False)
 
-    def test_runtime_compilation_and_pit_flags(self):
+    def test_runtime_pages(self):
         self._check_pit(True)
 
     def _check_pit(self, runtime):
@@ -76,36 +63,24 @@ class WidgetAdapterIntegrationTests(unittest.TestCase):
             source.write_text(r'''
 import android.graphics.Canvas;
 import com.veloster.dashboard.vehicle.Telemetry;
-import com.veloster.dashboard.view.PitRenderer;
 import com.veloster.dashboard.view.JsPitRenderer;
 public class AdapterIntegration {
- static Canvas draw(boolean js,boolean settings){
-  Telemetry t=new Telemetry();t.profile(!js,js,false);t.speed(75,1000);
+ static Canvas draw(boolean settings){
+  Telemetry t=new Telemetry();t.profile(false,true,false);t.speed(75,1000);
   Canvas c=new Canvas(800,480);
-  if(js){JsPitRenderer r=new JsPitRenderer();if(settings)r.setSettingsPage(true,"한국어","Original","default");r.draw(c,800,480,false,t,1000);}
-  else{PitRenderer r=new PitRenderer();if(settings)r.setSettingsPage(true,"한국어","Original","default");r.draw(c,800,480,false,t,1000);}
+  JsPitRenderer r=new JsPitRenderer();if(settings)r.setSettingsPage(true,"한국어","Original","default");r.draw(c,800,480,false,t,1000);
   return c;
  }
  static int difference(Canvas a,Canvas b){int n=0;for(int y=0;y<480;y++)for(int x=0;x<800;x++)if(a.pixel(x,y)!=b.pixel(x,y))n++;return n;}
  public static void main(String[] args){
-  String flag="dashboard.widget.pit";
-  for(String family:new String[]{"overview","gauge","graph","cluster","performance","media","diagnostics"})System.setProperty("dashboard.widget."+family,"false");
-  for(boolean js:new boolean[]{false,true})for(boolean settings:new boolean[]{false,true}){
-   System.clearProperty("dashboard.widget.engine");System.clearProperty(flag);Canvas legacy=draw(js,settings);
-   System.setProperty(flag,"false");if(difference(legacy,draw(js,settings))!=0)throw new AssertionError("disabled pixels");
-   System.setProperty("dashboard.widget.engine","true");
-   System.setProperty(flag,"true");if(difference(legacy,draw(js,settings))==0)throw new AssertionError("enabled pixels");
-   System.setProperty(flag,"false");System.setProperty("dashboard.widget.settings","false");
-   if(difference(legacy,draw(js,settings))!=0)throw new AssertionError("master override disabled pixels");
-   if(settings){System.setProperty("dashboard.widget.settings","true");if(difference(legacy,draw(js,true))==0)throw new AssertionError("settings enabled pixels");}
-   System.clearProperty("dashboard.widget.settings");
-  }
+  for(boolean settings:new boolean[]{false,true})if(difference(draw(settings),draw(settings))!=0)throw new AssertionError("a page draws the same way twice");
+  if(difference(draw(false),draw(true))==0)throw new AssertionError("settings page");
  }
 }''', encoding='utf-8')
             _, javac = java_tools()
             build = subprocess.run([javac, '-encoding', 'UTF-8', '-cp', str(classes), '-d', str(classes), str(source)], capture_output=True, text=True)
             self.assertEqual(build.returncode, 0, build.stderr)
-            result = subprocess.run([java, '-Djava.awt.headless=true', '-cp', str(classes), 'AdapterIntegration'], capture_output=True, text=True)
+            result = subprocess.run([java, '-Djava.awt.headless=true', '-Ddashboard.assets=' + str(fixture_assets()), '-cp', str(classes), 'AdapterIntegration'], capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             if runtime:
                 source.write_text(r"""
@@ -129,7 +104,7 @@ public class AdapterIntegration {
   check(a.length==b.length,"PNG fixtures have equal lengths");
   java.lang.reflect.Method digest=WidgetAssetLoader.class.getDeclaredMethod("sha256Hex",byte[].class);digest.setAccessible(true);
   check(!digest.invoke(null,(Object)a).equals(digest.invoke(null,(Object)b)),"sha256 distinguishes payloads");
-  System.setProperty("dashboard.widget.media","true");MediaBar bar=new MediaBar();ThemeSpec t=ThemeSpec.original();
+  MediaBar bar=new MediaBar();ThemeSpec t=ThemeSpec.original();
   Canvas hidden=new Canvas(480,800),icons=new Canvas(480,800),labels=new Canvas(480,800);DashboardPage.Bounds bounds=new DashboardPage.Bounds(0,0,480,800);
   Canvas adaptive=new Canvas(800,480);
   bar.drawAdaptive(adaptive,t,null,null,null,false,new DashboardPage.Content(t,"overview",800,480,true));
@@ -139,7 +114,6 @@ public class AdapterIntegration {
   bar.setButtonIcons(false);bar.drawRegion(labels,t,null,null,null,bounds);
   check(nonempty(labels)>nonempty(icons),"text labels shown");check(nonempty(hidden)<nonempty(labels),"hidden transport labels");
   int differences=0;for(int y=0;y<800;y++)for(int x=0;x<480;x++)if(hidden.pixel(x,y)!=icons.pixel(x,y))differences++;check(differences>0,"visible icons drawn");
-  System.setProperty("dashboard.assets",System.getProperty("user.dir")+"/themes/assets");
   android.content.Context context=new android.content.Context();
   ThemeCatalog catalog=ThemeCatalog.load(context);ThemeSpec optics=catalog.find("f1_2_optics");
   check(optics!=null && optics.blurFor(ThemeSpec.SurfaceRole.DATA_CARD)==10,"optics fixture");
@@ -152,12 +126,11 @@ public class AdapterIntegration {
    java.lang.reflect.Field bf=WidgetThemeBridge.class.getDeclaredField("blurredFlatMaterial");bf.setAccessible(true);Object material=bf.get(bridge);
    java.lang.reflect.Field cache=material.getClass().getDeclaredField("cache");cache.setAccessible(true);
    check(!((java.util.Map)cache.get(material)).isEmpty(),"flat optics blur executed");
-   System.setProperty("dashboard.widget.overview","true");
-   PitRenderer pit=new PitRenderer();pit.setTheme(optics,opticsRes);
+   JsPitRenderer pit=new JsPitRenderer();pit.setTheme(optics,opticsRes);
    com.veloster.dashboard.view.overview.OverviewLayout layout=new com.veloster.dashboard.view.overview.OverviewLayout();layout.theme(optics);pit.setOverviewLayout(layout);
-   com.veloster.dashboard.vehicle.Telemetry telemetry=new com.veloster.dashboard.vehicle.Telemetry();telemetry.profile(true,false,false);telemetry.speed(75,1000);
+   com.veloster.dashboard.vehicle.Telemetry telemetry=new com.veloster.dashboard.vehicle.Telemetry();telemetry.profile(false,true,false);telemetry.speed(75,1000);
    pit.draw(new Canvas(800,480),800,480,false,telemetry,1000);
-   java.lang.reflect.Field of=PitRenderer.class.getDeclaredField("overviewRenderer");of.setAccessible(true);Object overview=of.get(pit);
+   java.lang.reflect.Field of=JsPitRenderer.class.getDeclaredField("overviewRenderer");of.setAccessible(true);Object overview=of.get(pit);
    java.lang.reflect.Field cardsField=overview.getClass().getDeclaredField("cards");cardsField.setAccessible(true);Object cards=cardsField.get(overview);
    java.lang.reflect.Field wb=cards.getClass().getDeclaredField("widgetBridge");wb.setAccessible(true);Object cardBridge=wb.get(cards);
    check(!((java.util.Map)cache.get(bf.get(cardBridge))).isEmpty(),"overview card flat blur executed");
@@ -178,5 +151,5 @@ public class AdapterIntegration {
 }""", encoding='utf-8')
                 build = subprocess.run([javac, '-encoding', 'UTF-8', '-cp', str(classes), '-d', str(classes), str(source)], capture_output=True, text=True)
                 self.assertEqual(build.returncode, 0, build.stderr)
-                result = subprocess.run([java, '-Djava.awt.headless=true', '-cp', str(classes), 'AdapterIntegration'], capture_output=True, text=True)
+                result = subprocess.run([java, '-Djava.awt.headless=true', '-Ddashboard.assets=' + str(fixture_assets()), '-cp', str(classes), 'AdapterIntegration'], capture_output=True, text=True)
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)

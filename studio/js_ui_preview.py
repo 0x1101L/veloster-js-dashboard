@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PAGES = ('전체 조망', 'HUD·내비', 'CarPlay', '차량', '연결', 'Bindings', '퍼포먼스', 'F1', '게이지', '그래프', '설정')
 STATES = ('waiting', 'received', 'invalid', 'held', 'expired')
 LANGUAGES = ('ko', 'en')
-THEMES = ('original', 'aurora_focus', 'material_auto_cowork', 'f1_2')
+THEMES = ('glass_dock', 'glass_dock_dark', 'auto_rail')
 VEHICLES = {
     'js': {'name': 'Veloster', 'resolution': (800, 480)},
     'js_n': {'name': 'Veloster N', 'resolution': (800, 480)},
@@ -172,18 +172,18 @@ def main():
                 import struct
                 vehicle_samples = set()
                 for vehicle, spec in VEHICLES.items():
-                    sample = (Path(folder) / f'{vehicle}-0-received-ko-original.png').read_bytes()
+                    sample = (Path(folder) / f'{vehicle}-0-received-ko-glass_dock.png').read_bytes()
                     vehicle_samples.add(sample)
                     dimensions = struct.unpack('>II', sample[16:24])
                     if dimensions != spec['resolution']:
                         raise RuntimeError('%s preview size %r != %r' % (vehicle, dimensions, spec['resolution']))
                 if len(vehicle_samples) != len(VEHICLES):
                     raise RuntimeError('Vehicle profile selection did not change the rendered preview')
-                original = (Path(folder) / 'js-0-received-ko-original.png').read_bytes()
-                focus_path = Path(folder) / 'js-0-received-ko-aurora_focus.png'
-                focus_first = focus_path.read_bytes()
-                if original == focus_first:
-                    raise RuntimeError('Aurora Focus preview matches Original unexpectedly')
+                light = (Path(folder) / 'js-0-received-ko-glass_dock.png').read_bytes()
+                rail_path = Path(folder) / 'js-0-received-ko-auto_rail.png'
+                rail = rail_path.read_bytes()
+                if light == rail:
+                    raise RuntimeError('Auto Rail preview matches Glass Dock unexpectedly')
                 print('PASS vehicle profiles, native render sizes and theme selection')
                 print('Images:', image_count, '(' + ', '.join(VEHICLES) + ')')
             finally:

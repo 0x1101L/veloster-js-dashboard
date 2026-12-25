@@ -6,7 +6,10 @@ import shutil
 import json
 from pathlib import Path
 
+import sys
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'tests'))
+from theme_fixtures import fixture_assets
 import sys
 sys.path[:0] = [str(ROOT / "studio"), str(ROOT / "tools")]
 from dashboard_runtime import compile_runtime
@@ -191,23 +194,8 @@ public class LayoutEditorResizeCheck {
    DashboardPreviewUi.installLookAndFeel();
    LanguageSettings.init(activity);
    LanguageSettings.save(activity,"ko");
-   com.veloster.dashboard.view.widget.WidgetEngineFlags.setEngineMode("legacy");
    view=DashboardDesktop.create(activity);
-   check(DashboardDesktop.draw(view).image().getWidth()==800,"legacy pre-render frame");
-   com.veloster.dashboard.view.widget.WidgetEngineFlags.setEngineMode("widget_canvas");
-   DashboardView newEngineView=DashboardDesktop.create(activity);
-   check(DashboardDesktop.draw(newEngineView).image().getWidth()==800,"widget canvas pre-render frame");
-   check(LayoutEditorUi.engineName("legacy").equals("기존 엔진")&&LayoutEditorUi.engineName("widget_canvas").equals("새 엔진"),"engine labels");
-   JComboBox<String> engines=new JComboBox<>(new String[]{"legacy","widget_canvas"});
-   engines.addActionListener(e->com.veloster.dashboard.view.widget.WidgetEngineFlags.setEngineMode((String)engines.getSelectedItem()));
-   LayoutEditorUi engineEditor=new LayoutEditorUi(view,new WidgetStudioPanel(),new JComboBox<>(new String[]{"JS"}),
-       new JComboBox<>(new String[]{"received"}),()->{},()->{},()->{},()->{},
-       activity.getSharedPreferences("engine-test",0),"original","overview",(theme,follow,role)->"",engines,()->{});
-   check(SwingUtilities.isDescendingFrom(engines,engineEditor.panel()),"engine selector attached");
-   engines.setSelectedItem("widget_canvas");
-   check(com.veloster.dashboard.view.widget.WidgetEngineFlags.activeEngine().equals("widget_canvas"),"engine selector switch");
-   engines.setSelectedItem("legacy");
-   check(com.veloster.dashboard.view.widget.WidgetEngineFlags.activeEngine().equals("legacy"),"engine selector restore");
+   check(DashboardDesktop.draw(view).image().getWidth()==800,"pre-render frame");
    editor=makeEditor(activity);
    editor.setThemes(Arrays.asList("original","f1_2","f1_2_optics"));
   });
@@ -254,7 +242,7 @@ class LayoutEditorUiTests(unittest.TestCase):
     def test_custom_card_order_survives_view_restart(self):
         with tempfile.TemporaryDirectory(prefix="layout-editor-card-order-") as temp:
             assets = Path(temp) / "assets"
-            shutil.copytree(ROOT / "themes/assets", assets)
+            shutil.copytree(fixture_assets(), assets)
             overview = assets / "themes/f1_2/layouts/overview.json"
             document = json.loads(overview.read_text())
             document["overview"]["cards"] = [dict(id=name, source=7, column=i, row=0, columnSpan=1, rowSpan=1)
@@ -277,13 +265,11 @@ import com.veloster.dashboard.view.DashboardView;
 import com.veloster.dashboard.view.overview.OverviewLayout;
 import com.veloster.dashboard.view.gauge.GaugeLayout;
 import com.veloster.dashboard.view.gauge.GaugeEditor;
-import com.veloster.dashboard.view.gauge.GaugeRenderer;
 import com.veloster.dashboard.view.gauge.JsGaugeRenderer;
 import com.veloster.dashboard.view.graph.GraphLayout;
 import com.veloster.dashboard.view.graph.GraphRenderer;
 import com.veloster.dashboard.view.graph.GraphEditor;
 import com.veloster.dashboard.view.DashboardPage;
-import com.veloster.dashboard.view.performance.PerformanceRenderer;
 import com.veloster.dashboard.view.performance.JsPerformanceRenderer;
 import com.veloster.dashboard.vehicle.Telemetry;
 import android.graphics.Canvas;
@@ -320,18 +306,16 @@ public class CardOrderRestartCheck {
   Field gaugesField=DashboardView.class.getDeclaredField("gaugeLayout");gaugesField.setAccessible(true);
   Field editorField=DashboardView.class.getDeclaredField("gaugeEditor");editorField.setAccessible(true);
   GaugeLayout gauges=(GaugeLayout)gaugesField.get(second);gauges.set(0,7,2);gauges.set(1,7,2);
-  for(boolean js:new boolean[]{false,true}){
+  {
    Canvas canvas=new Canvas(800,480);Telemetry telemetry=new Telemetry();
-   if(js){JsGaugeRenderer renderer=new JsGaugeRenderer();renderer.setTheme(custom,null);renderer.draw(canvas,telemetry,1000,gauges);}
-   else{GaugeRenderer renderer=new GaugeRenderer();renderer.setTheme(custom,null);renderer.draw(canvas,telemetry,1000,gauges);}
+   {JsGaugeRenderer renderer=new JsGaugeRenderer();renderer.setTheme(custom,null);renderer.draw(canvas,telemetry,1000,gauges);}
    java.util.List<Canvas.TextDraw> values=new java.util.ArrayList<Canvas.TextDraw>();
    for(Canvas.TextDraw command:canvas.commands)if(command.text.equals("—"))values.add(command);
    check(values.size()>=2&&values.get(0).size==96&&values.get(1).size==72,"each renderer uses the card's independent value style");
   }
-  for(boolean js:new boolean[]{false,true}){
+  {
    Canvas canvas=new Canvas(800,480);DashboardPage.Content content=new DashboardPage.Content(custom,"performance");
-   if(js){JsPerformanceRenderer renderer=new JsPerformanceRenderer();renderer.setTheme(custom,null);renderer.draw(canvas,new Telemetry(),1000,content);}
-   else{PerformanceRenderer renderer=new PerformanceRenderer();renderer.setTheme(custom,null);renderer.draw(canvas,new Telemetry(),1000,content);}
+   {JsPerformanceRenderer renderer=new JsPerformanceRenderer();renderer.setTheme(custom,null);renderer.draw(canvas,new Telemetry(),1000,content);}
    Canvas.TextDraw batteryValue=null,batteryUnit=null;
    for(Canvas.TextDraw command:canvas.commands){if(batteryValue==null&&command.text.equals("—"))batteryValue=command;if(command.text.equals(" V"))batteryUnit=command;}
    check(batteryValue!=null&&batteryUnit!=null&&!batteryValue.type.bold&&batteryUnit.type.bold,"battery value and unit use independent styles");
@@ -368,7 +352,7 @@ public class CardOrderRestartCheck {
             compiled = subprocess.run(["javac", "-encoding", "UTF-8", "-cp", str(classes), "-d", str(classes), str(source)],
                                       capture_output=True, text=True, timeout=30)
             self.assertEqual(compiled.returncode, 0, compiled.stdout + compiled.stderr)
-            result = subprocess.run([java, "-Djava.awt.headless=true", "-Ddashboard.assets=" + str(assets),
+            result = subprocess.run([java, "-Djava.awt.headless=true", "-Ddashboard.initial.theme=original", "-Ddashboard.assets=" + str(assets),
                                      "-cp", str(classes), "CardOrderRestartCheck"],
                                     capture_output=True, text=True, timeout=30)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
@@ -377,9 +361,9 @@ public class CardOrderRestartCheck {
     def test_grouped_navigation_live_settings_and_resizable_panels(self):
         with tempfile.TemporaryDirectory(prefix="layout-editor-resize-") as temp:
             java, classes = compile_runtime(temp)
-            assets = ROOT / "themes/assets"
+            assets = fixture_assets()
             theme_ids = ",".join(json.loads((assets / "themes/catalog.json").read_text())["themeIds"])
-            inspected = subprocess.run([java, "-Djava.awt.headless=true", "-Ddashboard.assets=" + str(assets),
+            inspected = subprocess.run([java, "-Djava.awt.headless=true", "-Ddashboard.initial.theme=original", "-Ddashboard.assets=" + str(assets),
                                         "-cp", str(classes), "DashboardDesktop", "--inspect-theme", "f1_2", theme_ids],
                                        capture_output=True, text=True, timeout=30)
             self.assertEqual(inspected.returncode, 0, inspected.stdout + inspected.stderr)
@@ -391,11 +375,11 @@ public class CardOrderRestartCheck {
                 capture_output=True, text=True, timeout=30)
             self.assertEqual(compiled.returncode, 0, compiled.stdout + compiled.stderr)
             result = subprocess.run(
-                [java, "-Djava.awt.headless=true",
+                [java, "-Djava.awt.headless=true", "-Ddashboard.initial.theme=original",
                  "-Djava.util.prefs.userRoot=" + str(Path(temp) / "user-prefs"),
                  "-Djava.util.prefs.systemRoot=" + str(Path(temp) / "system-prefs"),
                  "-Ddashboard.assets="
-                 + str(ROOT / "themes/assets"),
+                 + str(fixture_assets()),
                  "-cp", str(classes), "LayoutEditorResizeCheck"],
                 capture_output=True, text=True, timeout=30)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
