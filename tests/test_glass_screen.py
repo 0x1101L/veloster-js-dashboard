@@ -12,7 +12,7 @@ from dashboard_runtime import compile_runtime
 HARNESS = r'''
 import android.app.Activity;import android.graphics.Canvas;import android.view.MotionEvent;
 import com.veloster.dashboard.theme.*;import com.veloster.dashboard.vehicle.*;import com.veloster.dashboard.view.*;import com.veloster.dashboard.view.glass.GlassScreen;
-import com.veloster.dashboard.view.widget.WidgetEngineFlags;import com.veloster.i18n.LanguageSettings;import java.lang.reflect.*;
+import com.veloster.i18n.LanguageSettings;import java.lang.reflect.*;
 public class GlassScreenHostTest {
  static DashboardView v;static Telemetry d;static PreviewProfile p;static ThemeCatalog catalog;static Activity act;static int checks;
  static void ok(boolean b,String m){checks++;if(!b)throw new AssertionError(m);}
@@ -84,20 +84,23 @@ public class GlassScreenHostTest {
   Field pick=SettingsPageRenderer.Editor.class.getDeclaredField("selected");pick.setAccessible(true);ok(!DashboardDesktop.draw(v).texts.contains("오일 온도"),"no oil temperature to choose");pick.setInt(get(v,"settingsEditor"),6);call("commitSelectionEditor");settle();
   ok(r.signal(5)==7&&saved("nmode_vehicle_graphs_glass","signal_5")==7,"kept for this design");
   int[] mine={g.signal(6),r.signal(5)};
-  WidgetEngineFlags.setEngineMode("legacy");settle();ok(r.count()==3&&r.signal(0)==1&&r.window()==60000&&g.signal(6)==11&&!g.dense(),"the shared design is untouched");
-  WidgetEngineFlags.setEngineMode("widget_canvas");settle();ok(r.count()==6&&r.signal(5)==mine[1]&&g.signal(6)==mine[0],"and comes back");
+  design("auto_rail");settle();ok(r.count()==3&&r.signal(0)==1&&r.window()==60000&&g.signal(6)==11&&!g.dense(),"the shared design is untouched");
+  design(theme);settle();ok(r.count()==6&&r.signal(5)==mine[1]&&g.signal(6)==mine[0],"and comes back");
   act.getSharedPreferences("nmode_vehicle_gauges_glass",0).edit().putInt("signal_6",Telemetry.BOOST).apply();act.getSharedPreferences("nmode_vehicle_graphs_glass",0).edit().putInt("signal_5",Telemetry.BAT_VOLTAGE).apply();
-  WidgetEngineFlags.setEngineMode("legacy");settle();WidgetEngineFlags.setEngineMode("widget_canvas");settle();
+  design("auto_rail");settle();design(theme);settle();
  }
- static void open(String theme,String engine)throws Exception{
-  WidgetEngineFlags.setEngineMode(engine);v=DashboardDesktop.create(act,p,true);DashboardDesktop.refreshEditorTheme(act,v,catalog,theme,true,"overview");d.externalInput(true);d.clear();d.externalInput(true);values();
+ static void design(String id)throws Exception{
+  Method m=DashboardView.class.getDeclaredMethod("reloadTheme",ThemeCatalog.class,String.class,int.class,int.class);m.setAccessible(true);m.invoke(v,catalog,id,get(v,"menuPosition"),get(v,"menuDock"));
+ }
+ static void open(String theme)throws Exception{
+  v=DashboardDesktop.create(act,p,true);DashboardDesktop.refreshEditorTheme(act,v,catalog,theme,true,"overview");d.externalInput(true);d.clear();d.externalInput(true);values();
  }
  public static void main(String[] a)throws Exception{
   act=new Activity();callbacks=android.view.View.class.getDeclaredField("callbacks");callbacks.setAccessible(true);LanguageSettings.save(act,"ko");LanguageSettings.init(act);catalog=ThemeCatalog.load(act);
   for(PreviewProfile x:PreviewProfile.ALL)if(x.id.equals("js"))p=x;
   DashboardDesktop.fixture("received",p.fixture);d=(Telemetry)DashboardDesktop.field(DashboardView.class,"DATA");
   for(String theme:new String[]{"glass_dock","glass_dock_dark"}){
-   open(theme,"widget_canvas");
+   open(theme);
    java.util.List<String> t=settle();
    ok(page()==GlassScreen.DASH&&t.contains("34")&&t.contains("32")&&t.contains("92°")&&t.contains("0.8")&&t.contains("부스트"),theme+" first slide "+t);
    ok(!t.contains("TCS 꺼짐")&&!t.contains("ABS 경고등"),"a signal that never arrived is not a warning");
@@ -136,8 +139,6 @@ public class GlassScreenHostTest {
    for(String s:t)ok(!s.contains("오일"),"the JS dashboard has no oil temperature");
   }
   DashboardPage.Regions r=DashboardPage.regions(800,480,(ThemeSpec)get(v,"activeTheme"),false);
-  WidgetEngineFlags.setEngineMode("legacy");ok(!GlassScreen.supports((ThemeSpec)get(v,"activeTheme"),r),"the legacy engine keeps the shared shell");
-  WidgetEngineFlags.setEngineMode("widget_canvas");
   for(String id:catalog.all().keySet())if(!id.startsWith("glass_dock"))ok(!GlassScreen.supports(catalog.find(id),DashboardPage.regions(800,480,catalog.find(id),false)),id+" keeps the shared shell");
   ThemeSpec glass=catalog.find("glass_dock");ok(!GlassScreen.supports(glass,DashboardPage.regions(1920,720,glass,false)),"wide displays keep the shared shell");
   System.out.println("PASS glass screen "+checks);
