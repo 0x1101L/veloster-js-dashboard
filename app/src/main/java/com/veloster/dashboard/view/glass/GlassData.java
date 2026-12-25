@@ -5,17 +5,19 @@ import com.veloster.dashboard.vehicle.Telemetry;
 import com.veloster.i18n.UiText;
 
 /** Received values and their history in the form the Glass Dock screens show. Nothing is estimated for a missing signal. */
-final class GlassData {
-    static final int MINUTE=0,FIVE_MINUTES=1,TEN_SECONDS=2;
+public final class GlassData {
+    public static final int MINUTE=0,FIVE_MINUTES=1,TEN_SECONDS=2;
     private static final long[] WINDOW={60000,300000,10000},REFRESH={500,1000,120};
     static final int POINTS=60;
 
     /** One signal over one window, averaged into evenly spaced points; NaN where nothing valid was received. */
-    static final class Track {
-        final float[] value=new float[POINTS];
-        float min=Float.NaN,max=Float.NaN;
+    public static final class Track {
+        public final float[] value=new float[POINTS];
+        public float min=Float.NaN,max=Float.NaN;
         private long at=Long.MIN_VALUE;
         boolean empty(){return Float.isNaN(max);}
+        /** Changes when the points were filled again. */
+        public long revision(){return at;}
     }
     private final Track[] tracks=new Track[Telemetry.LABELS.length*WINDOW.length];
     private final float[] sum=new float[POINTS];
@@ -26,25 +28,25 @@ final class GlassData {
     ShiftGuide.Cue cue;
     long now;
 
-    void read(Telemetry source,Telemetry.Sample[] values,long time,int shiftTarget){
+    public void read(Telemetry source,Telemetry.Sample[] values,long time,int shiftTarget){
         if(source!=model){for(int i=0;i<tracks.length;i++)tracks[i]=null;maxAt=Long.MIN_VALUE;}
         model=source;samples=values;now=time;dct=source.dctTemperatures(time);
         cue=ShiftGuide.evaluate(values,shiftTarget,source.pdLayoutProfile());
     }
     /** A current value, or a held one where the vehicle only reports changes. */
-    boolean has(int signal){Telemetry.Sample s=samples[signal];return(s.valid||s.held)&&!Float.isNaN(s.value)&&!Float.isInfinite(s.value);}
-    float value(int signal,float missing){return has(signal)?Telemetry.displayValue(signal,samples[signal].value):missing;}
-    String number(int signal){return has(signal)?format(signal,value(signal,0)):"--";}
-    static String format(int signal,float v){
+    public boolean has(int signal){Telemetry.Sample s=samples[signal];return(s.valid||s.held)&&!Float.isNaN(s.value)&&!Float.isInfinite(s.value);}
+    public float value(int signal,float missing){return has(signal)?Telemetry.displayValue(signal,samples[signal].value):missing;}
+    public String number(int signal){return has(signal)?format(signal,value(signal,0)):"--";}
+    public static String format(int signal,float v){
         if(Float.isNaN(v))return "--";
         if(signal==8)return Telemetry.gearLabel((int)v);
         if(Telemetry.jsTenthSignal(signal))return minus(Telemetry.jsTenth(v,false));
         if(signal==26||signal==34)return tenth(v);
         return whole(v);
     }
-    static String whole(float v){return Float.isNaN(v)?"--":minus(Math.round(v)+"");}
-    static String grouped(float v){return Float.isNaN(v)?"--":String.format(java.util.Locale.US,"%,d",Math.round(v));}
-    static String tenth(float v){
+    public static String whole(float v){return Float.isNaN(v)?"--":minus(Math.round(v)+"");}
+    public static String grouped(float v){return Float.isNaN(v)?"--":String.format(java.util.Locale.US,"%,d",Math.round(v));}
+    public static String tenth(float v){
         if(Float.isNaN(v))return "--";
         int n=Math.round(v*10),a=Math.abs(n);return(n<0?"\u2212":"")+a/10+"."+a%10;
     }
@@ -52,7 +54,7 @@ final class GlassData {
     static String degrees(float v){return Float.isNaN(v)?"--":whole(v)+"°";}
     String degrees(int signal){return degrees(value(signal,Float.NaN));}
 
-    Track track(int signal,int window){
+    public Track track(int signal,int window){
         int key=signal*WINDOW.length+window;Track t=tracks[key];
         if(t==null)tracks[key]=t=new Track();
         if(t.at==Long.MIN_VALUE||now<t.at||now-t.at>=REFRESH[window]){fill(t,signal,WINDOW[window]);t.at=now;}
@@ -84,7 +86,7 @@ final class GlassData {
 
     private long maxAt=Long.MIN_VALUE;private float maxG=Float.NaN;
     /** Largest combined G over the kept five minutes; both axes must come from the same receipt. */
-    float maxG(){
+    public float maxG(){
         if(maxAt!=Long.MIN_VALUE&&now>=maxAt&&now-maxAt<1000)return maxG;
         maxAt=now;maxG=Float.NaN;
         Telemetry.Series a=model.history(11,now,Telemetry.HISTORY_MS),b=model.history(12,now,Telemetry.HISTORY_MS);
@@ -99,10 +101,12 @@ final class GlassData {
         return maxG;
     }
 
+    /** The engine speed reached the shift point of the settings, moving in a forward gear. */
+    public boolean shift(){return cue.shift;}
     boolean dctReceived(){return !Float.isNaN(dct.oddC)||!Float.isNaN(dct.evenC);}
-    float dctHottest(){return Float.isNaN(dct.oddC)?dct.evenC:Float.isNaN(dct.evenC)?dct.oddC:Math.max(dct.oddC,dct.evenC);}
+    public float dctHottest(){return Float.isNaN(dct.oddC)?dct.evenC:Float.isNaN(dct.evenC)?dct.oddC:Math.max(dct.oddC,dct.evenC);}
     /** A single gearbox temperature is not a clutch temperature. */
-    String dctLabel(){return UiText.t(dct.single?"변속기":"DCT 클러치");}
+    public String dctLabel(){return UiText.t(dct.single?"변속기":"DCT 클러치");}
 
     /** One notice at a time: a warning lamp comes before a system the driver switched off. */
     String warning(){

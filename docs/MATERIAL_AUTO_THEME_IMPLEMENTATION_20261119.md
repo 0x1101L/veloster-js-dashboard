@@ -1,5 +1,7 @@
 # Material Auto · CoWork 테마 구현 기록
 
+> 이전 기록입니다. 기존 엔진, 엔진 전환 스위치(`WidgetEngineFlags`)와 `glass_dock`·`glass_dock_dark`·`auto_rail` 이외의 테마는 2026-12-25에 앱에서 제거했습니다. 지금 구조와 작업 방법은 [화면 작업 안내](ENGINE_WORK_GUIDE.md)를 따릅니다.
+
 - 작성일: 2026-11-19 (KST)
 - 브랜치: `dev-theme`
 - 기준 규격: [Material Auto 테마 구현 규격](MATERIAL_AUTO_THEME_RESEARCH_SPEC_20261119.md), [Theme Engine v3](theme_engine_v3.md)

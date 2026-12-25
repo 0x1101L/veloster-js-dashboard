@@ -4,7 +4,7 @@ import com.veloster.dashboard.vehicle.*;
 import android.app.Activity;
 import android.content.SharedPreferences;
 
-/** Local display customization only. Uses the same card geometry as GaugeRenderer. */
+/** Local display customization only. Uses the same card geometry as JsGaugeRenderer. */
 public final class GaugeEditor {
     private final Activity activity;
     private final GaugeLayout layout;

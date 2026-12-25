@@ -11,7 +11,7 @@ public final class ThemeRepository {
     }
 
     public ThemeSpec load(String id, int schemaVersion) {
-        if (schemaVersion != SUPPORTED_SCHEMA_VERSION) return catalog.resolve("original");
+        if (schemaVersion != SUPPORTED_SCHEMA_VERSION) return catalog.resolve(ThemeCatalog.DEFAULT_ID);
         return catalog.resolve(id);
     }
 

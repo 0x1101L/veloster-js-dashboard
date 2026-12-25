@@ -1,6 +1,6 @@
 # Documentation / 문서 안내
 
-JS·JSN·PD 세 프로필과 통합 앱 목표 및 현재 판정은 연결된 로컬 `@memory` 프로젝트 정본의 색인과 포팅 근거를 따릅니다. `@memory`에는 비공개 연구 기록과 차량 자료가 있어 이 공개 저장소에 포함되지 않습니다. 저장소 단독 사용자는 아래 버전 관리 문서를 기준으로 하며 로컬 정본 링크는 체크아웃에 연결된 경우에만 열립니다. 실제 공개 설치기는 아직 JSN 기준입니다. 세 프로필 통합은 미구현 목표이며, 소스 분기만으로 실차 호환이 확인된 것은 아닙니다.
+현재 소스는 JS 전용입니다. JSN·PD 화면은 2026-12-25에 소스에서 제거했으며, 기존 JSN 설치기와 관련 문서는 이전 배포본을 위해 남겨 두었습니다. 프로젝트 정본과 포팅 근거는 연결된 로컬 `@memory`에 있고, 비공개 연구 기록과 차량 자료가 있어 이 공개 저장소에는 포함되지 않습니다. 저장소만 사용할 때는 아래 문서를 기준으로 합니다.
 
 [English home](../README.md) · [한국어 홈](../README_ko.md)
 
@@ -23,6 +23,7 @@ For the existing JSN app, this guide covers compatibility, ADB, installation, an
 
 | Document | Purpose / 용도 |
 | --- | --- |
+| [Screen work guide](ENGINE_WORK_GUIDE.md) | Where to change screens and themes, and how to check them / 화면·테마를 고치는 위치와 확인 방법 |
 | [Build and test](BUILD.md) | Public build prerequisites and commands / 공개 빌드의 준비와 명령 |
 | [Common display settings](common_display_settings.md) · [Media bar](media_bar.md) | Shared display, media controls and verification limits / 공통 화면·미디어 제어·검증 한계 |
 | [Performance page](PERFORMANCE.md) | Optional page behavior and host previews / 선택형 화면과 호스트 미리보기 |

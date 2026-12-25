@@ -7,9 +7,13 @@
     "textPrimary": "#FF0A0A0C",
     "textSecondary": "#FF34445A",
     "accent": "#FF0066E0",
-    "critical": "#FFD0202E"
+    "warning": "#FFFFCE2F",
+    "critical": "#FFD0202E",
+    "unavailable": "#FF3A485B",
+    "cutPanels": false
   },
   "backdrop": {
-    "style": "solid"
+    "style": "solid",
+    "endColor": "#FFE5EFFF"
   }
 }

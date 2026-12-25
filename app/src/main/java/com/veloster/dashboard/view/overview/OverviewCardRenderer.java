@@ -19,7 +19,6 @@ import com.veloster.dashboard.engine.canvas.widget.GaugeWidget;
 import com.veloster.dashboard.engine.canvas.material.FlatMaterial;
 import com.veloster.dashboard.engine.canvas.widget.BoxWidget;
 import com.veloster.dashboard.engine.canvas.widget.TextWidget;
-import com.veloster.dashboard.view.widget.WidgetEngineFlags;
 import com.veloster.dashboard.view.widget.WidgetThemeBridge;
 
 import com.veloster.dashboard.engine.canvas.screen.WidgetCanvasAdapter;
@@ -86,31 +85,11 @@ final class OverviewCardRenderer {
         if(unitAtTop)suffix.draw(c,a.x,a.y,headingHeight*scale,scale,true,a.w);
         float valueTop=a.y+(headingHeight+s.titleValueGap)*scale;
         float sharedGaugeAreaHeight=Math.max(0,a.h-(headingHeight+s.titleValueGap+bottomGap+bottomUnitHeight)*scale);
-        if(!WidgetEngineFlags.isOverviewFullEnabled()&&sharedGaugeEnabled()&&(signal==0||signal==1||signal==2||signal==7)&&sample!=null&&mode==0){
-            String status=sample.valid&&!Float.isNaN(sample.value)&&!Float.isInfinite(sample.value)?"normal":sample.seen?"stale":"missing";
-            int gaugeColor=glassValues()?theme.textPrimary:color;
-            int variant=GaugeStyle.ARC;
-            float gaugeTop=valueTop+Math.max(0,(sharedGaugeAreaHeight-bodyHeight*scale)/2);
-            float gaugeHeight=Math.max(0,Math.max(number.height(),diameter)*scale);
-            float gaugeX=mode==0?a.x+diameter*scale+gaugeGap:a.x;
-            float gaugeY=mode==0?gaugeTop+(gaugeHeight-diameter*scale)/2:gaugeTop;
-            float gaugeW=mode==0?a.w-diameter*scale-gaugeGap:a.w;
-            float gaugeH=mode==0?diameter*scale:gaugeHeight;
-            GaugeStyle gaugeStyle=widgetBridge.gaugeStyle(theme,theme.stroke,gaugeColor,theme.textPrimary,theme.textSecondary,Math.max(1,s.dialSize*.14f),variant);
-            float gaugeValue=Telemetry.displayValue(signal,sample.value);
-            SHARED_GAUGE.drawGauge(c,new GaugeWidget(gaugeX,gaugeY,gaugeW,gaugeH,gaugeValue,min,max,unit,status),gaugeStyle,paint);
-
-            if(mode==0)drawDial(c,a.x,gaugeTop,diameter*scale,position,fraction);
-            if(mode==1&&zero>0&&zero<1)stroke(c,a.x,gaugeTop+gaugeHeight*zero,a.x+a.w,gaugeTop+gaugeHeight*zero,theme.textSecondary,1);
-            if(bottomUnitHeight>0)suffix.draw(c,a.x,a.y+a.h-bottomUnitHeight*scale,bottomUnitHeight*scale,scale,"bottomRight".equals(s.unitPosition),a.w);
-            return;
-        }
         float valueAreaHeight=Math.max(0,a.h-(headingHeight+s.titleValueGap+bottomGap+bottomUnitHeight)*scale);
         float valueHeight=Math.max(number.height(),diameter)*scale;
         float y=valueTop+Math.max(0,(valueAreaHeight-bodyHeight*scale)/2);
         if(dialMode){
-            if(WidgetEngineFlags.isOverviewFullEnabled())widgetGauge(c,a.x,y+(valueHeight-diameter*scale)/2,diameter*scale,diameter*scale,position,fraction,0,GaugeStyle.ARC,sample,min,max,value,unit);
-            else drawDial(c,a.x,y+(valueHeight-diameter*scale)/2,diameter*scale,position,fraction);
+            widgetGauge(c,a.x,y+(valueHeight-diameter*scale)/2,diameter*scale,diameter*scale,position,fraction,0,GaugeStyle.ARC,sample,min,max,value,unit);
         }
         float numberTop=y+(valueHeight-number.height()*scale)/2;
         float unitTop=0;
@@ -130,12 +109,7 @@ final class OverviewCardRenderer {
         if(bar){
             y+=s.valueGaugeGap*scale;
             float h=s.barHeight*scale;
-            if(WidgetEngineFlags.isOverviewFullEnabled())widgetGauge(c,a.x,y-h*3,a.w,h*4,position,fraction,zero,GaugeStyle.LINEAR,sample,min,max,value,unit);
-            else{
-                box(c,a.x,y,a.x+a.w,y+h,theme.stroke);
-                if(position)box(c,a.x,y,a.x+a.w*fraction,y+h,theme.accent);
-                if(zero>0&&zero<1)stroke(c,a.x+a.w*zero,y,a.x+a.w*zero,y+h,theme.textSecondary,1);
-            }
+            widgetGauge(c,a.x,y-h*3,a.w,h*4,position,fraction,zero,GaugeStyle.LINEAR,sample,min,max,value,unit);
             y+=h;
         }
         if(bottomUnitHeight>0){
@@ -207,7 +181,7 @@ final class OverviewCardRenderer {
         for(int i=0;i<values.length;i++){
             names[i]=line(card+".label."+itemIds[i],labels[i],sharedHeaders?headerSize:s.labelSize,labelWidth,theme.textSecondary,kindScope,instanceScope,kindScope);
             int valueColor=colors==null?(glassValues()?theme.textPrimary:theme.accent):colors[i];
-            if(glassValues()&&!(WidgetEngineFlags.isOverviewFullEnabled()&&colors!=null&&colors[i]==theme.critical))valueColor=theme.textPrimary;
+            if(glassValues()&&!(colors!=null&&colors[i]==theme.critical))valueColor=theme.textPrimary;
             String unitText=units==null?null:units[i];
             if(kind==OverviewCardKind.FUEL_ECONOMY)unitText=i==0?" km/L":" km";
             Line reservedUnit=unitText==null?null:line(card+".unit."+itemIds[i],unitText,s.unitSize,valueWidth,theme.textSecondary,kindScope,instanceScope,kindScope);
@@ -268,7 +242,7 @@ final class OverviewCardRenderer {
     private boolean glassValues(){return theme!=null&&(theme.id.startsWith("f1_2")||WidgetThemeBridge.glassDock(theme)||WidgetThemeBridge.autoRail(theme));}
     private void drawDctGauge(Canvas c,float x,float y,float w,float h,Telemetry.DctTemperatures dct){
         float oddC=dct.oddC,evenC=dct.evenC;
-        if(WidgetEngineFlags.isOverviewFullEnabled()&&transitions!=null){
+        if(transitions!=null){
             oddC=transitions.dampGauge(Math.min(31,Math.max(0,gaugeSlot)),oddC,!Float.isNaN(oddC),interactionNowMs);
             if(!dct.single)evenC=transitions.dampGauge(16,evenC,!Float.isNaN(evenC),interactionNowMs);
         }
@@ -316,20 +290,18 @@ final class OverviewCardRenderer {
     private Area frame(Canvas c,OverviewLayout layout,int slot,OverviewCardStyle s,int accent){
         float x=layout.leftAt(slot),y=layout.topAt(slot),w=layout.widthAt(slot),h=layout.heightAt(slot);
         if(w>0&&h>0){
-            if(WidgetEngineFlags.isOverviewFullEnabled()){
-                ThemeSpec.SurfaceRole role=ThemeSpec.SurfaceRole.DATA_CARD;
-                widgetBridge.updateBackdrop(resources,theme,role,0,0,1);
-                WidgetStyle cardStyle=widgetBridge.boxStyle(theme,role,0,0,-1,1);
-                int interactionId=layout.signalAt(slot);
-                widgetBridge.drawBoxInteractive(c,theme,role,new BoxWidget(x,y,w,h),cardStyle,interactionId>=0?"overview.card."+interactionId:null);
-                int mask=cardStyle.effectiveCornerMask();
-                boolean chamfered=cardStyle.cornerShape==CornerShape.CHAMFER_4||cardStyle.cornerShape==CornerShape.CHAMFER_DIAG||cardStyle.cornerMask>=0;
-                float cut=chamfered?Math.min(cardStyle.cornerRadius,Math.min(w,h)*.5f):0f;
-                float leftCut=(mask&CornerShape.TOP_LEFT)!=0?cut:0f;
-                float rightCut=(mask&CornerShape.TOP_RIGHT)!=0?cut:0f;
-                if(theme.overviewCardTopLine()) widgetBridge.engineForMaterialName("flat").drawBox(c,new BoxWidget(x+leftCut,y,Math.min(53f,Math.max(0f,w-leftCut-rightCut)),Math.min(2f,h)),
-                    com.veloster.dashboard.engine.canvas.style.WidgetStyle.of(accent,0,accent,0,0),widgetBridge.paint());
-            }else surface.overviewCard(c,theme,paint,x,y,w,h,accent);
+            ThemeSpec.SurfaceRole role=ThemeSpec.SurfaceRole.DATA_CARD;
+            widgetBridge.updateBackdrop(resources,theme,role,0,0,1);
+            WidgetStyle cardStyle=widgetBridge.boxStyle(theme,role,0,0,-1,1);
+            int interactionId=layout.signalAt(slot);
+            widgetBridge.drawBoxInteractive(c,theme,role,new BoxWidget(x,y,w,h),cardStyle,interactionId>=0?"overview.card."+interactionId:null);
+            int mask=cardStyle.effectiveCornerMask();
+            boolean chamfered=cardStyle.cornerShape==CornerShape.CHAMFER_4||cardStyle.cornerShape==CornerShape.CHAMFER_DIAG||cardStyle.cornerMask>=0;
+            float cut=chamfered?Math.min(cardStyle.cornerRadius,Math.min(w,h)*.5f):0f;
+            float leftCut=(mask&CornerShape.TOP_LEFT)!=0?cut:0f;
+            float rightCut=(mask&CornerShape.TOP_RIGHT)!=0?cut:0f;
+            if(theme.overviewCardTopLine()) widgetBridge.engineForMaterialName("flat").drawBox(c,new BoxWidget(x+leftCut,y,Math.min(53f,Math.max(0f,w-leftCut-rightCut)),Math.min(2f,h)),
+                com.veloster.dashboard.engine.canvas.style.WidgetStyle.of(accent,0,accent,0,0),widgetBridge.paint());
         }
         return new Area(x+s.padding.left,y+s.padding.top,
             Math.max(0,w-s.padding.left-s.padding.right),Math.max(0,h-s.padding.top-s.padding.bottom));
@@ -370,10 +342,8 @@ final class OverviewCardRenderer {
             paint.setTypeface(face);paint.setTextSize(size*scale);paint.setColor(color);
             com.veloster.dashboard.theme.ThemeTextMetrics.record(element,paint.getTextSize());
             float textX=x+(right?slotWidth-width*scale:0),baseline=y+(height-height()*scale)/2+ascent*scale;
-            if(WidgetEngineFlags.isOverviewFullEnabled()){
-                TextWidget widget=new TextWidget(textX,baseline,element,text,size*scale).withLayout(Paint.Align.LEFT,false,0,face);
-                widgetBridge.engineFor(theme,ThemeSpec.SurfaceRole.DATA_CARD).drawText(c,widget,widgetBridge.textStyle(theme,color),widgetBridge.paint());
-            }else c.drawText(text,textX,baseline,paint);
+            TextWidget widget=new TextWidget(textX,baseline,element,text,size*scale).withLayout(Paint.Align.LEFT,false,0,face);
+            widgetBridge.engineFor(theme,ThemeSpec.SurfaceRole.DATA_CARD).drawText(c,widget,widgetBridge.textStyle(theme,color),widgetBridge.paint());
         }
     }
     private static final class Area {

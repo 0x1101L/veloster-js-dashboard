@@ -36,7 +36,7 @@ final class GlassInk {
     final RectF r=new RectF(0,0,0,0);
     private final Path path=new Path();
     private final Typeface[] faces=new Typeface[3];
-    private final Edge[] edges=new Edge[24];
+    private final Edge[] edges=new Edge[40];
     private int edgeCount;
     Canvas c;
     Tone t=DARK;

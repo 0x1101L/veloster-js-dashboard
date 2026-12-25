@@ -6,6 +6,8 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'tests'))
+from theme_fixtures import fixture_assets
 sys.path[:0] = [str(ROOT / 'studio'), str(ROOT / 'tools')]
 from dashboard_runtime import compile_runtime
 from test_quick_entry_runtime import java_tools
@@ -26,7 +28,6 @@ import com.veloster.dashboard.theme.*;
 import com.veloster.dashboard.view.widget.WidgetThemeBridge;
 import java.util.Map;
 import com.veloster.dashboard.view.*;
-import com.veloster.dashboard.view.widget.WidgetEngineFlags;
 import com.veloster.dashboard.view.overview.OverviewLayout;
 import com.veloster.dashboard.vehicle.Telemetry;
 public class CoengineHost {
@@ -38,10 +39,9 @@ public class CoengineHost {
   public void drawPath(Path path,Paint p){if(p==target)bridgeShapes++;super.drawPath(path,p);}
  }
  static void rendererContracts(ThemeCatalog catalog,android.content.Context context)throws Exception {
-  WidgetEngineFlags.setEngineMode(WidgetEngineFlags.ENGINE_WIDGET_CANVAS);
-  for(String id:new String[]{"material_auto_cowork","f1_2"}) for(boolean js:new boolean[]{false,true}) {
+  for(String id:new String[]{"material_auto_cowork","f1_2"}) {
    ThemeSpec theme=catalog.find(id);ok(theme.shell().left()&&theme.shell().dock(),id+" dock fixture");
-   Object renderer=js?new JsPitRenderer():new PitRenderer();Class<?> type=renderer.getClass();
+   Object renderer=new JsPitRenderer();Class<?> type=renderer.getClass();
    type.getMethod("setTheme",ThemeSpec.class,ThemeResources.class).invoke(renderer,theme,ThemeResources.load(context,theme));
    Field bf=type.getDeclaredField("widgetBridge");bf.setAccessible(true);WidgetThemeBridge bridge=(WidgetThemeBridge)bf.get(renderer);
    Method button=type.getDeclaredMethod("menuButton",Canvas.class,String.class,int.class,boolean.class);button.setAccessible(true);
@@ -57,14 +57,14 @@ public class CoengineHost {
     int pixel=on.pixel(x,y);if(pixel!=off.pixel(x,y)&&(pixel>>>24)>0&&(pixel>>>24)<255)subtle++;
    }
    ok(subtle>0,id+" "+type.getSimpleName()+" selected highlight has translucent pixels");
-   Telemetry telemetry=new Telemetry();telemetry.profile(!js,js,false);telemetry.speed(75,1000);
+   Telemetry telemetry=new Telemetry();telemetry.profile(false,true,false);telemetry.speed(75,1000);
    RecordingCanvas full=new RecordingCanvas(bridge.paint());
    type.getMethod("draw",Canvas.class,int.class,int.class,boolean.class,Telemetry.class,long.class).invoke(renderer,full,800,480,false,telemetry,1000L);
    ok(full.bridgeShapes>on.bridgeShapes,id+" "+type.getSimpleName()+" dock surface rendered through widgetBridge");
   }
-  for(String id:new String[]{"glass_dock","glass_dock_dark","auto_rail"}) for(boolean js:new boolean[]{false,true}) {
+  for(String id:new String[]{"glass_dock","glass_dock_dark","auto_rail"}) {
    ThemeSpec theme=catalog.find(id);ok(theme!=null&&theme.shell().left()&&theme.shell().dock(),id+" dock fixture");
-   Object renderer=js?new JsPitRenderer():new PitRenderer();Class<?> type=renderer.getClass();String label=id+" "+type.getSimpleName();
+   Object renderer=new JsPitRenderer();Class<?> type=renderer.getClass();String label=id+" "+type.getSimpleName();
    type.getMethod("setTheme",ThemeSpec.class,ThemeResources.class).invoke(renderer,theme,ThemeResources.load(context,theme));
    Field mf=type.getDeclaredField("pageMenu");mf.setAccessible(true);DashboardPage.Menu menu=(DashboardPage.Menu)mf.get(renderer);menu.icons(true);
    Method button=type.getDeclaredMethod("menuButton",Canvas.class,String.class,int.class,boolean.class);button.setAccessible(true);
@@ -96,7 +96,6 @@ public class CoengineHost {
   ok(stripe.pixel(x+53,y+1)!=accent && stripe.pixel(x,y+2)!=accent,"stripe dimensions");
  }
  public static void main(String[] args)throws Exception {
-  System.setProperty("dashboard.assets",System.getProperty("user.dir")+"/themes/assets");
   ThemeCatalog catalog=ThemeCatalog.load(new android.content.Context()); WidgetThemeBridge bridge=new WidgetThemeBridge();
   String[] ids={"material_auto_cowork","f1_2","f1_2_optics","original"};
   Class[] types={MaterialAutoMaterial.class,LiquidGlassMaterial.class,LiquidGlassMaterial.class,FlatMaterial.class};
@@ -215,7 +214,7 @@ public class CoengineHost {
 }''', encoding='utf-8')
             java, javac = java_tools()
             subprocess.run([javac, '-encoding', 'UTF-8', '-cp', str(classes), '-d', str(classes), str(source)], check=True)
-            result = subprocess.run([java, '-Djava.awt.headless=true', '-cp', str(classes), 'CoengineHost'], capture_output=True, text=True)
+            result = subprocess.run([java, '-Djava.awt.headless=true', '-Ddashboard.assets=' + str(fixture_assets()), '-cp', str(classes), 'CoengineHost'], capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
 

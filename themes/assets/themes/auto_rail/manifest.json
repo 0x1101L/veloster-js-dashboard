@@ -2,11 +2,12 @@
   "schemaVersion": 3,
   "id": "auto_rail",
   "displayName": "Auto Rail",
-  "extends": "material_auto_cowork",
   "files": {
     "colors": "colors.json",
-    "components": "components.json",
     "fonts": "fonts.json",
-    "shell": "layouts/shell.json"
+    "components": "components.json",
+    "shell": "layouts/shell.json",
+    "f1": "layouts/f1.json",
+    "overview": "layouts/overview.json"
   }
 }

@@ -21,10 +21,16 @@ public final class UiText {
         EN.put(" 전환 요청 완료. 실제 PC 연결은 별도로 확인하세요."," change requested. Verify the actual PC connection separately.");
         EN.put(" 화면이 없거나 현재 앱에서 실행할 수 없습니다."," is unavailable or cannot be opened by this app.");
         EN.put(". 백업이 남아 있으면 원상복구하세요.",". Restore the original settings if a backup remains.");
+        EN.put("15초","15 s");
         EN.put("1분","1 min");
         EN.put("1분 전","1 min ago");
+        EN.put("2분","2 min");
         EN.put("3 × 2 보기","3 x 2 grid");
+        EN.put("30초","30 s");
+        EN.put("3분","3 min");
         EN.put("4 × 3 보기","4 x 3 grid");
+        EN.put("45초","45 s");
+        EN.put("4분","4 min");
         EN.put("5분","5 min");
         EN.put("5분 전","5 min ago");
         EN.put("ABS 경고등","ABS warning");
@@ -59,6 +65,7 @@ public final class UiText {
         EN.put("F1 설정","F1 settings");
         EN.put("GPS·오디오 등 실제 연결은 해당 앱에서 진행합니다. 기기를 선택해 확인할 때만 페어링을 요청합니다.","Use the relevant app for GPS or audio connections. Pairing is requested only after you select and confirm a device.");
         EN.put("Green","Green");
+        EN.put("G포스","G-force");
         EN.put("HAL 펌웨어 초기화 완료","HAL firmware initialization completed");
         EN.put("HSCAN 소켓","HSCAN socket");
         EN.put("HUD · 내비","HUD · Navigation");
@@ -121,6 +128,9 @@ public final class UiText {
         EN.put("가속 페달 / PEDAL","Pedal");
         EN.put("가속 페달 바","Accelerator bar");
         EN.put("가수","Artist");
+        EN.put("가운데 화면","Middle panel");
+        EN.put("가장 낮은 바퀴","Lowest tire");
+        EN.put("가장 높은 바퀴","Highest tire");
         EN.put("가장자리 버튼 + 알림","Floating + notification");
         EN.put("가장자리 버튼 + 알림 / Floating + notification","Floating + notification");
         EN.put("가장자리 버튼을 표시할 수 없어 알림 바로가기를 유지합니다. 시스템의 다른 앱 위 표시 권한을 확인하세요.","The floating button could not be shown. The notification remains. Check permission to display over other apps.");
@@ -147,6 +157,7 @@ public final class UiText {
         EN.put("계기판 연비","Cluster economy");
         EN.put("곡 정보는 CarPlay가 현재 소스일 때 표시합니다.","Track details are shown when CarPlay is the current source.");
         EN.put("곡명","Title");
+        EN.put("공기압","Tyres");
         EN.put("관측 방식","Observation method");
         EN.put("권한 거부·기록 없음은 미확인으로 표시됩니다.","Denied access or missing records are shown as unknown.");
         EN.put("권한 거부·버퍼 덮어쓰기·기록 없음은 미확인으로 표시됩니다.","Denied access, overwritten buffers and missing records are shown as unknown.");
@@ -297,6 +308,7 @@ public final class UiText {
         EN.put("변속기 종류","Transmission type");
         EN.put("보관값","Held");
         EN.put("보라","Purple");
+        EN.put("보통","Normal");
         EN.put("복구","Restore");
         EN.put("복구 후 AP 꺼짐 상태 재확인 실패. 백업 보존.","Could not reconfirm AP off after restoration. Backup retained.");
         EN.put("복구할 시험 백업이 없습니다. 변경하지 않았습니다.","No test backup to restore. No changes were made.");
@@ -332,7 +344,6 @@ public final class UiText {
         EN.put("상태 확인 실패: ","Status check failed: ");
         EN.put("상향등","High beam");
         EN.put("새 기기","New device");
-        EN.put("새 엔진","New engine");
         EN.put("서비스","Services");
         EN.put("서비스 · 확인 범위","Services · Verification");
         EN.put("서비스 표시는 앱 시작 시 조회 결과","Services were checked at app startup");
@@ -398,6 +409,7 @@ public final class UiText {
         EN.put("앞 왼쪽","Front left");
         EN.put("앞 왼쪽 공기압","Front-left pressure");
         EN.put("앞 왼쪽 휠","Front-left wheel");
+        EN.put("애니메이션","Animation");
         EN.put("애니메이션 줄이기","Reduce motion");
         EN.put("액셀","Throttle");
         EN.put("앱","Apps");
@@ -413,6 +425,7 @@ public final class UiText {
         EN.put("엔지니어링 모드","Engineering mode");
         EN.put("엔진 RPM","Engine RPM");
         EN.put("엔진 회전수","Engine speed");
+        EN.put("여러 바퀴","Several tires");
         EN.put("연결","Connectivity");
         EN.put("연결 상태","Connection status");
         EN.put("연결 상태 미확인","Connection status unknown");
@@ -478,6 +491,7 @@ public final class UiText {
         EN.put("저장 / Save","Save");
         EN.put("저장공간","Storage");
         EN.put("적용","Apply");
+        EN.put("전압","Voltage");
         EN.put("전체 기본 배치로 복원","Reset all gauges");
         EN.put("전체 시간","Duration");
         EN.put("전체 조망","Overview");
@@ -521,6 +535,7 @@ public final class UiText {
         EN.put("차량 정보","Vehicle information");
         EN.put("차량 표시 상태를 확인하지 못했습니다. N 계기판 버튼으로 다시 열어주세요.","Could not confirm vehicle display status. Try the N Dashboard button again.");
         EN.put("차량 프로필","Vehicle profile");
+        EN.put("차이","Difference");
         EN.put("차종","Model");
         EN.put("차종 기본값","Vehicle defaults");
         EN.put("처리 실패: ","Operation failed: ");
@@ -533,11 +548,13 @@ public final class UiText {
         EN.put("초기화 상태","Init state");
         EN.put("초록","Green");
         EN.put("최고","High");
+        EN.put("최근 5분","Last 5 min");
         EN.put("최근 HAL 초기화 기록입니다. Bluetooth 재시작 이후 현재 장착/활성 칩 상태를 보증하지 않습니다.","This is the latest HAL initialization record; it does not confirm the chip currently present or active after Bluetooth restarted.");
         EN.put("최근 bt_vendor 초기화 기록입니다. 현재 활성 칩을 보증하지 않습니다.","Recent bt_vendor initialization record; the currently active chip is unconfirmed.");
         EN.put("최대","Peak");
         EN.put("최저","Low");
         EN.put("출력 (계산)","Power (calc.)");
+        EN.put("충전량","Charge");
         EN.put("취소","Cancel");
         EN.put("취소 / Cancel","Cancel");
         EN.put("칩 판별","Controller identification");
@@ -557,6 +574,7 @@ public final class UiText {
         EN.put("클러스터 API","Cluster API");
         EN.put("클러스터 서비스","Cluster service");
         EN.put("클러치 수명","Clutch life");
+        EN.put("타이어","Tires");
         EN.put("타이어 공기압","Tire pressure");
         EN.put("테마","Theme");
         EN.put("테마 기본값","Theme default");
@@ -584,6 +602,7 @@ public final class UiText {
         EN.put("페어링을 요청했습니다. PIN 확인 창이 나타나면 차량 화면에서 확인하세요.","Pairing requested. Confirm the PIN on the head-unit screen if prompted.");
         EN.put("페이지","Pages");
         EN.put("페이지 설정","Page settings");
+        EN.put("평균 연비","Average economy");
         EN.put("포인트 컬러","Accent color");
         EN.put("폰 프로젝션","Phone projection");
         EN.put("표시 항목","Visible cards");
@@ -615,8 +634,10 @@ public final class UiText {
         EN.put("호박색","Amber");
         EN.put("홀수단","Odd");
         EN.put("화면","Display");
-        EN.put("화면 엔진","Render engine");
         EN.put("화면 잠금 상태를 추적할 수 없어 알림만 표시합니다.","Screen lock state cannot be tracked. Only the notification is shown.");
+        EN.put("화면 크기","Display size");
+        EN.put("화면을 그리지 못했습니다","This page could not be drawn");
+        EN.put("화면을 누르면 전체 조망으로 돌아갑니다","Tap to return to the overview");
         EN.put("확인","OK");
         EN.put("확인됨","Available");
         EN.put("활성 시험 백업이 없습니다. 기존 핫스팟 접속정보는 차량 설정에서 확인하세요.","No active test backup. Check existing hotspot credentials in the vehicle settings.");

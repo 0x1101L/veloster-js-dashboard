@@ -262,6 +262,10 @@ public final class DashboardPage {
     public static Regions regions(float width,float height,ThemeSpec theme){
         return regions(width,height,theme,false);
     }
+    /** Whether the Glass Dock design fills an 8:3 display with its own frame, without the shared side player. */
+    public static boolean wideGlass(ThemeSpec theme,float width,float height){
+        return theme!=null&&("glass_dock".equals(theme.id)||"glass_dock_dark".equals(theme.id))&&theme.shell().left()&&height>0&&Math.abs(width*480/height-1280)<1;
+    }
     public static Regions regions(float width,float height,ThemeSpec theme,boolean expandedMedia){
         int topHeight=theme==null?52:theme.shell().left()?0:"original".equals(theme.id)?52:ThemeSpec.Shell.TOP_BUTTON_HEIGHT;
         float scale=Math.min((width>=1800&&height>=700?width*5f/7f:width)/800f,height/480f);
@@ -269,7 +273,8 @@ public final class DashboardPage {
         float verticalGap=theme==null?0:theme.layoutSpacing().verticalGap()*scale;
         float paddingX=theme==null?0:theme.layoutSpacing().horizontalPadding*scale;
         float paddingY=theme==null?0:theme.layoutSpacing().verticalPadding*scale;
-        boolean mediaEnabled=width>=1800&&height>=700;
+        // The Glass Dock design fills wide displays itself.
+        boolean mediaEnabled=width>=1800&&height>=700&&!wideGlass(theme,width,height);
         boolean mediaPanel=mediaEnabled||expandedMedia;
         float innerWidth=Math.max(0,width-2*paddingX);
         float contentWidth=width-paddingX;

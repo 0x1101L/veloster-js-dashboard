@@ -1,7 +1,6 @@
 package com.veloster.dashboard.view;
 
 import com.veloster.dashboard.vehicle.*;
-import com.veloster.dashboard.view.widget.WidgetEngineFlags;
 import com.veloster.dashboard.view.widget.WidgetThemeBridge;
 import com.veloster.dashboard.engine.canvas.widget.BoxWidget;
 import com.veloster.dashboard.engine.canvas.widget.ControlWidget;
@@ -21,7 +20,9 @@ import com.veloster.dashboard.view.graph.GraphRenderer;
 import com.veloster.dashboard.view.f1.JsClusterRenderer;
 import com.veloster.dashboard.debugger.view.JsDiagnosticsRenderer;
 import com.veloster.dashboard.view.performance.JsPerformanceRenderer;
+import com.veloster.dashboard.view.glass.GlassFrame;
 import com.veloster.dashboard.view.glass.GlassScreen;
+import com.veloster.dashboard.view.screen.ThemeScreen;
 
 import com.veloster.i18n.UiText;
 import com.veloster.dashboard.engine.canvas.core.WidgetInteractionController;
@@ -41,7 +42,7 @@ public final class JsPitRenderer {
     private WidgetInteractionController interactionController;
     private long animationTime=-1L;
     private long activeUiNow;
-    public void setReduceMotion(boolean value){transitions.setReduceMotion(value);glass.setReduceMotion(value);}
+    public void setReduceMotion(boolean value){transitions.setReduceMotion(value);glass.setReduceMotion(value);themeScreen.setMotion(!value);}
     public void setInteractionController(WidgetInteractionController controller){interactionController=controller;}
     public void setAnimationTime(long now){animationTime=now;}
     public boolean hasActiveAnimations(long now){return transitions.hasActive(now);}
@@ -53,7 +54,7 @@ public final class JsPitRenderer {
             return;
         }
         float inset=theme.shell().dock()?2f:0f;
-        if(transitions.isNavSliding(now)&&WidgetEngineFlags.isEnabled(WidgetEngineFlags.PIT))
+        if(transitions.isNavSliding(now))
             widgetBridge.engineForMaterialName("flat").drawBox(c,new BoxWidget(transitions.navX(now)+inset,transitions.navY(now)+inset,Math.max(0,transitions.navW(now)-2*inset),Math.max(0,transitions.navH(now)-2*inset)),
                 com.veloster.dashboard.engine.canvas.style.WidgetStyle.of(0x28000000|(theme.accent&0xffffff),0,theme.accent,Math.min(b.width,b.height)/4f,0),widgetBridge.paint());
     }
@@ -76,7 +77,7 @@ public final class JsPitRenderer {
     private final MenuIcons menuIcons=new MenuIcons();
     private final DockStyle dockStyle=new DockStyle();
     private DashboardPage.Menu pageMenu=new DashboardPage.Menu();
-    public void setPageMenu(DashboardPage.Menu value){pageMenu=value;}
+    public void setPageMenu(DashboardPage.Menu value){pageMenu=value;themeScreen.setPageMenu(value);}
     private int mediaBarPolicy=MediaBar.DEFAULT;
     private boolean mediaNotices=true;
     private final MediaBar mediaBar=new MediaBar(surface);
@@ -109,8 +110,6 @@ public final class JsPitRenderer {
     private final JsDiagnosticsRenderer diagnosticsRenderer=new JsDiagnosticsRenderer();
     public void diagnosticsViewport(DashboardPage.Content content){diagnosticsRenderer.viewport(content);}
     public boolean vehicleSourceHit(float x,float y){return diagnosticsRenderer.vehicleSourceHit(x,y);}
-    public boolean renderEngineHit(float x,float y){return diagnosticsRenderer.renderEngineHit(x,y);}
-    public void setRenderEngineSwitch(boolean available,String failure){diagnosticsRenderer.setRenderEngineSwitch(available,failure);}
     public boolean wifiSettingsHit(float x,float y){return diagnosticsRenderer.wifiSettingsHit(x,y);}
     public boolean selectDiagnosticTab(float downX,float downY,float x,float y){return diagnosticsRenderer.select(downX,downY,x,y);}
     public boolean swipeDiagnosticVehiclePage(float downX,float downY,float x,float y){return diagnosticsRenderer.swipeVehiclePage(downX,downY,x,y);}
@@ -121,7 +120,7 @@ public final class JsPitRenderer {
     public void setGraphLayout(GraphLayout value){graphLayout=value;}
     public void setOverviewLayout(OverviewLayout value){if(value!=null)overviewLayout=value;}
     public void setTheme(ThemeSpec value){setTheme(value,null);}
-    public void setTheme(ThemeSpec value,ThemeResources assets){theme=value==null?ThemeSpec.original():value;resources=assets;overviewRenderer.setTheme(theme,assets);clusterRenderer.setTheme(theme,assets);gaugeRenderer.setTheme(theme,assets);graphRenderer.setTheme(theme,assets);performanceRenderer.setTheme(theme,assets);diagnosticsRenderer.setTheme(theme,assets);glass.setTheme(theme,assets);}
+    public void setTheme(ThemeSpec value,ThemeResources assets){theme=value==null?ThemeSpec.original():value;resources=assets;overviewRenderer.setTheme(theme,assets);clusterRenderer.setTheme(theme,assets);gaugeRenderer.setTheme(theme,assets);graphRenderer.setTheme(theme,assets);performanceRenderer.setTheme(theme,assets);diagnosticsRenderer.setTheme(theme,assets);glass.setTheme(theme,assets);themeScreen.setTheme(theme,assets);}
     public void draw(Canvas c,int width,int height,boolean cluster,Telemetry model,long now){
         draw(c,width,height,cluster,model,now,ShiftGuide.DEFAULT);
     }
@@ -136,7 +135,7 @@ public final class JsPitRenderer {
         animationTime=-1L;
         activeUiNow=uiNow;
         boolean expanded=media&&!regions.mediaEnabled;
-        boolean animateMedia=!regions.mediaEnabled&&(WidgetEngineFlags.isEnabled(WidgetEngineFlags.PIT)||WidgetEngineFlags.isEnabled(WidgetEngineFlags.MEDIA));
+        boolean animateMedia=!regions.mediaEnabled;
         widgetBridge.setInteractionContext(interactionController,uiNow);
         mediaBar.setInteractionContext(interactionController,uiNow);
         settingsRenderer.setInteractionContext(interactionController,uiNow);
@@ -151,12 +150,16 @@ public final class JsPitRenderer {
         overviewLayout.pdProfile(pdProfile||jsProfile);overviewLayout.jsProfile(jsProfile);performanceRenderer.profile(pdProfile,jsProfile,model.jsnProfile(),model.supportedProfile());
         Telemetry.Sample[] samples=model.snapshot(now);
         if(jsProfile&&GlassScreen.supports(theme,regions)){drawGlass(c,width,height,cluster,model,samples,now,uiNow,target,track,regions);return;}
+        String filePage=settingsPage||diagnosticPage?null:media?"media":performancePage?null:graphLayout!=null?"graphs":gaugeLayout!=null?"gauges":cluster?"f1":"overview";
+        if(jsProfile&&ThemeScreen.supports(theme,regions,filePage)){
+            themeScreen.draw(c,filePage,height,widgetBridge.engineForMaterialName("flat"),model,samples,now,track,artwork,mediaBar.controlsVisible(),clock(),target);
+            if(screenCorners)surface.maskScreenCorners(c,theme,width,height,regions.scale);
+            return;
+        }
         clusterRenderer.prepare(model,samples,now,ShiftGuide.clamp(target,model.pdLayoutProfile()),false,track,artwork);
         surface.backdrop(c,theme,resources,width,height);
-        if(WidgetEngineFlags.isEnabled(WidgetEngineFlags.PIT)){
-            int veil=widgetBridge.wallpaperVeil(resources,theme);
-            if(veil!=0)c.drawColor(veil);
-        }
+        int veil=widgetBridge.wallpaperVeil(resources,theme);
+        if(veil!=0)c.drawColor(veil);
         if(!theme.shell().left()){
             c.save();c.clipRect(regions.topMenu.x,regions.topMenu.y,regions.topMenu.x+regions.topMenu.width,regions.topMenu.y+regions.topMenu.height);
             if("original".equals(theme.id)){
@@ -197,7 +200,7 @@ public final class JsPitRenderer {
         if(theme.shell().left()){
             DashboardPage.Bounds menuSurface=DashboardPage.leftMenuBounds(theme);
             if(DockStyle.of(theme)==DockStyle.ROUND_ICONS) { /* the rail is part of the background */ }
-            else if(WidgetEngineFlags.isEnabled(WidgetEngineFlags.PIT)&&theme.shell().dock()) {
+            else if(theme.shell().dock()) {
                 ThemeSpec.SurfaceRole role=ThemeSpec.SurfaceRole.NAVIGATION_DOCK;
                 widgetBridge.updateBackdrop(resources,theme,role,0,0,1);
                 widgetBridge.engineFor(theme,role).drawBox(c,new BoxWidget(menuSurface.x,menuSurface.y,menuSurface.width,menuSurface.height),widgetBridge.boxStyle(theme,role,theme.panel,theme.stroke,-1,1),widgetBridge.paint());
@@ -228,8 +231,7 @@ public final class JsPitRenderer {
         else if(cluster)clusterRenderer.drawAdaptive(c,content);
         else {overviewRenderer.draw(c,samples,overviewLayout,pdProfile,jsProfile,model.dctTemperatures(now),model.jsDriveMode(now),model.jsFuelTrial(now));}
         if(!expanded&&MediaBar.noticeVisible(regions,mediaBarPolicy,mediaNotices,track)){
-            if(WidgetEngineFlags.isEnabled(WidgetEngineFlags.MEDIA))mediaBar.drawNotice(c,theme,resources,track,artwork,content.notice(theme));
-            else clusterRenderer.drawMedia(c,content.notice(theme));
+            mediaBar.drawNotice(c,theme,resources,track,artwork,content.notice(theme));
         }
         c.restore();
         if(footer){
@@ -263,6 +265,9 @@ public final class JsPitRenderer {
         surface.maskScreenCorners(c,theme,width,height,regions.scale);
     }
     private final GlassScreen glass=new GlassScreen();
+    private final ThemeScreen themeScreen=new ThemeScreen();
+    /** The pages a theme describes in its own file. */
+    public ThemeScreen themeScreen(){return themeScreen;}
     private boolean screenCorners=true;
     /** A picture of the screen inside another page has no black display corners. */
     public void setScreenCorners(boolean value){screenCorners=value;}
@@ -275,11 +280,13 @@ public final class JsPitRenderer {
         c.save();c.scale(regions.scale,regions.scale);
         WidgetThemeBridge.pushViewport(0,0,regions.scale,width,height);
         try{
+            glass.setFrame(GlassFrame.of(theme,width,height));
+            final int frameWidth=Math.round(width/regions.scale);
             glass.layouts(gaugeLayout,graphLayout);
             if(settingsPage&&settingsEditor!=null)glass.settings().show(settingsEditor,new SettingsPageRenderer.Layout(theme,new DashboardPage.Content(theme,"settings",regions,false),settingsEditor),
                 theme,interactionController,uiNow);
             glass.draw(c,page,model,samples,now,uiNow,target,track,artwork,mediaBar.controlsVisible(),pageMenu,clock(),new GlassScreen.Backdrop(){public void draw(Canvas canvas){
-                surface.backdrop(canvas,theme,resources,800,480);
+                surface.backdrop(canvas,theme,resources,frameWidth,480);
                 int veil=widgetBridge.wallpaperVeil(resources,theme);
                 if(veil!=0)canvas.drawColor(veil);
             }},new GlassScreen.Content(){public void draw(Canvas canvas,int id){
@@ -292,7 +299,7 @@ public final class JsPitRenderer {
     }
     private void box(Canvas c,float l,float t,float r,float b,int color){
         // A 1 px divider is not a surface: glass would replace the alpha of its colour.
-        if(WidgetEngineFlags.isEnabled(WidgetEngineFlags.PIT)&&r>=l&&b-t>1.5f){
+        if(r>=l&&b-t>1.5f){
             widgetBridge.updateBackdrop(resources,theme,ThemeSpec.SurfaceRole.PANEL,0,0,1);
             widgetBridge.engineFor(theme,ThemeSpec.SurfaceRole.PANEL).drawBox(c,new BoxWidget(l,t,r-l,b-t),widgetBridge.boxStyle(theme,ThemeSpec.SurfaceRole.PANEL,color,theme.stroke,0,0),widgetBridge.paint());
         }else{paint.setColor(color);c.drawRect(l,t,r,b,paint);}
@@ -312,13 +319,13 @@ public final class JsPitRenderer {
         float contentX=theme.shell().left()?x+w/2:DashboardPage.topMenuContentX(theme,bounds);
         if(pageMenu.segmented()&&!theme.shell().left()&&id<=DashboardPage.PERFORMANCE){
             InteractionFeedback fb=widgetBridge.feedbackFor("nav."+id);
-            if(WidgetEngineFlags.isEnabled(WidgetEngineFlags.PIT)&&fb.active)
+            if(fb.active)
                 widgetBridge.engineForMaterialName("flat").drawBoxWithFeedback(c,new BoxWidget(x,y,w,h),com.veloster.dashboard.engine.canvas.style.WidgetStyle.of((Math.round(255*.16f*fb.press)<<24)|(theme.accent&0xffffff),0,theme.accent,Math.min(w,h)/4f,0),widgetBridge.paint(),fb);
             if(icons)menuIcons.draw(c,id,contentX,y+h/2,on?theme.accent:theme.textSecondary);
             else centeredElement(c,"shell.menu.top."+menuElement(id),label,contentX,y+h/2+5,14,on?theme.accent:theme.color(com.veloster.dashboard.theme.ThemeSpec.ColorRole.ON_SURFACE_VARIANT),true);
             return;
         }
-        if(WidgetEngineFlags.isEnabled(WidgetEngineFlags.PIT)&&w>0&&h>0){
+        if(w>0&&h>0){
             ThemeSpec.SurfaceRole role=ThemeSpec.SurfaceRole.NAVIGATION_BUTTON;
             widgetBridge.updateBackdrop(resources,theme,role,0,0,1);
             if(theme.shell().dock()) {

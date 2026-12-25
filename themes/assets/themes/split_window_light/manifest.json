@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 3,
+  "id": "split_window_light",
+  "displayName": "Split Window (Light)",
+  "extends": "split_window_dark",
+  "files": {"colors": "colors.json", "components": "components.json", "overview": "layouts/overview.json"}
+}

@@ -101,9 +101,6 @@ def main():
     asset_roots = [app / "src" / "main" / "assets"]
     if args.app == "dashboard":
         asset_roots.append(ROOT / "themes" / "assets")
-        if (ROOT / "screens").is_dir():
-            shutil.copytree(ROOT / "screens", out / "screen-assets" / "screens")
-            asset_roots.append(out / "screen-assets")
     asset_args = [value for root in asset_roots if root.is_dir() for value in ("-A", root)]
     run("manifest", [aapt2, "link", "-I", sdk, "--manifest", app / "AndroidManifest.xml", *resources, *asset_args,
                      "--min-sdk-version", "17", "--target-sdk-version", "17", "-o", out / "base.apk"])

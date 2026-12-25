@@ -11,7 +11,6 @@ import com.veloster.dashboard.engine.canvas.widget.BoxWidget;
 import com.veloster.dashboard.engine.canvas.widget.TextWidget;
 import com.veloster.dashboard.engine.canvas.widget.GaugeWidget;
 import com.veloster.dashboard.engine.canvas.style.GaugeStyle;
-import com.veloster.dashboard.view.widget.WidgetEngineFlags;
 import com.veloster.dashboard.view.widget.WidgetThemeBridge;
 
 import com.veloster.dashboard.vehicle.js.JsGearState;
@@ -59,11 +58,9 @@ public final class JsPerformanceRenderer {
         p.setTextSize(theme.textElementSize(id,size,"performance"));
         p.setTypeface(resources==null?(bold?Typeface.DEFAULT_BOLD:Typeface.DEFAULT):resources.fontForElement(id,"performance"));
         com.veloster.dashboard.theme.ThemeTextMetrics.record(id,p.getTextSize());
-        if(WidgetEngineFlags.isEnabled(WidgetEngineFlags.PERFORMANCE)) {
-            widgetBridge.engineFor(theme,ThemeSpec.SurfaceRole.DATA_CARD).drawText(c,
-                    new TextWidget(x(x),y(y),id,value,p.getTextSize()).withLayout(align,false,0,p.getTypeface()),
-                    widgetBridge.textStyle(theme,color),widgetBridge.paint());
-        } else c.drawText(value,x(x),y(y),p);
+        widgetBridge.engineFor(theme,ThemeSpec.SurfaceRole.DATA_CARD).drawText(c,
+                new TextWidget(x(x),y(y),id,value,p.getTextSize()).withLayout(align,false,0,p.getTypeface()),
+                widgetBridge.textStyle(theme,color),widgetBridge.paint());
     }
     private void fitItem(Canvas c,String id,String value,float x,float y,float size,float width,int color,Paint.Align align){
         boolean bold=theme.textElementBold(id,"performance");
@@ -75,11 +72,9 @@ public final class JsPerformanceRenderer {
         drawPreparedText(c,id,value,x(x),y(y),color,align);
     }
     private void drawPreparedText(Canvas c,String id,String value,float px,float py,int color,Paint.Align align){
-        if(WidgetEngineFlags.isEnabled(WidgetEngineFlags.PERFORMANCE))
-            widgetBridge.engineFor(theme,ThemeSpec.SurfaceRole.DATA_CARD).drawText(c,
+        widgetBridge.engineFor(theme,ThemeSpec.SurfaceRole.DATA_CARD).drawText(c,
                     new TextWidget(px,py,id,value,p.getTextSize()).withLayout(align,false,0,p.getTypeface()),
                     widgetBridge.textStyle(theme,color),widgetBridge.paint());
-        else c.drawText(value,px,py,p);
     }
     private void pairItem(Canvas c,String firstId,String first,String secondId,String second,float ax,float ay,float base,float available,int color,Paint.Align align){
         boolean firstBold=theme.textElementBold(firstId,"performance"),secondBold=theme.textElementBold(secondId,"performance");
@@ -98,17 +93,12 @@ public final class JsPerformanceRenderer {
     private void line(Canvas c,float x,float y,float x2,float y2,int color,float width){p.setColor(color);p.setStrokeWidth(width);c.drawLine(x(x),y(y),x(x2),y(y2),p);}
     private void box(Canvas c,float l,float t,float r,float b){
         l=x(l);t=y(t);r=x(r);b=y(b);
-        if(WidgetEngineFlags.isEnabled(WidgetEngineFlags.PERFORMANCE)) {
-            ThemeSpec.SurfaceRole role=ThemeSpec.SurfaceRole.DATA_CARD;
-            widgetBridge.updateBackdrop(resources,theme,role,0,0,1);
-            widgetBridge.engineFor(theme,role).drawBox(c,new BoxWidget(l,t,r-l,b-t),
-                    widgetBridge.boxStyle(theme,role,ThemePalette.panel(theme,0xff10212b),
-                            ThemePalette.stroke(theme,0xff29424e),theme.materialFor(role).legacy()?(theme.cutPanels?7:0):-1,1),widgetBridge.paint());
-            return;
-        }
-        if(surface.panel(c,theme,l,t,r-l,b-t,ThemePalette.panel(theme,0xff10212b),ThemePalette.stroke(theme,0xff29424e)))return;
-        p.setStyle(Paint.Style.FILL);p.setColor(ThemePalette.panel(theme,0xff10212b));if(theme.cutPanels)surface.roundRect(c,theme,new RectF(l,t,r,b),7,7,p);else c.drawRect(l,t,r,b,p);
-        p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(1);p.setColor(ThemePalette.stroke(theme,0xff29424e));if(theme.cutPanels)surface.roundRect(c,theme,new RectF(l,t,r,b),7,7,p);else c.drawRect(l,t,r,b,p);p.setStyle(Paint.Style.FILL);
+        ThemeSpec.SurfaceRole role=ThemeSpec.SurfaceRole.DATA_CARD;
+        widgetBridge.updateBackdrop(resources,theme,role,0,0,1);
+        widgetBridge.engineFor(theme,role).drawBox(c,new BoxWidget(l,t,r-l,b-t),
+                widgetBridge.boxStyle(theme,role,ThemePalette.panel(theme,0xff10212b),
+                        ThemePalette.stroke(theme,0xff29424e),theme.materialFor(role).legacy()?(theme.cutPanels?7:0):-1,1),widgetBridge.paint());
+        return;
     }
     private void widgetBar(Canvas c,float left,float top,float width,float height,int signal,float min,float max) {
         float px=x(left),py=y(top),pw=w(width),ph=h(height),gw=pw/.76f,gh=Math.max(ph/.12f,2);
@@ -128,7 +118,7 @@ public final class JsPerformanceRenderer {
         textItem(c,"performance.header.badge",pd?"PD":js?"JS":jsn?"N":"—",16,82,25,ThemePalette.accent(theme,0xffa4d9ec),Paint.Align.LEFT,true);
         float titleAnchor=42;
         // Themed badge fonts can be wider than the fixed title anchor.
-        if(WidgetEngineFlags.isEnabled(WidgetEngineFlags.PERFORMANCE))titleAnchor=Math.max(42,16+(p.measureText(pd?"PD":js?"JS":jsn?"N":"—")+6)*772f/area.width);
+        titleAnchor=Math.max(42,16+(p.measureText(pd?"PD":js?"JS":jsn?"N":"—")+6)*772f/area.width);
         textItem(c,"performance.header.title","PERFORMANCE",titleAnchor,80,19,ThemePalette.primary(theme,0xffe4f1f6),Paint.Align.LEFT,true);
         textItem(c,"performance.header.vehicle",vehicleName(),233,79,13,ThemePalette.secondary(theme,0xff91aebb),Paint.Align.LEFT,false);
         box(c,426,60,580,87);
@@ -141,20 +131,14 @@ public final class JsPerformanceRenderer {
         textItem(c,"performance.engine.unit","rpm",275,114,12,ThemePalette.secondary(theme,0xff91aebb),Paint.Align.RIGHT,false);
         {
             float rpm=valid(0)?number(0):0;
-            if(WidgetEngineFlags.isEnabled(WidgetEngineFlags.PERFORMANCE)&&transitions!=null)rpm=transitions.dampGauge(0,rpm,valid(0),transitionNowMs);
+            if(transitions!=null)rpm=transitions.dampGauge(0,rpm,valid(0),transitionNowMs);
             float radius=uniform(118),cx=x(156),cy=y(246);RectF gauge=new RectF(cx-radius,cy-radius,cx+radius,cy+radius);arc(c,gauge,180,180,ThemePalette.stroke(theme,0xff29424e),6);
             if(valid(0))arc(c,gauge,180,180*clamp(rpm/8000f,0,1),ThemePalette.accent(theme,0xffa4d9ec),6);
         }
-        fitItem(c,"performance.engine.value",value(0,"%,.0f"),156,231,51,WidgetEngineFlags.isEnabled(WidgetEngineFlags.PERFORMANCE)?172:202,ThemePalette.primary(theme,0xffe4f1f6),Paint.Align.CENTER);
+        fitItem(c,"performance.engine.value",value(0,"%,.0f"),156,231,51,172,ThemePalette.primary(theme,0xffe4f1f6),Paint.Align.CENTER);
         textItem(c,"performance.engine.axis.min","0",38,269,12,ThemePalette.secondary(theme,0xff91aebb),Paint.Align.LEFT,false);
         textItem(c,"performance.engine.axis.max","8,000",274,269,12,ThemePalette.secondary(theme,0xff91aebb),Paint.Align.RIGHT,false);
-        if(WidgetEngineFlags.isEnabled(WidgetEngineFlags.PERFORMANCE))widgetBar(c,50,280,209,3,0,0,8000);
-        else {
-        for(int i=0;i<20;i++){
-            p.setColor(valid(0)&&number(0)/8000f*20>i?ThemePalette.accent(theme,0xffa4d9ec):ThemePalette.stroke(theme,0xff29424e));
-            surface.roundRect(c,theme,rect(50+i*10.7f,280,56+i*10.7f,283),1,1,p);
-        }
-        }
+        widgetBar(c,50,280,209,3,0,0,8000);
     }
     private void headline(Canvas c){
         line(c,293,106,293,281,ThemePalette.stroke(theme,0xff29424e),1);line(c,389,106,389,281,ThemePalette.stroke(theme,0xff29424e),1);
@@ -162,8 +146,7 @@ public final class JsPerformanceRenderer {
         int gear=(int)samples[8].value;
         textItem(c,"performance.gear.title","GEAR",341,115,14,ThemePalette.secondary(theme,0xff91aebb),Paint.Align.CENTER,false);
         // Two-character gears are wider than the column; keep them off its divider lines.
-        if(WidgetEngineFlags.isEnabled(WidgetEngineFlags.PERFORMANCE))fitItem(c,"performance.gear.value",gearValid?JsGearState.valueLabel(gear):"—",341,227,67,84,ThemePalette.accent(theme,0xffa4d9ec),Paint.Align.CENTER);
-        else textItem(c,"performance.gear.value",gearValid?JsGearState.valueLabel(gear):"—",341,227,67,ThemePalette.accent(theme,0xffa4d9ec),Paint.Align.CENTER,false);
+        fitItem(c,"performance.gear.value",gearValid?JsGearState.valueLabel(gear):"—",341,227,67,84,ThemePalette.accent(theme,0xffa4d9ec),Paint.Align.CENTER);
         textItem(c,"performance.gear.label",UiText.t("기어"),341,259,14,ThemePalette.secondary(theme,0xff91aebb),Paint.Align.CENTER,false);
         textItem(c,"performance.speed.title","SPEED",406,115,14,ThemePalette.secondary(theme,0xff91aebb),Paint.Align.LEFT,false);
         fitItem(c,"performance.speed.value",value(7,"%.0f"),488,227,79,171,ThemePalette.primary(theme,0xffe4f1f6),Paint.Align.CENTER);
@@ -185,19 +168,13 @@ public final class JsPerformanceRenderer {
         for(int n=0;n<2;n++){
             float x=14+n*144;box(c,x,365,x+134,466);
             textItem(c,"performance.pedal."+textIds[n]+".title",labels[n],x+10,386,14,ThemePalette.secondary(theme,0xff91aebb),Paint.Align.LEFT,false);
-            if(WidgetEngineFlags.isEnabled(WidgetEngineFlags.PERFORMANCE))fitItem(c,"performance.pedal."+textIds[n]+".value",value(ids[n],"%.1f"),x+92,423,29,82,ThemePalette.primary(theme,0xffe4f1f6),Paint.Align.RIGHT);
-            else textItem(c,"performance.pedal."+textIds[n]+".value",value(ids[n],"%.1f"),x+92,423,29,ThemePalette.primary(theme,0xffe4f1f6),Paint.Align.RIGHT,false);
+            fitItem(c,"performance.pedal."+textIds[n]+".value",value(ids[n],"%.1f"),x+92,423,29,82,ThemePalette.primary(theme,0xffe4f1f6),Paint.Align.RIGHT);
             textItem(c,"performance.pedal."+textIds[n]+".unit",n==0?"%":"bar",x+124,423,13,ThemePalette.secondary(theme,0xff91aebb),Paint.Align.RIGHT,false);
-            if(WidgetEngineFlags.isEnabled(WidgetEngineFlags.PERFORMANCE)) {
-                float left=x(x+10), top=y(446), width=w(114), height=h(6);
-                float gw=width/.76f, gh=Math.max(height/.12f,2);
-                GaugeStyle style=widgetBridge.gaugeStyle(theme,ThemePalette.stroke(theme,0xff29424e),ThemePalette.accent(theme,0xffa4d9ec),theme.textPrimary,theme.textSecondary,height,GaugeStyle.LINEAR).withShowText(false);
-                widgetBridge.engineFor(theme,ThemeSpec.SurfaceRole.DATA_CARD).drawGauge(c,
-                        new GaugeWidget(left-gw*.12f,top-gh*.78f,gw,gh,transitions==null?(valid(ids[n])?number(ids[n]):0):transitions.dampGauge(ids[n]%16,valid(ids[n])?number(ids[n]):0,valid(ids[n]),transitionNowMs),0,100,"",valid(ids[n])?"normal":"missing"),style,widgetBridge.paint());
-            } else {
-                p.setColor(ThemePalette.stroke(theme,0xff29424e));surface.roundRect(c,theme,rect(x+10,446,x+124,452),3,3,p);
-                if(valid(ids[n])){p.setColor(ThemePalette.accent(theme,0xffa4d9ec));float f=clamp(number(ids[n])/100f,0,1);if(f>0)surface.roundRect(c,theme,rect(x+10,446,x+10+114*f,452),3,3,p);}
-            }
+            float left=x(x+10), top=y(446), width=w(114), height=h(6);
+            float gw=width/.76f, gh=Math.max(height/.12f,2);
+            GaugeStyle style=widgetBridge.gaugeStyle(theme,ThemePalette.stroke(theme,0xff29424e),ThemePalette.accent(theme,0xffa4d9ec),theme.textPrimary,theme.textSecondary,height,GaugeStyle.LINEAR).withShowText(false);
+            widgetBridge.engineFor(theme,ThemeSpec.SurfaceRole.DATA_CARD).drawGauge(c,
+                    new GaugeWidget(left-gw*.12f,top-gh*.78f,gw,gh,transitions==null?(valid(ids[n])?number(ids[n]):0):transitions.dampGauge(ids[n]%16,valid(ids[n])?number(ids[n]):0,valid(ids[n]),transitionNowMs),0,100,"",valid(ids[n])?"normal":"missing"),style,widgetBridge.paint());
         }
     }
     private void forces(Canvas c){
@@ -212,21 +189,16 @@ public final class JsPerformanceRenderer {
             p.setStyle(Paint.Style.FILL);p.setColor(ThemePalette.accent(theme,0xffa4d9ec));
             c.drawCircle(x(cx)+clamp(number(11),-1,1)*uniform(27),y(cy)-clamp(number(12),-1,1)*uniform(27),uniform(4),p);
         }
-        if(WidgetEngineFlags.isEnabled(WidgetEngineFlags.PERFORMANCE)){
-            // Longer English names must clear the card title and each other.
-            fitItem(c,"performance.force.longitudinal.title",UiText.t("종가속"),423,405,13,84,ThemePalette.secondary(theme,0xff91aebb),Paint.Align.CENTER);
-            fitItem(c,"performance.force.lateral.title",UiText.t("횡가속"),526,405,13,84,ThemePalette.secondary(theme,0xff91aebb),Paint.Align.CENTER);
-        }else{
-            textItem(c,"performance.force.longitudinal.title",UiText.t("종가속"),423,402,13,ThemePalette.secondary(theme,0xff91aebb),Paint.Align.CENTER,false);
-            textItem(c,"performance.force.lateral.title",UiText.t("횡가속"),526,402,13,ThemePalette.secondary(theme,0xff91aebb),Paint.Align.CENTER,false);
-        }
+        // Longer English names must clear the card title and each other.
+        fitItem(c,"performance.force.longitudinal.title",UiText.t("종가속"),423,405,13,84,ThemePalette.secondary(theme,0xff91aebb),Paint.Align.CENTER);
+        fitItem(c,"performance.force.lateral.title",UiText.t("횡가속"),526,405,13,84,ThemePalette.secondary(theme,0xff91aebb),Paint.Align.CENTER);
         fitItem(c,"performance.force.longitudinal.value",value(12,"%+.2f"),423,432,underLabel(25,27),84,ThemePalette.primary(theme,0xffe4f1f6),Paint.Align.CENTER);
         fitItem(c,"performance.force.lateral.value",value(11,"%+.2f"),526,432,underLabel(25,27),84,ThemePalette.primary(theme,0xffe4f1f6),Paint.Align.CENTER);
         textItem(c,"performance.force.longitudinal.unit","G",423,451,12,ThemePalette.secondary(theme,0xff91aebb),Paint.Align.CENTER,false);textItem(c,"performance.force.lateral.unit","G",526,451,12,ThemePalette.secondary(theme,0xff91aebb),Paint.Align.CENTER,false);
     }
     /** Short pages squeeze the rows but not the text, so the new engine limits a reading to the space under its label. */
     private float underLabel(float size,float span){
-        return WidgetEngineFlags.isEnabled(WidgetEngineFlags.PERFORMANCE)?Math.min(size,Math.max(8,(h(span)-4)/.74f)):size;
+        return Math.min(size,Math.max(8,(h(span)-4)/.74f));
     }
     private void tires(Canvas c){
         box(c,592,94,786,466);
@@ -252,7 +224,7 @@ public final class JsPerformanceRenderer {
         String[] tireIds={"front_left","front_right","rear_left","rear_right"};
         for(int n=0;n<4;n++){
             float x=n%2==0?624:754,y=n<2?246:342;
-            fitItem(c,"performance.tire."+tireIds[n]+".title",labels[n],x,y,12,WidgetEngineFlags.isEnabled(WidgetEngineFlags.PERFORMANCE)?52:60,ThemePalette.secondary(theme,0xff91aebb),Paint.Align.CENTER);
+            fitItem(c,"performance.tire."+tireIds[n]+".title",labels[n],x,y,12,52,ThemePalette.secondary(theme,0xff91aebb),Paint.Align.CENTER);
             fitItem(c,"performance.tire."+tireIds[n]+".value",value(Telemetry.TPMS_FL+n,"%.0f"),x,y+28,underLabel(29,28),60,ThemePalette.primary(theme,0xffe4f1f6),Paint.Align.CENTER);
         }
         textItem(c,"performance.tire.vehicle",vehicleName(),689,427,14,ThemePalette.secondary(theme,0xff91aebb),Paint.Align.CENTER,false);

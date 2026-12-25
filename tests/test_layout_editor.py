@@ -9,7 +9,10 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import sys
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'tests'))
+from theme_fixtures import fixture_assets
 import sys
 sys.path[:0] = [str(ROOT / "studio"), str(ROOT / "tools")]
 from layout_editor_runtime import LayoutEditorModel, _parse_value, _safe_json_path
@@ -24,13 +27,10 @@ class LayoutEditorModelTests(unittest.TestCase):
     def test_named_renderer_text_is_registered(self):
         # Literal IDs and explicitly composed bases must have editor entries.
         files = (
-            ROOT / "app/src/main/java/com/veloster/dashboard/view/f1/ClusterRenderer.java",
             ROOT / "app/src/main/java/com/veloster/dashboard/view/f1/JsClusterRenderer.java",
-            ROOT / "app/src/main/java/com/veloster/dashboard/view/performance/PerformanceRenderer.java",
             ROOT / "app/src/main/java/com/veloster/dashboard/view/performance/JsPerformanceRenderer.java",
             ROOT / "app/src/0x1101L/java/com/veloster/dashboard/debugger/view/JsDiagnosticsRenderer.java",
             ROOT / "app/src/main/java/com/veloster/dashboard/view/graph/GraphRenderer.java",
-            ROOT / "app/src/main/java/com/veloster/dashboard/view/gauge/GaugeRenderer.java",
             ROOT / "app/src/main/java/com/veloster/dashboard/view/gauge/JsGaugeRenderer.java",
             ROOT / "app/src/main/java/com/veloster/dashboard/view/overview/OverviewCardRenderer.java",
             ROOT / "app/src/main/java/com/veloster/dashboard/view/MediaBar.java",
@@ -113,7 +113,7 @@ class LayoutEditorModelTests(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.work = Path(self.temp.name)
         self.source = self.work / "source-assets"
-        shutil.copytree(ROOT / "themes/assets", self.source)
+        shutil.copytree(fixture_assets(), self.source)
         self.source_bytes = (self.source / "themes/f1_2/layouts/overview.json").read_bytes()
         self.model = LayoutEditorModel(self.source, self.work / "assets")
 

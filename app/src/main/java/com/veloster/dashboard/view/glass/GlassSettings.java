@@ -44,6 +44,26 @@ public final class GlassSettings {
         InteractionFeedback f=touch.feedbackFor(id,now);return f.active?f.press:0;
     }
 
+    // ---- the column of the wide screen
+    static final float PREVIEW_W=428,PREVIEW_H=160.5f;
+    /** The theme preview page uses the whole width itself. */
+    boolean besidePreview(){return editor!=null&&layout!=null&&layout.pane.right()<800;}
+    /** Editors of a gauge or graph card show the page they change. */
+    int previewPage(){
+        if(editor.screen==SettingsPageRenderer.GRAPH_SIGNAL)return GlassScreen.GRAPHS;
+        return editor.screen>=SettingsPageRenderer.GAUGE_MENU&&editor.screen<SettingsPageRenderer.GRAPH_SIGNAL?GlassScreen.GAUGES:GlassScreen.DASH;
+    }
+    void previewCard(boolean forces,boolean still){
+        g.card(801,7,472,466);g.text(UiText.t("미리보기"),823,44,17,g.t.sub,GlassInk.SEMIBOLD,GlassInk.LEFT);
+        g.round(813,246,448,215,20,g.fill(0xffffff,g.t.dark?.08f:.58f));
+        String[] names={"화면 크기","가운데 화면","투명도","애니메이션"},values={editor.display,UiText.t(forces?"G포스":"온도"),editor.transparency,UiText.t(still?"줄임":"보통")};
+        for(int i=0;i<4;i++){
+            float y=246+i*53.7f;if(i>0)g.line(831,y,412);
+            g.fit(UiText.t(names[i]),831,y+33,18,g.t.ink,GlassInk.MEDIUM,GlassInk.LEFT,220);g.fit(values[i],1243,y+33,17,g.t.sub,GlassInk.MEDIUM,GlassInk.RIGHT,180);
+        }
+    }
+    void clipPreview(){r.set(823,62,823+PREVIEW_W,62+PREVIEW_H);surface.clipRoundRect(g.c,theme,r,12);g.c.translate(823,62);}
+
     void draw(){
         if(editor==null||layout==null)return;
         Bounds pane=layout.pane;

@@ -10,13 +10,12 @@ ROOT = Path(__file__).resolve().parents[1]
 PAGES = ('전체 조망', 'HUD·내비', 'CarPlay', '차량', '연결', 'Bindings', '퍼포먼스', 'F1', '게이지', '그래프', '설정')
 STATES = ('waiting', 'received', 'invalid', 'held', 'expired')
 LANGUAGES = ('ko', 'en')
-THEMES = ('original', 'aurora_focus', 'material_auto_cowork', 'f1_2')
+THEMES = ('glass_dock', 'glass_dock_dark', 'auto_rail', 'split_window_dark', 'split_window_light')
 VEHICLES = {
     'js': {'name': 'Veloster', 'resolution': (800, 480)},
-    'js_n': {'name': 'Veloster N', 'resolution': (800, 480)},
-    'pd': {'name': 'i30 (N Line)', 'resolution': (800, 480)},
+    # A display size only: the values are JS examples, and nothing was ever run on this car.
     'cn7': {'name': 'Avante (Elantra) CN7', 'inches': 10.25,
-            'resolution': (1920, 720), 'fixture': 'js_n'},
+            'resolution': (1920, 720), 'fixture': 'js'},
 }
 JS_ONLY_PAGES = frozenset((1, 2, 3, 4, 5))
 
@@ -73,15 +72,10 @@ class Renderer:
    MediaState media=new MediaState();
    if(!state.equals("waiting")){media.mode(0x73);media.update(3,true,"Example Track",true,"Example Artist",true,12000,true,180000,false,1000);}
    Canvas c=new Canvas(outWidth,outHeight);
-   if("js".equals(vehicle)){JsPitRenderer r=new JsPitRenderer();r.setTheme(theme);r.setOverviewLayout(overview);
+   JsPitRenderer r=new JsPitRenderer();r.setTheme(theme);r.setOverviewLayout(overview);
     if(page==10)r.setSettingsPage(true,"ko".equals(v[2])?"한국어":"English",theme.displayName,com.veloster.dashboard.view.SettingsPageRenderer.menuPositionLabel(ThemeSpec.MENU_THEME));
     if(page==6)r.setPerformancePage(true);if(page==8)r.setGaugeLayout(new GaugeLayout());if(page==9)r.setGraphLayout(new GraphLayout());
     r.draw(c,outWidth,outHeight,page==7,t,now,ShiftGuide.DEFAULT,false,media.snapshot(now));
-   }else{PitRenderer r=new PitRenderer();r.setTheme(theme);r.setOverviewLayout(overview);
-    if(page==10)r.setSettingsPage(true,"ko".equals(v[2])?"한국어":"English",theme.displayName,com.veloster.dashboard.view.SettingsPageRenderer.menuPositionLabel(ThemeSpec.MENU_THEME));
-    if(page==6)r.setPerformancePage(true);if(page==8)r.setGaugeLayout(new GaugeLayout());if(page==9)r.setGraphLayout(new GraphLayout());
-    r.draw(c,outWidth,outHeight,page==7,t,now,ShiftGuide.DEFAULT,false,media.snapshot(now));
-   }
    android.graphics.Paint badge=new android.graphics.Paint(3);badge.setColor(0xffb7c0cb);badge.setTextSize(10);
    c.drawText("합성 데이터 · 미리보기",outWidth-116,58,badge);
    c.write(v[7]);System.out.println("OK");
@@ -90,22 +84,21 @@ class Renderer:
 }""")
         sources.append(harness)
         base = ROOT / 'app/src/main/java/com/veloster/dashboard'
-        groups = {'ClusterRenderer':'view/f1', 'JsClusterRenderer':'view/f1', 'JsOverviewRenderer':'view/overview',
-                  'OverviewRenderer':'view/overview', 'OverviewCardRenderer':'view/overview', 'OverviewLayout':'view/overview', 'JsGaugeRenderer':'view/gauge',
-                  'GaugeLayout':'view/gauge', 'GaugeRenderer':'view/gauge',
-                  'GraphLayout':'view/graph', 'GraphRenderer':'view/graph',
-                  'PerformanceRenderer':'view/performance', 'JsPerformanceRenderer':'view/performance', 'MediaBar':'view', 'MenuIcons':'view', 'DockStyle':'view', 'SettingsPageRenderer':'view', 'JsPowertrain':'vehicle/js',
+        groups = {'JsClusterRenderer':'view/f1', 'JsOverviewRenderer':'view/overview',
+                  'OverviewCardRenderer':'view/overview', 'OverviewLayout':'view/overview', 'JsGaugeRenderer':'view/gauge',
+                  'GaugeLayout':'view/gauge', 'GraphLayout':'view/graph', 'GraphRenderer':'view/graph',
+                  'JsPerformanceRenderer':'view/performance', 'MediaBar':'view', 'MenuIcons':'view', 'DockStyle':'view', 'SettingsPageRenderer':'view', 'JsPowertrain':'vehicle/js',
                   'JsGearState':'vehicle/js', 'JsTelemetryDecoder':'vehicle/js',
                   'PdPowertrain':'vehicle/pd', 'PdGearState':'vehicle/pd'}
         names = ('Telemetry','PdPowertrain','PdGearState','JsPowertrain','JsGearState','BluetoothRuntimeProbe',
-                 'JsTelemetryDecoder','JsPitRenderer','PitRenderer','ClusterRenderer','JsClusterRenderer','JsOverviewRenderer',
-                 'OverviewRenderer','OverviewCardRenderer','PerformanceRenderer','JsGaugeRenderer','JsPerformanceRenderer','SettingsPageRenderer','MediaBar','MenuIcons','DockStyle','DashboardPage','ShiftGuide','MediaState',
-                 'GaugeLayout','GaugeRenderer','OverviewLayout','GraphLayout','GraphRenderer')
+                 'JsTelemetryDecoder','JsPitRenderer','JsClusterRenderer','JsOverviewRenderer',
+                 'OverviewCardRenderer','JsGaugeRenderer','JsPerformanceRenderer','SettingsPageRenderer','MediaBar','MenuIcons','DockStyle','DashboardPage','ShiftGuide','MediaState',
+                 'GaugeLayout','OverviewLayout','GraphLayout','GraphRenderer')
         for name in names:
             if name == 'BluetoothRuntimeProbe':
                 sources.append(ROOT / 'app/src/0x1101L/java/com/veloster/dashboard/debugger/BluetoothRuntimeProbe.java')
                 continue
-            group = groups.get(name, 'view' if name in ('JsPitRenderer','PitRenderer','DashboardPage','SettingsPageRenderer') else 'vehicle')
+            group = groups.get(name, 'view' if name in ('JsPitRenderer','DashboardPage','SettingsPageRenderer') else 'vehicle')
             sources.append(base / group / (name + '.java'))
         sources.extend([base / 'vehicle/pd/PdTelemetryDecoder.java', base / 'vehicle/jsn/JsnTelemetryDecoder.java',
                         ROOT / 'app/src/0x1101L/java/com/veloster/dashboard/debugger/JsDiagState.java',
@@ -125,7 +118,8 @@ class Renderer:
         view_widget_dir = ROOT / 'app/src/main/java/com/veloster/dashboard/view/widget'
         if view_widget_dir.is_dir():
             sources.extend(sorted(view_widget_dir.rglob('*.java')))
-            sources.extend(sorted((ROOT / 'app/src/main/java/com/veloster/dashboard/view/glass').rglob('*.java')))
+            for folder in ('glass', 'screen'):
+                sources.extend(sorted((ROOT / 'app/src/main/java/com/veloster/dashboard/view' / folder).rglob('*.java')))
         sources.extend(sorted((ROOT / 'engine/widget_canvas/src').rglob('*.java')))
         sources.append(ROOT / 'studio/F1WidgetScreen.java')
         result = subprocess.run([javac, '-encoding', 'UTF-8', '-d', str(self.classes), *map(str,sources)], capture_output=True, text=True)
@@ -178,18 +172,18 @@ def main():
                 import struct
                 vehicle_samples = set()
                 for vehicle, spec in VEHICLES.items():
-                    sample = (Path(folder) / f'{vehicle}-0-received-ko-original.png').read_bytes()
+                    sample = (Path(folder) / f'{vehicle}-0-received-ko-glass_dock.png').read_bytes()
                     vehicle_samples.add(sample)
                     dimensions = struct.unpack('>II', sample[16:24])
                     if dimensions != spec['resolution']:
                         raise RuntimeError('%s preview size %r != %r' % (vehicle, dimensions, spec['resolution']))
                 if len(vehicle_samples) != len(VEHICLES):
                     raise RuntimeError('Vehicle profile selection did not change the rendered preview')
-                original = (Path(folder) / 'js-0-received-ko-original.png').read_bytes()
-                focus_path = Path(folder) / 'js-0-received-ko-aurora_focus.png'
-                focus_first = focus_path.read_bytes()
-                if original == focus_first:
-                    raise RuntimeError('Aurora Focus preview matches Original unexpectedly')
+                light = (Path(folder) / 'js-0-received-ko-glass_dock.png').read_bytes()
+                rail_path = Path(folder) / 'js-0-received-ko-auto_rail.png'
+                rail = rail_path.read_bytes()
+                if light == rail:
+                    raise RuntimeError('Auto Rail preview matches Glass Dock unexpectedly')
                 print('PASS vehicle profiles, native render sizes and theme selection')
                 print('Images:', image_count, '(' + ', '.join(VEHICLES) + ')')
             finally:

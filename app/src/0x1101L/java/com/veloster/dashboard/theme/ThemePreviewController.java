@@ -4,7 +4,6 @@ import android.graphics.Canvas;
 import android.content.Context;
 import com.veloster.dashboard.view.DashboardPage;
 import com.veloster.dashboard.view.JsPitRenderer;
-import com.veloster.dashboard.view.PitRenderer;
 import com.veloster.dashboard.view.glass.GlassScreen;
 import com.veloster.dashboard.view.overview.OverviewLayout;
 import com.veloster.dashboard.vehicle.ShiftGuide;
@@ -17,7 +16,6 @@ public final class ThemePreviewController {
     private final Context context;
     private final Telemetry fixture;
     private final OverviewLayout layout=new OverviewLayout();
-    private final PitRenderer pit=new PitRenderer();
     private final JsPitRenderer jsPit=new JsPitRenderer();
     private ThemeSpec draft=ThemeSpec.original();
     private boolean menuIcons;
@@ -58,22 +56,22 @@ public final class ThemePreviewController {
         return data;
     }
 
-    public void setDraft(ThemeSpec value){draft=ThemeCatalog.withMenuPosition(value==null?ThemeSpec.original():value,menuPosition).withMenuDock(menuDock);layout.theme(draft);ThemeResources resources=context==null?null:ThemeResources.load(context,draft);pit.setTheme(draft,resources);jsPit.setTheme(draft,resources);applyMenuPresentation();}
+    public void setDraft(ThemeSpec value){draft=ThemeCatalog.withMenuPosition(value==null?ThemeSpec.original():value,menuPosition).withMenuDock(menuDock);layout.theme(draft);ThemeResources resources=context==null?null:ThemeResources.load(context,draft);jsPit.setTheme(draft,resources);applyMenuPresentation();}
     public void setMenuIcons(boolean value){menuIcons=value;applyMenuPresentation();}
     public void setMenuSegmented(boolean value){menuSegmented=value;applyMenuPresentation();}
-    private void applyMenuPresentation(){DashboardPage.Menu menu=new DashboardPage.Menu();menu.icons(draft.shell().left()||menuIcons);menu.segmented(menuSegmented);pit.setPageMenu(menu);jsPit.setPageMenu(menu);}
-    public void setMediaBarPolicy(int policy){pit.setMediaDisplay(policy,false);jsPit.setMediaDisplay(policy,false);}
+    private void applyMenuPresentation(){DashboardPage.Menu menu=new DashboardPage.Menu();menu.icons(draft.shell().left()||menuIcons);menu.segmented(menuSegmented);jsPit.setPageMenu(menu);}
+    public void setMediaBarPolicy(int policy){jsPit.setMediaDisplay(policy,false);}
     public ThemeSpec draft(){return draft;}
     public OverviewLayout layout(){return layout;}
     public void draw(Canvas canvas,int width,int height){
         long now=2000;
-        // The Glass Dock design exists for one screen size: show that screen, scaled to fit.
-        if(js&&GlassScreen.supports(draft,DashboardPage.regions(800,480,draft,false))&&(width!=800||height!=480)){
-            float scale=Math.min(width/800f,height/480f);
-            canvas.save();canvas.translate((width-800*scale)/2,(height-480*scale)/2);canvas.scale(scale,scale);
-            jsPit.setScreenCorners(false);draw(canvas,800,480);jsPit.setScreenCorners(true);canvas.restore();return;
+        // The Glass Dock design exists for two screen shapes: show the nearer one, scaled to fit.
+        int frame=width>2.1f*height?1280:800;
+        if(js&&GlassScreen.supports(draft,DashboardPage.regions(frame,480,draft,false))&&(width!=frame||height!=480)){
+            float scale=Math.min(width/(float)frame,height/480f);
+            canvas.save();canvas.translate((width-frame*scale)/2,(height-480*scale)/2);canvas.scale(scale,scale);
+            jsPit.setScreenCorners(false);draw(canvas,frame,480);jsPit.setScreenCorners(true);canvas.restore();return;
         }
-        if(js){jsPit.setOverviewLayout(layout);jsPit.draw(canvas,width,height,false,fixture,now,ShiftGuide.DEFAULT,false,null);}
-        else {pit.setOverviewLayout(layout);pit.draw(canvas,width,height,false,fixture,now,ShiftGuide.DEFAULT,false,null);}
+        jsPit.setOverviewLayout(layout);jsPit.draw(canvas,width,height,false,fixture,now,ShiftGuide.DEFAULT,false,null);
     }
 }

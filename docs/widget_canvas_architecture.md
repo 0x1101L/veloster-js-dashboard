@@ -1,5 +1,7 @@
 # Widget Canvas 구조·통합 및 호스트 증거
 
+> 이전 기록입니다. 기존 엔진, 엔진 전환 스위치(`WidgetEngineFlags`)와 `glass_dock`·`glass_dock_dark`·`auto_rail` 이외의 테마는 2026-12-25에 앱에서 제거했습니다. 지금 구조와 작업 방법은 [화면 작업 안내](ENGINE_WORK_GUIDE.md)를 따릅니다.
+
 이 문서는 VJDP-20의 진행 중인 구현과 추후 오류 수정에 필요한 경로를 기록한다. 기존 앱 14개 renderer family(호출부 `OverviewRenderer` 포함 15개)는 `WidgetEngineFlags` 기본 OFF로 보존되며 dirty 작업도 유지한다. 이 문서의 호스트 증거 및 JDK 17 Java 7 / API 17 드라이런 컴파일 결과는 실제 Android API 17 기기·차량 실행을 입증하지 않으며, 실기기·실차 검증은 나중에 사용자가 수행한다.
 
 ## 책임과 구조

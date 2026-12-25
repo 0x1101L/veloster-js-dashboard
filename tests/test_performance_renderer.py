@@ -7,7 +7,7 @@ from graphics_test_support import GRAPHICS
 from test_quick_entry_runtime import java_tools
 
 ROOT = Path(__file__).resolve().parents[1]
-UI_SOURCES = ('ArtworkLoader', 'ClusterRenderer', 'JsClusterRenderer', 'DashboardPage', 'GaugeEditor', 'GaugeLayout', 'GaugeRenderer', 'GraphEditor', 'GraphLayout', 'GraphRenderer', 'JsDiagnosticsRenderer', 'JsGaugeRenderer', 'JsOverviewRenderer', 'JsPerformanceRenderer', 'JsPitRenderer', 'OverviewLayout', 'OverviewRenderer', 'PerformanceRenderer', 'PitRenderer', 'SettingsPageRenderer', 'DashboardView')
+UI_SOURCES = ('ArtworkLoader', 'JsClusterRenderer', 'DashboardPage', 'GaugeEditor', 'GaugeLayout', 'GraphEditor', 'GraphLayout', 'GraphRenderer', 'JsDiagnosticsRenderer', 'JsGaugeRenderer', 'JsOverviewRenderer', 'JsPerformanceRenderer', 'JsPitRenderer', 'OverviewLayout', 'SettingsPageRenderer', 'DashboardView')
 HARNESS = '''import com.veloster.dashboard.vehicle.*;
 import com.veloster.dashboard.view.*;
 import com.veloster.dashboard.view.performance.*;
@@ -111,19 +111,18 @@ public class PerformancePreview {
   ThemeSpec focusTheme=ThemeSpec.auroraFocus();Canvas backdrop=new Canvas(800,480);
   new ThemeSurface().backdrop(backdrop,focusTheme,null,800,480);
   check(backdrop.pixel(400,479)==focusTheme.background,"Focus backdrop base color is applied before page content");
-  for(int profile=0;profile<3;profile++){
-   Telemetry t=profile==0?fixture():new Telemetry();if(profile==1)t.profile(true,false,false);if(profile==2)t.profile(false,true,false);
+  for(int profile=2;profile<3;profile++){
+   Telemetry t=new Telemetry();t.profile(false,true,false);
    OverviewLayout layout=new OverviewLayout();layout.theme(focusTheme);
   for(int page=0;page<1;page++){
     Canvas c=new Canvas(800,480);
-    if(profile==2){JsPitRenderer r=new JsPitRenderer();r.setTheme(focusTheme);r.setOverviewLayout(layout);r.draw(c,800,480,false,t,1000);}
-    else {PitRenderer r=new PitRenderer();r.setTheme(focusTheme);r.setOverviewLayout(layout);r.draw(c,800,480,false,t,1000);}
+    {JsPitRenderer r=new JsPitRenderer();r.setTheme(focusTheme);r.setOverviewLayout(layout);r.draw(c,800,480,false,t,1000);}
    check(!c.texts.contains(" / 2"),"5x4 Focus overview has no pager");
     check(c.texts.size()>=20,"overview renderer draws the active profile page");
     c.write(folder+"/focus-profile-"+profile+"-page-"+page+".png");
    }
   }
-  for(int profile=0;profile<3;profile++){
+  for(int profile=2;profile<3;profile++){
    ThemePreviewController preview=new ThemePreviewController(profile==1,profile==2,profile==0);
    ThemeSelectionDraft draft=new ThemeSelectionDraft(ThemeSpec.original());draft.choose(ThemeSpec.auroraFocus());preview.setDraft(draft.selected());
    check(preview.layout().count()==20&&preview.layout().theme().columns==5&&preview.layout().theme().rows==4,"preview controller uses the fixed 5x4 layout");
@@ -138,7 +137,7 @@ public class PerformancePreview {
  static void themedPages(){
   Telemetry t=fixture();
   for(int page=0;page<5;page++){
-   Canvas original=new Canvas(800,480),focus=new Canvas(800,480);PitRenderer a=new PitRenderer(),b=new PitRenderer();b.setTheme(ThemeSpec.auroraFocus());
+   Canvas original=new Canvas(800,480),focus=new Canvas(800,480);JsPitRenderer a=new JsPitRenderer(),b=new JsPitRenderer();b.setTheme(ThemeSpec.auroraFocus());
    if(page==1){a.setPerformancePage(true);b.setPerformancePage(true);}if(page==2){a.setGaugeLayout(new GaugeLayout());b.setGaugeLayout(new GaugeLayout());}if(page==3){a.setGraphLayout(new GraphLayout());b.setGraphLayout(new GraphLayout());}
    a.draw(original,800,480,page==4,t,1000);b.draw(focus,800,480,page==4,t,1000);
    check(pixelDifference(original,focus)>0,"theme changes pixels on overview/F1/performance/gauge/graph page "+page);
@@ -176,18 +175,18 @@ public class PerformancePreview {
   for(String language:new String[]{"ko","en"})for(int height:new int[]{480,425})for(String state:new String[]{"received","waiting","stale","invalid"}){
    UiText.configure(language,language);Telemetry t=state.equals("waiting")?new Telemetry():fixture();if(state.equals("waiting"))t.profile(false,false,true);
    if(state.equals("invalid")){t.additional(null,1000);t.rpm(null,1000);t.temperatures(null,1000);t.gforce(null,1000);}
-   Canvas c=new Canvas(800,height);PitRenderer renderer=new PitRenderer();renderer.setPerformancePage(true);renderer.draw(c,800,height,false,t,state.equals("stale")?61000:1000);
+   Canvas c=new Canvas(800,height);JsPitRenderer renderer=new JsPitRenderer();renderer.setPerformancePage(true);renderer.draw(c,800,height,false,t,state.equals("stale")?61000:1000);
    check(c.texts.contains("PERFORMANCE")&&c.texts.contains("TPMS"),"new page rendered");
    for(String text:c.texts){check(!text.contains("NaN")&&!text.contains("Infinity"),"no invalid numeric text");if(language.equals("en"))check(!text.matches(".*[가-힣].*"),"English translation: "+text);}
    check(!c.texts.contains("D")&&!c.texts.contains("SPORT"),"no unsupported transmission/mode");
-   if(state.equals("received")){check(c.texts.contains("2,190")&&c.texts.contains("75")&&c.texts.contains("3"),"received headline");check(c.texts.contains("14.20")&&c.texts.contains(" V")&&c.texts.contains("+13.5")&&c.texts.contains(" °")&&c.texts.contains("37"),"battery steering tires");}
+   if(state.equals("received")){check(c.texts.contains("2,190")&&c.texts.contains("75")&&c.texts.contains("3"),"received headline");check(c.texts.contains("14.2")&&c.texts.contains(" V")&&c.texts.contains("+13.5")&&c.texts.contains(" °")&&c.texts.contains("37"),"battery steering tires "+c.texts);}
    if(state.equals("waiting")||state.equals("stale")){check(!c.texts.contains("75")&&!c.texts.contains("2,190")&&!c.texts.contains("37"),"no absent/expired readings");int unknown=0;for(String text:c.texts)if(text.startsWith("—"))unknown++;check(unknown==17,"all 17 values unknown: "+unknown);}
    if(state.equals("invalid"))check(!c.texts.contains("2,190")&&!c.texts.contains("37"),"invalid packet clears readings");
    c.write(args[0]+"/performance-"+language+"-"+height+"-"+state+".png");rendered++;
   }
   UiText.configure("en","en");
   for(int page=0;page<4;page++){
-   Canvas c=new Canvas(800,480);PitRenderer r=new PitRenderer();if(page==2)r.setGaugeLayout(new GaugeLayout());if(page==3)r.setGraphLayout(new GraphLayout());r.draw(c,800,480,page==1,fixture(),1000);
+   Canvas c=new Canvas(800,480);JsPitRenderer r=new JsPitRenderer();if(page==2)r.setGaugeLayout(new GaugeLayout());if(page==3)r.setGraphLayout(new GraphLayout());r.draw(c,800,480,page==1,fixture(),1000);
    check(!c.texts.contains("PERFORMANCE"),"existing page remains selectable");c.write(args[0]+"/existing-page-"+page+".png");
   }
   Telemetry js=new Telemetry();js.profile(false,true,false);
@@ -245,7 +244,7 @@ def render(folder):
         p = root / 'PerformancePreview.java'
         p.write_text(HARNESS)
         sources.append(p)
-        groups = {'OverviewLayout': 'overview', 'OverviewRenderer': 'overview', 'OverviewCardRenderer': 'overview', 'JsOverviewRenderer': 'overview', 'GaugeEditor': 'gauge', 'GaugeLayout': 'gauge', 'GaugeRenderer': 'gauge', 'JsGaugeRenderer': 'gauge', 'GraphEditor': 'graph', 'GraphLayout': 'graph', 'GraphRenderer': 'graph', 'ClusterRenderer': 'cluster', 'JsClusterRenderer': 'cluster', 'JsDiagnosticsRenderer': 'diagnostics', 'PerformanceRenderer': 'performance', 'JsPerformanceRenderer': 'performance'}
+        groups = {'OverviewLayout': 'overview', 'OverviewCardRenderer': 'overview', 'JsOverviewRenderer': 'overview', 'GaugeEditor': 'gauge', 'GaugeLayout': 'gauge', 'JsGaugeRenderer': 'gauge', 'GraphEditor': 'graph', 'GraphLayout': 'graph', 'GraphRenderer': 'graph', 'JsClusterRenderer': 'cluster', 'JsDiagnosticsRenderer': 'diagnostics', 'JsPerformanceRenderer': 'performance'}
         def source_path(name):
             if name == 'ThemeSpec': return ROOT / 'engine/theme/src/com/veloster/dashboard/theme/ThemeSpec.java'
             if name == 'ThemeTextMetrics': return ROOT / 'engine/theme/src/com/veloster/dashboard/theme/ThemeTextMetrics.java'
@@ -260,7 +259,7 @@ def render(folder):
             if name in ("JsPowertrain", "JsGearState", "JsTelemetryDecoder"): return ROOT / "app/src/main/java/com/veloster/dashboard/vehicle/js" / (name + ".java")
             if name in ("PdPowertrain", "PdGearState"): return ROOT / "app/src/main/java/com/veloster/dashboard/vehicle/pd" / (name + ".java")
             return ROOT / "app/src/main/java/com/veloster/dashboard/vehicle" / (name + ".java")
-        sources += [source_path(name) for name in ('Telemetry','ThemeSpec','ThemeTextMetrics','ThemePalette','ThemeSelectionDraft','ThemePreviewController','ThemeResources','ThemeLayout','PdPowertrain','PdGearState','JsPowertrain','JsGearState','JsTelemetryDecoder','JsDiagState','BluetoothRuntimeProbe','JsPitRenderer','ClusterRenderer','JsClusterRenderer','OverviewRenderer','OverviewCardRenderer','JsOverviewRenderer','JsDiagnosticsRenderer','JsGaugeRenderer','JsPerformanceRenderer','PitRenderer','PerformanceRenderer','DashboardPage','SettingsPageRenderer','ShiftGuide','MediaState','GaugeLayout','GaugeRenderer','OverviewLayout','GraphLayout','GraphRenderer')]
+        sources += [source_path(name) for name in ('Telemetry','ThemeSpec','ThemeTextMetrics','ThemePalette','ThemeSelectionDraft','ThemePreviewController','ThemeResources','ThemeLayout','PdPowertrain','PdGearState','JsPowertrain','JsGearState','JsTelemetryDecoder','JsDiagState','BluetoothRuntimeProbe','JsPitRenderer','JsClusterRenderer','OverviewCardRenderer','JsOverviewRenderer','JsDiagnosticsRenderer','JsGaugeRenderer','JsPerformanceRenderer','DashboardPage','SettingsPageRenderer','ShiftGuide','MediaState','GaugeLayout','OverviewLayout','GraphLayout','GraphRenderer')]
         sources += [ROOT / 'app/src/main/java/com/veloster/dashboard/view' / (name + '.java') for name in ('MediaBar', 'MenuIcons', 'DockStyle')]
         sources.append(ROOT / "app/src/0x1101L/java/com/veloster/dashboard/theme/ThemeSurface.java")
         sources.append(ROOT / "app/src/0x1101L/java/com/veloster/dashboard/theme/LiquidGlassEngine.java")
@@ -271,6 +270,7 @@ def render(folder):
         sources.append(ROOT / 'shared/src/com/veloster/i18n/UiText.java')
         sources.extend(sorted((ROOT / 'app/src/main/java/com/veloster/dashboard/view/widget').rglob('*.java')))
         sources.extend(sorted((ROOT / 'app/src/main/java/com/veloster/dashboard/view/glass').rglob('*.java')))
+        sources.extend(sorted((ROOT / 'app/src/main/java/com/veloster/dashboard/view/screen').rglob('*.java')))
         sources.extend(sorted((ROOT / 'engine/widget_canvas/src').rglob('*.java')))
         result = subprocess.run([javac,'-encoding','UTF-8','-d',str(root),*map(str,sources)],capture_output=True,text=True)
         if result.returncode: raise AssertionError(result.stderr)

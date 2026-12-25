@@ -30,10 +30,9 @@ public final class VehicleDataClient implements Runnable {
 
     /** First launch opens the design under test; later choices are kept. */
     public static void firstRun(Context context){
-        android.content.SharedPreferences ui=context.getSharedPreferences("pit_vehicle_ui",0);
-        if(ui.contains("render_engine"))return;
-        ui.edit().putInt("render_engine",1).commit();
-        context.getSharedPreferences("dashboard_theme",0).edit().putString("theme_id","glass_dock_dark").commit();
+        android.content.SharedPreferences theme=context.getSharedPreferences("dashboard_theme",0);
+        if(theme.contains("theme_id"))return;
+        theme.edit().putString("theme_id","glass_dock_dark").commit();
         com.veloster.i18n.LanguageSettings.save(context,"ko");
     }
     public synchronized void start(){

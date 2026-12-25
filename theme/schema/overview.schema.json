@@ -3,6 +3,31 @@
   "type": "object",
   "additionalProperties": false,
   "properties": {
+    "screen": {
+      "description": "Whole pages; see docs/theme_engine_v3.md. A child theme may state only what it changes. ScreenLayout checks the merged result.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "size": { "type": "array", "items": { "type": "integer", "minimum": 1, "maximum": 4096 }, "minItems": 2, "maxItems": 2 },
+        "background": { "type": "string" },
+        "colors": { "type": "object", "additionalProperties": { "type": "string", "pattern": "^#[0-9A-Fa-f]{8}$" } },
+        "images": { "type": "object", "additionalProperties": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,47}/[a-z][a-z0-9_]{0,47}$" } },
+        "icons": { "type": "object", "additionalProperties": { "type": "array" } },
+        "templates": { "type": "object", "additionalProperties": { "type": "object" } },
+        "state": { "type": "object", "additionalProperties": { "type": "string" } },
+        "pages": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "overview": { "type": "array", "items": { "type": "object" } },
+            "media": { "type": "array", "items": { "type": "object" } },
+            "gauges": { "type": "array", "items": { "type": "object" } },
+            "f1": { "type": "array", "items": { "type": "object" } },
+            "graphs": { "type": "array", "items": { "type": "object" } }
+          }
+        }
+      }
+    },
     "overview": {
       "type": "object",
       "additionalProperties": false,

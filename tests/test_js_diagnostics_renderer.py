@@ -8,7 +8,7 @@ from graphics_test_support import GRAPHICS
 from test_quick_entry_runtime import java_tools
 
 ROOT = Path(__file__).resolve().parents[1]
-UI_SOURCES = ('ArtworkLoader', 'ClusterRenderer', 'JsClusterRenderer', 'DashboardPage', 'GaugeEditor', 'GaugeLayout', 'GaugeRenderer', 'GraphEditor', 'GraphLayout', 'GraphRenderer', 'JsDiagnosticsRenderer', 'JsGaugeRenderer', 'JsOverviewRenderer', 'JsPerformanceRenderer', 'JsPitRenderer', 'OverviewLayout', 'OverviewRenderer', 'PerformanceRenderer', 'PitRenderer', 'SettingsPageRenderer', 'DashboardView')
+UI_SOURCES = ('ArtworkLoader', 'JsClusterRenderer', 'DashboardPage', 'GaugeEditor', 'GaugeLayout', 'GraphEditor', 'GraphLayout', 'GraphRenderer', 'JsDiagnosticsRenderer', 'JsGaugeRenderer', 'JsOverviewRenderer', 'JsPerformanceRenderer', 'JsPitRenderer', 'OverviewLayout', 'SettingsPageRenderer', 'DashboardView')
 HARNESS = (ROOT / "studio/JsDiagnosticsPreview.java.inc").read_text(encoding="utf-8") + ''' public static void main(String[] args)throws Exception{
   int rendered=0;
   for(String language:new String[]{"ko","en"})for(int height:new int[]{480,425})
@@ -157,10 +157,10 @@ def render(folder):
         harness.write_text(HARNESS)
         sources.append(harness)
         names = ("Telemetry", "ThemeSpec", "ThemeTextMetrics", "ThemePalette", "ThemeResources", "ThemeLayout", "PdPowertrain", "PdGearState", "JsPowertrain", "JsGearState", "SettingsPageRenderer",
-                 "JsTelemetryDecoder", "JsDiagState", "BluetoothRuntimeProbe", "JsPitRenderer", "ClusterRenderer", "JsClusterRenderer", "JsOverviewRenderer", "JsDiagnosticsRenderer", "JsGaugeRenderer",
+                 "JsTelemetryDecoder", "JsDiagState", "BluetoothRuntimeProbe", "JsPitRenderer", "JsClusterRenderer", "JsOverviewRenderer", "JsDiagnosticsRenderer", "JsGaugeRenderer",
                  "JsPerformanceRenderer", "DashboardPage", "ShiftGuide", "MediaState",
-                 "GaugeLayout", "GaugeRenderer", "OverviewLayout", "OverviewCardRenderer", "GraphLayout", "GraphRenderer")
-        groups = {'OverviewLayout': 'overview', 'OverviewRenderer': 'overview', 'OverviewCardRenderer': 'overview', 'JsOverviewRenderer': 'overview', 'GaugeEditor': 'gauge', 'GaugeLayout': 'gauge', 'GaugeRenderer': 'gauge', 'JsGaugeRenderer': 'gauge', 'GraphEditor': 'graph', 'GraphLayout': 'graph', 'GraphRenderer': 'graph', 'ClusterRenderer': 'cluster', 'JsClusterRenderer': 'cluster', 'JsDiagnosticsRenderer': 'diagnostics', 'PerformanceRenderer': 'performance', 'JsPerformanceRenderer': 'performance'}
+                 "GaugeLayout", "OverviewLayout", "OverviewCardRenderer", "GraphLayout", "GraphRenderer")
+        groups = {'OverviewLayout': 'overview', 'OverviewCardRenderer': 'overview', 'JsOverviewRenderer': 'overview', 'GaugeEditor': 'gauge', 'GaugeLayout': 'gauge', 'JsGaugeRenderer': 'gauge', 'GraphEditor': 'graph', 'GraphLayout': 'graph', 'GraphRenderer': 'graph', 'JsClusterRenderer': 'cluster', 'JsDiagnosticsRenderer': 'diagnostics', 'JsPerformanceRenderer': 'performance'}
         def source_path(name):
             if name == "ThemeSpec": return ROOT / "engine/theme/src/com/veloster/dashboard/theme/ThemeSpec.java"
             if name == "ThemeTextMetrics": return ROOT / "engine/theme/src/com/veloster/dashboard/theme/ThemeTextMetrics.java"
@@ -182,6 +182,7 @@ def render(folder):
         sources.append(ROOT / "shared/src/com/veloster/i18n/UiText.java")
         sources.extend(sorted((ROOT / 'app/src/main/java/com/veloster/dashboard/view/widget').rglob('*.java')))
         sources.extend(sorted((ROOT / 'app/src/main/java/com/veloster/dashboard/view/glass').rglob('*.java')))
+        sources.extend(sorted((ROOT / 'app/src/main/java/com/veloster/dashboard/view/screen').rglob('*.java')))
         sources.extend(sorted((ROOT / 'engine/widget_canvas/src').rglob('*.java')))
         result = subprocess.run([javac, "-encoding", "UTF-8", "-d", str(root), *map(str, sources)],
                                 capture_output=True, text=True)

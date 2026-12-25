@@ -3,7 +3,6 @@ package com.veloster.dashboard.debugger.view;
 import com.veloster.dashboard.debugger.JsDiagState;
 import com.veloster.dashboard.theme.ThemeSpec;
 import com.veloster.dashboard.theme.ThemeSpec.SurfaceRole;
-import com.veloster.dashboard.view.widget.WidgetEngineFlags;
 import com.veloster.dashboard.view.widget.WidgetThemeBridge;
 import com.veloster.dashboard.engine.canvas.widget.BoxWidget;
 import com.veloster.dashboard.engine.canvas.widget.TextWidget;
@@ -105,12 +104,6 @@ public final class JsDiagnosticsRenderer {
     private Bounds serviceButton(float y){float inset=cardInset();return bounds(409+inset,y,inset>0?373-2*inset:365,36);}
     private Bounds vehicleSource(){return serviceButton(292);}
     public boolean vehicleSourceHit(float x,float y){return diagnosticTab==4&&vehicleSource().contains(x,y);}
-    private boolean renderEngineSwitch;
-    private String renderEngineFailure="";
-    /** Hosts without their own switch leave this off, and the button is not drawn. */
-    public void setRenderEngineSwitch(boolean available,String failure){renderEngineSwitch=available;renderEngineFailure=failure==null?"":failure;}
-    private Bounds renderEngine(){return serviceButton(340);}
-    public boolean renderEngineHit(float x,float y){return renderEngineSwitch&&diagnosticTab==4&&renderEngine().contains(x,y);}
     private Bounds wifi(){return bounds(244,118,135,36);}
     public boolean wifiSettingsHit(float x,float y){return diagnosticTab==3&&wifi().contains(x,y);}
     public boolean dispatchAction(float x,float y,ControlActionRouter.Listener listener){
@@ -135,10 +128,8 @@ public final class JsDiagnosticsRenderer {
     private void box(Canvas c,float l,float t,float r,float b,int color){paint.setColor(color);c.drawRect(l,t,r,b,paint);}
     private void panel(Canvas c,float x,float y,float w,float h,int fill,int edge){panel(c,bounds(x,y,w,h),fill,edge);}
     private void panel(Canvas c,Bounds b,int fill,int edge){
-        if(WidgetEngineFlags.isEnabled(WidgetEngineFlags.DIAGNOSTICS)){
-            widgetBridge.updateBackdrop(resources,theme,SurfaceRole.PANEL,0,0,1);
-            widgetBridge.engineFor(theme,SurfaceRole.PANEL).drawBox(c,new BoxWidget(b.x,b.y,b.width,b.height),widgetBridge.boxStyle(theme,SurfaceRole.PANEL,fill,edge,-1,1),widgetBridge.paint());
-        }else surface.panelWithLegacy(c,theme,paint,b.x,b.y,b.width,b.height,fill,edge);
+        widgetBridge.updateBackdrop(resources,theme,SurfaceRole.PANEL,0,0,1);
+        widgetBridge.engineFor(theme,SurfaceRole.PANEL).drawBox(c,new BoxWidget(b.x,b.y,b.width,b.height),widgetBridge.boxStyle(theme,SurfaceRole.PANEL,fill,edge,-1,1),widgetBridge.paint());
     }
     private void bodyPanel(Canvas c,float x,float top,float width){
         float left=x(x),yTop=y(top);
@@ -169,7 +160,7 @@ public final class JsDiagnosticsRenderer {
         fittedSequence(c,ids,values,643,194,12,130,ThemePalette.primary(theme,0xffe1edf2));
     }
     /** The new engine keeps card content off the card edge; legacy rows start at the edge. */
-    private float cardInset(){return WidgetEngineFlags.isEnabled(WidgetEngineFlags.DIAGNOSTICS)?14:0;}
+    private float cardInset(){return 14;}
     private void fittedItem(Canvas c,String id,String value,float x,float y,float size,float width,int color){
         boolean bold=theme.textElementBold(id,"diagnostics");
         size=theme.textElementSize(id,size,"diagnostics");width*=area.width/764f;
@@ -177,11 +168,9 @@ public final class JsDiagnosticsRenderer {
         paint.setTextSize(size);float measured=paint.measureText(value);
         if(measured>width)paint.setTextSize(size*width/measured);
         paint.setColor(color);com.veloster.dashboard.theme.ThemeTextMetrics.record(id,paint.getTextSize());
-        if(WidgetEngineFlags.isEnabled(WidgetEngineFlags.DIAGNOSTICS)){
-            widgetBridge.engineFor(theme,SurfaceRole.PANEL).drawText(c,
-                new TextWidget(x(x),y(y),id,value,paint.getTextSize()).withLayout(Paint.Align.LEFT,bold,Math.max(0,width),paint.getTypeface()),
-                widgetBridge.textStyle(theme,color),widgetBridge.paint());
-        }else c.drawText(value,x(x),y(y),paint);
+        widgetBridge.engineFor(theme,SurfaceRole.PANEL).drawText(c,
+            new TextWidget(x(x),y(y),id,value,paint.getTextSize()).withLayout(Paint.Align.LEFT,bold,Math.max(0,width),paint.getTypeface()),
+            widgetBridge.textStyle(theme,color),widgetBridge.paint());
     }
     private void fittedPair(Canvas c,String valueId,String value,String unitId,String unit,float x,float y,float size,float width,int color){
         boolean valueBold=theme.textElementBold(valueId,"diagnostics"),unitBold=theme.textElementBold(unitId,"diagnostics");
@@ -222,7 +211,6 @@ public final class JsDiagnosticsRenderer {
     }
     private void diagNote(Canvas c,String id,String key,float y){
         int color=ThemePalette.secondary(theme,0xff91a5ae);
-        if(!WidgetEngineFlags.isEnabled(WidgetEngineFlags.DIAGNOSTICS)){fittedItem(c,id,UiText.t(key),32,y,13,736,color);return;}
         // The new engine wraps a note at the bottom of the card it belongs to.
         float left=id.endsWith(".dipo")?423:32,size=theme.textElementSize(id,12,"diagnostics"),width=area.width*345/764f;
         boolean bold=theme.textElementBold(id,"diagnostics");
@@ -240,7 +228,7 @@ public final class JsDiagnosticsRenderer {
     /** The usual green is too pale on light cards. */
     private int okColor(){
         int text=theme.textPrimary,brightness=((text>>16&255)*3+(text>>8&255)*6+(text&255))/10;
-        return brightness<128&&WidgetEngineFlags.isEnabled(WidgetEngineFlags.DIAGNOSTICS)?0xff13773c:ECO_GREEN;
+        return brightness<128?0xff13773c:ECO_GREEN;
     }
     private void drawDiagnostics(Canvas c,Telemetry.DctTemperatures dct){
         drawTabs(c);
@@ -275,7 +263,7 @@ public final class JsDiagnosticsRenderer {
     private void drawTabs(Canvas c){
         float stripY=tabsTop,stripH=tabsHeight,inset=4,segment=(area.width-2*inset)/5;
         String[] labels={UiText.t("HUD · 내비"),"CarPlay",UiText.t("차량"),UiText.t("연결"),"Bindings"};
-        if(WidgetEngineFlags.isEnabled(WidgetEngineFlags.DIAGNOSTICS)&&segment>0&&stripH>0){
+        if(segment>0&&stripH>0){
             panel(c,new Bounds(area.x,stripY,area.width,stripH),theme.panel,theme.stroke);
             float edge=Math.min(inset,stripH/4);
             for(int i=0;i<labels.length;i++){
@@ -387,12 +375,11 @@ public final class JsDiagnosticsRenderer {
         lightStateRow(c,"diagnostics.lighting.lamp.auto",252,"AUTO 상태","b4.5",seen?(b4>>5)&1:-1);
         box(c,x(423),y(275),x(768),y(276),ThemePalette.stroke(theme,0xff303638));
         textItem(c,"diagnostics.lighting.mapping.title",UiText.t("CGW1 DBC 비트 대응"),423,300,13,ThemePalette.primary(theme,0xffe1edf2),true);
-        boolean spread=WidgetEngineFlags.isEnabled(WidgetEngineFlags.DIAGNOSTICS);
         fittedItem(c,"diagnostics.lighting.mapping.headlamps","HeadLampLow · HeadLampHigh",423,324,11,340,ThemePalette.secondary(theme,0xff91a5ae));
         fittedItem(c,"diagnostics.lighting.mapping.switch_bits","ALightStat · LightSwState [b4.7:6]",423,345,11,340,ThemePalette.secondary(theme,0xff91a5ae));
-        fittedItem(c,"diagnostics.lighting.mapping.warning",UiText.t("실차 bit 정렬 미검증"),423,spread?366:375,11,340,ThemePalette.accent(theme,0xffa4d9ef));
-        fittedItem(c,"diagnostics.lighting.mapping.explanation",UiText.t("AUTO 모드와 실제 점등은 별도 신호입니다."),423,spread?386:388,11,340,ThemePalette.secondary(theme,0xff91a5ae));
-        fittedItem(c,"diagnostics.lighting.mapping.compare",UiText.t("수신 payload와 CGW1 DBC를 차량에서 대조하세요."),423,spread?406:404,10,340,ThemePalette.secondary(theme,0xff91a5ae));
+        fittedItem(c,"diagnostics.lighting.mapping.warning",UiText.t("실차 bit 정렬 미검증"),423,366,11,340,ThemePalette.accent(theme,0xffa4d9ef));
+        fittedItem(c,"diagnostics.lighting.mapping.explanation",UiText.t("AUTO 모드와 실제 점등은 별도 신호입니다."),423,386,11,340,ThemePalette.secondary(theme,0xff91a5ae));
+        fittedItem(c,"diagnostics.lighting.mapping.compare",UiText.t("수신 payload와 CGW1 DBC를 차량에서 대조하세요."),423,406,10,340,ThemePalette.secondary(theme,0xff91a5ae));
     }
     private void lightStateRow(Canvas c,String id,float top,String label,String bit,int state){
         float baseline=top;
@@ -448,11 +435,6 @@ public final class JsDiagnosticsRenderer {
             String label="switching".equals(source)?UiText.t("전환 중"):"js-api".equals(source)?"js-api ("+UiText.t("시험")+")":UiText.t("기존")+source.substring("legacy".length());
             button(c,"diagnostics.bindings.vehicle_source",UiText.t("차량 데이터")+" · "+label,vehicleSource(),false,ThemePalette.accent(theme,0xffa4d9ef));
         }
-        if(renderEngineSwitch){
-            boolean useNew=WidgetEngineFlags.ENGINE_WIDGET_CANVAS.equals(WidgetEngineFlags.activeEngine());
-            String label=useNew?UiText.t("새 엔진")+" ("+UiText.t("시험")+")":UiText.t("기존")+(renderEngineFailure.length()==0?"":" ("+renderEngineFailure+")");
-            button(c,"diagnostics.bindings.render_engine",UiText.t("화면 엔진")+" · "+label,renderEngine(),false,ThemePalette.accent(theme,0xffa4d9ef));
-        }
     }
     private void drawConnectivityDiagnostics(Canvas c){
         bodyPanel(c,18,112,373);bodyPanel(c,409,112,373);
@@ -504,7 +486,7 @@ public final class JsDiagnosticsRenderer {
         float padding=Math.min(0,Math.max(0,w/2-2));
         boolean legacy=theme.materialFor(SurfaceRole.CONTROL_BUTTON).legacy();
         int fill=on?(legacy?0xff233b46:theme.panelRaised):(legacy?0xff111415:theme.panel);
-        if(WidgetEngineFlags.isEnabled(WidgetEngineFlags.DIAGNOSTICS)&&w>0&&h>0){
+        if(w>0&&h>0){
             widgetButtonSurface(c,b,on);
             widgetButtonLabel(c,id,s,b,on?accent:ThemePalette.primary(theme,0xffe1edf2));
             return;

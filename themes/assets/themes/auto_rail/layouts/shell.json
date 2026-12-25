@@ -17,15 +17,15 @@
       "width": 76,
       "alignment": "center",
       "buttonHeight": 34,
+      "gap": 0,
+      "itemGap": 0,
+      "appearance": "dock",
+      "presentation": "icons",
       "padding": {
         "vertical": 4,
         "left": 0,
         "right": 0
-      },
-      "gap": 0,
-      "itemGap": 0,
-      "appearance": "dock",
-      "presentation": "icons"
+      }
     }
   }
 }

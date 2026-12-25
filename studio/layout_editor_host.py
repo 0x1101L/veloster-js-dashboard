@@ -281,12 +281,12 @@ def _handle_editor_command(line, model, inspect):
         return _status(False, str(error))
 
 
-def run(engine=None):
+def run():
     assets = ROOT / "themes/assets"
     with tempfile.TemporaryDirectory(prefix="dashboard-layout-editor-") as folder:
         model = LayoutEditorModel(assets, Path(folder) / "assets")
         themes = model.themes()
-        active = {"theme": "f1_2", "role": "overview"}
+        active = {"theme": "glass_dock", "role": "overview"}
 
         model._editor_active = active
 
@@ -299,5 +299,4 @@ def run(engine=None):
             editor_theme=active["theme"],
             editor_themes=themes,
             editor_handler=handle,
-            render_engine=engine,
         )

@@ -17,7 +17,7 @@ import java.util.HashSet;
 public final class ThemeCatalog {
     public static final String ASSET_ROOT="themes/";
     private static final int MAX_CATALOG_BYTES=16384;
-    private static final int MAX_MANIFEST_BYTES=32768;
+    private static final int MAX_MANIFEST_BYTES=131072; // A file that states whole pages takes about 45 KB.
     private static final int MAX_DOCUMENT_BYTES=2097152;
     private final Map<String,ThemeSpec> themes;
     private final Map<String,ThemeSpec.Wallpaper> wallpapers;
@@ -58,6 +58,8 @@ public final class ThemeCatalog {
         wallpapers=loaded.wallpapers;
     }
 
+    public static final String DEFAULT_ID="glass_dock";
+
     private ThemeCatalog(Map<String,ThemeSpec> values,Map<String,ThemeSpec.Wallpaper> backgrounds){
         themes=Collections.unmodifiableMap(new LinkedHashMap<String,ThemeSpec>(values));
         wallpapers=Collections.unmodifiableMap(new LinkedHashMap<String,ThemeSpec.Wallpaper>(backgrounds));
@@ -94,7 +96,7 @@ public final class ThemeCatalog {
                     Resolved resolved=resolveV3(id,manifests,catalogIds,new HashSet<String>(),0);
                     Map<String,Object> resolvedValues=new LinkedHashMap<String,Object>(resolved.root);
                     Object shell=resolvedValues.remove("shell");
-                    Object overview=resolvedValues.remove("overview");
+                    Object overview=resolvedValues.remove("overview"),screen=resolvedValues.remove("screen");
                     Object cardDefaults=resolvedValues.remove("cardDefaults"),cardTypes=resolvedValues.remove("cardTypes");
                     Object f1=resolvedValues.remove("f1");
                     Object f1Grid=resolvedValues.remove("f1Grid");
@@ -154,6 +156,7 @@ public final class ThemeCatalog {
                         spec.layoutSpacing(new ThemeSpec.LayoutSpacing(spec.shell().frameGapHorizontal,spec.shell().frameGapVertical,
                             Math.max(parsedOverview.gapX,parsedOverview.gapY),spec.shell().framePaddingHorizontal,spec.shell().framePaddingVertical));
                     }
+                    if(screen!=null)spec.screen(screen(object(screen,"screen")));
                     if(cardDefaults!=null||cardTypes!=null){
                         if(spec.isOriginal())throw new IllegalArgumentException("Original overview card styles are immutable");
                         parseOverviewCardStyles(spec,cardDefaults,cardTypes);
@@ -183,8 +186,6 @@ public final class ThemeCatalog {
                 }else throw new IllegalArgumentException("unsupported manifest version");
                 if(values.put(id,spec)!=null)throw new IllegalArgumentException("duplicate theme ID");
             }
-            ThemeSpec original=values.get("original");
-            if(original==null||!original.isOriginal())throw new IllegalArgumentException("catalog must contain Original");
             for(ThemeSpec spec:values.values()){
                 if(spec.backgroundAsset.isEmpty()){
                     ThemeSpec.Wallpaper option=new ThemeSpec.Wallpaper(spec);
@@ -217,6 +218,7 @@ public final class ThemeCatalog {
         } catch(Exception e) {
             values.clear();
             backgrounds.clear();
+            // Broken theme files: the plain look built into the code keeps the dashboard usable.
             ThemeSpec original=ThemeSpec.original();
             values.put(original.id,original);
             ThemeSpec.Wallpaper color=new ThemeSpec.Wallpaper(original);
@@ -231,7 +233,7 @@ public final class ThemeCatalog {
     /** Test/compatibility constructor. Production loads the bundled JSON catalog. */
     public ThemeCatalog() {
         LinkedHashMap<String,ThemeSpec> values=new LinkedHashMap<String,ThemeSpec>();
-        values.put("original",ThemeSpec.original());values.put("aurora_focus",ThemeSpec.auroraFocus());
+        values.put("original",ThemeSpec.original());
         themes=Collections.unmodifiableMap(values);
         wallpapers=Collections.emptyMap();
     }
@@ -273,7 +275,7 @@ public final class ThemeCatalog {
             if("colors".equals(role))allowedKeys(part,new String[]{"tokens","backdrop","palette"});
             else if("fonts".equals(role))allowedKeys(part,new String[]{"fontCatalog","textStyles","typography"});
             else if("components".equals(role))allowedKeys(part,new String[]{"spacing","material","surfaceStyles","surfaceMaterials","surfaceBlur","mediaControls","mediaFooter","mediaButtonGap","decorations","fills","assets","wallpapers"});
-            else if("overview".equals(role))allowedKeys(part,new String[]{"overview","viewport","cardDefaults","cardTypes"});
+            else if("overview".equals(role))allowedKeys(part,new String[]{"overview","screen","viewport","cardDefaults","cardTypes"});
             else if("shell".equals(role))allowedKeys(part,new String[]{"shell"});
             else if("f1".equals(role))allowedKeys(part,new String[]{"f1","f1Grid","viewport"});
             else allowedKeys(part,new String[]{"viewport"});
@@ -442,6 +444,16 @@ public final class ThemeCatalog {
     }
     private static int rangeOr(Map<String,Object> value,String key,int min,int max,int fallback){
         return value.containsKey(key)?range(value,key,min,max):fallback;
+    }
+    /** Only what loading needs; ScreenLayout checks the parts themselves when the screen is first drawn. */
+    private static Map<String,Object> screen(Map<String,Object> value){
+        List<Object> size=array(value.get("size"),"screen size");
+        if(size.size()!=2)throw new IllegalArgumentException("screen size needs width and height");
+        for(Object one:size)if(!(one instanceof Long)||((Long)one).longValue()<1||((Long)one).longValue()>4096)throw new IllegalArgumentException("screen size out of range");
+        object(value.get("pages"),"screen pages");
+        if(value.containsKey("images"))for(Object path:object(value.get("images"),"screen images").values())
+            if(!(path instanceof String)||!((String)path).matches("[a-z][a-z0-9_]{0,47}/[a-z][a-z0-9_]{0,47}"))throw new IllegalArgumentException("invalid screen image");
+        return value;
     }
     private static ThemeSpec.Overview parseOverview(Map<String,Object> value){
         allowedKeys(value,new String[]{"grid","cards"});
@@ -839,7 +851,11 @@ public final class ThemeCatalog {
     }
 
     public ThemeSpec find(String id){return themes.get(id);}
-    public ThemeSpec resolve(String id){ThemeSpec found=find(id);return found==null?themes.get("original"):found;}
+    /** Themes of older versions no longer exist; their saved ID opens the default theme. */
+    public ThemeSpec resolve(String id){
+        ThemeSpec found=find(id);if(found==null)found=find(DEFAULT_ID);
+        return found==null?themes.values().iterator().next():found;
+    }
     public int size(){return themes.size();}
     public Map<String,ThemeSpec> all(){return themes;}
     public ThemeSpec.Wallpaper findWallpaper(String id){return wallpapers.get(id);}

@@ -10,12 +10,10 @@ import com.veloster.dashboard.vehicle.Telemetry;
 import com.veloster.dashboard.view.DashboardPage;
 import com.veloster.dashboard.view.gauge.GaugeLayout;
 import com.veloster.dashboard.view.graph.GraphLayout;
-import com.veloster.dashboard.view.widget.WidgetEngineFlags;
-import com.veloster.dashboard.view.widget.WidgetThemeBridge;
 
 /**
  * The Glass Dock design: dock, home screen, three dashboard slides, F1, music, gauges and graphs. It replaces the shared shell of the
- * two Glass Dock themes on the 800 by 480 JS display with the new engine; everything else keeps the shared shell.
+ * two Glass Dock themes on the 800 by 480 JS display and on wide 1280 by 480 (1920 by 720) displays; everything else keeps the shared shell.
  */
 public final class GlassScreen {
     public static final int DASH=0,F1=1,MUSIC=2,GAUGES=3,GRAPHS=4,HOME=5,SETTINGS=6,DIAGNOSTICS=7;
@@ -40,14 +38,19 @@ public final class GlassScreen {
     private DashboardPage.Menu menu=new DashboardPage.Menu();
 
     public static boolean supports(ThemeSpec theme,DashboardPage.Regions regions){
-        return WidgetThemeBridge.glassDock(theme)&&WidgetEngineFlags.isEnabled(WidgetEngineFlags.PIT)&&theme.shell().left()&&!regions.mediaEnabled
-            &&Math.abs(regions.displayWidth/regions.scale-800)<1&&Math.abs(regions.displayHeight/regions.scale-480)<1;
+        return GlassFrame.of(theme,regions.displayWidth,regions.displayHeight)!=null;
     }
     public void setTheme(ThemeSpec theme,ThemeResources resources){
         tone=((theme.textPrimary>>8)&255)>127?GlassInk.DARK:GlassInk.LIGHT;
         pages.resources=resources;ink.fonts(resources);
         int level=theme.liquidGlassTransparencyLevel();
         ink.solid=level==1?1:level==4?.16f:level==3?-.10f:level==2?-.20f:0;
+    }
+    private GlassFrame f=GlassFrame.NARROW;
+    public void setFrame(GlassFrame value){
+        if(value==f)return;
+        // The slides differ: start at the first ones.
+        f=pages.f=value;at[0]=at[1]=at[2]=0;from[0]=from[1]=from[2]=0;cancelTouch();
     }
     public void setReduceMotion(boolean value){reduceMotion=value;}
 
@@ -73,9 +76,10 @@ public final class GlassScreen {
         if(page==current)return;
         if(current<0){current=page;changedAt=uiNow-5000;return;}
         previous=current;current=page;changedAt=uiNow;
-        fromIcon=pendingApp>=0;toIcon=!fromIcon&&page==HOME&&previous!=HOME;originX=440;originY=240;
+        fromIcon=pendingApp>=0;toIcon=!fromIcon&&page==HOME&&previous!=HOME;originX=f.centre;originY=240;
         int app=fromIcon?pendingApp:toIcon?appOf(previous):-1;
-        for(int i=0;i<8&&app>=0;i++)if(GlassPages.APPS[0][i]==app){originX=GlassPages.APP_X[i%4];originY=GlassPages.APP_Y[i/4];}
+        int[] apps=f.apps(0);
+        for(int i=0;i<apps.length&&app>=0;i++)if(apps[i]==app){originX=f.appX(i);originY=f.appY(i);}
         pendingApp=-1;
     }
     private static int appOf(int page){return page==SETTINGS||page==DIAGNOSTICS?GlassIcons.SETTINGS:page<=GRAPHS?page:-1;}
@@ -94,7 +98,7 @@ public final class GlassScreen {
     private static final long SETTLE=380;
     private static int row(int page){return page==HOME?HOME_SLIDES:page==GAUGES?GAUGE_SLIDES:DASH_SLIDES;}
     private static boolean slidable(int page){return page==DASH||page==HOME||page==GAUGES;}
-    private static int slides(int page){return page==DASH?3:2;}
+    private int slides(int page){return f.slides(page);}
     private void settle(int page,float start){from[row(page)]=start;settledAt[row(page)]=uiNow;}
     private float position(int page){
         int k=row(page),end=slides(page)-1;
@@ -108,7 +112,7 @@ public final class GlassScreen {
     /** Milliseconds until the next useful frame: smooth while something moves, calmer on pages with live traces. */
     public long frameDelay(long now){
         if(!reduceMotion&&(now-changedAt<1700&&now>=changedAt||now-settledAt[DASH_SLIDES]<SETTLE||now-settledAt[HOME_SLIDES]<SETTLE||now-settledAt[GAUGE_SLIDES]<SETTLE||pages.moving())||drag!=0)return 16;
-        return current==F1||current==DASH&&at[DASH_SLIDES]==1||current==MUSIC?33:100;
+        return current==F1||current==DASH&&at[DASH_SLIDES]==f.forces()||current==MUSIC?33:100;
     }
 
     // ---- drawing
@@ -130,20 +134,20 @@ public final class GlassScreen {
         float race=mix(F1,GlassPages.ease(clamp(t/850))),music=mix(MUSIC,clamp(t/450));
         if(race<1&&music<1){
             float zoom=1+.12f*mix(F1,GlassPages.ease(clamp(t/900)));
-            c.save();if(zoom>1){c.translate(400,240);c.scale(zoom,zoom);c.translate(-400,-240);}
+            c.save();if(zoom>1){c.translate(f.width/2,240);c.scale(zoom,zoom);c.translate(-f.width/2,-240);}
             backdrop.draw(c);c.restore();
         }
-        if(race>0){c.drawRect(0,0,800,480,ink.fill(0x050507,race));glow(mix(F1,current==F1?clamp((t-600)/1000):clamp(t/500)));}
+        if(race>0){c.drawRect(0,0,f.width,480,ink.fill(0x050507,race));glow(mix(F1,current==F1?clamp((t-600)/1000):clamp(t/500)));}
         if(music>0){ink.alpha=music;pages.musicBackdrop();ink.alpha=1;}
 
         if(t<220&&previous>=0){
             float k=out(clamp(t/400));
-            page(c,previous,1-t/220,toIcon?1-.86f*k:previous==HOME?1+.14f*k:1-.035f*k,content);
+            page(c,previous,1-t/220,toIcon?1-.86f*k:previous==HOME?1+.14f*k:1-.035f*k,content,backdrop,clock);
         }
         float wait=current==F1&&!reduceMotion?200:100,shownAt=clamp((t-wait)/320),grow=out(clamp((t-wait*.6f)/480));
         float start=fromIcon?.14f:current==HOME?1.14f:.965f;
-        if(shownAt>0)page(c,current,shownAt,start+(1-start)*grow,content);
-        dock(clock,Math.max(race,music));
+        if(shownAt>0)page(c,current,shownAt,start+(1-start)*grow,content,backdrop,clock);
+        dock(clock,Math.max(race,music),1);
         ink.alpha=1;
     }
     /** Share of one page during a change: rises when it opens, falls when it closes. */
@@ -151,9 +155,9 @@ public final class GlassScreen {
     private final android.graphics.Shader red=new android.graphics.RadialGradient(0,0,1,new int[]{0xb8961812,0x664a0b09,0x00050507},new float[]{0,.55f,1},android.graphics.Shader.TileMode.CLAMP);
     private void glow(float opacity){
         if(opacity<=0)return;
-        Canvas c=ink.c;c.save();c.translate(440,150);c.scale(390,260);c.drawRect(-1,-1,1,1,ink.shade(red,opacity));c.restore();
+        Canvas c=ink.c;c.save();c.translate(f.centre,150);c.scale(390,260);c.drawRect(-1,-1,1,1,ink.shade(red,opacity));c.restore();
     }
-    private void page(Canvas c,int page,float alpha,float scale,Content content){
+    private void page(Canvas c,int page,float alpha,float scale,Content content,Backdrop backdrop,String clock){
         boolean own=page<=SETTINGS;
         // The shared renderers cannot fade, so they only appear once the page before them is gone.
         if(!own&&(page!=current||alpha<.3f))return;
@@ -161,27 +165,51 @@ public final class GlassScreen {
         c.save();
         if(Math.abs(scale-1)>.0005f){c.translate(originX,originY);c.scale(scale,scale);c.translate(-originX,-originY);}
         if(slidable(page)&&(page!=GAUGES||gauges!=null)){
-            float at=position(page);
-            for(int i=0;i<slides(page);i++){
+            float at=position(page);boolean media=pressed==APP_MUSIC&&downX>=88;
+            if(page==DASH&&f.wide)wideDashboard(alpha,at,media);
+            else for(int i=0;i<slides(page);i++){
                 float o=i-at;if(Math.abs(o)>=1)continue;
                 float fade=page==HOME?1:Math.max(0,1-Math.abs(o)*1.5f);if(fade<=0)continue;
                 c.save();c.translate(o*(page==HOME?720:150),0);ink.alpha=alpha*fade;
-                if(page==HOME)pages.home(i,pressed>=APP&&pressed<SLOT?pressed-APP:-1);else if(page==GAUGES)pages.gauges(gauges,i,pressed-SLOT);else if(i==0)pages.overview();else if(i==1)pages.forces();else pages.temperatures();
+                if(page==HOME)pages.home(i,pressed>=APP&&pressed<SLOT?pressed-APP:-1);else if(page==GAUGES)pages.gauges(gauges,i,pressed-SLOT);else pages.slide(i);
                 c.restore();
             }
             ink.alpha=alpha;
-            if(page==DASH)pages.mediaCard(pressed==APP_MUSIC&&downX>=88);
+            if(page==DASH&&!f.wide)pages.mediaCard(media);
             pages.dots(slides(page),at);
         }else if(page==F1)pages.f1(changedAt);
         else if(page==MUSIC)pages.music();
         else if(page==GRAPHS){if(graphs!=null)pages.graphs(graphs,graphAt,pressed-SLOT);}
-        else if(page==SETTINGS)settings.draw();
+        else if(page==SETTINGS){settings.draw();if(f.wide&&settings.besidePreview())preview(alpha,backdrop,clock);}
         else if(!own)content.draw(c,page);
         c.restore();ink.alpha=1;
     }
-    private void dock(String clock,float night){
+    private void wideDashboard(float alpha,float at,boolean media){
+        Canvas c=ink.c;pages.wideDashboard(media);
+        for(int i=0;i<slides(DASH);i++){
+            float o=i-at,fade=Math.max(0,1-Math.abs(o)*1.5f);if(fade<=0)continue;
+            ink.alpha=alpha*fade;
+            c.save();c.translate(f.panel+o*150,0);pages.widePanel(i);c.restore();
+            c.save();c.translate(f.column,0);pages.wideCard(i);c.restore();
+        }
+        ink.alpha=alpha;
+    }
+    /** The screen being set up, small, in the free column beside the settings. */
+    private void preview(float alpha,Backdrop backdrop,String clock){
+        Canvas c=ink.c;settings.previewCard(at[DASH_SLIDES]==f.forces(),reduceMotion);
+        // The wallpaper cannot fade, so the picture waits until the page is nearly there.
+        if(alpha<.6f)return;
+        c.save();settings.clipPreview();
+        float k=GlassSettings.PREVIEW_W/f.width;c.scale(k,k);backdrop.draw(c);dock(clock,0,alpha);
+        int shown=settings.previewPage();
+        if(shown==GAUGES&&gauges!=null)pages.gauges(gauges,0,-1);
+        else if(shown==GRAPHS&&graphs!=null)pages.graphs(graphs,graphAt,-1);
+        else{wideDashboard(alpha,at[DASH_SLIDES],false);pages.dots(slides(DASH),at[DASH_SLIDES]);}
+        c.restore();ink.alpha=alpha;
+    }
+    private void dock(String clock,float night,float alpha){
         // The dock follows the page beneath it: dark ink on the light theme fades to white over F1 and music.
-        GlassInk.Tone t=tone.dark||night>.5f?GlassInk.DARK:tone;ink.t=t;ink.alpha=1;
+        GlassInk.Tone t=tone.dark||night>.5f?GlassInk.DARK:tone;ink.t=t;ink.alpha=alpha;
         float glass=tone.dockAlpha+(GlassInk.DARK.dockAlpha-tone.dockAlpha)*night;
         float keep=ink.solid;if(keep>=1)ink.solid=0;
         ink.pane(7,7,72,466,32,keep>=1?tone.dark||night>.5f?0x1b2440:0xe9f0fa:0xffffff,keep>=1?1:glass,t.edge);ink.solid=keep;
@@ -207,21 +235,24 @@ public final class GlassScreen {
             return HANDLED;
         }
         if(current==HOME){
-            int[] apps=GlassPages.APPS[at[HOME_SLIDES]];
-            for(int i=0;i<apps.length;i++)if(Math.abs(x-GlassPages.APP_X[i%4])<=80&&y>=GlassPages.APP_Y[i/4]-60&&y<=GlassPages.APP_Y[i/4]+90)return APP+apps[i];
+            int[] apps=f.apps(at[HOME_SLIDES]);
+            for(int i=0;i<apps.length;i++)if(Math.abs(x-f.appX(i))<=80&&y>=f.appY(i)-60&&y<=f.appY(i)+90)return APP+apps[i];
             return HANDLED;
         }
         if(current==DASH){
-            if(x<GlassPages.CARD_X||y<GlassPages.ROW[2]||y>452)return HANDLED;
+            x-=f.column;
+            if(x<GlassPages.CARD_X||y<GlassPages.ROW[2]||y>452+f.mediaExtra)return HANDLED;
             if(!pages.controls||y<391)return APP_MUSIC;
             return control(x-GlassPages.CARD_CONTROL_X,GlassPages.CARD_CONTROL_GAP);
         }
-        if(current==GAUGES){int i=GlassPages.gaugeAt(x,y);return i<0?HANDLED:SLOT+6*at[GAUGE_SLIDES]+i;}
+        if(current==GAUGES){int i=f.gaugeAt(x,y);return i<0?HANDLED:SLOT+f.gauges()*at[GAUGE_SLIDES]+i;}
         if(current==GRAPHS){
+            x-=f.column;
             if(y>=18&&y<=74&&x>=368&&x<=512)return x<440?ONE_MINUTE:FIVE_MINUTES;
             return x>=GlassPages.CARD_X&&graphs!=null?SLOT+Math.max(0,Math.min(graphs.count()-1,(int)((y-14)/75.6f))):HANDLED;
         }
-        if(current==MUSIC&&pages.controls&&Math.abs(y-GlassPages.MUSIC_CONTROL_Y)<=46&&x<492)return control(x-GlassPages.MUSIC_CONTROL_X,GlassPages.MUSIC_CONTROL_GAP);
+        if(f.wide&&current==MUSIC&&pages.controls&&Math.abs(y-GlassPages.WIDE_MUSIC_CONTROL_Y)<=50&&x>=576)return control(x-GlassPages.WIDE_MUSIC_CONTROL_X,GlassPages.WIDE_MUSIC_CONTROL_GAP);
+        if(!f.wide&&current==MUSIC&&pages.controls&&Math.abs(y-GlassPages.MUSIC_CONTROL_Y)<=46&&x<492)return control(x-GlassPages.MUSIC_CONTROL_X,GlassPages.MUSIC_CONTROL_GAP);
         return HANDLED;
     }
     private static int control(float dx,float gap){return dx<-gap/2?MEDIA_PREVIOUS:dx>gap/2?MEDIA_NEXT:MEDIA_PLAY;}

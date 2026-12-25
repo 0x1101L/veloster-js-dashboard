@@ -6,6 +6,8 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'tests'))
+from theme_fixtures import fixture_assets
 sys.path[:0] = [str(ROOT / 'studio'), str(ROOT / 'tools')]
 from dashboard_runtime import compile_runtime
 
@@ -57,7 +59,7 @@ class MediaIconConsistencyTest(unittest.TestCase):
             subprocess.run([javac, '-encoding', 'UTF-8', '-cp', str(classes),
                             '-d', str(classes), str(source)], check=True, capture_output=True, text=True)
             result = subprocess.run([java, '-Djava.awt.headless=true',
-                                     '-Ddashboard.assets=' + str(ROOT / 'themes/assets'),
+                                     '-Ddashboard.assets=' + str(fixture_assets()),
                                      '-cp', str(classes), 'MediaIconProbe'],
                                     capture_output=True, text=True, timeout=30)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)

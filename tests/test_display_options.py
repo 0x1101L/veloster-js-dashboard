@@ -2,6 +2,8 @@
 import json, shutil, subprocess, sys, tempfile, unittest
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'tests'))
+from theme_fixtures import fixture_assets
 sys.path[:0]=[str(ROOT / 'studio'), str(ROOT / 'tools'),str(ROOT/'tests')]
 import dashboard_runtime as runtime
 from test_quick_entry_runtime import java_tools
@@ -154,7 +156,7 @@ CHECK=r'''
   check(settingsScreen(view)==14,"settings opens the wallpaper grid");
   Object editor=field(view,"settingsEditor");
   String[] labels=(String[])field(editor,"labels");
-  check(labels.length==10&&java.util.Arrays.asList(labels).containsAll(java.util.Arrays.asList("Original","Aurora Focus","Material Auto","Blue","Red","Green","Mono","Blue Glow","Blue Glow Dark","Auto Rail")),
+  check(labels.length==12&&java.util.Arrays.asList(labels).containsAll(java.util.Arrays.asList("Original","Aurora Focus","Material Auto","Blue","Red","Green","Mono","Blue Glow","Blue Glow Dark","Auto Rail","Split Window (Dark)","Split Window (Light)")),
     "the gallery includes color and image wallpapers from the remaining themes");
   int auroraIndex=java.util.Arrays.asList(labels).indexOf("Aurora Focus");
   android.graphics.Bitmap thumb=((android.graphics.Bitmap[])field(editor,"wallpaperThumbnails"))[auroraIndex];
@@ -386,7 +388,7 @@ class DisplayTests(unittest.TestCase):
 '''+source[end:])
    subprocess.run([javac,'-encoding','UTF-8','-cp',str(classes),'-d',str(classes),str(probe)],check=True)
    assets=tmp/'assets'
-   shutil.copytree(ROOT/'themes/assets', assets)
+   shutil.copytree(fixture_assets(), assets)
    fixtures={'aurora_focus':'test.png'}
    for name,image in fixtures.items():
     components=assets/'themes'/name/'components.json'
@@ -397,7 +399,7 @@ class DisplayTests(unittest.TestCase):
    art.parent.mkdir()
    shutil.copyfile(assets/'themes/f1_2/backgrounds/green.png',art)
    parts=('common','js','js_n','pd')
-   runs=[subprocess.Popen([java,'-Djava.awt.headless=true','-Ddisplay.part='+part,'-Ddashboard.assets='+str(assets),'-cp',str(classes),'DashboardDesktop','--check'],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True) for part in parts]
+   runs=[subprocess.Popen([java,'-Djava.awt.headless=true', '-Ddashboard.initial.theme=original','-Ddisplay.part='+part,'-Ddashboard.assets='+str(assets),'-cp',str(classes),'DashboardDesktop','--check'],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True) for part in parts]
    try:
     outputs=[run.communicate(timeout=90)[0] for run in runs]
    finally:

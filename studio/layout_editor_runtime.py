@@ -390,10 +390,10 @@ def check():
     with tempfile.TemporaryDirectory(prefix="dashboard-layout-editor-check-") as folder:
         work = Path(folder)
         model = LayoutEditorModel(ROOT / "themes/assets", work / "assets")
-        model.load("f1_2", "overview")
+        model.load("glass_dock", "overview")
         path = ("overview", "grid", "itemGapX")
         original = model.get_value(path)
-        original_bytes = (model.source_assets / "themes/f1_2/layouts/overview.json").read_bytes()
+        original_bytes = (model.source_assets / "themes/glass_dock/layouts/overview.json").read_bytes()
         source_preview_dir = work / "source-preview"
         before_dir = work / "before"
         (work / "preview").mkdir()
@@ -437,7 +437,7 @@ def check():
                                 dimensions = struct.unpack(">II", editor_image[16:24])
                                 if dimensions != spec["resolution"]:
                                     raise AssertionError(f"{name}: rendered {dimensions}, expected {spec['resolution']}")
-                                if name == "js-0-received-ko-f1_2.png":
+                                if name == "js-0-received-ko-glass_dock.png":
                                     before_image = editor_image
                                 compared += 1
             if compared != expected:
@@ -445,10 +445,10 @@ def check():
             model.set_value(path, original + 1)
             model._write_working()
             renderer.render(work / "preview", [0], ["received"], ["ko"],
-                            themes=["f1_2"], vehicle="js", asset_root=model.working_assets)
+                            themes=["glass_dock"], vehicle="js", asset_root=model.working_assets)
             after_image = next((work / "preview").glob("*.png")).read_bytes()
             loaded = LayoutEditorModel(model.working_assets, work / "second-copy")
-            loaded.load("f1_2", "overview")
+            loaded.load("glass_dock", "overview")
             if loaded.get_value(path) != original + 1:
                 raise AssertionError("edited property did not reach the renderer asset copy")
             if before_image == after_image:
@@ -460,7 +460,7 @@ def check():
                 pass
             else:
                 raise AssertionError("schema-invalid layout value reached the renderer asset copy")
-            if (model.source_assets / "themes/f1_2/layouts/overview.json").read_bytes() != original_bytes:
+            if (model.source_assets / "themes/glass_dock/layouts/overview.json").read_bytes() != original_bytes:
                 raise AssertionError("check modified project source assets")
             print(f"PASS {compared} previewer/editor renders, live renderer edit, invalid-value rejection and source isolation")
         finally:
@@ -468,6 +468,6 @@ def check():
             renderer.close()
 
 
-def run(engine=None):
+def run():
     from layout_editor_host import run as run_editor
-    return run_editor(engine=engine)
+    return run_editor()

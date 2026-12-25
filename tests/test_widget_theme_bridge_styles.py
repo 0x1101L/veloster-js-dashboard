@@ -7,14 +7,16 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'tests'))
+from theme_fixtures import fixture_assets
 sys.path[:0] = [str(ROOT / 'studio'), str(ROOT / 'tools'), str(ROOT / 'tests')]
 from dashboard_runtime import compile_runtime
 from test_quick_entry_runtime import java_tools
 
 RENDERERS = (
-    'graph/GraphRenderer.java', 'gauge/GaugeRenderer.java', 'gauge/JsGaugeRenderer.java',
-    'performance/PerformanceRenderer.java', 'performance/JsPerformanceRenderer.java',
-    'f1/ClusterRenderer.java', 'f1/JsClusterRenderer.java',
+    'graph/GraphRenderer.java', 'gauge/JsGaugeRenderer.java',
+    'performance/JsPerformanceRenderer.java',
+    'f1/JsClusterRenderer.java',
     'overview/OverviewCardRenderer.java', 'MediaBar.java',
 )
 
@@ -68,17 +70,17 @@ public class WidgetBridgeStylesHost {
   ok(Float.isNaN(WidgetThemeBridge.centerFraction(-40f,160f))&&Float.isNaN(WidgetThemeBridge.centerFraction(0f,100f)),"one-sided ranges fill from minimum");
   WidgetThemeBridge b=new WidgetThemeBridge(); check(b,null); check(b,ThemeSpec.original());
   ThemeCatalog catalog=ThemeCatalog.load(new android.content.Context());
-  String[] ids={"aurora_focus","f1_2","material_auto_cowork"};
+  String[] ids={"glass_dock","glass_dock_dark","auto_rail","aurora_focus","f1_2","material_auto_cowork"};
   for (String id:ids) { ThemeSpec t=catalog.find(id); ok(t!=null,"theme "+id); check(b,t); }
-  ThemeSpec original=ThemeSpec.original(), f1=catalog.find("f1_2");
+  ThemeSpec original=ThemeSpec.original(), glass=catalog.find("glass_dock");
   ok(b.graphStyle(original,0f,1f).lineColor==ThemePalette.accent(original,0xffa4d9ef),"original graph fallback");
-  ok(b.graphStyle(f1,0f,1f).lineColor==ThemePalette.accent(f1,0xffa4d9ef),"f1 graph accent");
+  ok(b.graphStyle(glass,0f,1f).lineColor==ThemePalette.accent(glass,0xffa4d9ef),"glass graph accent");
  }
 }''', encoding='utf-8')
             _, javac = java_tools()
             compiled = subprocess.run([javac, '-encoding', 'UTF-8', '-cp', str(classes), '-d', str(classes), str(source)], capture_output=True, text=True)
             self.assertEqual(compiled.returncode, 0, compiled.stdout + compiled.stderr)
-            result = subprocess.run([java, '-Djava.awt.headless=true', '-Ddashboard.assets=' + str(ROOT / 'themes/assets'), '-cp', str(classes), 'WidgetBridgeStylesHost'], capture_output=True, text=True, timeout=90)
+            result = subprocess.run([java, '-Djava.awt.headless=true', '-Ddashboard.assets=' + str(fixture_assets()), '-cp', str(classes), 'WidgetBridgeStylesHost'], capture_output=True, text=True, timeout=90)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_included_renderers_delegate_widget_styles_to_bridge(self):

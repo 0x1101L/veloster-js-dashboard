@@ -12,7 +12,7 @@ from dashboard_runtime import compile_runtime
 HARNESS = r'''
 import android.app.Activity;import android.graphics.Canvas;import android.view.MotionEvent;
 import com.veloster.dashboard.theme.*;import com.veloster.dashboard.vehicle.*;import com.veloster.dashboard.view.*;import com.veloster.dashboard.view.glass.GlassScreen;
-import com.veloster.dashboard.view.widget.WidgetEngineFlags;import com.veloster.i18n.LanguageSettings;import java.lang.reflect.*;
+import com.veloster.i18n.LanguageSettings;import java.lang.reflect.*;
 public class GlassScreenHostTest {
  static DashboardView v;static Telemetry d;static PreviewProfile p;static ThemeCatalog catalog;static Activity act;static int checks;
  static void ok(boolean b,String m){checks++;if(!b)throw new AssertionError(m);}
@@ -88,20 +88,53 @@ public class GlassScreenHostTest {
   Field pick=SettingsPageRenderer.Editor.class.getDeclaredField("selected");pick.setAccessible(true);ok(!DashboardDesktop.draw(v).texts.contains("오일 온도"),"no oil temperature to choose");pick.setInt(get(v,"settingsEditor"),6);call("commitSelectionEditor");settle();
   ok(r.signal(5)==7&&saved("nmode_vehicle_graphs_glass","signal_5")==7,"kept for this design");
   int[] mine={g.signal(6),r.signal(5)};
-  WidgetEngineFlags.setEngineMode("legacy");settle();ok(r.count()==3&&r.signal(0)==1&&r.window()==60000&&g.signal(6)==11&&!g.dense(),"the shared design is untouched");
-  WidgetEngineFlags.setEngineMode("widget_canvas");settle();ok(r.count()==6&&r.signal(5)==mine[1]&&g.signal(6)==mine[0],"and comes back");
+  design("auto_rail");settle();ok(r.count()==3&&r.signal(0)==1&&r.window()==60000&&g.signal(6)==11&&!g.dense(),"the shared design is untouched");
+  design(theme);settle();ok(r.count()==6&&r.signal(5)==mine[1]&&g.signal(6)==mine[0],"and comes back");
   act.getSharedPreferences("nmode_vehicle_gauges_glass",0).edit().putInt("signal_6",Telemetry.BOOST).apply();act.getSharedPreferences("nmode_vehicle_graphs_glass",0).edit().putInt("signal_5",Telemetry.BAT_VOLTAGE).apply();
-  WidgetEngineFlags.setEngineMode("legacy");settle();WidgetEngineFlags.setEngineMode("widget_canvas");settle();
+  design("auto_rail");settle();design(theme);settle();
  }
- static void open(String theme,String engine)throws Exception{
-  WidgetEngineFlags.setEngineMode(engine);v=DashboardDesktop.create(act,p,true);DashboardDesktop.refreshEditorTheme(act,v,catalog,theme,true,"overview");d.externalInput(true);d.clear();d.externalInput(true);values();
+ static void design(String id)throws Exception{
+  Method m=DashboardView.class.getDeclaredMethod("reloadTheme",ThemeCatalog.class,String.class,int.class,int.class);m.setAccessible(true);m.invoke(v,catalog,id,get(v,"menuPosition"),get(v,"menuDock"));
+ }
+ static void open(String theme)throws Exception{
+  v=DashboardDesktop.create(act,p,true);DashboardDesktop.refreshEditorTheme(act,v,catalog,theme,true,"overview");d.externalInput(true);d.clear();d.externalInput(true);values();
+ }
+ /** The 1920 by 720 frame; positions are given in its 1280 by 480 units. */
+ static java.util.List<String> wtap(float x,float y)throws Exception{return tap(x*1.5f,y*1.5f);}
+ static void wide()throws Exception{
+  open("glass_dock_dark");v.setSize(1920,720);
+  java.util.List<String> t=settle();
+  ok(page()==GlassScreen.DASH&&t.contains("34")&&t.contains("5분 전")&&t.contains("부스트")&&t.contains("외기")&&!t.contains("최대"),"car, temperatures and cards together "+t);
+  drag(1100,360,-300);t=settle();ok(t.contains("최대")&&t.contains("34")&&t.contains("냉각수")&&t.contains("부스트")&&!t.contains("5분 전"),"the middle panel slides alone "+t);
+  drag(1100,360,-300);t=settle();ok(t.contains("최대"),"two slides only");
+  t=wtap(43,114);ok(t.contains("5분 전"),"the dashboard icon returns to the first slide");
+  t=wtap(1100,345);ok(page()==GlassScreen.MUSIC,"the media card on the right opens music");
+  for(int i=-1;i<2;i++){v.onTouchEvent(new MotionEvent(0,(896+150*i)*1.5f,366*1.5f));ok((Integer)get(((JsPitRenderer)get(v,"jsRenderer")).glass(),"pressed")==GlassScreen.MEDIA_PLAY+i,"music button "+i);v.onTouchEvent(new MotionEvent(3,0,0));}
+  wtap(43,114);v.onTouchEvent(new MotionEvent(0,1141*1.5f,439*1.5f));ok((Integer)get(((JsPitRenderer)get(v,"jsRenderer")).glass(),"pressed")==GlassScreen.MEDIA_PLAY,"play on the card");v.onTouchEvent(new MotionEvent(3,0,0));
+  v.onTouchEvent(new MotionEvent(0,661*1.5f,418*1.5f));ok((Integer)get(((JsPitRenderer)get(v,"jsRenderer")).glass(),"pressed")==GlassScreen.HANDLED,"nothing where the narrow screen has its buttons");v.onTouchEvent(new MotionEvent(3,0,0));
+  t=wtap(43,178);ok(page()==GlassScreen.F1&&t.contains("132")&&t.contains("G포스")&&t.contains("공기압 psi")&&t.contains("34"),"F1 "+t);
+  t=wtap(43,306);ok(page()==GlassScreen.GAUGES&&t.contains("냉각수 온도")&&t.contains("토크 (계산)"),"twelve dials at once "+t);
+  drag(900,360,-300);t=settle();ok(t.contains("냉각수 온도"),"no second gauge page");
+  page0=GlassScreen.GAUGES;ok(held(1180*1.5f,350*1.5f)==11,"the last dial opens its editor");call("cancelSelectionEditor");settle();
+  t=wtap(43,370);com.veloster.dashboard.view.graph.GraphLayout r=(com.veloster.dashboard.view.graph.GraphLayout)get(v,"graphLayout");
+  ok(page()==GlassScreen.GRAPHS&&t.contains("3분"),"graph steps "+t);
+  t=wtap(885,46);ok(r.window()==60000&&t.contains("30초"),"one minute "+t);wtap(955,46);ok(r.window()==300000,"five minutes");
+  page0=GlassScreen.GRAPHS;ok(held(1130*1.5f,430*1.5f)==5,"the last signal opens its editor");call("cancelSelectionEditor");settle();
+  t=wtap(43,440);ok(page()==GlassScreen.HOME&&t.contains("대시보드")&&t.contains("재시작"),"all apps on one page "+t);
+  t=wtap(1010,122);ok(page()==GlassScreen.SETTINGS&&t.contains("미리보기")&&t.contains("1920 × 720"),"settings with the screen beside them "+t);
+  t=wtap(200,160);ok(screen()==number("PAGE_GROUP"),"settings groups");
+  t=wtap(1050,150);ok(screen()==number("PAGE_GROUP")&&page()==GlassScreen.SETTINGS,"the preview takes no touches");
+  wtap(200,98);wtap(700,95);t=wtap(640,33);ok(screen()==number("THEME_PREVIEW")&&t.contains("예시 데이터"),"theme preview fills the page "+screen()+" "+t);
+  javax.imageio.ImageIO.write(DashboardDesktop.draw(v).image(),"png",new java.io.File(System.getProperty("java.io.tmpdir"),"wide-theme-preview.png"));
+  v.setSize(800,480);wtap(0,0);tap(43,114);t=settle();ok(page()==GlassScreen.DASH&&!t.contains("5분 전")&&t.contains("냉각수"),"back on the narrow frame "+t);
+  design("auto_rail");v.setSize(1920,720);settle();
  }
  public static void main(String[] a)throws Exception{
   act=new Activity();callbacks=android.view.View.class.getDeclaredField("callbacks");callbacks.setAccessible(true);LanguageSettings.save(act,"ko");LanguageSettings.init(act);catalog=ThemeCatalog.load(act);
   for(PreviewProfile x:PreviewProfile.ALL)if(x.id.equals("js"))p=x;
   DashboardDesktop.fixture("received",p.fixture);d=(Telemetry)DashboardDesktop.field(DashboardView.class,"DATA");
   for(String theme:new String[]{"glass_dock","glass_dock_dark"}){
-   open(theme,"widget_canvas");
+   open(theme);
    java.util.List<String> t=settle();
    ok(page()==GlassScreen.DASH&&t.contains("34")&&t.contains("32")&&t.contains("92°")&&t.contains("0.8")&&t.contains("부스트"),theme+" first slide "+t);
    ok(!t.contains("TCS 꺼짐")&&!t.contains("ABS 경고등"),"a signal that never arrived is not a warning");
@@ -140,10 +173,12 @@ public class GlassScreenHostTest {
    for(String s:t)ok(!s.contains("오일"),"the JS dashboard has no oil temperature");
   }
   DashboardPage.Regions r=DashboardPage.regions(800,480,(ThemeSpec)get(v,"activeTheme"),false);
-  WidgetEngineFlags.setEngineMode("legacy");ok(!GlassScreen.supports((ThemeSpec)get(v,"activeTheme"),r),"the legacy engine keeps the shared shell");
-  WidgetEngineFlags.setEngineMode("widget_canvas");
   for(String id:catalog.all().keySet())if(!id.startsWith("glass_dock"))ok(!GlassScreen.supports(catalog.find(id),DashboardPage.regions(800,480,catalog.find(id),false)),id+" keeps the shared shell");
-  ThemeSpec glass=catalog.find("glass_dock");ok(!GlassScreen.supports(glass,DashboardPage.regions(1920,720,glass,false)),"wide displays keep the shared shell");
+  ThemeSpec glass=catalog.find("glass_dock");
+  ok(GlassScreen.supports(glass,DashboardPage.regions(1920,720,glass,false))&&!DashboardPage.regions(1920,720,glass,false).mediaEnabled,"wide displays have their own frame");
+  ok(DashboardPage.regions(1920,720,catalog.find("auto_rail"),false).mediaEnabled,"other themes keep the side player");
+  ok(!GlassScreen.supports(glass,DashboardPage.regions(1280,720,glass,false)),"other shapes keep the shared shell");
+  wide();
   System.out.println("PASS glass screen "+checks);
  }
 }
