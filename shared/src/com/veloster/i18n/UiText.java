@@ -112,6 +112,9 @@ public final class UiText {
         EN.put("−2분30초","-2m30s");
         EN.put("−30초","-30 s");
         EN.put("−5분","-5 min");
+        EN.put("☆ 버튼","☆ button");
+        EN.put("☆ 버튼으로 계기판 열기","Open dashboard with ☆");
+        EN.put("☆ 버튼을 바꾸지 못했습니다.","The ☆ button could not be changed.");
         EN.put("가속 페달","Accelerator pedal");
         EN.put("가속 페달 %","Accelerator pedal %");
         EN.put("가속 페달 / PEDAL","Pedal");
@@ -154,6 +157,7 @@ public final class UiText {
         EN.put("기기 주소를 확인할 수 없습니다.","The device address could not be verified.");
         EN.put("기기 페어링","Pair device");
         EN.put("기기 페어링 상태를 확인할 수 없습니다.","The pairing state could not be verified.");
+        EN.put("기능 없음","No function");
         EN.put("기본 배치로 복원","Reset layout");
         EN.put("기본값 복원","Restore defaults");
         EN.put("기어","Gear");
@@ -196,6 +200,7 @@ public final class UiText {
         EN.put("냉각수 최고","coolant high");
         EN.put("높음","High");
         EN.put("눌러서 N 계기판과 앱 목록 열기","Tap to open N Dashboard and your app list");
+        EN.put("다른 순정 기능","Other stock function");
         EN.put("다른 칸과 위치 바꾸기","Swap with another slot");
         EN.put("다른 테마","More themes");
         EN.put("다음","Next");
@@ -207,6 +212,8 @@ public final class UiText {
         EN.put("덜 투명하게","Less transparent");
         EN.put("독에 표시할 페이지","Pages in the dock");
         EN.put("돌아가기","Back");
+        EN.put("두 번 누르기","Two presses");
+        EN.put("두 번 누르기 (한 번은 폰 프로젝션)","Two presses (one opens the phone)");
         EN.put("뒤 오른쪽","Rear right");
         EN.put("뒤 오른쪽 공기압","Rear-right pressure");
         EN.put("뒤 오른쪽 휠","Rear-right wheel");
@@ -410,6 +417,7 @@ public final class UiText {
         EN.put("연결 오류","Connection error");
         EN.put("연결 점검","Connections");
         EN.put("연결 중","Connecting");
+        EN.put("연결된 휴대폰이 없습니다.","No phone is connected.");
         EN.put("연결됨","Connected");
         EN.put("연비","Fuel economy");
         EN.put("연속 막대","Continuous bar");
@@ -570,6 +578,7 @@ public final class UiText {
         EN.put("페이지","Pages");
         EN.put("페이지 설정","Page settings");
         EN.put("포인트 컬러","Accent color");
+        EN.put("폰 프로젝션","Phone projection");
         EN.put("표시 항목","Visible cards");
         EN.put("표시할 설치 앱이 없습니다. 앱 설치 뒤 다시 열거나 목록 편집에서 선택하세요.","No installed apps to show. Reopen after installing an app or select one in Edit app list.");
         EN.put("표시할 페이지","Visible pages");
@@ -580,6 +589,7 @@ public final class UiText {
         EN.put("하단 미디어 바","Bottom media bar");
         EN.put("하이라이트","Highlight");
         EN.put("하향등","Low beam");
+        EN.put("한 번 누르기","One press");
         EN.put("핫스팟 끄기 확인 실패. 백업을 보존했습니다. 다시 복구하세요.","Could not confirm hotspot shutdown. Backup retained; retry restoration.");
         EN.put("핫스팟 요청 실패/시간 초과. 성공으로 판정하지 않습니다. 원상복구하세요.","Hotspot request failed or timed out. Success is not confirmed; restore the original settings.");
         EN.put("항상 보기","Always show");

@@ -601,5 +601,15 @@
   "다른 테마": "More themes",
   "자동": "Auto",
   "독에 표시할 페이지": "Pages in the dock",
-  "미설정": "Not set"
+  "미설정": "Not set",
+  "☆ 버튼": "☆ button",
+  "☆ 버튼으로 계기판 열기": "Open dashboard with ☆",
+  "한 번 누르기": "One press",
+  "두 번 누르기": "Two presses",
+  "두 번 누르기 (한 번은 폰 프로젝션)": "Two presses (one opens the phone)",
+  "폰 프로젝션": "Phone projection",
+  "기능 없음": "No function",
+  "다른 순정 기능": "Other stock function",
+  "☆ 버튼을 바꾸지 못했습니다.": "The ☆ button could not be changed.",
+  "연결된 휴대폰이 없습니다.": "No phone is connected."
 }

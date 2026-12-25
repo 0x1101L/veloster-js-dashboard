@@ -33,7 +33,7 @@ public final class SettingsPageRenderer {
     public static final int PEDAL_BAR=6,BRAKE_BAR=7,F1_ORDER=8,UI_GROUP=9,F1_GROUP=10,THEME_PREVIEW=11,MENU_STYLE=12,MEDIA_NOTICES=13,MEDIA_BUTTONS=29,MEDIA_BUTTON_STYLE=30,PAGE_GROUP=31,THEME_SETTINGS=32,MENU_SHAPE=33;
     public static final int OVERVIEW_GROUP=36,OVERVIEW_SIGNALS=37,OVERVIEW_ORDER=38,OVERVIEW_RESET=39;
     public static final int OVERVIEW_MIGRATE=41;
-    public static final int REDUCE_MOTION=42;
+    public static final int REDUCE_MOTION=42,SHORTCUT_KEY=43;
     private com.veloster.dashboard.engine.canvas.core.WidgetInteractionController interactionController;
     private long interactionNowMs;
     public void setInteractionContext(com.veloster.dashboard.engine.canvas.core.WidgetInteractionController controller,long nowMs){interactionController=controller;interactionNowMs=nowMs;widgetBridge.setInteractionContext(controller,nowMs);}
@@ -52,17 +52,17 @@ public final class SettingsPageRenderer {
         switch(screen){
         case PAGE_GROUP:case PAGE_MENU:case F1_GROUP:case SHIFT_TARGET:case PEDAL_BAR:case BRAKE_BAR:case F1_ORDER:
         case OVERVIEW_GROUP:case OVERVIEW_SIGNALS:case OVERVIEW_ORDER:case OVERVIEW_MIGRATE:return PAGE_GROUP;
-        case VEHICLE_SETTINGS:case TRANSMISSION:return VEHICLE_SETTINGS;case LANGUAGE:case DIAGNOSTICS:return screen;default:return UI_GROUP;}
+        case VEHICLE_SETTINGS:case TRANSMISSION:case SHORTCUT_KEY:return VEHICLE_SETTINGS;case LANGUAGE:case DIAGNOSTICS:return screen;default:return UI_GROUP;}
     }
     static final int[] GLASS_GROUPS={UI_GROUP,PAGE_GROUP,VEHICLE_SETTINGS,LANGUAGE,DIAGNOSTICS};
     /** Hits beside the rows: a group of the list and a theme picture. */
     static final int SIDE_HIT=-20,TILE_HIT=-30;
-    public static boolean choicePage(int screen){return screen==REDUCE_MOTION||screen>=0&&screen<=8||screen==MENU_STYLE||screen==MENU_SHAPE||screen==MEDIA_NOTICES||screen==MEDIA_BUTTONS||screen==MEDIA_BUTTON_STYLE||screen==OVERVIEW_SIGNALS||screen==OVERVIEW_MIGRATE||screen==MENU_DOCK||screen==LIQUID_GLASS_TRANSPARENCY||screen==LIQUID_GLASS_BLUR||screen==LIQUID_GLASS_HIGHLIGHT||screen==ACCENT_PALETTE||screen>=GAUGE_SIGNAL&&screen<=GAUGE_SWAP||screen==GRAPH_SIGNAL||screen==TRANSMISSION;}
+    public static boolean choicePage(int screen){return screen==REDUCE_MOTION||screen==SHORTCUT_KEY||screen>=0&&screen<=8||screen==MENU_STYLE||screen==MENU_SHAPE||screen==MEDIA_NOTICES||screen==MEDIA_BUTTONS||screen==MEDIA_BUTTON_STYLE||screen==OVERVIEW_SIGNALS||screen==OVERVIEW_MIGRATE||screen==MENU_DOCK||screen==LIQUID_GLASS_TRANSPARENCY||screen==LIQUID_GLASS_BLUR||screen==LIQUID_GLASS_HIGHLIGHT||screen==ACCENT_PALETTE||screen>=GAUGE_SIGNAL&&screen<=GAUGE_SWAP||screen==GRAPH_SIGNAL||screen==TRANSMISSION;}
     private static boolean applyPage(int screen){return choicePage(screen)||screen==GAUGE_RESET;}
     /** Stable page identifiers are independent of translated titles and positions. */
     private static String pageId(int screen){
         switch(screen){
-        case REDUCE_MOTION:return "reduce_motion";case -1:return "root";case LANGUAGE:return "language";case THEME:return "theme";case SHIFT_TARGET:return "shift_target";
+        case REDUCE_MOTION:return "reduce_motion";case SHORTCUT_KEY:return "shortcut_key";case -1:return "root";case LANGUAGE:return "language";case THEME:return "theme";case SHIFT_TARGET:return "shift_target";
         case MEDIA_BAR:return "media_bar";case PAGE_MENU:return "page_menu";case MENU_POSITION:return "menu_position";
         case PEDAL_BAR:return "pedal_bar";case BRAKE_BAR:return "brake_bar";case F1_ORDER:return "f1_order";
         case UI_GROUP:return "ui";case F1_GROUP:return "f1";case THEME_PREVIEW:return "theme_preview";case MENU_STYLE:return "menu_style";case MEDIA_NOTICES:return "media_notices";

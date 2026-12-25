@@ -9,5 +9,9 @@
         <activity android:name="com.veloster.dashboard.DashboardActivity" android:exported="true" android:screenOrientation="landscape" android:launchMode="singleTop">
             <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
         </activity>
+        <!-- Short press of the star button, broadcast by the head unit without a permission. -->
+        <receiver android:name="com.veloster.dashboard.ShortcutKeyReceiver" android:exported="true">
+            <intent-filter><action android:name="com.veloster.dashboard.action.SHORTCUT_KEY" /></intent-filter>
+        </receiver>
     </application>
 </manifest>

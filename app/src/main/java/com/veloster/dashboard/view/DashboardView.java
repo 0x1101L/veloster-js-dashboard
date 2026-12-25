@@ -46,6 +46,10 @@ public final class DashboardView extends View implements Runnable {
         vehicleSourceToggle=toggle;
         transmissionListener=listener;
     }
+    /** Presses of the ☆ button that open the dashboard; 0 leaves the button to its stock function. */
+    public interface ShortcutKeySetting {int presses();String label();boolean choose(int presses);}
+    private ShortcutKeySetting shortcutKey;
+    public void setShortcutKeySetting(ShortcutKeySetting value){shortcutKey=value;}
     private Runnable renderEngineToggle;
     /** Shows the renderer switch in diagnostics; failure is the error that restored legacy, if any. */
     public void setRenderEngineSwitch(Runnable toggle,String failure){
@@ -596,7 +600,17 @@ public final class DashboardView extends View implements Runnable {
             values=new String[]{"JS",UiText.t("Veloster (WIP)"),
                 UiText.t(transmissionSetting.get()==1?"DCT":transmissionSetting.get()==2?"수동":"미설정")};
             rowIds=new String[]{"profile","vehicle","transmission"};
-            actions=new int[]{0,0,SettingsPageRenderer.TRANSMISSION};parent=-1;break;
+            actions=new int[]{0,0,SettingsPageRenderer.TRANSMISSION};
+            if(shortcutKey!=null){
+                labels=tr("차량 프로필","차종","변속기 설정","☆ 버튼");
+                values=new String[]{values[0],values[1],values[2],shortcutKey.label()};
+                rowIds=new String[]{"profile","vehicle","transmission","shortcut_key"};
+                actions=new int[]{0,0,SettingsPageRenderer.TRANSMISSION,SettingsPageRenderer.SHORTCUT_KEY};
+            }parent=-1;break;
+        case SettingsPageRenderer.SHORTCUT_KEY:
+            if(shortcutKey==null)return;
+            title=UiText.t("☆ 버튼으로 계기판 열기");labels=tr("사용 안 함","한 번 누르기","두 번 누르기 (한 번은 폰 프로젝션)");
+            rowIds=new String[]{"off","single","double"};selected=shortcutKey.presses();parent=SettingsPageRenderer.VEHICLE_SETTINGS;break;
         case SettingsPageRenderer.OVERVIEW_GROUP:
             title=UiText.t("전체 조망 설정");
             if(legacyOverviewPending()){
@@ -991,6 +1005,8 @@ public final class DashboardView extends View implements Runnable {
             themeStore.saveLiquidGlassOptions(themeStore.liquidGlassTransparency(),GLASS_BLUR_CHOICES[selected],themeStore.liquidGlassHighlight());applyTheme(selectedTheme);break;
         case SettingsPageRenderer.LIQUID_GLASS_HIGHLIGHT:
             themeStore.saveLiquidGlassOptions(themeStore.liquidGlassTransparency(),themeStore.liquidGlassBlur(),selected);applyTheme(selectedTheme);break;
+        case SettingsPageRenderer.SHORTCUT_KEY:
+            if(shortcutKey==null||!shortcutKey.choose(selected)){settingsEditor.message=UiText.t("☆ 버튼을 바꾸지 못했습니다.");invalidate();return;}break;
         case SettingsPageRenderer.MEDIA_BAR:
             mediaBarPolicy=selected;activity.getSharedPreferences("pit_vehicle_ui",0).edit().putInt(MEDIA_BAR_POLICY,selected).apply();break;
         case SettingsPageRenderer.MEDIA_NOTICES:

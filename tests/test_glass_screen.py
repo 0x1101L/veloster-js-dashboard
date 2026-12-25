@@ -49,6 +49,10 @@ public class GlassScreenHostTest {
   tap(500,330);ok(screen()==number("SHIFT_TARGET"),"target rpm");tap(365,33);ok(screen()==number("PAGE_GROUP"),"back to pages");
   tap(200,222);ok(screen()==number("VEHICLE_SETTINGS"),"vehicle");tap(500,206);ok(screen()==number("TRANSMISSION"),"gearbox "+screen());tap(365,33);ok(screen()==number("VEHICLE_SETTINGS")&&(Boolean)get(v,"settingsVisible"),"back to vehicle");
   tap(500,206);tap(200,160);ok(screen()==number("PAGE_GROUP")&&!(Boolean)get(v,"selectionEditor"),"leaving an unfinished choice");
+  final int[] star={0,1};v.setShortcutKeySetting(new DashboardView.ShortcutKeySetting(){public int presses(){return star[0];}public String label(){return "star "+star[0];}public boolean choose(int n){if(star[1]==0)return false;star[0]=n;return true;}});
+  t=tap(200,222);ok(t.contains("star 0"),"star row "+t);t=tap(500,264);ok(screen()==number("SHORTCUT_KEY")&&t.contains("한 번 누르기"),"star page "+screen()+t);
+  tap(500,206);t=tap(740,33);ok(screen()==number("VEHICLE_SETTINGS")&&star[0]==2&&t.contains("star 2"),"star chosen "+star[0]+t);
+  star[1]=0;tap(500,264);t=tap(740,33);ok(screen()==number("SHORTCUT_KEY")&&t.contains("☆ 버튼을 바꾸지 못했습니다."),"a refused change says so "+t);tap(365,33);ok(screen()==number("VEHICLE_SETTINGS"),"back from star");
   tap(200,284);ok(screen()==number("LANGUAGE"),"language");t=tap(740,33);ok(screen()==number("LANGUAGE")&&t.contains("한국어"),"applying stays in the group "+t);
   tap(200,346);ok(screen()==number("DIAGNOSTICS")&&page()==GlassScreen.DIAGNOSTICS,"diagnostics");
   // The page before diagnostics is still fading out while the editor already holds the new one.

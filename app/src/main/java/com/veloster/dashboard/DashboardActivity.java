@@ -109,6 +109,7 @@ public final class DashboardActivity extends Activity {
         },new DashboardView.TransmissionListener(){
             public void changed(int value){vehicleSource.transmissionChanged(value);}
         });
+        if(jsProfile)dash.setShortcutKeySetting(ShortcutKeyBinding.open(this));
         if(jsProfile){
             dash.setRenderEngineSwitch(new Runnable(){
                 public void run(){
