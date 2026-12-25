@@ -65,11 +65,12 @@ public final class ThemePreviewController {
     public OverviewLayout layout(){return layout;}
     public void draw(Canvas canvas,int width,int height){
         long now=2000;
-        // The Glass Dock design exists for one screen size: show that screen, scaled to fit.
-        if(js&&GlassScreen.supports(draft,DashboardPage.regions(800,480,draft,false))&&(width!=800||height!=480)){
-            float scale=Math.min(width/800f,height/480f);
-            canvas.save();canvas.translate((width-800*scale)/2,(height-480*scale)/2);canvas.scale(scale,scale);
-            jsPit.setScreenCorners(false);draw(canvas,800,480);jsPit.setScreenCorners(true);canvas.restore();return;
+        // The Glass Dock design exists for two screen shapes: show the nearer one, scaled to fit.
+        int frame=width>2.1f*height?1280:800;
+        if(js&&GlassScreen.supports(draft,DashboardPage.regions(frame,480,draft,false))&&(width!=frame||height!=480)){
+            float scale=Math.min(width/(float)frame,height/480f);
+            canvas.save();canvas.translate((width-frame*scale)/2,(height-480*scale)/2);canvas.scale(scale,scale);
+            jsPit.setScreenCorners(false);draw(canvas,frame,480);jsPit.setScreenCorners(true);canvas.restore();return;
         }
         jsPit.setOverviewLayout(layout);jsPit.draw(canvas,width,height,false,fixture,now,ShiftGuide.DEFAULT,false,null);
     }

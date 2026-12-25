@@ -82,7 +82,7 @@ public final class SettingsPageRenderer {
         public interface Preview {void draw(Canvas canvas,int width,int height);void tap(float x,float y,int width,int height);}
         public int screen=-1,parent=-1,selected;public boolean[] checked;
         /** The Glass Dock design: two panes, and switches that act at once. A null entry is an ordinary row. */
-        public boolean glass,diagnostics;public String language="";public Boolean[] switches;
+        public boolean glass,wide,diagnostics;public String language="",transparency="",display="";public Boolean[] switches;
         float pageScrollY=Float.NaN;
         public Preview preview;
         public ThemeSpec.Wallpaper[] wallpapers=new ThemeSpec.Wallpaper[0];
@@ -136,7 +136,7 @@ public final class SettingsPageRenderer {
             boolean glass=editor.glass;int screen=editor.screen;
             // Editors of a gauge or graph card and the theme preview use the whole width.
             boolean wide=glass&&(editor.preview!=null||screen>=GAUGE_MENU&&screen<=GRAPH_SIGNAL);
-            pane=!glass?null:wide?new Bounds(88,7,705,466):new Bounds(333,7,460,466);
+            pane=!glass?null:editor.wide&&editor.preview!=null?new Bounds(88,7,1185,466):wide?new Bounds(88,7,705,466):new Bounds(333,7,460,466);
             tiles=glass&&screen==UI_GROUP;
             area=glass?new Bounds(pane.x+12,pane.y+7,pane.width-24,pane.height-19):content.padded(theme).inset(GROUP_INSET);
             gap=glass?12:theme.layoutSpacing().gap;

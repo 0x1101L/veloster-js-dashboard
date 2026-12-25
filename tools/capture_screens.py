@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Draw every page of the bundled themes to PNG files, or compare two such folders.
 
-  python3 tools/capture_screens.py OUT            about 1,600 pictures in under a minute
+  python3 tools/capture_screens.py OUT            about 1,700 pictures in under a minute
   python3 tools/capture_screens.py --compare A B  lists the pictures that differ
 
 Uses synthetic values and the desktop renderer. It never connects to a vehicle.
@@ -51,6 +51,12 @@ public class Shots{
    String base=t+"-"+size+"-"+lang+"-"+(menu==0?"left":"top")+"-"+media+"-"+(has?"data":"empty");
    shotQuick(base+"-notice");
    for(int i=0;i<pages.length;i++){call("selectMenuTarget",new Class[]{int.class},pages[i]);shot(base+"-"+n[i]);}
+   if(t.startsWith("glass_dock")&&menu==0){ // Pages that only this design has.
+    float z=v.getHeight()/480f;
+    call("selectMenuTarget",new Class[]{int.class},DashboardPage.OVERVIEW);shot(base+"-slide0");
+    tap(300*z,250*z,-200*z);shot(base+"-slide1");tap(300*z,250*z,-200*z);shot(base+"-slide2");
+    tap(43*z,242*z,0);shot(base+"-music");tap(43*z,440*z,0);shot(base+"-home0");tap(300*z,250*z,-200*z);shot(base+"-home1");tap(43*z,440*z,0);
+   }
    call("selectMenuTarget",new Class[]{int.class},DashboardPage.SETTINGS);shot(base+"-settings");
    if(has&&lang.equals("ko"))for(int sc=0;sc<=42;sc++){if(sc==34||sc==35)continue;try{call("openSettingsPage",new Class[]{int.class},sc);}catch(InvocationTargetException e){continue;}shotQuick(base+"-set"+sc);}
    call("openSettingsPage",new Class[]{int.class},SettingsPageRenderer.DIAGNOSTICS);

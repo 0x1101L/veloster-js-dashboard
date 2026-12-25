@@ -600,5 +600,17 @@
   "다른 테마": "More themes",
   "자동": "Auto",
   "독에 표시할 페이지": "Pages in the dock",
-  "미설정": "Not set"
+  "미설정": "Not set",
+  "화면 크기": "Display size",
+  "가운데 화면": "Middle panel",
+  "G포스": "G-force",
+  "공기압": "Tyres",
+  "애니메이션": "Animation",
+  "보통": "Normal",
+  "2분": "2 min",
+  "3분": "3 min",
+  "4분": "4 min",
+  "15초": "15 s",
+  "30초": "30 s",
+  "45초": "45 s"
 }

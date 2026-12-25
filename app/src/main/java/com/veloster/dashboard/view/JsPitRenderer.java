@@ -20,6 +20,7 @@ import com.veloster.dashboard.view.graph.GraphRenderer;
 import com.veloster.dashboard.view.f1.JsClusterRenderer;
 import com.veloster.dashboard.debugger.view.JsDiagnosticsRenderer;
 import com.veloster.dashboard.view.performance.JsPerformanceRenderer;
+import com.veloster.dashboard.view.glass.GlassFrame;
 import com.veloster.dashboard.view.glass.GlassScreen;
 
 import com.veloster.i18n.UiText;
@@ -269,11 +270,13 @@ public final class JsPitRenderer {
         c.save();c.scale(regions.scale,regions.scale);
         WidgetThemeBridge.pushViewport(0,0,regions.scale,width,height);
         try{
+            glass.setFrame(GlassFrame.of(theme,width,height));
+            final int frameWidth=Math.round(width/regions.scale);
             glass.layouts(gaugeLayout,graphLayout);
             if(settingsPage&&settingsEditor!=null)glass.settings().show(settingsEditor,new SettingsPageRenderer.Layout(theme,new DashboardPage.Content(theme,"settings",regions,false),settingsEditor),
                 theme,interactionController,uiNow);
             glass.draw(c,page,model,samples,now,uiNow,target,track,artwork,mediaBar.controlsVisible(),pageMenu,clock(),new GlassScreen.Backdrop(){public void draw(Canvas canvas){
-                surface.backdrop(canvas,theme,resources,800,480);
+                surface.backdrop(canvas,theme,resources,frameWidth,480);
                 int veil=widgetBridge.wallpaperVeil(resources,theme);
                 if(veil!=0)canvas.drawColor(veil);
             }},new GlassScreen.Content(){public void draw(Canvas canvas,int id){

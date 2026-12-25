@@ -21,10 +21,16 @@ public final class UiText {
         EN.put(" 전환 요청 완료. 실제 PC 연결은 별도로 확인하세요."," change requested. Verify the actual PC connection separately.");
         EN.put(" 화면이 없거나 현재 앱에서 실행할 수 없습니다."," is unavailable or cannot be opened by this app.");
         EN.put(". 백업이 남아 있으면 원상복구하세요.",". Restore the original settings if a backup remains.");
+        EN.put("15초","15 s");
         EN.put("1분","1 min");
         EN.put("1분 전","1 min ago");
+        EN.put("2분","2 min");
         EN.put("3 × 2 보기","3 x 2 grid");
+        EN.put("30초","30 s");
+        EN.put("3분","3 min");
         EN.put("4 × 3 보기","4 x 3 grid");
+        EN.put("45초","45 s");
+        EN.put("4분","4 min");
         EN.put("5분","5 min");
         EN.put("5분 전","5 min ago");
         EN.put("ABS 경고등","ABS warning");
@@ -59,6 +65,7 @@ public final class UiText {
         EN.put("F1 설정","F1 settings");
         EN.put("GPS·오디오 등 실제 연결은 해당 앱에서 진행합니다. 기기를 선택해 확인할 때만 페어링을 요청합니다.","Use the relevant app for GPS or audio connections. Pairing is requested only after you select and confirm a device.");
         EN.put("Green","Green");
+        EN.put("G포스","G-force");
         EN.put("HAL 펌웨어 초기화 완료","HAL firmware initialization completed");
         EN.put("HSCAN 소켓","HSCAN socket");
         EN.put("HUD · 내비","HUD · Navigation");
@@ -117,6 +124,7 @@ public final class UiText {
         EN.put("가속 페달 / PEDAL","Pedal");
         EN.put("가속 페달 바","Accelerator bar");
         EN.put("가수","Artist");
+        EN.put("가운데 화면","Middle panel");
         EN.put("가장자리 버튼 + 알림","Floating + notification");
         EN.put("가장자리 버튼 + 알림 / Floating + notification","Floating + notification");
         EN.put("가장자리 버튼을 표시할 수 없어 알림 바로가기를 유지합니다. 시스템의 다른 앱 위 표시 권한을 확인하세요.","The floating button could not be shown. The notification remains. Check permission to display over other apps.");
@@ -143,6 +151,7 @@ public final class UiText {
         EN.put("계기판 연비","Cluster economy");
         EN.put("곡 정보는 CarPlay가 현재 소스일 때 표시합니다.","Track details are shown when CarPlay is the current source.");
         EN.put("곡명","Title");
+        EN.put("공기압","Tyres");
         EN.put("관측 방식","Observation method");
         EN.put("권한 거부·기록 없음은 미확인으로 표시됩니다.","Denied access or missing records are shown as unknown.");
         EN.put("권한 거부·버퍼 덮어쓰기·기록 없음은 미확인으로 표시됩니다.","Denied access, overwritten buffers and missing records are shown as unknown.");
@@ -286,6 +295,7 @@ public final class UiText {
         EN.put("변속기 종류","Transmission type");
         EN.put("보관값","Held");
         EN.put("보라","Purple");
+        EN.put("보통","Normal");
         EN.put("복구","Restore");
         EN.put("복구 후 AP 꺼짐 상태 재확인 실패. 백업 보존.","Could not reconfirm AP off after restoration. Backup retained.");
         EN.put("복구할 시험 백업이 없습니다. 변경하지 않았습니다.","No test backup to restore. No changes were made.");
@@ -385,6 +395,7 @@ public final class UiText {
         EN.put("앞 왼쪽","Front left");
         EN.put("앞 왼쪽 공기압","Front-left pressure");
         EN.put("앞 왼쪽 휠","Front-left wheel");
+        EN.put("애니메이션","Animation");
         EN.put("애니메이션 줄이기","Reduce motion");
         EN.put("액셀","Throttle");
         EN.put("앱","Apps");
@@ -597,6 +608,7 @@ public final class UiText {
         EN.put("홀수단","Odd");
         EN.put("화면","Display");
         EN.put("화면 잠금 상태를 추적할 수 없어 알림만 표시합니다.","Screen lock state cannot be tracked. Only the notification is shown.");
+        EN.put("화면 크기","Display size");
         EN.put("화면을 그리지 못했습니다","This page could not be drawn");
         EN.put("화면을 누르면 전체 조망으로 돌아갑니다","Tap to return to the overview");
         EN.put("확인","OK");

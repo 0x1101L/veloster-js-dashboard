@@ -6,15 +6,18 @@ JS 대시보드 화면을 고치거나 테마를 만들 때 먼저 읽는 문서
 
 | 하려는 일 | 위치 |
 | --- | --- |
-| Glass Dock 화면(홈, 대시보드 3장, F1, 음악, 게이지, 그래프) | `app/src/main/java/com/veloster/dashboard/view/glass/GlassPages.java` |
+| Glass Dock 화면의 부품과 페이지(차량, 마찰원, 온도 그래프, 카드, 홈, F1, 음악, 게이지, 그래프) | `app/src/main/java/com/veloster/dashboard/view/glass/GlassPages.java` |
+| Glass Dock의 800×480과 와이드(1920×720) 배치 차이 | `view/glass/GlassFrame.java` |
 | Glass Dock의 독, 페이지 전환, 터치 | `view/glass/GlassScreen.java` |
 | Glass Dock 설정·진단 화면 | `view/glass/GlassSettings.java` |
 | Glass Dock의 유리판, 글자, 색 | `view/glass/GlassInk.java` |
-| Auto Rail 화면과 1920×720 화면 | `view/JsPitRenderer.java`와 `view/overview`, `f1`, `gauge`, `graph`, `performance` |
+| Auto Rail 화면 | `view/JsPitRenderer.java`와 `view/overview`, `f1`, `gauge`, `graph`, `performance` |
 | 테마 값을 엔진 스타일로 바꾸는 곳 | `view/widget/WidgetThemeBridge.java` |
 | 재질, 위젯 | `engine/widget_canvas/src` |
 | 테마 색·배치·글꼴 | `themes/assets/themes/<테마>/` ([형식](theme_engine_v3.md)) |
 | 화면 문구 | `translations/ko.json`, `en.json`을 고치고 `python3 scripts/generate_translations.py` |
+
+Glass Dock은 화면 비율에 따라 두 배치 중 하나를 씁니다. 5:3이면 800×480, 8:3이면 1280×480 좌표로 그립니다(1920×720에서는 1.5배). 부품은 800×480 자리에서 한 번만 그리고, 와이드에서는 `GlassFrame`이 정한 거리만큼 옮깁니다. 그래서 카드 하나를 고치면 두 화면이 함께 바뀝니다. 음악 페이지만 배치가 달라 `wideMusic`에 따로 있습니다. 다른 비율이나 상단 메뉴에서는 공용 화면을 씁니다.
 
 Glass Dock은 엔진의 위젯 트리를 쓰지 않고 `view/glass`에서 직접 그립니다. 그래서 Glass Dock의 카드나 게이지를 고쳐도 Auto Rail은 바뀌지 않습니다.
 

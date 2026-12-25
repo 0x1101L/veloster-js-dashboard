@@ -13,6 +13,7 @@ import com.veloster.dashboard.debugger.JsLogger;
 import com.veloster.dashboard.debugger.JsSessionLog;
 import com.veloster.dashboard.debugger.BluetoothRuntimeProbe;
 
+import com.veloster.dashboard.view.glass.GlassFrame;
 import com.veloster.dashboard.view.glass.GlassScreen;
 import com.veloster.dashboard.view.glass.GlassSettings;
 import com.veloster.dashboard.view.overview.OverviewLayout;
@@ -412,6 +413,11 @@ public final class DashboardView extends View implements Runnable {
         if(display.mediaEnabled||glassActive(display))media=false;
         boolean glass=glassActive(display);
         settingsEditor.diagnostics=diagnosticsEnabled;settingsEditor.language=glassLanguage();
+        settingsEditor.wide=GlassFrame.of(activeTheme,getWidth(),getHeight())==GlassFrame.WIDE;
+        if(settingsEditor.wide){
+            settingsEditor.display=getWidth()+" × "+getHeight();
+            settingsEditor.transparency=glassTransparencyLabels()[glassChoiceIndex(GLASS_TRANSPARENCY_CHOICES,themeStore.liquidGlassTransparency())];
+        }
         if(glass!=settingsEditor.glass){
             settingsEditor.glass=glass;
             // The two designs have different pages: start again at the first one.
